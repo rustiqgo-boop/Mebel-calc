@@ -767,9 +767,9 @@
               <div class="field sm"><label>Конструкция</label><select id="wBuild"><option value="case">Корпусный</option><option value="builtin">Встроенный</option></select></div>
             </div>
             <div class="row">
-              <div class="field sm"><label>Ширина (мм)</label><input type="number" id="wWidth" min="400" max="6000" step="10"></div>
-              <div class="field sm"><label>Высота (мм)</label><input type="number" id="wHeight" min="1000" max="3500" step="10"></div>
-              <div class="field sm"><label>Глубина (мм)</label><input type="number" id="wDepth" min="300" max="900" step="10"></div>
+              <div class="field sm"><label>Ширина (мм)</label><input type="number" inputmode="numeric" id="wWidth" min="400" max="6000" step="10"></div>
+              <div class="field sm"><label>Высота (мм)</label><input type="number" inputmode="numeric" id="wHeight" min="1000" max="3500" step="10"></div>
+              <div class="field sm"><label>Глубина (мм)</label><input type="number" inputmode="numeric" id="wDepth" min="300" max="900" step="10"></div>
               <div class="field sm"><label>Расч. высота</label><input type="text" id="wEffHeight" readonly></div>
             </div>
             <div class="check-row">
@@ -794,7 +794,7 @@
               </div>
               <div class="field sm">
                 <label>Точно (мм)</label>
-                <input type="number" id="wAntresolH" min="250" max="1200" step="10" value="450">
+                <input type="number" inputmode="numeric" id="wAntresolH" min="250" max="1200" step="10" value="450">
               </div>
               <div class="field sm">
                 <label>Осн. корпус</label>
@@ -837,10 +837,10 @@
 
             <div id="wSingleFillWrap">
               <div class="row">
-                <div class="field xs"><label>Секций</label><input type="number" id="wSections" min="1" max="8"></div>
-                <div class="field xs"><label>Створок</label><input type="number" id="wDoors" min="1" max="10"></div>
-                <div class="field xs"><label>Штанг</label><input type="number" id="wRods" min="0" max="8"></div>
-                <div class="field xs"><label title="Количество уровней (рядов) полок; если ширина проёма > 600 мм, каждый уровень автоматически делится пополам">Полок (ур.)</label><input type="number" id="wShelves" min="0" max="40"></div>
+                <div class="field xs"><label>Секций</label><input type="number" inputmode="numeric" id="wSections" min="1" max="8"></div>
+                <div class="field xs"><label>Створок</label><input type="number" inputmode="numeric" id="wDoors" min="1" max="10"></div>
+                <div class="field xs"><label>Штанг</label><input type="number" inputmode="numeric" id="wRods" min="0" max="8"></div>
+                <div class="field xs"><label title="Количество уровней (рядов) полок; если ширина проёма > 600 мм, каждый уровень автоматически делится пополам">Полок (ур.)</label><input type="number" inputmode="numeric" id="wShelves" min="0" max="40"></div>
                 <button class="btn btn-sm" id="wAutoShelvesBtn" type="button" style="align-self:flex-end;">Авто-полки</button>
               </div>
               <div class="row">
@@ -859,8 +859,8 @@
                 </div>
               </div>
               <div class="row">
-                <div class="field sm"><label>Ящики шарик.</label><input type="number" id="wDrawersBall" min="0" max="20"></div>
-                <div class="field sm"><label>Ящики Firmax</label><input type="number" id="wDrawersFirmax" min="0" max="20"></div>
+                <div class="field sm"><label>Ящики шарик.</label><input type="number" inputmode="numeric" id="wDrawersBall" min="0" max="20"></div>
+                <div class="field sm"><label>Ящики Firmax</label><input type="number" inputmode="numeric" id="wDrawersFirmax" min="0" max="20"></div>
                 <div class="field" style="flex:0 0 auto;"><label>&nbsp;</label><button class="btn btn-sm btn-primary" id="wSplitToModulesBtn" type="button">Разбить на модули</button></div>
               </div>
             </div>
@@ -871,7 +871,7 @@
                 <div class="bar-track"><div class="bar-fill" id="wModBar"></div></div>
               </div>
               <div class="row" id="wSlidingDoorsRow" style="display:none;margin-bottom:6px;">
-                <div class="field sm"><label>Створок купе</label><input type="number" id="wSlidingDoors" min="1" max="10"></div>
+                <div class="field sm"><label>Створок купе</label><input type="number" inputmode="numeric" id="wSlidingDoors" min="1" max="10"></div>
                 <div class="mod-meta" style="flex:1;align-self:center;">Для дверей-купе створки делят общую ширину шкафа, а корпуса внутри остаются раздельными.</div>
               </div>
               <div class="w-mod-toolbar">
@@ -5545,7 +5545,94 @@
     render3DSvg(act.lay, !!k.wallPanel);
   }
 
-  function renderWardrobeModules(w, g) {
+  function parseOptNum(el) {
+    if (!el) return null;
+    var s = String(el.value == null ? "" : el.value).trim();
+    if (s === "") return null;
+    var n = Number(s.replace(",", "."));
+    return isFinite(n) ? n : null;
+  }
+
+  function setValIfIdle(id, val) {
+    var el = document.getElementById(id);
+    if (el && document.activeElement !== el) el.value = val;
+  }
+
+  function formatWardrobeModMeta(sp, m) {
+    var pos = m.shelfPos || "auto";
+    var dt = m.drawerType === "ball" ? "ball" : "firmax";
+    var dr = Math.max(0, Math.min(6, Math.floor(Number(m.drawers) || 0)));
+    var rd = Math.max(0, Math.min(2, Math.floor(Number(m.rods) || 0)));
+    var sh = Math.max(0, Math.min(20, Math.floor(Number(m.shelves) || 0)));
+    var metaParts = [];
+    if (sp) {
+      metaParts.push("проём " + Math.round(sp.clearW) + " мм" + (sp.splitShelves ? (" → 2×" + Math.round(sp.halfShelfW) + " мм") : ""));
+      if (rd > 0) metaParts.push(rd + " шт.");
+      if (sh > 0) metaParts.push(sh + " пол." + (rd > 0 ? (pos === "top" ? " (верх)" : (pos === "bottom" ? " (низ)" : " (верх+низ)")) : ""));
+      if (dr > 0) metaParts.push(dr + " ящ. " + (dt === "firmax" ? "Firmax" : "шар."));
+    }
+    return metaParts.join(" · ");
+  }
+
+  // Полная пересборка карточек модулей (вызывается ТОЛЬКО при структурных изменениях: +/×/копия/порядок/режим/двери)
+  function rebuildWardrobeModulesDom(w, g) {
+    var mods = w.modules || [];
+    var showHinged = (w.doorKind === "hinged");
+
+    var listHtml = mods.map(function(m, idx) {
+      var sp = g.secPlan[idx];
+      var pos = m.shelfPos || "auto";
+      var dt = m.drawerType === "ball" ? "ball" : "firmax";
+      var dr = Math.max(0, Math.min(6, Math.floor(Number(m.drawers) || 0)));
+      var rd = Math.max(0, Math.min(2, Math.floor(Number(m.rods) || 0)));
+      var sh = Math.max(0, Math.min(20, Math.floor(Number(m.shelves) || 0)));
+      var dw = Math.max(1, Math.min(4, Math.floor(Number(m.doors) || 1)));
+      var mw = Math.round(Number(m.width) || 600);
+      var showPos = (rd > 0 && sh > 0);
+      var showDrType = (dr > 0);
+
+      var doorField = showHinged
+        ? ('<div class="field"><label>Створок</label><select data-wm-idx="' + idx + '" data-wm-field="doors">' +
+           [1, 2, 3, 4].map(function(v) { return '<option value="' + v + '"' + (dw === v ? ' selected' : '') + '>' + v + '</option>'; }).join("") + '</select></div>')
+        : '';
+
+      return '<div class="w-mod-card" data-wm-card="' + idx + '">' +
+        '<div class="w-mod-head">' +
+          '<div class="w-mod-title"><span class="w-mod-badge">М' + (idx + 1) + '</span><span>Модуль ' + (idx + 1) + '</span></div>' +
+          '<div class="w-mod-actions">' +
+            '<button class="btn btn-sm" type="button" data-wm-move="' + idx + '" data-dir="-1" title="Влево"' + (idx === 0 ? ' disabled' : '') + '>←</button>' +
+            '<button class="btn btn-sm" type="button" data-wm-move="' + idx + '" data-dir="1" title="Вправо"' + (idx === mods.length - 1 ? ' disabled' : '') + '>→</button>' +
+            '<button class="btn btn-sm" type="button" data-wm-dup="' + idx + '" title="Дублировать модуль">Копия</button>' +
+            '<button class="btn btn-sm btn-danger" type="button" data-wm-del="' + idx + '" title="Удалить модуль"' + (mods.length <= 1 ? ' disabled' : '') + '>×</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="w-mod-grid">' +
+          '<div class="field"><label>Ширина (мм)</label><input type="number" inputmode="numeric" min="250" max="2000" step="10" data-wm-idx="' + idx + '" data-wm-field="width" value="' + mw + '"></div>' +
+          doorField +
+          '<div class="field"><label>Штанг</label><select data-wm-idx="' + idx + '" data-wm-field="rods">' +
+            '<option value="0"' + (rd === 0 ? ' selected' : '') + '>Нет</option>' +
+            '<option value="1"' + (rd === 1 ? ' selected' : '') + '>1 штанга</option>' +
+            '<option value="2"' + (rd === 2 ? ' selected' : '') + '>2 штанги</option></select></div>' +
+          '<div class="field"><label>Полок</label><input type="number" inputmode="numeric" min="0" max="20" step="1" data-wm-idx="' + idx + '" data-wm-field="shelves" value="' + sh + '"></div>' +
+          '<div class="field" data-wm-pos-wrap="' + idx + '" style="display:' + (showPos ? 'flex' : 'none') + ';"><label>Где полки</label><select data-wm-idx="' + idx + '" data-wm-field="shelfPos">' +
+            '<option value="auto"' + (pos === "auto" ? ' selected' : '') + '>Авто</option>' +
+            '<option value="top"' + (pos === "top" ? ' selected' : '') + '>Сверху</option>' +
+            '<option value="bottom"' + (pos === "bottom" ? ' selected' : '') + '>Снизу</option>' +
+            '<option value="both"' + (pos === "both" ? ' selected' : '') + '>Св.+сн.</option></select></div>' +
+          '<div class="field"><label>Ящиков</label><input type="number" inputmode="numeric" min="0" max="6" step="1" data-wm-idx="' + idx + '" data-wm-field="drawers" value="' + dr + '"></div>' +
+          '<div class="field" data-wm-drtype-wrap="' + idx + '" style="display:' + (showDrType ? 'flex' : 'none') + ';"><label>Тип ящиков</label><select data-wm-idx="' + idx + '" data-wm-field="drawerType">' +
+            '<option value="firmax"' + (dt === "firmax" ? ' selected' : '') + '>Firmax</option>' +
+            '<option value="ball"' + (dt === "ball" ? ' selected' : '') + '>Шарик.</option></select></div>' +
+        '</div>' +
+        '<div class="w-mod-meta' + (sp && sp.splitShelves ? ' split' : '') + '" data-wm-meta="' + idx + '">' + esc(formatWardrobeModMeta(sp, m)) + '</div>' +
+      '</div>';
+    }).join("");
+
+    document.getElementById("wModulesList").innerHTML = listHtml;
+  }
+
+  // Лёгкое обновление модулей без пересборки DOM (сохраняет фокус, курсор и клавиатуру на телефоне!)
+  function updateWardrobeModulesMeta(w, g) {
     var mods = w.modules || [];
     var sumW = mods.reduce(function(s, m) { return s + (Math.round(Number(m.width) || 0)); }, 0);
     var targetW = Math.max(300, Number(w.width) || sumW || 2000);
@@ -5557,72 +5644,25 @@
 
     var showHinged = (w.doorKind === "hinged");
     document.getElementById("wSlidingDoorsRow").style.display = showHinged ? "none" : "flex";
-    if (!showHinged) {
-      var slIn = document.getElementById("wSlidingDoors");
-      if (document.activeElement !== slIn) slIn.value = Number(w.doors) || 2;
-    }
+    if (!showHinged) setValIfIdle("wSlidingDoors", Number(w.doors) || 2);
 
-    var listHtml = mods.map(function(m, idx) {
+    var listEl = document.getElementById("wModulesList");
+    mods.forEach(function(m, idx) {
       var sp = g.secPlan[idx];
-      var pos = m.shelfPos || "auto";
-      var dt = m.drawerType === "ball" ? "ball" : "firmax";
-      var dr = Math.max(0, Math.min(6, Math.floor(Number(m.drawers) || 0)));
       var rd = Math.max(0, Math.min(2, Math.floor(Number(m.rods) || 0)));
       var sh = Math.max(0, Math.min(20, Math.floor(Number(m.shelves) || 0)));
-      var dw = Math.max(1, Math.min(4, Math.floor(Number(m.doors) || 1)));
-
-      var metaParts = [];
-      if (sp) {
-        metaParts.push("проём " + Math.round(sp.clearW) + " мм" + (sp.splitShelves ? (" → 2×" + Math.round(sp.halfShelfW) + " мм") : ""));
-        if (rd > 0) metaParts.push(rd + " шт.");
-        if (sh > 0) metaParts.push(sh + " пол." + (rd > 0 ? (pos === "top" ? " (верх)" : (pos === "bottom" ? " (низ)" : " (верх+низ)")) : ""));
-        if (dr > 0) metaParts.push(dr + " ящ. " + (dt === "firmax" ? "Firmax" : "шар."));
+      var dr = Math.max(0, Math.min(6, Math.floor(Number(m.drawers) || 0)));
+      var posWrap = listEl.querySelector('[data-wm-pos-wrap="' + idx + '"]');
+      if (posWrap) posWrap.style.display = (rd > 0 && sh > 0) ? "flex" : "none";
+      var drTypeWrap = listEl.querySelector('[data-wm-drtype-wrap="' + idx + '"]');
+      if (drTypeWrap) drTypeWrap.style.display = (dr > 0) ? "flex" : "none";
+      var metaEl = listEl.querySelector('[data-wm-meta="' + idx + '"]');
+      if (metaEl) {
+        metaEl.textContent = formatWardrobeModMeta(sp, m);
+        metaEl.className = "w-mod-meta" + (sp && sp.splitShelves ? " split" : "");
       }
+    });
 
-      var posField = (rd > 0 && sh > 0)
-        ? ('<div class="field"><label>Где полки</label><select data-wm-idx="' + idx + '" data-wm-field="shelfPos">' +
-           '<option value="auto"' + (pos === "auto" ? ' selected' : '') + '>Авто</option>' +
-           '<option value="top"' + (pos === "top" ? ' selected' : '') + '>Сверху</option>' +
-           '<option value="bottom"' + (pos === "bottom" ? ' selected' : '') + '>Снизу</option>' +
-           '<option value="both"' + (pos === "both" ? ' selected' : '') + '>Св.+сн.</option></select></div>')
-        : '';
-      var drTypeField = dr > 0
-        ? ('<div class="field"><label>Тип ящиков</label><select data-wm-idx="' + idx + '" data-wm-field="drawerType">' +
-           '<option value="firmax"' + (dt === "firmax" ? ' selected' : '') + '>Firmax</option>' +
-           '<option value="ball"' + (dt === "ball" ? ' selected' : '') + '>Шарик.</option></select></div>')
-        : '';
-      var doorField = showHinged
-        ? ('<div class="field"><label>Створок</label><select data-wm-idx="' + idx + '" data-wm-field="doors">' +
-           [1, 2, 3, 4].map(function(v) { return '<option value="' + v + '"' + (dw === v ? ' selected' : '') + '>' + v + '</option>'; }).join("") + '</select></div>')
-        : '';
-
-      return '<div class="w-mod-card">' +
-        '<div class="w-mod-head">' +
-          '<div class="w-mod-title"><span class="w-mod-badge">М' + (idx + 1) + '</span><span>Модуль ' + (idx + 1) + '</span></div>' +
-          '<div class="w-mod-actions">' +
-            '<button class="btn btn-sm" type="button" data-wm-move="' + idx + '" data-dir="-1" title="Влево"' + (idx === 0 ? ' disabled' : '') + '>←</button>' +
-            '<button class="btn btn-sm" type="button" data-wm-move="' + idx + '" data-dir="1" title="Вправо"' + (idx === mods.length - 1 ? ' disabled' : '') + '>→</button>' +
-            '<button class="btn btn-sm" type="button" data-wm-dup="' + idx + '" title="Дублировать модуль">Копия</button>' +
-            '<button class="btn btn-sm btn-danger" type="button" data-wm-del="' + idx + '" title="Удалить модуль"' + (mods.length <= 1 ? ' disabled' : '') + '>×</button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="w-mod-grid">' +
-          '<div class="field"><label>Ширина (мм)</label><input type="number" min="250" max="2000" step="10" data-wm-idx="' + idx + '" data-wm-field="width" value="' + Math.round(Number(m.width) || 600) + '"></div>' +
-          doorField +
-          '<div class="field"><label>Штанг</label><select data-wm-idx="' + idx + '" data-wm-field="rods">' +
-            '<option value="0"' + (rd === 0 ? ' selected' : '') + '>Нет</option>' +
-            '<option value="1"' + (rd === 1 ? ' selected' : '') + '>1 штанга</option>' +
-            '<option value="2"' + (rd === 2 ? ' selected' : '') + '>2 штанги</option></select></div>' +
-          '<div class="field"><label>Полок</label><input type="number" min="0" max="20" step="1" data-wm-idx="' + idx + '" data-wm-field="shelves" value="' + sh + '"></div>' +
-          posField +
-          '<div class="field"><label>Ящиков</label><input type="number" min="0" max="6" step="1" data-wm-idx="' + idx + '" data-wm-field="drawers" value="' + dr + '"></div>' +
-          drTypeField +
-        '</div>' +
-        '<div class="w-mod-meta' + (sp && sp.splitShelves ? ' split' : '') + '">' + esc(metaParts.join(" · ")) + '</div>' +
-      '</div>';
-    }).join("");
-
-    document.getElementById("wModulesList").innerHTML = listHtml;
     var totDrTxt = [];
     if (g.dFirmaxTotal > 0) totDrTxt.push(g.dFirmaxTotal + " Firmax");
     if (g.dBallTotal > 0) totDrTxt.push(g.dBallTotal + " шарик.");
@@ -5632,67 +5672,11 @@
       (totDrTxt.length ? (" · ящики: " + totDrTxt.join(", ")) : " · без ящиков");
   }
 
-  function renderWardrobe() {
-    var w = state.curW;
-    if (!Array.isArray(w.modules)) w.modules = [];
-    if (w.antresolModular == null) w.antresolModular = true;
-    if (!w.shelfWithRods) w.shelfWithRods = "no_rods";
-    if (!w.drawerSection) w.drawerSection = "auto";
-    if (w.modular && !w.modules.length) w.modules = convertSingleToModules(w);
-
-    document.getElementById("wName").value = w.name || "";
-    document.getElementById("wDoorKind").value = w.doorKind;
-    document.getElementById("wBuild").value = w.build;
-    if (document.activeElement !== document.getElementById("wWidth")) document.getElementById("wWidth").value = w.width;
-    if (document.activeElement !== document.getElementById("wHeight")) document.getElementById("wHeight").value = w.height;
-    if (document.activeElement !== document.getElementById("wDepth")) document.getElementById("wDepth").value = w.depth;
-
-    var curAntH = Number(w.antresolHeight) || 450;
-    document.getElementById("wStretch").checked = !!w.stretch;
-    document.getElementById("wAntresol").checked = !!w.antresol;
-    document.getElementById("wAntresolCfg").style.display = w.antresol ? "flex" : "none";
-    var antPresetEl = document.getElementById("wAntresolPreset");
-    var antHInput = document.getElementById("wAntresolH");
-    if (document.activeElement !== antHInput) antHInput.value = curAntH;
-    antPresetEl.value = W_ANT_PRESETS.indexOf(curAntH) >= 0 ? String(curAntH) : "custom";
-
-    document.getElementById("wSameColor").checked = !!w.sameColor;
-    document.getElementById("wHdf").checked = !!w.hdf;
-    document.getElementById("wBodyMat").value = w.bodyMat;
-    document.getElementById("wFacadeMat").value = w.facadeMat;
-    document.getElementById("wWaste").value = w.waste;
-
-    var isMod = !!w.modular;
-    document.getElementById("wModular").checked = isMod;
-    document.getElementById("wAntresolModularWrap").style.display = (isMod && w.antresol) ? "inline-flex" : "none";
-    document.getElementById("wAntresolModular").checked = w.antresolModular !== false;
-    document.getElementById("wSingleFillWrap").style.display = isMod ? "none" : "block";
-    document.getElementById("wModularWrap").style.display = isMod ? "block" : "none";
-    document.getElementById("wModeHint").textContent = isMod
-      ? "Модульный режим: каждый модуль имеет свои боковины (16 мм), дно и крышку. Полки можно оставлять в любом модуле со штангами и ящиками."
-      : "Единый корпус с общими перегородками. Нажмите «Разбить на модули», чтобы задать независимые корпуса, полки и ящики.";
-
-    if (!isMod) {
-      document.getElementById("wSections").value = w.sections;
-      document.getElementById("wDoors").value = w.doors;
-      document.getElementById("wRods").value = w.rods;
-      document.getElementById("wShelves").value = w.shelves;
-      document.getElementById("wDrawersBall").value = w.drawersBall;
-      document.getElementById("wDrawersFirmax").value = w.drawersFirmax;
-      document.getElementById("wShelfWithRods").value = w.shelfWithRods || "no_rods";
-      var secCnt = Math.max(1, Math.min(8, Math.floor(Number(w.sections) || 3)));
-      var dsEl = document.getElementById("wDrawerSection");
-      var optsDs = '<option value="auto">Авто</option>';
-      for (var si = 1; si <= secCnt; si++) optsDs += '<option value="' + si + '">Секция ' + si + '</option>';
-      dsEl.innerHTML = optsDs;
-      dsEl.value = (w.drawerSection && Number(w.drawerSection) <= secCnt) ? String(w.drawerSection) : "auto";
-    }
-
+  function updateWardrobeOutputs(w) {
     var r = calcWardrobe(w);
     var g = r.geo;
 
-    // Синхронизация агрегированных полей в состоянии
-    if (isMod) renderWardrobeModules(w, g);
+    if (g.isModular) updateWardrobeModulesMeta(w, g);
 
     document.getElementById("wEffHeight").value = r.effH + " мм";
     document.getElementById("wMainHeight").value = r.mainH + " мм";
@@ -5724,15 +5708,85 @@
       return '<tr' + (isSub ? ' style="color:#475569;font-size:11.5px;background:#f8fafc;"' : '') + '><td>' + esc(l.name) + '</td><td class="num">' + esc(l.qty) + '</td><td class="num">' + (isSub ? '—' : fmt(l.sum)) + '</td></tr>';
     }).join("") + '<tr style="font-weight:800;background:#ecfdf5;"><td>Итого (округл.)</td><td class="num"></td><td class="num">' + fmt(r.rounded) + '</td></tr>';
 
-    var kerfEl = document.getElementById("wCutKerf");
-    var trimEl = document.getElementById("wCutTrim");
-    if (document.activeElement !== kerfEl) kerfEl.value = r.kerf;
-    if (document.activeElement !== trimEl) trimEl.value = r.trim;
+    setValIfIdle("wCutKerf", r.kerf);
+    setValIfIdle("wCutTrim", r.trim);
     document.getElementById("wCutGrainMode").value = r.grainMode;
     document.getElementById("wUseCutInPrice").checked = !!r.useCutInPrice;
 
     renderWardrobeSvg(w, r);
     renderWardrobeCutting(w, r);
+  }
+
+  function renderWardrobe(rebuildMods) {
+    var w = state.curW;
+    if (!Array.isArray(w.modules)) w.modules = [];
+    if (w.antresolModular == null) w.antresolModular = true;
+    if (!w.shelfWithRods) w.shelfWithRods = "no_rods";
+    if (!w.drawerSection) w.drawerSection = "auto";
+    if (w.modular && !w.modules.length) w.modules = convertSingleToModules(w);
+
+    setValIfIdle("wName", w.name || "");
+    document.getElementById("wDoorKind").value = w.doorKind;
+    document.getElementById("wBuild").value = w.build;
+    setValIfIdle("wWidth", w.width);
+    setValIfIdle("wHeight", w.height);
+    setValIfIdle("wDepth", w.depth);
+
+    var curAntH = Number(w.antresolHeight) || 450;
+    document.getElementById("wStretch").checked = !!w.stretch;
+    document.getElementById("wAntresol").checked = !!w.antresol;
+    document.getElementById("wAntresolCfg").style.display = w.antresol ? "flex" : "none";
+    setValIfIdle("wAntresolH", curAntH);
+    document.getElementById("wAntresolPreset").value = W_ANT_PRESETS.indexOf(curAntH) >= 0 ? String(curAntH) : "custom";
+
+    document.getElementById("wSameColor").checked = !!w.sameColor;
+    document.getElementById("wHdf").checked = !!w.hdf;
+    document.getElementById("wBodyMat").value = w.bodyMat;
+    document.getElementById("wFacadeMat").value = w.facadeMat;
+    setValIfIdle("wWaste", w.waste);
+
+    var isMod = !!w.modular;
+    document.getElementById("wModular").checked = isMod;
+    document.getElementById("wAntresolModularWrap").style.display = (isMod && w.antresol) ? "inline-flex" : "none";
+    document.getElementById("wAntresolModular").checked = w.antresolModular !== false;
+    document.getElementById("wSingleFillWrap").style.display = isMod ? "none" : "block";
+    document.getElementById("wModularWrap").style.display = isMod ? "block" : "none";
+    document.getElementById("wModeHint").textContent = isMod
+      ? "Модульный режим: каждый модуль имеет свои боковины (16 мм), дно и крышку. Полки можно оставлять в любом модуле со штангами и ящиками."
+      : "Единый корпус с общими перегородками. Нажмите «Разбить на модули», чтобы задать независимые корпуса, полки и ящики.";
+
+    if (!isMod) {
+      setValIfIdle("wSections", w.sections);
+      setValIfIdle("wDoors", w.doors);
+      setValIfIdle("wRods", w.rods);
+      setValIfIdle("wShelves", w.shelves);
+      setValIfIdle("wDrawersBall", w.drawersBall);
+      setValIfIdle("wDrawersFirmax", w.drawersFirmax);
+      document.getElementById("wShelfWithRods").value = w.shelfWithRods || "no_rods";
+      var secCnt = Math.max(1, Math.min(8, Math.floor(Number(w.sections) || 3)));
+      var dsEl = document.getElementById("wDrawerSection");
+      if (dsEl.getAttribute("data-sec-cnt") !== String(secCnt)) {
+        var optsDs = '<option value="auto">Авто</option>';
+        for (var si = 1; si <= secCnt; si++) optsDs += '<option value="' + si + '">Секция ' + si + '</option>';
+        dsEl.innerHTML = optsDs;
+        dsEl.setAttribute("data-sec-cnt", String(secCnt));
+      }
+      dsEl.value = (w.drawerSection && Number(w.drawerSection) <= secCnt) ? String(w.drawerSection) : "auto";
+    } else {
+      var listEl = document.getElementById("wModulesList");
+      var needRebuild = (rebuildMods === true) ||
+        (listEl.children.length !== w.modules.length) ||
+        (listEl.getAttribute("data-door-kind") !== w.doorKind) ||
+        (listEl.getAttribute("data-proj-id") !== (w.id || ""));
+      if (needRebuild) {
+        var gPre = wardrobeGeo(w);
+        rebuildWardrobeModulesDom(w, gPre);
+        listEl.setAttribute("data-door-kind", w.doorKind);
+        listEl.setAttribute("data-proj-id", w.id || "");
+      }
+    }
+
+    updateWardrobeOutputs(w);
   }
 
   function renderProjects() {
@@ -5786,7 +5840,7 @@
     document.getElementById("modeWardrobeBtn").classList.toggle("active", m === "wardrobe");
     document.getElementById("view-kitchen").style.display = m === "kitchen" ? "block" : "none";
     document.getElementById("view-wardrobe").style.display = m === "wardrobe" ? "block" : "none";
-    if (m === "kitchen") renderKitchen(); else renderWardrobe();
+    if (m === "kitchen") renderKitchen(); else renderWardrobe(true);
   }
 
   function setTab(t) {
@@ -6150,6 +6204,39 @@
     el.addEventListener("change", syncW);
   });
 
+  // При уходе фокуса из числовых полей шкафа выравниваем пустое/некорректное значение и обновляем отображение
+  var W_BLUR_RULES = {
+    wWidth:         { prop: "width",         def: 2000, min: 300,  max: 6000, isInt: true },
+    wHeight:        { prop: "height",        def: 2500, min: 900,  max: 3500, isInt: true },
+    wDepth:         { prop: "depth",         def: 600,  min: 250,  max: 900,  isInt: true },
+    wAntresolH:     { prop: "antresolHeight",def: 450,  min: 250,  max: 1200, isInt: true },
+    wSections:      { prop: "sections",      def: 3,    min: 1,    max: 8,    isInt: true },
+    wDoors:         { prop: "doors",         def: 4,    min: 1,    max: 10,   isInt: true },
+    wSlidingDoors:  { prop: "doors",         def: 2,    min: 1,    max: 10,   isInt: true },
+    wRods:          { prop: "rods",          def: 0,    min: 0,    max: 8,    isInt: true },
+    wShelves:       { prop: "shelves",       def: 0,    min: 0,    max: 40,   isInt: true },
+    wDrawersBall:   { prop: "drawersBall",   def: 0,    min: 0,    max: 20,   isInt: true },
+    wDrawersFirmax: { prop: "drawersFirmax", def: 0,    min: 0,    max: 20,   isInt: true },
+    wWaste:         { prop: "waste",         def: 15,   min: 0,    max: 50,   isInt: false },
+    wCutKerf:       { prop: "cutKerf",       def: 4,    min: 0,    max: 12,   isInt: false },
+    wCutTrim:       { prop: "cutTrim",       def: 10,   min: 0,    max: 30,   isInt: false }
+  };
+  Object.keys(W_BLUR_RULES).forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("blur", function() {
+      var rule = W_BLUR_RULES[id];
+      var w = state.curW;
+      var num = parseOptNum(el);
+      var clean = (num === null) ? (w[rule.prop] != null && isFinite(Number(w[rule.prop])) ? Number(w[rule.prop]) : rule.def) : num;
+      clean = rule.isInt ? Math.round(clean) : clean;
+      clean = Math.max(rule.min, Math.min(rule.max, clean));
+      w[rule.prop] = clean;
+      el.value = clean;
+      renderWardrobe(false);
+    });
+  });
+
   document.getElementById("wModular").addEventListener("change", function() {
     var w = state.curW;
     if (this.checked) {
@@ -6164,7 +6251,7 @@
       w.modular = false;
       toast("Переключено в единый корпус");
     }
-    renderWardrobe();
+    renderWardrobe(true);
   });
 
   function syncSingleFromModules(w) {
@@ -6185,7 +6272,7 @@
     w.modules = convertSingleToModules(w);
     w.modular = true;
     w.antresolModular = true;
-    renderWardrobe();
+    renderWardrobe(true);
     toast("Разбито на " + w.modules.length + " отдельных модулей");
   });
 
@@ -6193,7 +6280,7 @@
     var w = state.curW;
     syncSingleFromModules(w);
     w.modular = false;
-    renderWardrobe();
+    renderWardrobe(true);
     toast("Модули объединены в единый корпус");
   });
 
@@ -6202,7 +6289,7 @@
     if (!Array.isArray(w.modules)) w.modules = [];
     if (w.modules.length >= 8) { toast("Максимум 8 модулей"); return; }
     w.modules.push(createWardrobeModule(600, { doors: 1, rods: 0, shelves: 4, shelfPos: "auto", drawers: 0, drawerType: "firmax" }));
-    renderWardrobe();
+    renderWardrobe(true);
   });
 
   document.getElementById("wEqualizeModsBtn").addEventListener("click", function() {
@@ -6217,7 +6304,7 @@
     var idx = 0;
     while (rem >= 10) { mods[idx].width += 10; rem -= 10; idx = (idx + 1) % n; }
     if (rem > 0) mods[0].width += rem;
-    renderWardrobe();
+    renderWardrobe(true);
     toast("Ширины модулей выровнены по " + targetW + " мм");
   });
 
@@ -6226,7 +6313,7 @@
     var sumW = (w.modules || []).reduce(function(s, m) { return s + Math.round(Number(m.width) || 0); }, 0);
     if (sumW >= 300) {
       w.width = sumW;
-      renderWardrobe();
+      renderWardrobe(false);
       toast("Общая ширина установлена: " + sumW + " мм");
     }
   });
@@ -6248,31 +6335,31 @@
         m.shelfPos = "top";
       }
     });
-    renderWardrobe();
+    renderWardrobe(true);
     toast("Полки расставлены во всех модулях");
   });
 
+  // Ввод цифр внутри карточек модулей: НЕ пересоздаём DOM, чтобы не терять фокус, курсор и промежуточные цифры!
   document.getElementById("wModulesList").addEventListener("input", function(e) {
     var idxStr = e.target.getAttribute("data-wm-idx");
     var field = e.target.getAttribute("data-wm-field");
     if (idxStr == null || !field || e.target.tagName === "SELECT") return;
     var mod = (state.curW.modules || [])[Number(idxStr)];
     if (!mod) return;
-    var val = Number(e.target.value);
-    if (field === "width") { if (isFinite(val) && val >= 200) mod.width = Math.min(2000, Math.round(val)); }
-    else if (field === "shelves") mod.shelves = Math.max(0, Math.min(20, Math.floor(val || 0)));
-    else if (field === "drawers") mod.drawers = Math.max(0, Math.min(6, Math.floor(val || 0)));
-    else return;
-    // Пересчёт с сохранением фокуса на поле ввода
-    var active = document.activeElement;
-    var selIdx = idxStr, selFld = field, caret = null;
-    try { caret = active.selectionStart; } catch (err) {}
-    renderWardrobe();
-    var again = document.querySelector('#wModulesList input[data-wm-idx="' + selIdx + '"][data-wm-field="' + selFld + '"]');
-    if (again) {
-      again.focus();
-      try { if (caret != null) again.setSelectionRange(caret, caret); } catch (err) {}
+    var num = parseOptNum(e.target);
+    if (num !== null) {
+      if (field === "width") {
+        // Во время набора промежуточных цифр ("4", "45") оставляем поле свободным; пересчитываем при >= 250 мм
+        if (num >= 250) mod.width = Math.min(2000, Math.round(num));
+      } else if (field === "shelves") {
+        mod.shelves = Math.max(0, Math.min(20, Math.floor(num)));
+      } else if (field === "drawers") {
+        mod.drawers = Math.max(0, Math.min(6, Math.floor(num)));
+      } else {
+        return;
+      }
     }
+    updateWardrobeOutputs(state.curW);
   });
 
   document.getElementById("wModulesList").addEventListener("change", function(e) {
@@ -6281,15 +6368,52 @@
     if (idxStr == null || !field) return;
     var mod = (state.curW.modules || [])[Number(idxStr)];
     if (!mod) return;
-    if (field === "width") mod.width = Math.max(250, Math.min(2000, Math.round(Number(e.target.value) || 600)));
-    else if (field === "doors") mod.doors = Math.max(1, Math.min(4, Math.floor(Number(e.target.value) || 1)));
-    else if (field === "rods") mod.rods = Math.max(0, Math.min(2, Math.floor(Number(e.target.value) || 0)));
-    else if (field === "shelves") mod.shelves = Math.max(0, Math.min(20, Math.floor(Number(e.target.value) || 0)));
-    else if (field === "shelfPos") mod.shelfPos = e.target.value;
-    else if (field === "drawers") mod.drawers = Math.max(0, Math.min(6, Math.floor(Number(e.target.value) || 0)));
-    else if (field === "drawerType") mod.drawerType = e.target.value === "ball" ? "ball" : "firmax";
-    renderWardrobe();
+    if (field === "width") {
+      var nw = parseOptNum(e.target);
+      var wVal = (nw === null) ? (Number(mod.width) || 600) : Math.round(nw);
+      mod.width = Math.max(250, Math.min(2000, wVal));
+      e.target.value = mod.width;
+    } else if (field === "doors") {
+      mod.doors = Math.max(1, Math.min(4, Math.floor(Number(e.target.value) || 1)));
+    } else if (field === "rods") {
+      mod.rods = Math.max(0, Math.min(2, Math.floor(Number(e.target.value) || 0)));
+    } else if (field === "shelves") {
+      var ns = parseOptNum(e.target);
+      mod.shelves = Math.max(0, Math.min(20, Math.floor(ns === null ? (Number(mod.shelves) || 0) : ns)));
+      e.target.value = mod.shelves;
+    } else if (field === "shelfPos") {
+      mod.shelfPos = e.target.value;
+    } else if (field === "drawers") {
+      var nd = parseOptNum(e.target);
+      mod.drawers = Math.max(0, Math.min(6, Math.floor(nd === null ? (Number(mod.drawers) || 0) : nd)));
+      e.target.value = mod.drawers;
+    } else if (field === "drawerType") {
+      mod.drawerType = e.target.value === "ball" ? "ball" : "firmax";
+    }
+    updateWardrobeOutputs(state.curW);
   });
+
+  // blur (в фазе capture) — на случай ухода из поля, оставленного пустым
+  document.getElementById("wModulesList").addEventListener("blur", function(e) {
+    if (!e.target || e.target.tagName !== "INPUT") return;
+    var idxStr = e.target.getAttribute("data-wm-idx");
+    var field = e.target.getAttribute("data-wm-field");
+    if (idxStr == null || !field) return;
+    var mod = (state.curW.modules || [])[Number(idxStr)];
+    if (!mod) return;
+    var num = parseOptNum(e.target);
+    if (field === "width") {
+      mod.width = Math.max(250, Math.min(2000, Math.round(num === null ? (Number(mod.width) || 600) : num)));
+      e.target.value = mod.width;
+    } else if (field === "shelves") {
+      mod.shelves = Math.max(0, Math.min(20, Math.floor(num === null ? (Number(mod.shelves) || 0) : num)));
+      e.target.value = mod.shelves;
+    } else if (field === "drawers") {
+      mod.drawers = Math.max(0, Math.min(6, Math.floor(num === null ? (Number(mod.drawers) || 0) : num)));
+      e.target.value = mod.drawers;
+    }
+    updateWardrobeOutputs(state.curW);
+  }, true);
 
   document.getElementById("wModulesList").addEventListener("click", function(e) {
     var mods = state.curW.modules || [];
@@ -6298,7 +6422,7 @@
       var i = Number(mv), j = i + Number(e.target.getAttribute("data-dir"));
       if (j >= 0 && j < mods.length) {
         var tmp = mods[i]; mods[i] = mods[j]; mods[j] = tmp;
-        renderWardrobe();
+        renderWardrobe(true);
       }
       return;
     }
@@ -6309,7 +6433,7 @@
       if (orig) {
         var cp = clone(orig); cp.id = uid();
         mods.splice(Number(dp) + 1, 0, cp);
-        renderWardrobe();
+        renderWardrobe(true);
       }
       return;
     }
@@ -6317,7 +6441,7 @@
     if (dl != null) {
       if (mods.length <= 1) return;
       mods.splice(Number(dl), 1);
-      renderWardrobe();
+      renderWardrobe(true);
     }
   });
 
@@ -6329,50 +6453,65 @@
     }
     state.curW.antresolHeight = Number(this.value) || 450;
     document.getElementById("wAntresolH").value = state.curW.antresolHeight;
-    renderWardrobe();
+    renderWardrobe(false);
   });
-  document.getElementById("wAntresolH").addEventListener("blur", function() {
-    renderWardrobe();
-  });
+
   function syncW() {
     var w = state.curW;
     w.name = document.getElementById("wName").value;
     w.doorKind = document.getElementById("wDoorKind").value;
     w.build = document.getElementById("wBuild").value;
-    w.width = Number(document.getElementById("wWidth").value) || 2000;
-    w.height = Number(document.getElementById("wHeight").value) || 2500;
-    w.depth = Number(document.getElementById("wDepth").value) || 600;
+
+    var wNum = parseOptNum(document.getElementById("wWidth"));
+    if (wNum !== null && wNum >= 300) w.width = Math.min(6000, Math.round(wNum));
+    var hNum = parseOptNum(document.getElementById("wHeight"));
+    if (hNum !== null && hNum >= 900) w.height = Math.min(3500, Math.round(hNum));
+    var dNum = parseOptNum(document.getElementById("wDepth"));
+    if (dNum !== null && dNum >= 250) w.depth = Math.min(900, Math.round(dNum));
+
     w.stretch = document.getElementById("wStretch").checked;
     w.antresol = document.getElementById("wAntresol").checked;
     w.antresolModular = document.getElementById("wAntresolModular").checked;
-    var ah = Number(document.getElementById("wAntresolH").value);
-    if (isFinite(ah) && ah > 0) w.antresolHeight = ah;
+    var ah = parseOptNum(document.getElementById("wAntresolH"));
+    if (ah !== null && ah >= 250) w.antresolHeight = Math.min(1200, Math.round(ah));
+
     w.sameColor = document.getElementById("wSameColor").checked;
     w.hdf = document.getElementById("wHdf").checked;
     w.bodyMat = document.getElementById("wBodyMat").value;
     w.facadeMat = document.getElementById("wFacadeMat").value;
+
     if (w.modular) {
       if (w.doorKind !== "hinged") {
-        w.doors = Math.max(1, Math.floor(Number(document.getElementById("wSlidingDoors").value) || 2));
+        var slNum = parseOptNum(document.getElementById("wSlidingDoors"));
+        if (slNum !== null && slNum >= 1) w.doors = Math.min(10, Math.floor(slNum));
       }
     } else {
-      w.sections = Number(document.getElementById("wSections").value) || 3;
-      w.doors = Number(document.getElementById("wDoors").value) || 4;
-      w.rods = Number(document.getElementById("wRods").value) || 0;
-      w.shelves = Number(document.getElementById("wShelves").value) || 0;
-      w.drawersBall = Number(document.getElementById("wDrawersBall").value) || 0;
-      w.drawersFirmax = Number(document.getElementById("wDrawersFirmax").value) || 0;
+      var secN = parseOptNum(document.getElementById("wSections"));
+      if (secN !== null && secN >= 1) w.sections = Math.min(8, Math.floor(secN));
+      var doorN = parseOptNum(document.getElementById("wDoors"));
+      if (doorN !== null && doorN >= 1) w.doors = Math.min(10, Math.floor(doorN));
+      var rodN = parseOptNum(document.getElementById("wRods"));
+      if (rodN !== null && rodN >= 0) w.rods = Math.min(8, Math.floor(rodN));
+      var shN = parseOptNum(document.getElementById("wShelves"));
+      if (shN !== null && shN >= 0) w.shelves = Math.min(40, Math.floor(shN));
+      var dbN = parseOptNum(document.getElementById("wDrawersBall"));
+      if (dbN !== null && dbN >= 0) w.drawersBall = Math.min(20, Math.floor(dbN));
+      var dfN = parseOptNum(document.getElementById("wDrawersFirmax"));
+      if (dfN !== null && dfN >= 0) w.drawersFirmax = Math.min(20, Math.floor(dfN));
       w.shelfWithRods = document.getElementById("wShelfWithRods").value || "no_rods";
       w.drawerSection = document.getElementById("wDrawerSection").value || "auto";
     }
-    w.waste = Number(document.getElementById("wWaste").value) || 15;
-    var kvRaw = document.getElementById("wCutKerf").value;
-    w.cutKerf = (kvRaw !== "" && isFinite(Number(kvRaw)) && Number(kvRaw) >= 0) ? Number(kvRaw) : 4;
-    var tvRaw = document.getElementById("wCutTrim").value;
-    w.cutTrim = (tvRaw !== "" && isFinite(Number(tvRaw)) && Number(tvRaw) >= 0) ? Number(tvRaw) : 10;
+
+    var wasteN = parseOptNum(document.getElementById("wWaste"));
+    if (wasteN !== null && wasteN >= 0) w.waste = Math.min(50, wasteN);
+    var kerfN = parseOptNum(document.getElementById("wCutKerf"));
+    if (kerfN !== null && kerfN >= 0) w.cutKerf = Math.min(12, kerfN);
+    var trimN = parseOptNum(document.getElementById("wCutTrim"));
+    if (trimN !== null && trimN >= 0) w.cutTrim = Math.min(30, trimN);
     w.cutGrainMode = document.getElementById("wCutGrainMode").value || "auto";
     w.useCutInPrice = document.getElementById("wUseCutInPrice").checked;
-    renderWardrobe();
+
+    renderWardrobe(false);
   }
   document.getElementById("wAutoShelvesBtn").addEventListener("click", function() {
     var w = state.curW;
@@ -6387,7 +6526,7 @@
     } else {
       w.shelves = Math.max(1, g.sec - g.secPlan.filter(function(s) { return s.rods > 0; }).length) * Math.max(1, Math.floor(g.innerMainH / 330));
     }
-    renderWardrobe();
+    renderWardrobe(false);
     var g2 = wardrobeGeo(w);
     toast(g2.splitShelves
       ? ("Уровней полок: " + w.shelves + " → поделены пополам (" + g2.totalShelfParts + " полуполок)")
@@ -6401,7 +6540,7 @@
     persist(); toast("Шкаф сохранён");
   });
   document.getElementById("wNewBtn").addEventListener("click", function() {
-    state.curW = clone(presets()[3]); state.curW.id = uid(); state.curW.name = "Новый шкаф"; renderWardrobe();
+    state.curW = clone(presets()[3]); state.curW.id = uid(); state.curW.name = "Новый шкаф"; renderWardrobe(true);
   });
   document.getElementById("wPrintBtn").addEventListener("click", function() { window.print(); });
   document.getElementById("wPrintCutBtn").addEventListener("click", function() { window.print(); });
