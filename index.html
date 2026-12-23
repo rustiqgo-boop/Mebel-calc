@@ -456,6 +456,9 @@
   .btn-dirty { border-color: var(--warn) !important; background: var(--warn-soft) !important; color: #92400e !important; font-weight: 700; }
   .extra-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
   .extra-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-alt); font-size: 12.5px; }
+  .extra-badge { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10.5px; font-weight: 700; margin-right: 6px; vertical-align: middle; }
+  .extra-badge.work { background: var(--warn-soft); color: #92400e; border: 1px solid #fde68a; }
+  .extra-badge.cost { background: var(--accent-soft); color: var(--accent); border: 1px solid #bfdbfe; }
   .extra-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
   .extra-chip { border: 1px dashed #cbd5e1; background: #fff; color: var(--muted); padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; cursor: pointer; transition: var(--oui-dur-fast); }
   .extra-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
@@ -823,7 +826,8 @@
             <div class="check-row" style="margin-top:0;">
               <label class="check-label"><input type="checkbox" id="kBacklight"> <span id="kBacklightLbl">Подсветка (4 000 ₽/м, −600 мм вытяжка)</span></label>
               <label class="check-label"><input type="checkbox" id="kWallPanel"> Стеновая панель «Скиф» (h=600 мм)</label>
-              <label class="check-label"><input type="checkbox" id="kGola"> <span id="kGolaLbl">Профиль Gola (3 000 ₽/м)</span></label>
+              <label class="check-label"><input type="checkbox" id="kGola"> <span id="kGolaLbl">Профиль Gola низ (3 000 ₽/м)</span></label>
+              <label class="check-label"><input type="checkbox" id="kGolaUpper"> <span id="kGolaUpperLbl">Профиль Gola верх (5 000 ₽/м)</span></label>
             </div>
             <div class="notice" id="kGolaDwNote" style="display:none;"></div>
             <div class="row" style="margin-top:8px;">
@@ -880,17 +884,27 @@
             </div>
 
             <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:8px;">
-              <h3 style="margin:0 0 6px;">Доп. позиции, скидка и монтаж</h3>
+              <h3 style="margin:0 0 6px;">Доп. работы, доп. затраты, скидка и монтаж</h3>
               <div class="row" style="margin-bottom:4px;">
-                <div class="field"><label>Произвольный доп (мойка, сушка, вырез, доставка)</label><input type="text" id="kExtraName" placeholder="Например: Мойка + смеситель"></div>
-                <div class="field sm"><label>Сумма (₽)</label><input type="number" inputmode="numeric" id="kExtraSum" step="500" placeholder="5000"></div>
-                <div class="field xs" style="flex:0 0 auto;"><label>&nbsp;</label><button class="btn btn-sm btn-primary" id="kAddExtraBtn" type="button">+ Доп</button></div>
+                <div class="field sm" style="min-width:118px;">
+                  <label>Категория</label>
+                  <select id="kExtraKind">
+                    <option value="work">Доп. работы</option>
+                    <option value="cost">Доп. затраты</option>
+                  </select>
+                </div>
+                <div class="field"><label>Название</label><input type="text" id="kExtraName" placeholder="Например: Вырез под мойку / Доставка"></div>
+                <div class="field xs" style="flex:0 0 64px;min-width:58px;"><label>Кол-во</label><input type="number" inputmode="decimal" id="kExtraQty" min="0.1" step="1" value="1"></div>
+                <div class="field sm"><label>Цена (₽)</label><input type="number" inputmode="numeric" id="kExtraSum" step="500" placeholder="3000"></div>
+                <div class="field xs" style="flex:0 0 auto;"><label>&nbsp;</label><button class="btn btn-sm btn-primary" id="kAddExtraBtn" type="button">+ Добавить</button></div>
               </div>
               <div class="extra-chips" id="kExtraChips">
-                <button class="extra-chip" type="button" data-k-preset-name="Сушка для посуды" data-k-preset-sum="3500">+ Сушка 3 500</button>
-                <button class="extra-chip" type="button" data-k-preset-name="Мойка" data-k-preset-sum="10000">+ Мойка 10 000</button>
-                <button class="extra-chip" type="button" data-k-preset-name="Вырезы под технику/мойку" data-k-preset-sum="2500">+ Вырезы 2 500</button>
-                <button class="extra-chip" type="button" data-k-preset-name="Доставка и подъём" data-k-preset-sum="3000">+ Доставка 3 000</button>
+                <button class="extra-chip" type="button" data-k-preset-kind="work" data-k-preset-name="Вырезы под технику/мойку" data-k-preset-sum="2500">+ Работа: Вырезы 2 500</button>
+                <button class="extra-chip" type="button" data-k-preset-kind="work" data-k-preset-name="Установка техники" data-k-preset-sum="3000">+ Работа: Техника 3 000</button>
+                <button class="extra-chip" type="button" data-k-preset-kind="work" data-k-preset-name="Подпил / подгонка" data-k-preset-sum="2000">+ Работа: Подгонка 2 000</button>
+                <button class="extra-chip" type="button" data-k-preset-kind="cost" data-k-preset-name="Сушка для посуды" data-k-preset-sum="3500">+ Затраты: Сушка 3 500</button>
+                <button class="extra-chip" type="button" data-k-preset-kind="cost" data-k-preset-name="Мойка" data-k-preset-sum="10000">+ Затраты: Мойка 10 000</button>
+                <button class="extra-chip" type="button" data-k-preset-kind="cost" data-k-preset-name="Доставка до подъезда" data-k-preset-sum="3000">+ Затраты: Доставка 3 000</button>
               </div>
               <div class="extra-list" id="kExtrasList"></div>
               <div class="row" style="margin-top:8px;margin-bottom:0;">
@@ -1154,11 +1168,26 @@
               <div class="field xs" style="max-width:120px;"><label>Запас %</label><input type="number" inputmode="numeric" id="wWaste" min="0" max="50"></div>
             </div>
             <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:8px;">
-              <h3 style="margin:0 0 6px;">Доп. позиции, скидка и монтаж</h3>
+              <h3 style="margin:0 0 6px;">Доп. работы, доп. затраты, скидка и монтаж</h3>
               <div class="row" style="margin-bottom:4px;">
-                <div class="field"><label>Произвольный доп (подсветка, пантограф, доставка)</label><input type="text" id="wExtraName" placeholder="Например: Подсветка внутри"></div>
-                <div class="field sm"><label>Сумма (₽)</label><input type="number" inputmode="numeric" id="wExtraSum" step="500" placeholder="4000"></div>
-                <div class="field xs" style="flex:0 0 auto;"><label>&nbsp;</label><button class="btn btn-sm btn-primary" id="wAddExtraBtn" type="button">+ Доп</button></div>
+                <div class="field sm" style="min-width:118px;">
+                  <label>Категория</label>
+                  <select id="wExtraKind">
+                    <option value="work">Доп. работы</option>
+                    <option value="cost">Доп. затраты</option>
+                  </select>
+                </div>
+                <div class="field"><label>Название</label><input type="text" id="wExtraName" placeholder="Например: Подгонка / Подсветка / Доставка"></div>
+                <div class="field xs" style="flex:0 0 64px;min-width:58px;"><label>Кол-во</label><input type="number" inputmode="decimal" id="wExtraQty" min="0.1" step="1" value="1"></div>
+                <div class="field sm"><label>Цена (₽)</label><input type="number" inputmode="numeric" id="wExtraSum" step="500" placeholder="3000"></div>
+                <div class="field xs" style="flex:0 0 auto;"><label>&nbsp;</label><button class="btn btn-sm btn-primary" id="wAddExtraBtn" type="button">+ Добавить</button></div>
+              </div>
+              <div class="extra-chips" id="wExtraChips">
+                <button class="extra-chip" type="button" data-w-preset-kind="work" data-w-preset-name="Подгонка к неровным стенам" data-w-preset-sum="2500">+ Работа: Подгонка 2 500</button>
+                <button class="extra-chip" type="button" data-w-preset-kind="work" data-w-preset-name="Подъём на этаж" data-w-preset-sum="1500">+ Работа: Подъём 1 500</button>
+                <button class="extra-chip" type="button" data-w-preset-kind="cost" data-w-preset-name="Подсветка внутри шкафа" data-w-preset-sum="4000">+ Затраты: Подсветка 4 000</button>
+                <button class="extra-chip" type="button" data-w-preset-kind="cost" data-w-preset-name="Пантограф" data-w-preset-sum="6000">+ Затраты: Пантограф 6 000</button>
+                <button class="extra-chip" type="button" data-w-preset-kind="cost" data-w-preset-name="Доставка до подъезда" data-w-preset-sum="3000">+ Затраты: Доставка 3 000</button>
               </div>
               <div class="extra-list" id="wExtrasList"></div>
               <div class="row" style="margin-top:8px;margin-bottom:0;">
@@ -1393,6 +1422,7 @@
   var H_PLINTH = 102;      // Высота цоколя
   var H_APRON = 600;       // Высота фартука
   var H_GOLA_GAP = 42;     // Видимая высота паза профиля Gola на схемах (мм)
+  var H_GOLA_UP = 32;      // Видимая высота врезного профиля Gola в верхних базах (мм)
   var H_ANT_G = 360;       // Антресоль Г (2601–2700)
   var H_ANT_G9 = 460;      // Антресоль Г9 (>2700)
   var LS_KEY = "mebel_calc_2026_pro_v10";
@@ -1516,29 +1546,9 @@
     return findInDir(-1) || findInDir(1) || [];
   }
 
-  // Строит полосы фасада для бутылочницы: L-профиль сверху (при useGola) + продолжение C-профиля от соседних ящиков
+  // Строит полосы фасада для бутылочницы: только верхний L-профиль (при useGola) и цельный фасад, без C-профиля посередине
   function buildBottleBands(lowItems, idx, zBot, zTop, useGola) {
-    if (!useGola) return [{ kind: "door", z0: zBot, z1: zTop }];
-    var baseBands = buildFrontBands(zBot, zTop, 0, true, true); // [gola_L, door]
-    var cSlots = getBottleInheritedCGola(lowItems, idx, zBot, zTop, true);
-    if (!cSlots.length) return baseBands;
-
-    var lBand = baseBands[0];
-    var doorZ0 = zBot;
-    var doorZ1 = lBand.z0;
-    var slots = cSlots.filter(function(cs) { return cs.z0 > doorZ0 + 18 && cs.z1 < doorZ1 - 18; })
-                      .sort(function(a, b) { return b.z1 - a.z1; });
-    if (!slots.length) return baseBands;
-
-    var out = [lBand];
-    var curTop = doorZ1;
-    slots.forEach(function(sl) {
-      if (curTop > sl.z1) out.push({ kind: "door", z0: sl.z1, z1: curTop });
-      out.push({ kind: "gola_C", z0: sl.z0, z1: sl.z1, inherited: true });
-      curTop = sl.z0;
-    });
-    if (curTop > doorZ0) out.push({ kind: "door", z0: doorZ0, z1: curTop });
-    return out;
+    return buildFrontBands(zBot, zTop, 0, !!useGola, true);
   }
 
   // Полосы фасада для нижней базы с духовкой (ящик под духовкой / ящик над духовкой / без ящика)
@@ -1616,18 +1626,16 @@
       zOvenTop = zOvenBot;
     }
 
-    var mwAvail = pH - zOvenTop - (hi.useGola ? H_GOLA_GAP : 0);
+    var mwAvail = pH - zOvenTop;
     var mwH = mwAvail >= 300 ? Math.min(380, mwAvail - 100) : (mwAvail >= 220 ? 220 : 0);
     var zMwTop = zOvenTop + mwH;
     if (mwH > 0) {
       bands.push({ kind: "mw", z0: zOvenTop, z1: zMwTop });
     }
 
+    // Над СВЧ профиль Gola не ставится — верхняя дверца начинается сразу над СВЧ
     var topRem = pH - zMwTop;
-    if (hi.useGola && topRem >= H_GOLA_GAP + 80) {
-      bands.push({ kind: "gola_C", z0: zMwTop, z1: zMwTop + H_GOLA_GAP, role: "above_mw" });
-      bands.push({ kind: "upper_door", z0: zMwTop + H_GOLA_GAP, z1: pH });
-    } else if (topRem >= 40) {
+    if (topRem >= 40) {
       bands.push({ kind: "upper_door", z0: zMwTop, z1: pH });
     }
     return bands;
@@ -1955,7 +1963,7 @@
           sideLow: 5000, sideUp: 4500, sideTall: 12500
         },
         extras: {
-          drawerFirmax: 5000, drawerBlum: 9000, bottle: 5000, golaPerM: 3000, golaVertPerM: 3500, falshPerM: 2500, backlightPerM: 4000,
+          drawerFirmax: 5000, drawerBlum: 9000, bottle: 5000, golaPerM: 3000, golaUpperPerM: 5000, golaVertPerM: 3500, falshPerM: 2500, backlightPerM: 4000,
           film_plain_m2: 5000, film_milled_m2: 7000, enamel_plain_m2: 10000, enamel_milled_m2: 12000,
           film_panel_m2: 5000, enamel_panel_m2: 10000,
           aventosOrig: 24000, aventosAnalog: 14000,
@@ -2052,6 +2060,7 @@
         if (v !== "auto" && !KITCHEN_MATERIALS[v]) k.zoneMats[zk] = "auto";
       });
     }
+    k.golaUpper = !!k.golaUpper;
     if (!COUNTERTOP_META[k.counterType]) k.counterType = "skif38";
     if (k.hardwareBrand !== "blum") k.hardwareBrand = "firmax";
     if (!Array.isArray(k.customExtras)) k.customExtras = [];
@@ -2095,11 +2104,24 @@
   function applyCustomExtrasDiscountMount(obj, lines, baseTotal) {
     var total = baseTotal;
     var extras = Array.isArray(obj.customExtras) ? obj.customExtras : [];
-    extras.forEach(function(exItem) {
-      var s = Math.round(Number(exItem && exItem.sum) || 0);
-      var nm = String((exItem && exItem.name) || "Доп. позиция").trim() || "Доп. позиция";
-      lines.push({ name: "Доп: " + nm, qty: "1 шт", sum: s });
-      total += s;
+    var normExtras = extras.map(function(exItem) {
+      var kind = (exItem && exItem.kind === "work") ? "work" : "cost";
+      var qty = (exItem && exItem.qty != null && Number(exItem.qty) > 0) ? Number(exItem.qty) : 1;
+      var unitPrice = (exItem && exItem.price != null && isFinite(Number(exItem.price)))
+        ? Number(exItem.price)
+        : (Number(exItem && exItem.sum) || 0);
+      var rowSum = Math.round(qty * unitPrice);
+      var nm = String((exItem && exItem.name) || (kind === "work" ? "Доп. работа" : "Доп. затраты")).trim();
+      return { kind: kind, name: nm, qty: qty, price: unitPrice, sum: rowSum };
+    });
+    // Сначала доп. работы, затем доп. затраты
+    normExtras.filter(function(x) { return x.kind === "work"; }).concat(
+      normExtras.filter(function(x) { return x.kind !== "work"; })
+    ).forEach(function(it) {
+      var pref = it.kind === "work" ? "Доп. работа: " : "Доп. затраты: ";
+      var qtyLbl = (it.qty === 1) ? "1 шт" : (it.qty + " × " + fmt(it.price).replace(" ₽", "") + " ₽");
+      lines.push({ name: pref + it.name, qty: qtyLbl, sum: it.sum });
+      total += it.sum;
     });
 
     var dType = obj.discountType || "none";
@@ -2224,7 +2246,7 @@
       penalStorage: false, penalStorageWall: "auto",
       cooktop: true, cooktopW: 600, cooktopWall: "auto", ovenDrawer: "bottom",
       dw: 600,
-      bottle: "300",
+      bottle: "none",
       sinkPos: "corner",
       upperMode: "both"
     };
@@ -2267,7 +2289,7 @@
       appliances: {
         fridge: "builtin", fridgeW: 600, fridgeH: 2000, fridgeWall: "A", fridgeSides: "none", xlOpening: "gola_vert",
         penalOven: true, penalWall: "B", penalLower: "2drawers", penalStorage: false, penalStorageWall: "auto",
-        cooktop: true, cooktopW: 600, cooktopWall: "B", ovenDrawer: "bottom", dw: 600, bottle: "300",
+        cooktop: true, cooktopW: 600, cooktopWall: "B", ovenDrawer: "bottom", dw: 600, bottle: "none",
         sinkPos: "corner", upperMode: "both"
       },
       modsA: [], modsB: [], uppersA: [], uppersB: [], autoWarnings: []
@@ -2338,6 +2360,7 @@
     var effH = Math.max(1800, (Number(k.ceiling) || 2600) - (k.stretch ? 100 : 0));
     var hasDw = hasDishwasher(k);
     var useGola = !!k.gola;
+    var useGolaUpper = !!k.golaUpper;
     var isGolaDw = useGola && hasDw;
     var cMeta = COUNTERTOP_META[k.counterType] || COUNTERTOP_META.skif38;
     var hCounter = cMeta.thick;
@@ -2371,7 +2394,7 @@
     }
     return {
       effH: effH, hLow: hLow, hCarcass: hCarcass, hCounter: hCounter, zUpBot: zUpBot,
-      hasDw: hasDw, useGola: useGola, isGolaDw: isGolaDw,
+      hasDw: hasDw, useGola: useGola, useGolaUpper: useGolaUpper, isGolaDw: isGolaDw,
       hasFalsh: hasFalsh, falshH: falshH, zTopUsable: zTopUsable,
       upTier: upTier, hasAnt: hasAnt, antTier: antTier, antH: antH, upH: upH, desc: desc
     };
@@ -3225,9 +3248,6 @@
             var dc = Math.max(0, Math.min(4, Math.floor(Number(it.mod.drawers) || 0)));
             var cCnt = golaGapsForDrawers(dc).filter(function(g) { return g > 0; }).length;
             cGolaLen += cCnt * (Number(it.w) || 0);
-          } else if (it.mod.type === "bottle") {
-            var inhC = getBottleInheritedCGola(wObj.lowItems, idx, H_PLINTH, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER), true);
-            cGolaLen += inhC.length * (Number(it.w) || 0);
           } else if (it.mod.type === "penal") {
             var pH = (hi.hasAnt && hi.effH > 2700) ? (hi.zTopUsable - hi.antH) : hi.zTopUsable;
             var pGolaCnt = buildPenalBands(pH, hi, it.mod.penalLower || (k.appliances && k.appliances.penalLower)).filter(function(bd) { return bd.kind === "gola_L" || bd.kind === "gola_C"; }).length;
@@ -3241,8 +3261,12 @@
         if (frontEdgeLen > 0) gParts.push("L: " + (frontEdgeLen / 1000).toFixed(2) + " м");
         if (cGolaLen > 0) gParts.push("C: " + (cGolaLen / 1000).toFixed(2) + " м");
         if (penalGolaLen > 0) gParts.push("пенал: " + (penalGolaLen / 1000).toFixed(2) + " м");
-        add("Профиль Gola (" + gParts.join(" + ") + ")", (totGola / 1000).toFixed(2) + " м", Math.round((totGola / 1000) * ex.golaPerM));
+        add("Профиль Gola низ (" + gParts.join(" + ") + ")", (totGola / 1000).toFixed(2) + " м", Math.round((totGola / 1000) * ex.golaPerM));
       }
+    }
+    if (k.golaUpper && backLen > 0) {
+      var guRate = Number(ex.golaUpperPerM) || 5000;
+      add("Профиль Gola верхние базы", (backLen / 1000).toFixed(2) + " м", Math.round((backLen / 1000) * guRate));
     }
 
     var totalFalshLenMm = 0;
@@ -3830,9 +3854,13 @@
       var yAntTop = y0 + falshPx;
       var uyTop = yAntTop + (hi.hasAnt ? zToPx(hi.antH) : 0);
       var uhPx = zToPx(hi.upH);
+      var gUpPx = hi.useGolaUpper ? Math.max(2.6, zToPx(H_GOLA_UP)) : 0;
       if (lay.bothUp && !wObj.isUpperOwner) {
         var bxU = sx(0, D_UP), bwU = D_UP * scale;
         p.push('<rect x="' + bxU.toFixed(1) + '" y="' + uyTop.toFixed(1) + '" width="' + bwU.toFixed(1) + '" height="' + uhPx.toFixed(1) + '" fill="#e0f2fe" stroke="#0284c7" stroke-dasharray="3,2"/>');
+        if (gUpPx > 0) {
+          p.push('<rect x="' + bxU.toFixed(1) + '" y="' + (uyTop + uhPx - gUpPx).toFixed(1) + '" width="' + bwU.toFixed(1) + '" height="' + gUpPx.toFixed(1) + '" fill="#1e293b"/>');
+        }
         p.push('<text x="' + (bxU + bwU / 2).toFixed(1) + '" y="' + (uyTop + uhPx / 2 + 3).toFixed(1) + '" font-size="6.8" font-weight="700" text-anchor="middle" fill="#0369a1">340</text>');
         if (hi.hasAnt) {
           p.push('<rect x="' + bxU.toFixed(1) + '" y="' + yAntTop.toFixed(1) + '" width="' + bwU.toFixed(1) + '" height="' + zToPx(hi.antH).toFixed(1) + '" fill="#dbeafe" stroke="#0284c7" stroke-dasharray="3,2"/>');
@@ -3847,6 +3875,9 @@
         var isC = it.kind === "upper_corner";
         var fillU = isC ? "#dbeafe" : (it.upper.note === "вытяжка" ? "#fef9c3" : "#eff6ff");
         p.push('<rect x="' + x.toFixed(1) + '" y="' + uyTop.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + uhPx.toFixed(1) + '" fill="' + fillU + '" stroke="#2563eb" stroke-width="1.1"/>');
+        if (gUpPx > 0) {
+          p.push('<rect x="' + x.toFixed(1) + '" y="' + (uyTop + uhPx - gUpPx).toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + gUpPx.toFixed(1) + '" fill="#1e293b"/>');
+        }
         if (isC) {
           var blX = cornerOnRight ? (x + rw - D_UP * scale) : x;
           p.push('<rect x="' + blX.toFixed(1) + '" y="' + uyTop.toFixed(1) + '" width="' + (D_UP * scale).toFixed(1) + '" height="' + uhPx.toFixed(1) + '" fill="#93c5fd" fill-opacity="0.4" stroke="#1d4ed8" stroke-dasharray="3,2"/>');
@@ -4416,6 +4447,13 @@
         out.push('<polygon points="' + polyStr(plSide) + '" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.5"/>');
       }
 
+      // Профиль Gola по нижнему краю верхних баз (3D)
+      if (hi.useGolaUpper && (bx.kind === "upper" || bx.kind === "upper_corner")) {
+        var gUpH3 = Math.min(H_GOLA_UP, bx.dz * 0.14);
+        var qUpG = doorBandPoly(bx.z, bx.z + gUpH3);
+        out.push('<polygon points="' + polyStr(qUpG) + '" fill="#1e293b" stroke="#0f172a" stroke-width="0.35"/>');
+      }
+
       // Линия разделения глухой части и двери на угловых модулях
       if (bx.kind === "corner" || bx.kind === "upper_corner") {
         var blind = bx.kind === "corner" ? D_LOW : D_UP;
@@ -4700,7 +4738,7 @@
     var dispW = Math.min(720, Math.round(vbW * 1.45));
     document.getElementById("kSvg3DBox").innerHTML =
       '<svg viewBox="' + vbX.toFixed(1) + ' ' + vbY.toFixed(1) + ' ' + vbW.toFixed(1) + ' ' + vbH.toFixed(1) + '" width="' + dispW + '" xmlns="http://www.w3.org/2000/svg">' +
-      '<text x="' + (vbX + 4).toFixed(1) + '" y="' + (vbY + 12).toFixed(1) + '" font-size="9.5" font-weight="700" fill="#0f172a">3D-схема в аксонометрии (ч/б · низ ' + hi.hLow + ' мм' + (hi.isGolaDw ? ' [Gola+ПММ]' : (hi.useGola ? ' [Gola]' : '')) + ' · фартук ' + H_APRON + ' мм · столешница ' + (hi.hCounter > 0 ? (hi.hCounter + ' мм') : 'нет') + ')</text>' +
+      '<text x="' + (vbX + 4).toFixed(1) + '" y="' + (vbY + 12).toFixed(1) + '" font-size="9.5" font-weight="700" fill="#0f172a">3D-схема в аксонометрии (ч/б · низ ' + hi.hLow + ' мм' + (hi.isGolaDw ? ' [Gola+ПММ]' : (hi.useGola ? ' [Gola низ]' : '')) + (hi.useGolaUpper ? ' [Gola верх]' : '') + ' · фартук ' + H_APRON + ' мм · столешница ' + (hi.hCounter > 0 ? (hi.hCounter + ' мм') : 'нет') + ')</text>' +
       out.join("") + '</svg>';
   }
 
@@ -6208,7 +6246,9 @@
     var elBl = document.getElementById("kBacklightLbl");
     if (elBl) elBl.textContent = "Подсветка (" + fmt(ex.backlightPerM) + "/м, −600 мм вытяжка)";
     var elGl = document.getElementById("kGolaLbl");
-    if (elGl) elGl.textContent = "Профиль Gola (" + fmt(ex.golaPerM) + "/м)";
+    if (elGl) elGl.textContent = "Профиль Gola низ (" + fmt(ex.golaPerM) + "/м)";
+    var elGlU = document.getElementById("kGolaUpperLbl");
+    if (elGlU) elGlU.textContent = "Профиль Gola верх (" + fmt(ex.golaUpperPerM || 5000) + "/м)";
     var avSel = document.getElementById("kAventosType");
     if (avSel && avSel.options.length >= 2) {
       avSel.options[0].textContent = "Аналог (" + fmt(ex.aventosAnalog) + ")";
@@ -6265,7 +6305,15 @@
     if (!el) return;
     if (!arr || !arr.length) { el.innerHTML = ""; return; }
     el.innerHTML = arr.map(function(it, idx) {
-      return '<div class="extra-item"><span><strong>' + esc(it.name) + '</strong></span><span style="display:inline-flex;align-items:center;gap:6px;"><strong>' + fmt(it.sum) + '</strong><button class="btn btn-sm btn-danger" type="button" data-' + attrPrefix + '-del-extra="' + idx + '">×</button></span></div>';
+      var kind = (it.kind === "work") ? "work" : "cost";
+      var badge = kind === "work"
+        ? '<span class="extra-badge work">Работа</span>'
+        : '<span class="extra-badge cost">Затраты</span>';
+      var qty = (it.qty != null && Number(it.qty) > 0) ? Number(it.qty) : 1;
+      var unitP = (it.price != null && isFinite(Number(it.price))) ? Number(it.price) : (Number(it.sum) || 0);
+      var rowSum = Math.round(qty * unitP);
+      var qtyNote = qty !== 1 ? (' <span class="mod-meta">(' + qty + ' × ' + fmt(unitP).replace(" ₽", "") + ')</span>') : '';
+      return '<div class="extra-item"><span>' + badge + '<strong>' + esc(it.name) + '</strong>' + qtyNote + '</span><span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;"><strong>' + fmt(rowSum) + '</strong><button class="btn btn-sm btn-danger" type="button" data-' + attrPrefix + '-del-extra="' + idx + '">×</button></span></div>';
     }).join("");
   }
 
@@ -6745,6 +6793,7 @@
     document.getElementById("kBacklight").checked = !!k.backlight;
     document.getElementById("kWallPanel").checked = !!k.wallPanel;
     document.getElementById("kGola").checked = !!k.gola;
+    document.getElementById("kGolaUpper").checked = !!k.golaUpper;
     setValIfIdle("kAventosQty", k.aventosQty || 0);
     document.getElementById("kAventosType").value = k.aventosType || "analog";
     setValIfIdle("kDrawers", k.drawers || 0);
@@ -7299,7 +7348,8 @@
       drawerFirmax: "Ящик Firmax (₽/шт)",
       drawerBlum: "Ящик Blum (₽/шт)",
       bottle: "Механизм бутылочницы (₽)",
-      golaPerM: "Профиль Gola (₽/м)",
+      golaPerM: "Профиль Gola низ (₽/м)",
+      golaUpperPerM: "Профиль Gola верхние базы (₽/м)",
       golaVertPerM: "Верт. Gola ХЛ (₽/м)",
       backlightPerM: "Подсветка (₽/м)",
       aventosOrig: "Авентос оригинал (₽)",
@@ -7582,6 +7632,7 @@
     k.backlight = document.getElementById("kBacklight").checked;
     k.wallPanel = document.getElementById("kWallPanel").checked;
     k.gola = document.getElementById("kGola").checked;
+    k.golaUpper = document.getElementById("kGolaUpper").checked;
     var nAv = parseOptNum(document.getElementById("kAventosQty"));
     if (nAv !== null) k.aventosQty = Math.max(0, Math.min(20, Math.floor(nAv)));
     k.aventosType = document.getElementById("kAventosType").value;
@@ -7651,7 +7702,7 @@
 
   // Поля, которые пересчитывают смету БЕЗ сброса ручных правок модулей (включая потолок и натяжной!)
   ["kName", "kCeiling", "kStretch", "kCounterType", "kHardwareBrand",
-   "kBacklight", "kWallPanel", "kGola", "kAventosQty", "kAventosType", "kDrawers",
+   "kBacklight", "kWallPanel", "kGola", "kGolaUpper", "kAventosQty", "kAventosType", "kDrawers",
    "kFalsh", "kFalshH", "kSideLowQty", "kSideUpQty", "kSideTallQty",
    "kDiscountType", "kDiscountVal", "kMountMode", "kMountFix"].forEach(function(id) {
     var el = document.getElementById(id);
@@ -7678,24 +7729,33 @@
     toast("Видные боковины: низ " + res.low + ", верх " + res.up + ", пенал " + res.tall);
   });
 
-  // Произвольные допы кухни (добавление, быстрые чипы, удаление)
-  function addKitchenExtra(name, sum) {
+  // Произвольные доп. работы и доп. затраты кухни (добавление, быстрые чипы, удаление)
+  function addKitchenExtra(kind, name, qty, price) {
     normalizeKitchen(state.curK);
+    var knd = (kind === "work") ? "work" : "cost";
     var nm = String(name || "").trim();
-    var sm = Math.round(Number(sum) || 0);
-    if (!nm) { toast("Укажите название доп. позиции"); return; }
-    state.curK.customExtras.push({ id: uid(), name: nm, sum: sm });
+    var q = (qty != null && Number(qty) > 0) ? Number(qty) : 1;
+    var pr = Math.round(Number(price) || 0);
+    if (!nm) { toast("Укажите название позиции"); return; }
+    state.curK.customExtras.push({ id: uid(), kind: knd, name: nm, qty: q, price: pr, sum: Math.round(q * pr) });
     renderKitchen();
-    toast("Добавлено: " + nm);
+    toast((knd === "work" ? "Доп. работа: " : "Доп. затраты: ") + nm);
   }
-  document.getElementById("kAddExtraBtn").addEventListener("click", function() {
-    var nEl = document.getElementById("kExtraName"), sEl = document.getElementById("kExtraSum");
-    addKitchenExtra(nEl.value, sEl.value);
-    nEl.value = ""; sEl.value = "";
+  function submitKitchenExtraForm() {
+    var kEl = document.getElementById("kExtraKind"), nEl = document.getElementById("kExtraName"),
+        qEl = document.getElementById("kExtraQty"), sEl = document.getElementById("kExtraSum");
+    addKitchenExtra(kEl.value, nEl.value, qEl.value, sEl.value);
+    nEl.value = ""; qEl.value = "1"; sEl.value = "";
+  }
+  document.getElementById("kAddExtraBtn").addEventListener("click", submitKitchenExtraForm);
+  ["kExtraName", "kExtraQty", "kExtraSum"].forEach(function(id) {
+    document.getElementById(id).addEventListener("keydown", function(e) {
+      if (e.key === "Enter") { e.preventDefault(); submitKitchenExtraForm(); }
+    });
   });
   document.getElementById("kExtraChips").addEventListener("click", function(e) {
     var nm = e.target.getAttribute("data-k-preset-name");
-    if (nm) addKitchenExtra(nm, e.target.getAttribute("data-k-preset-sum"));
+    if (nm) addKitchenExtra(e.target.getAttribute("data-k-preset-kind") || "cost", nm, 1, e.target.getAttribute("data-k-preset-sum"));
   });
   document.getElementById("kExtrasList").addEventListener("click", function(e) {
     var idx = e.target.getAttribute("data-k-del-extra");
@@ -7907,7 +7967,7 @@
   document.getElementById("kNewBtn").addEventListener("click", function() {
     var nk = {
       id: uid(), kind: "kitchen", name: "Новая кухня", layout: "L", wallA: 3000, wallB: 1800, ceiling: 2600,
-      stretch: false, backlight: false, wallPanel: false, gola: false, aventosQty: 0, aventosType: "analog",
+      stretch: false, backlight: false, wallPanel: false, gola: false, golaUpper: false, aventosQty: 0, aventosType: "analog",
       falsh: false, falshHeight: 100, sideLowQty: 0, sideUpQty: 0, sideTallQty: 0,
       drawers: 3, facade: "egger", splitMaterials: false, zoneMats: defaultZoneMats("egger"),
       wallBSide: "right", cornerOwner: "B", cornerSize: 1000,
@@ -8330,16 +8390,32 @@
     if (det) det.open = true;
     printWithClass("print-workshop");
   });
-  document.getElementById("wAddExtraBtn").addEventListener("click", function() {
+  function addWardrobeExtra(kind, name, qty, price) {
     normalizeWardrobe(state.curW);
-    var nEl = document.getElementById("wExtraName"), sEl = document.getElementById("wExtraSum");
-    var nm = String(nEl.value || "").trim();
-    var sm = Math.round(Number(sEl.value) || 0);
-    if (!nm) { toast("Укажите название доп. позиции"); return; }
-    state.curW.customExtras.push({ id: uid(), name: nm, sum: sm });
-    nEl.value = ""; sEl.value = "";
+    var knd = (kind === "work") ? "work" : "cost";
+    var nm = String(name || "").trim();
+    var q = (qty != null && Number(qty) > 0) ? Number(qty) : 1;
+    var pr = Math.round(Number(price) || 0);
+    if (!nm) { toast("Укажите название позиции"); return; }
+    state.curW.customExtras.push({ id: uid(), kind: knd, name: nm, qty: q, price: pr, sum: Math.round(q * pr) });
     renderWardrobe(false);
-    toast("Добавлено: " + nm);
+    toast((knd === "work" ? "Доп. работа: " : "Доп. затраты: ") + nm);
+  }
+  function submitWardrobeExtraForm() {
+    var kEl = document.getElementById("wExtraKind"), nEl = document.getElementById("wExtraName"),
+        qEl = document.getElementById("wExtraQty"), sEl = document.getElementById("wExtraSum");
+    addWardrobeExtra(kEl.value, nEl.value, qEl.value, sEl.value);
+    nEl.value = ""; qEl.value = "1"; sEl.value = "";
+  }
+  document.getElementById("wAddExtraBtn").addEventListener("click", submitWardrobeExtraForm);
+  ["wExtraName", "wExtraQty", "wExtraSum"].forEach(function(id) {
+    document.getElementById(id).addEventListener("keydown", function(e) {
+      if (e.key === "Enter") { e.preventDefault(); submitWardrobeExtraForm(); }
+    });
+  });
+  document.getElementById("wExtraChips").addEventListener("click", function(e) {
+    var nm = e.target.getAttribute("data-w-preset-name");
+    if (nm) addWardrobeExtra(e.target.getAttribute("data-w-preset-kind") || "cost", nm, 1, e.target.getAttribute("data-w-preset-sum"));
   });
   document.getElementById("wExtrasList").addEventListener("click", function(e) {
     var idx = e.target.getAttribute("data-w-del-extra");
