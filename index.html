@@ -323,6 +323,31 @@
     .toast { left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); text-align: center; }
   }
 
+
+  /* Облачная синхронизация (Google Таблица) */
+  .sync-card { border-color: #cbd5e1; background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%); }
+  .sync-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; background: var(--bg); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
+  .sync-pill.ok { background: var(--ok-soft); color: #166534; border-color: #bbf7d0; }
+  .sync-pill.busy { background: var(--accent-soft); color: var(--accent); border-color: #bfdbfe; }
+  .sync-pill.warn { background: var(--warn-soft); color: #92400e; border-color: #fde68a; }
+  .sync-pill.err { background: var(--danger-soft); color: #991b1b; border-color: #fecaca; }
+  .sync-header-btn { display: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer; align-items: center; gap: 4px; }
+  .sync-header-btn.visible { display: inline-flex; }
+  .sync-header-btn.ok { background: var(--ok-soft); color: #166534; border-color: #bbf7d0; }
+  .sync-header-btn.busy { background: var(--accent-soft); color: var(--accent); border-color: #bfdbfe; }
+  .sync-header-btn.warn { background: var(--warn-soft); color: #92400e; border-color: #fde68a; }
+  .sync-header-btn.err { background: var(--danger-soft); color: #991b1b; border-color: #fecaca; }
+  .sync-settings { margin-top: 8px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+  .sync-settings summary { padding: 8px 11px; cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--text); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  .sync-settings summary::-webkit-details-marker { display: none; }
+  .sync-settings summary::after { content: "Настроить ▾"; font-size: 11.5px; color: var(--accent); font-weight: 600; }
+  .sync-settings[open] summary::after { content: "Скрыть ▴"; }
+  .sync-settings-body { padding: 0 11px 11px; border-top: 1px solid var(--border); }
+  .sync-meta { font-size: 11.5px; color: var(--muted); }
+  .proj-meta { font-size: 11px; color: var(--muted); }
+  .token-wrap { display: flex; gap: 6px; align-items: center; }
+  .token-wrap input { flex: 1; }
+
   @media print {
     header, .no-print, .toast, details.editor-wrap:not(#wPartsDetails), #wPartsDetails:not([open]) { display: none !important; }
     body { background: #fff; }
@@ -346,6 +371,7 @@
       <span class="brand-badge" id="brandBadge">Кухни</span>
     </span>
     <span style="display:inline-flex;align-items:center;gap:6px;">
+      <button class="sync-header-btn" id="syncHeaderBtn" type="button" title="Статус общей памяти">☁ Облако</button>
       <span class="pwa-offline-pill" id="pwaOfflineBadge">Офлайн</span>
       <button class="pwa-install-btn" id="pwaInstallBtn" type="button">⬇ Установить</button>
     </span>
@@ -987,6 +1013,46 @@
 
   <!-- ==================== ПРОЕКТЫ ==================== -->
   <section id="panel-projects" class="panel">
+    <div class="card sync-card">
+      <h2>
+        <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span>Общая память (Google Таблица)</span>
+          <span class="sync-pill" id="syncStatusPill">Не настроено</span>
+        </span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" id="syncNowBtn" type="button">↻ Синхронизировать</button>
+        </div>
+      </h2>
+      <div class="sync-meta" id="syncMetaText">Проекты и прайс-лист пока хранятся только на этом устройстве. Подключите Google Таблицу, чтобы видеть одни и те же расчёты на телефоне и ноутбуке.</div>
+      <details class="sync-settings" id="syncSettingsDetails">
+        <summary>Настройки подключения (URL и секретный код)</summary>
+        <div class="sync-settings-body">
+          <div class="row" style="margin-top:8px;">
+            <div class="field" style="min-width:220px;">
+              <label>Web App URL из Google Apps Script</label>
+              <input type="url" id="syncUrlInput" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" spellcheck="false">
+            </div>
+          </div>
+          <div class="row">
+            <div class="field" style="max-width:360px;">
+              <label>Секретный код (SYNC_TOKEN)</label>
+              <div class="token-wrap">
+                <input type="password" id="syncTokenInput" placeholder="Ваш пароль из скрипта" autocomplete="off" spellcheck="false">
+                <button class="btn btn-sm" id="syncToggleTokenBtn" type="button" style="flex:0 0 auto;">Показать</button>
+              </div>
+            </div>
+          </div>
+          <div class="check-row" style="margin:6px 0 8px;">
+            <label class="check-label"><input type="checkbox" id="syncAutoCheck" checked> Автосинхронизация при открытии, сохранении, удалении и правке прайса</label>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-sm btn-primary" id="syncSaveTestBtn" type="button">Сохранить и синхронизировать</button>
+            <button class="btn btn-sm btn-danger" id="syncClearBtn" type="button">Отключить с этого устройства</button>
+          </div>
+          <div class="notice" style="margin:8px 0 0;">URL и код хранятся только в памяти этого браузера и не попадают в GitHub или файл экспорта JSON. При отсутствии сети проекты сохраняются локально и отправятся позже.</div>
+        </div>
+      </details>
+    </div>
     <div class="card">
       <h2>
         <span>Сохранённые проекты</span>
@@ -1042,6 +1108,7 @@
   var H_ANT_G9 = 460;      // Антресоль Г9 (>2700)
   var LS_KEY = "mebel_calc_2026_pro_v10";
   var LS_PREV_KEY = "mebel_calc_2026_pro_v9";
+  var LS_SYNC_KEY = "mebel_calc_2026_sync_v1";
 
   function canHaveDrawers(modType) {
     return modType === "base" || modType === "cooktop";
@@ -5257,17 +5324,340 @@
   /* =====================================================================
      СОСТОЯНИЕ И РЕНДЕР UI
      ===================================================================== */
+  function readSyncCfg() {
+    var def = { url: "", token: "", autoSync: true, lastSyncAt: 0, pending: false };
+    try {
+      var raw = window.localStorage.getItem(LS_SYNC_KEY);
+      if (!raw) return def;
+      var parsed = JSON.parse(raw);
+      return {
+        url: String(parsed.url || "").trim(),
+        token: String(parsed.token || "").trim(),
+        autoSync: parsed.autoSync !== false,
+        lastSyncAt: Number(parsed.lastSyncAt) || 0,
+        pending: !!parsed.pending
+      };
+    } catch (e) { return def; }
+  }
+  function writeSyncCfg(cfg) {
+    try { window.localStorage.setItem(LS_SYNC_KEY, JSON.stringify(cfg)); } catch (e) {}
+  }
+
   var stored = readStore();
+  var presetIdsMap = {};
+  presets().forEach(function(pr) { presetIdsMap[pr.id] = true; });
+  var initProjects;
+  if (stored && Array.isArray(stored.projects) && stored.projects.length) {
+    initProjects = stored.projects.map(function(p) {
+      if (!p.updatedAt || !isFinite(Number(p.updatedAt)) || Number(p.updatedAt) <= 0) {
+        // Существующим проектам из v10/v11 даём приоритет над свежими шаблонами (updatedAt: 1) на новом устройстве
+        p.updatedAt = presetIdsMap[p.id] ? 2 : (Date.now() - 60000);
+      }
+      return p;
+    });
+  } else {
+    initProjects = presets().map(function(p) { p.updatedAt = 1; return p; });
+  }
+  var initPricesTs = (stored && stored.pricesUpdatedAt && isFinite(Number(stored.pricesUpdatedAt)))
+    ? Number(stored.pricesUpdatedAt)
+    : ((stored && stored.prices) ? 1 : 0);
+  var initDeleted = (stored && stored.deleted && typeof stored.deleted === "object") ? stored.deleted : {};
+
   var state = {
     mode: "kitchen", tab: "calc", projFilter: "all", priceTab: "kitchen",
     prices: (stored && stored.prices) ? stored.prices : defaultPrices(),
-    projects: (stored && stored.projects && stored.projects.length) ? stored.projects : presets(),
+    pricesUpdatedAt: initPricesTs,
+    projects: initProjects,
+    deleted: initDeleted,
     curK: null, curW: null
   };
+  var syncCfg = readSyncCfg();
+  var syncRuntime = { inFlight: false, queued: false, timer: null, status: "idle", error: "" };
+
   state.curK = clone(state.projects.find(function(x) { return x.kind === "kitchen"; }) || presets()[0]);
   state.curW = clone(state.projects.find(function(x) { return x.kind === "wardrobe"; }) || presets()[3]);
   if (!state.curK.appliances) state.curK.appliances = defaultAppliances();
-  function persist() { writeStore({ prices: state.prices, projects: state.projects }); }
+
+  function isSyncConfigured() {
+    return !!(syncCfg.url && syncCfg.token);
+  }
+  function formatShortTime(ts) {
+    if (!ts || ts <= 1000) return "—";
+    try {
+      var d = new Date(ts);
+      var dd = String(d.getDate()).padStart(2, "0");
+      var mm = String(d.getMonth() + 1).padStart(2, "0");
+      var hh = String(d.getHours()).padStart(2, "0");
+      var mi = String(d.getMinutes()).padStart(2, "0");
+      return dd + "." + mm + " " + hh + ":" + mi;
+    } catch (e) { return "—"; }
+  }
+  function calcProjectSum(p) {
+    try {
+      return p.kind === "kitchen" ? calcKitchen(p, p.facade || "egger").rounded : calcWardrobe(p).rounded;
+    } catch (e) { return 0; }
+  }
+  function updateSyncUI() {
+    var pill = document.getElementById("syncStatusPill");
+    var meta = document.getElementById("syncMetaText");
+    var btn = document.getElementById("syncNowBtn");
+    var hBtn = document.getElementById("syncHeaderBtn");
+    var det = document.getElementById("syncSettingsDetails");
+    if (!pill || !meta) return;
+
+    var configured = isSyncConfigured();
+    var offline = (navigator.onLine === false);
+    if (btn) btn.disabled = !configured || syncRuntime.inFlight;
+
+    var cls = "", label = "Не настроено", hLabel = "☁", msg = "";
+    if (!configured) {
+      msg = "Проекты и прайс-лист пока хранятся только на этом устройстве. Вставьте URL скрипта и секретный код ниже, чтобы синхронизировать телефон и ноутбук.";
+      if (det && !det.getAttribute("data-user-closed")) det.open = true;
+    } else if (syncRuntime.inFlight) {
+      cls = "busy"; label = "Синхронизация..."; hLabel = "↻ ...";
+      msg = "Обмен данными с Google Таблицей...";
+    } else if (offline) {
+      cls = "warn"; label = syncCfg.pending ? "Офлайн (есть правки)" : "Офлайн"; hLabel = "☁ офл.";
+      msg = (syncCfg.pending ? "Изменения сохранены локально и отправятся при появлении сети. " : "Работает локальная копия. ") +
+        (syncCfg.lastSyncAt ? ("Последний обмен: " + formatShortTime(syncCfg.lastSyncAt) + ".") : "");
+    } else if (syncRuntime.error) {
+      cls = "err"; label = "Ошибка"; hLabel = "☁ !";
+      msg = syncRuntime.error + (syncCfg.lastSyncAt ? (" (посл. успех: " + formatShortTime(syncCfg.lastSyncAt) + ")") : "");
+    } else if (syncCfg.pending) {
+      cls = "warn"; label = "Ожидает отправки"; hLabel = "☁ •";
+      msg = "Есть локальные изменения — нажмите «Синхронизировать» или подождите автоотправки.";
+    } else if (syncCfg.lastSyncAt > 0) {
+      cls = "ok"; label = "Обновлено " + formatShortTime(syncCfg.lastSyncAt); hLabel = "☁ ОК";
+      msg = "Общая память активна. Проектов: " + state.projects.length + ". Последняя синхронизация: " + formatShortTime(syncCfg.lastSyncAt) + ".";
+    } else {
+      cls = "busy"; label = "Готово к обмену"; hLabel = "☁ Обл.";
+      msg = "Настройки сохранены. Нажмите «Синхронизировать», чтобы связаться с Google Таблицей.";
+    }
+
+    pill.className = "sync-pill" + (cls ? " " + cls : "");
+    pill.textContent = label;
+    meta.textContent = msg;
+    if (hBtn) {
+      hBtn.className = "sync-header-btn" + (configured ? " visible" : "") + (cls ? " " + cls : "");
+      hBtn.textContent = hLabel;
+    }
+  }
+
+  function fillSyncForm() {
+    var uEl = document.getElementById("syncUrlInput");
+    var tEl = document.getElementById("syncTokenInput");
+    var aEl = document.getElementById("syncAutoCheck");
+    var det = document.getElementById("syncSettingsDetails");
+    if (uEl) uEl.value = syncCfg.url || "";
+    if (tEl) tEl.value = syncCfg.token || "";
+    if (aEl) aEl.checked = syncCfg.autoSync !== false;
+    if (det && isSyncConfigured()) det.open = false;
+    updateSyncUI();
+  }
+
+  function persist(opts) {
+    opts = opts || {};
+    writeStore({
+      prices: state.prices,
+      pricesUpdatedAt: state.pricesUpdatedAt || 0,
+      projects: state.projects,
+      deleted: state.deleted || {}
+    });
+    if (opts.dirty && isSyncConfigured()) {
+      syncCfg.pending = true;
+      writeSyncCfg(syncCfg);
+      updateSyncUI();
+    }
+    if (opts.autoSync && isSyncConfigured() && syncCfg.autoSync && navigator.onLine !== false) {
+      scheduleCloudSync(opts.debounceMs != null ? opts.debounceMs : 350);
+    }
+  }
+
+  function scheduleCloudSync(delayMs) {
+    if (syncRuntime.timer) clearTimeout(syncRuntime.timer);
+    syncRuntime.timer = setTimeout(function() {
+      syncRuntime.timer = null;
+      runCloudSync(false);
+    }, Math.max(100, delayMs || 350));
+  }
+
+  function isValidGasUrl(url) {
+    return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:\?.*)?$/.test(url);
+  }
+
+  function runCloudSync(manual) {
+    if (!isSyncConfigured()) {
+      if (manual) toast("Укажите URL и секретный код");
+      updateSyncUI();
+      return;
+    }
+    if (!isValidGasUrl(syncCfg.url)) {
+      syncRuntime.error = "Неверный формат URL — нужен адрес веб-приложения вида https://script.google.com/macros/s/.../exec (не /edit и не /dev).";
+      updateSyncUI();
+      if (manual) toast("Проверьте URL веб-приложения");
+      return;
+    }
+    if (navigator.onLine === false) {
+      if (manual) toast("Нет интернета — сохранено локально");
+      updateSyncUI();
+      return;
+    }
+    if (syncRuntime.inFlight) {
+      syncRuntime.queued = true;
+      return;
+    }
+
+    syncRuntime.inFlight = true;
+    syncRuntime.error = "";
+    updateSyncUI();
+
+    var sumsMap = {};
+    state.projects.forEach(function(p) { sumsMap[p.id] = calcProjectSum(p); });
+
+    var payload = {
+      action: "sync",
+      token: syncCfg.token,
+      projects: state.projects,
+      deleted: state.deleted || {},
+      prices: state.prices,
+      pricesUpdatedAt: state.pricesUpdatedAt || 0,
+      sums: sumsMap
+    };
+
+    var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timeoutId = controller ? setTimeout(function() { controller.abort(); }, 20000) : null;
+
+    // text/plain — CORS simple request (без preflight OPTIONS, который Apps Script не поддерживает)
+    var fetchOpts = {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+      redirect: "follow"
+    };
+    if (controller) fetchOpts.signal = controller.signal;
+
+    fetch(syncCfg.url, fetchOpts)
+      .then(function(resp) {
+        return resp.text().then(function(txt) {
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          var data;
+          try {
+            data = JSON.parse(txt);
+          } catch (e) {
+            if (txt.indexOf("accounts.google.com") >= 0 || txt.indexOf("<html") >= 0 || txt.indexOf("<!DOCTYPE") >= 0) {
+              throw new Error("Google вернул страницу входа вместо JSON. В Apps Script выберите «У кого есть доступ: Все (Anyone)» и разверните новую версию.");
+            }
+            throw new Error("Не удалось прочитать ответ Google Apps Script.");
+          }
+          return data;
+        });
+      })
+      .then(function(data) {
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) ? data.error : "Сервер отклонил запрос.");
+        }
+
+        // Локально могли произойти правки во время запроса — делаем повторное слияние и у себя
+        var mergedLive = {};
+        var mergedDel = {};
+        var allIds = {};
+        var remoteLiveMap = {};
+        (Array.isArray(data.projects) ? data.projects : []).forEach(function(rp) {
+          if (rp && rp.id) { remoteLiveMap[rp.id] = rp; allIds[rp.id] = true; }
+        });
+        var localLiveMap = {};
+        state.projects.forEach(function(lp) {
+          if (lp && lp.id) { localLiveMap[lp.id] = lp; allIds[lp.id] = true; }
+        });
+        var remoteDel = (data.deleted && typeof data.deleted === "object") ? data.deleted : {};
+        var localDel = state.deleted || {};
+        Object.keys(remoteDel).forEach(function(id) { allIds[id] = true; });
+        Object.keys(localDel).forEach(function(id) { allIds[id] = true; });
+
+        var localNewerLeft = false;
+        Object.keys(allIds).forEach(function(id) {
+          var rL = remoteLiveMap[id] || null;
+          var lL = localLiveMap[id] || null;
+          var rD = Number(remoteDel[id]) || 0;
+          var lD = Number(localDel[id]) || 0;
+          var bestL = (rL && lL) ? ((Number(lL.updatedAt) || 0) > (Number(rL.updatedAt) || 0) ? lL : rL) : (rL || lL);
+          var bestD = Math.max(rD, lD);
+          var lTs = bestL ? (Number(bestL.updatedAt) || 0) : 0;
+          if (bestD > 0 && bestD >= lTs) {
+            mergedDel[id] = bestD;
+            if (lD > rD) localNewerLeft = true;
+          } else if (bestL) {
+            mergedLive[id] = bestL;
+            var rLTs = rL ? (Number(rL.updatedAt) || 0) : -1;
+            var lLTs = lL ? (Number(lL.updatedAt) || 0) : -1;
+            if (lL && lLTs > rLTs) localNewerLeft = true;
+          }
+        });
+
+        state.projects = Object.keys(mergedLive).map(function(id) { return mergedLive[id]; })
+          .sort(function(a, b) { return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0); });
+        state.deleted = mergedDel;
+
+        var pricesChanged = false;
+        var rPricesTs = Number(data.pricesUpdatedAt) || 0;
+        if (data.prices && typeof data.prices === "object" && rPricesTs > (state.pricesUpdatedAt || 0)) {
+          state.prices = data.prices;
+          state.pricesUpdatedAt = rPricesTs;
+          pricesChanged = true;
+        } else if ((state.pricesUpdatedAt || 0) > rPricesTs) {
+          localNewerLeft = true;
+        }
+
+        syncCfg.lastSyncAt = Date.now();
+        syncCfg.pending = localNewerLeft && !(Array.isArray(data.warnings) && data.warnings.length > 0);
+        syncRuntime.error = "";
+        writeSyncCfg(syncCfg);
+        writeStore({
+          prices: state.prices,
+          pricesUpdatedAt: state.pricesUpdatedAt || 0,
+          projects: state.projects,
+          deleted: state.deleted
+        });
+
+        if (state.tab === "projects") renderProjects();
+        if (pricesChanged) {
+          var actTag = document.activeElement ? document.activeElement.tagName : "";
+          var inPriceInput = (state.tab === "prices" && actTag === "INPUT");
+          if (state.tab === "prices" && !inPriceInput) renderPrices();
+          if (state.tab === "calc" && actTag !== "INPUT") {
+            if (state.mode === "kitchen") renderKitchen();
+            else renderWardrobe(false);
+          }
+        }
+
+        if (data.warnings && data.warnings.length) {
+          toast("Синхронизировано (с предупреждением)");
+        } else if (manual) {
+          toast("Общая память обновлена: " + state.projects.length + " шт.");
+        }
+        var hasSkipWarn = Array.isArray(data.warnings) && data.warnings.length > 0;
+        if (localNewerLeft && !hasSkipWarn) syncRuntime.queued = true;
+      })
+      .catch(function(err) {
+        if (err && err.name === "AbortError") {
+          syncRuntime.error = "Превышено время ожидания ответа от Google (20 сек).";
+        } else {
+          syncRuntime.error = (err && err.message) ? err.message : "Нет связи с Google Таблицей.";
+        }
+        if (manual) toast("Ошибка синхронизации");
+      })
+      .finally(function() {
+        if (timeoutId) clearTimeout(timeoutId);
+        syncRuntime.inFlight = false;
+        updateSyncUI();
+        if (syncRuntime.queued && navigator.onLine !== false) {
+          syncRuntime.queued = false;
+          scheduleCloudSync(250);
+        } else {
+          syncRuntime.queued = false;
+        }
+      });
+  }
 
   function fillSelects() {
     var mOpts = Object.keys(MODULE_TYPES).map(function(k) { return '<option value="' + k + '">' + MODULE_TYPES[k].label + '</option>'; }).join("");
@@ -5790,10 +6180,12 @@
   }
 
   function renderProjects() {
+    updateSyncUI();
     var list = state.projects.filter(function(p) { return state.projFilter === "all" || p.kind === state.projFilter; });
     document.getElementById("projList").innerHTML = list.map(function(p) {
-      var sum = p.kind === "kitchen" ? calcKitchen(p, p.facade || "egger").rounded : calcWardrobe(p).rounded;
-      return '<div class="proj-card"><div class="head"><strong>' + esc(p.name) + '</strong><span class="pill ' + (p.kind === "kitchen" ? "blue" : "ok") + '">' + (p.kind === "kitchen" ? "Кухня" : "Шкаф") + '</span></div><div style="font-size:18px;font-weight:800;">' + fmt(sum) + '</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-sm btn-primary" data-open-id="' + p.id + '" type="button">Открыть</button><button class="btn btn-sm" data-dup-id="' + p.id + '" type="button">Копия</button><button class="btn btn-sm btn-danger" data-del-id="' + p.id + '" type="button">Удалить</button></div></div>';
+      var sum = calcProjectSum(p);
+      var upd = (p.updatedAt && Number(p.updatedAt) > 1000) ? ('<div class="proj-meta">изменён: ' + formatShortTime(Number(p.updatedAt)) + '</div>') : '<div class="proj-meta">шаблон</div>';
+      return '<div class="proj-card"><div class="head"><strong>' + esc(p.name) + '</strong><span class="pill ' + (p.kind === "kitchen" ? "blue" : "ok") + '">' + (p.kind === "kitchen" ? "Кухня" : "Шкаф") + '</span></div><div style="font-size:18px;font-weight:800;">' + fmt(sum) + '</div>' + upd + '<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-sm btn-primary" data-open-id="' + p.id + '" type="button">Открыть</button><button class="btn btn-sm" data-dup-id="' + p.id + '" type="button">Копия</button><button class="btn btn-sm btn-danger" data-del-id="' + p.id + '" type="button">Удалить</button></div></div>';
     }).join("") || '<div class="notice">Проектов пока нет.</div>';
   }
 
@@ -6142,9 +6534,14 @@
   document.getElementById("kSaveBtn").addEventListener("click", function() {
     var c = clone(state.curK); c.kind = "kitchen";
     if (!c.id) c.id = uid();
+    c.updatedAt = Date.now();
+    state.curK.id = c.id;
+    state.curK.updatedAt = c.updatedAt;
+    if (state.deleted && state.deleted[c.id]) delete state.deleted[c.id];
     var i = state.projects.findIndex(function(p) { return p.id === c.id; });
     if (i >= 0) state.projects[i] = c; else state.projects.unshift(c);
-    persist(); toast("Кухня сохранена");
+    persist({ dirty: true, autoSync: true, debounceMs: 300 });
+    toast("Кухня сохранена");
   });
   document.getElementById("kNewBtn").addEventListener("click", function() {
     var nk = {
@@ -6535,9 +6932,14 @@
   document.getElementById("wSaveBtn").addEventListener("click", function() {
     var c = clone(state.curW); c.kind = "wardrobe";
     if (!c.id) c.id = uid();
+    c.updatedAt = Date.now();
+    state.curW.id = c.id;
+    state.curW.updatedAt = c.updatedAt;
+    if (state.deleted && state.deleted[c.id]) delete state.deleted[c.id];
     var i = state.projects.findIndex(function(p) { return p.id === c.id; });
     if (i >= 0) state.projects[i] = c; else state.projects.unshift(c);
-    persist(); toast("Шкаф сохранён");
+    persist({ dirty: true, autoSync: true, debounceMs: 300 });
+    toast("Шкаф сохранён");
   });
   document.getElementById("wNewBtn").addEventListener("click", function() {
     state.curW = clone(presets()[3]); state.curW.id = uid(); state.curW.name = "Новый шкаф"; renderWardrobe(true);
@@ -6600,14 +7002,32 @@
     var cid = e.target.getAttribute("data-dup-id");
     if (cid) {
       var cp = state.projects.find(function(x) { return x.id === cid; });
-      if (cp) { var d = clone(cp); d.id = uid(); d.name += " (копия)"; state.projects.unshift(d); persist(); renderProjects(); toast("Копия создана"); }
+      if (cp) {
+        var d = clone(cp); d.id = uid(); d.name += " (копия)"; d.updatedAt = Date.now();
+        state.projects.unshift(d);
+        persist({ dirty: true, autoSync: true, debounceMs: 300 });
+        renderProjects(); toast("Копия создана");
+      }
     }
     var did = e.target.getAttribute("data-del-id");
-    if (did) { state.projects = state.projects.filter(function(x) { return x.id !== did; }); persist(); renderProjects(); toast("Удалено"); }
+    if (did) {
+      if (!state.deleted) state.deleted = {};
+      state.deleted[did] = Date.now();
+      state.projects = state.projects.filter(function(x) { return x.id !== did; });
+      persist({ dirty: true, autoSync: true, debounceMs: 300 });
+      renderProjects(); toast("Удалено");
+    }
   });
   document.getElementById("pExportBtn").addEventListener("click", function() {
-    var b = new Blob([JSON.stringify({ prices: state.prices, projects: state.projects }, null, 2)], { type: "application/json" });
-    var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "mebel_backup_2026.json"; a.click(); toast("Бэкап выгружен");
+    var backup = {
+      prices: state.prices,
+      pricesUpdatedAt: state.pricesUpdatedAt || 0,
+      projects: state.projects,
+      deleted: state.deleted || {}
+    };
+    var b = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "mebel_backup_2026.json"; a.click();
+    toast("Бэкап выгружен");
   });
   document.getElementById("pImportInput").addEventListener("change", function(e) {
     var f = e.target.files[0]; if (!f) return;
@@ -6615,12 +7035,76 @@
     r.onload = function() {
       try {
         var d = JSON.parse(r.result);
-        if (d.projects) state.projects = d.projects;
-        if (d.prices) state.prices = d.prices;
-        persist(); renderProjects(); toast("Импорт выполнен");
+        var nowTs = Date.now();
+        if (Array.isArray(d.projects)) {
+          if (!state.deleted) state.deleted = {};
+          var byId = {};
+          state.projects.forEach(function(p) { if (p && p.id) byId[p.id] = p; });
+          d.projects.forEach(function(ip) {
+            if (!ip || typeof ip !== "object") return;
+            if (!ip.id) ip.id = uid();
+            ip.updatedAt = nowTs;
+            delete state.deleted[ip.id];
+            byId[ip.id] = ip;
+          });
+          state.projects = Object.keys(byId).map(function(id) { return byId[id]; })
+            .sort(function(a, b) { return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0); });
+        }
+        if (d.prices && typeof d.prices === "object") {
+          state.prices = d.prices;
+          state.pricesUpdatedAt = nowTs;
+        }
+        persist({ dirty: true, autoSync: true, debounceMs: 300 });
+        renderProjects(); toast("Импорт выполнен");
       } catch (err) { toast("Ошибка JSON"); }
+      e.target.value = "";
     };
     r.readAsText(f);
+  });
+
+  // Синхронизация (Google Таблица)
+  document.getElementById("syncSettingsDetails").addEventListener("toggle", function() {
+    if (!this.open) this.setAttribute("data-user-closed", "1");
+    else this.removeAttribute("data-user-closed");
+  });
+  document.getElementById("syncToggleTokenBtn").addEventListener("click", function() {
+    var tEl = document.getElementById("syncTokenInput");
+    if (tEl.type === "password") { tEl.type = "text"; this.textContent = "Скрыть"; }
+    else { tEl.type = "password"; this.textContent = "Показать"; }
+  });
+  document.getElementById("syncSaveTestBtn").addEventListener("click", function() {
+    var url = String(document.getElementById("syncUrlInput").value || "").trim();
+    var token = String(document.getElementById("syncTokenInput").value || "").trim();
+    var autoSync = !!document.getElementById("syncAutoCheck").checked;
+    if (!url || !token) { toast("Заполните URL и секретный код"); return; }
+    if (!isValidGasUrl(url)) {
+      syncRuntime.error = "Неверный формат URL — нужен адрес вида https://script.google.com/macros/s/.../exec";
+      updateSyncUI(); toast("Проверьте URL веб-приложения"); return;
+    }
+    syncCfg.url = url;
+    syncCfg.token = token;
+    syncCfg.autoSync = autoSync;
+    syncCfg.pending = true;
+    writeSyncCfg(syncCfg);
+    document.getElementById("syncSettingsDetails").open = false;
+    runCloudSync(true);
+  });
+  document.getElementById("syncAutoCheck").addEventListener("change", function() {
+    syncCfg.autoSync = !!this.checked;
+    writeSyncCfg(syncCfg);
+  });
+  document.getElementById("syncNowBtn").addEventListener("click", function() { runCloudSync(true); });
+  document.getElementById("syncHeaderBtn").addEventListener("click", function() {
+    setTab("projects");
+    if (isSyncConfigured() && navigator.onLine !== false) runCloudSync(true);
+  });
+  document.getElementById("syncClearBtn").addEventListener("click", function() {
+    if (!confirm("Отключить синхронизацию и стереть URL/код с этого устройства? Локальные проекты останутся.")) return;
+    syncCfg = { url: "", token: "", autoSync: true, lastSyncAt: 0, pending: false };
+    syncRuntime.error = "";
+    writeSyncCfg(syncCfg);
+    fillSyncForm();
+    toast("Синхронизация отключена на этом устройстве");
   });
 
   // Прайс-лист
@@ -6635,7 +7119,10 @@
     this.classList.add("btn-primary"); document.getElementById("prTabKitchen").classList.remove("btn-primary");
   });
   document.getElementById("prResetBtn").addEventListener("click", function() {
-    state.prices = defaultPrices(); persist(); renderPrices(); renderKitchen(); toast("Прайс сброшен к 2026");
+    state.prices = defaultPrices();
+    state.pricesUpdatedAt = Date.now();
+    persist({ dirty: true, autoSync: true, debounceMs: 400 });
+    renderPrices(); renderKitchen(); toast("Прайс сброшен к 2026");
   });
   document.getElementById("panel-prices").addEventListener("input", function(e) {
     var pf = e.target.getAttribute("data-pf"), pg = e.target.getAttribute("data-pg"), pk = e.target.getAttribute("data-pk");
@@ -6644,7 +7131,8 @@
     else if (pf && pk) state.prices.kitchen[pf][pk] = v;
     else if (pg === "extras" && pk) state.prices.kitchen.extras[pk] = v;
     else if (pg === "wardrobe" && pk) state.prices.wardrobe[pk] = v;
-    persist();
+    state.pricesUpdatedAt = Date.now();
+    persist({ dirty: true, autoSync: true, debounceMs: 1800 });
   });
 
 
@@ -6659,8 +7147,8 @@
     if (!pwaOfflineBadge) return;
     pwaOfflineBadge.classList.toggle("visible", navigator.onLine === false);
   }
-  window.addEventListener("online", function() { updateOnlineStatus(); toast("Подключение восстановлено"); });
-  window.addEventListener("offline", function() { updateOnlineStatus(); toast("Офлайн-режим: все расчёты работают локально"); });
+  window.addEventListener("online", function() { updateOnlineStatus(); updateSyncUI(); toast("Подключение восстановлено"); if (isSyncConfigured() && (syncCfg.autoSync || syncCfg.pending)) scheduleCloudSync(800); });
+  window.addEventListener("offline", function() { updateOnlineStatus(); updateSyncUI(); toast("Офлайн-режим: все расчёты работают локально"); });
   updateOnlineStatus();
 
   window.addEventListener("beforeinstallprompt", function(e) {
@@ -6696,7 +7184,16 @@
   }
 
   fillSelects();
+  fillSyncForm();
   renderKitchen();
+  document.addEventListener("visibilitychange", function() {
+    if (document.visibilityState === "visible" && isSyncConfigured() && syncCfg.autoSync && navigator.onLine !== false && (Date.now() - (syncCfg.lastSyncAt || 0) > 60000)) {
+      scheduleCloudSync(500);
+    }
+  });
+  if (isSyncConfigured() && syncCfg.autoSync && navigator.onLine !== false) {
+    scheduleCloudSync(400);
+  }
 })();
 </script>
 </body>
