@@ -452,12 +452,63 @@
     }
   }
 
+  /* v15: Unsaved dot, Custom Extras, Discount/Mount, Search, Mobile Sticky Bar, Print KP */
+  .btn-dirty { border-color: var(--warn) !important; background: var(--warn-soft) !important; color: #92400e !important; font-weight: 700; }
+  .extra-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+  .extra-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-alt); font-size: 12.5px; }
+  .extra-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .extra-chip { border: 1px dashed #cbd5e1; background: #fff; color: var(--muted); padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; cursor: pointer; transition: var(--oui-dur-fast); }
+  .extra-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .proj-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .proj-toolbar input[type="search"] { flex: 1; min-width: 180px; }
+  .proj-toolbar select { width: auto; min-width: 165px; flex: 0 0 auto; }
+
+  .mobile-sticky-bar {
+    display: none;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 90;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mobile-sticky-bar .msb-info { min-width: 0; display: flex; flex-direction: column; }
+  .mobile-sticky-bar .msb-val { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.15; }
+  .mobile-sticky-bar .msb-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
+  .mobile-sticky-bar .msb-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  @media (max-width: 980px) {
+    .mobile-sticky-bar.visible { display: flex; }
+    main { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+    .toast { bottom: calc(68px + env(safe-area-inset-bottom)); }
+  }
+
+  .print-only { display: none; }
+  .kp-header { border-bottom: 2px solid var(--accent); padding-bottom: 10px; margin-bottom: 12px; }
+  .kp-header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .kp-title { font-size: 19px; font-weight: 800; color: var(--text); margin: 0; }
+  .kp-date { font-size: 11.5px; color: var(--muted); text-align: right; white-space: nowrap; }
+  .kp-specs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 14px; margin-top: 8px; font-size: 12px; color: #334155; }
+  .kp-total-box { margin-top: 9px; padding: 8px 12px; background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 8px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+  .kp-total-box .kp-sum { font-size: 20px; font-weight: 800; color: var(--text); }
+  .kp-total-box .kp-mount { font-size: 12px; color: var(--muted); font-weight: 600; }
+
   @media print {
-    header, .no-print, .toast, details.editor-wrap:not(#wPartsDetails), #wPartsDetails:not([open]) { display: none !important; }
+    header, .no-print, .toast, .mobile-sticky-bar, details.editor-wrap:not(#wPartsDetails), #wPartsDetails:not([open]) { display: none !important; }
+    .print-only { display: block !important; }
     body { background: #fff; }
     main { max-width: 100%; margin: 0; padding: 0; }
     .grid-2 { display: block; }
-    .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+    .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; margin-bottom: 10px; }
+    body.print-client .k-price-grid,
+    body.print-client #wCutCard { display: none !important; }
+    body.print-workshop #wRightCol,
+    body.print-workshop #kRightCol { display: none !important; }
+    body.print-workshop #wPartsDetails { display: block !important; }
     #wCutCard { break-inside: auto; }
     .cut-sheets-grid { grid-template-columns: 1fr; gap: 10px; }
     .cut-sheet-box { break-inside: avoid; page-break-inside: avoid; }
@@ -500,7 +551,7 @@
     <div id="view-kitchen">
       <div class="grid-2">
         <!-- ЛЕВАЯ КОЛОНКА: РАЗМЕРЫ + ТЕХНИКА + ДОПЫ + РУЧНАЯ ПРАВКА -->
-        <div>
+        <div class="no-print">
           <div class="card">
             <h2>
               <span>1. Размеры помещения и угол</span>
@@ -520,9 +571,9 @@
               </div>
             </div>
             <div class="row">
-              <div class="field sm"><label>Стена А (мм)</label><input type="number" id="kWallA" min="600" max="10000" step="10"></div>
-              <div class="field sm" id="kWallBWrap"><label>Стена Б (мм)</label><input type="number" id="kWallB" min="600" max="10000" step="10"></div>
-              <div class="field sm"><label>Потолок (мм)</label><input type="number" id="kCeiling" min="2100" max="3500" step="10"></div>
+              <div class="field sm"><label>Стена А (мм)</label><input type="number" inputmode="numeric" id="kWallA" min="600" max="10000" step="10"></div>
+              <div class="field sm" id="kWallBWrap"><label>Стена Б (мм)</label><input type="number" inputmode="numeric" id="kWallB" min="600" max="10000" step="10"></div>
+              <div class="field sm"><label>Потолок (мм)</label><input type="number" inputmode="numeric" id="kCeiling" min="2100" max="3500" step="10"></div>
               <div class="field sm"><label>Расч. высота</label><input type="text" id="kEffHeight" readonly></div>
             </div>
             <div class="check-row">
@@ -584,8 +635,8 @@
                   </div>
                 </div>
                 <div class="row" id="apFridgeDims" style="margin-bottom:6px;">
-                  <div class="field xs"><label>Ширина</label><input type="number" id="apFridgeW" min="450" max="1000" step="10"></div>
-                  <div class="field xs"><label>Высота</label><input type="number" id="apFridgeH" min="1200" max="2400" step="10"></div>
+                  <div class="field xs"><label>Ширина</label><input type="number" inputmode="numeric" id="apFridgeW" min="450" max="1000" step="10"></div>
+                  <div class="field xs"><label>Высота</label><input type="number" inputmode="numeric" id="apFridgeH" min="1200" max="2400" step="10"></div>
                 </div>
                 <div class="row" id="apFridgeSidesWrap" style="margin-bottom:0;">
                   <div class="field">
@@ -747,18 +798,36 @@
                 <div class="field"><label>Видные бок. верх</label><select id="zmSideUp"></select></div>
                 <div class="field"><label>Видные бок. пенал</label><select id="zmSideTall"></select></div>
                 <div class="field" style="justify-content:flex-end;">
-                  <div class="mod-meta">Планки/боковины: <strong>Эггер (16 мм) — 2 000</strong>, <strong>Эвоглосс (18 мм) — 3 000</strong>, <strong>Эвософт (18 мм) — 4 000</strong>, <strong>Плёнка (18 мм) — 5 000</strong>, <strong>Эмаль (18 мм) — 10 000 ₽/м²</strong>.</div>
+                  <div class="mod-meta" id="kPanelRatesHint">Планки/боковины: Эггер (16 мм) — 2 000, Эвоглосс (18 мм) — 3 000, Эвософт (18 мм) — 4 000, Плёнка (18 мм) — 5 000, Эмаль (18 мм) — 10 000 ₽/м².</div>
                 </div>
               </div>
             </div>
+            <div class="row" style="margin-bottom:8px;">
+              <div class="field">
+                <label>Столешница</label>
+                <select id="kCounterType">
+                  <option value="skif38">Влагостойкая «Скиф» 38 мм (1.5 / 3.0 / 4.2 м)</option>
+                  <option value="compact12">Компакт-плита 12 мм (Slotex / Form &amp; Style)</option>
+                  <option value="stone">Искусственный камень / акрил (пог. м)</option>
+                  <option value="none">Без столешницы</option>
+                </select>
+              </div>
+              <div class="field sm" style="min-width:135px;">
+                <label>Фурнитура (ящики)</label>
+                <select id="kHardwareBrand">
+                  <option value="firmax">Firmax (5 000 ₽)</option>
+                  <option value="blum">Blum (9 000 ₽)</option>
+                </select>
+              </div>
+            </div>
             <div class="check-row" style="margin-top:0;">
-              <label class="check-label"><input type="checkbox" id="kBacklight"> Подсветка (4 000 ₽/м, −600 мм вытяжка)</label>
+              <label class="check-label"><input type="checkbox" id="kBacklight"> <span id="kBacklightLbl">Подсветка (4 000 ₽/м, −600 мм вытяжка)</span></label>
               <label class="check-label"><input type="checkbox" id="kWallPanel"> Стеновая панель «Скиф» (h=600 мм)</label>
-              <label class="check-label"><input type="checkbox" id="kGola"> Профиль Gola (3 000 ₽/м)</label>
+              <label class="check-label"><input type="checkbox" id="kGola"> <span id="kGolaLbl">Профиль Gola (3 000 ₽/м)</span></label>
             </div>
             <div class="notice" id="kGolaDwNote" style="display:none;"></div>
             <div class="row" style="margin-top:8px;">
-              <div class="field sm"><label>Авентос (шт)</label><input type="number" id="kAventosQty" min="0" max="20"></div>
+              <div class="field sm"><label>Авентос (шт)</label><input type="number" inputmode="numeric" id="kAventosQty" min="0" max="20"></div>
               <div class="field">
                 <label>Тип Авентос</label>
                 <select id="kAventosType">
@@ -766,7 +835,7 @@
                   <option value="orig">Оригинал (24 000 ₽)</option>
                 </select>
               </div>
-              <div class="field sm"><label>Ящики Фирмакс</label><input type="number" id="kDrawers" min="0" max="20"></div>
+              <div class="field sm"><label id="kDrawersLbl">Ящики Firmax</label><input type="number" inputmode="numeric" id="kDrawers" min="0" max="20"></div>
               <div class="field xs" style="flex:0 0 auto;"><label>&nbsp;</label><button class="btn btn-sm" id="kAutoDrawersBtn" type="button" title="Автоматический расчёт ящиков по модулям">Авто ящ.</button></div>
             </div>
 
@@ -790,14 +859,14 @@
                 </div>
                 <div class="field sm">
                   <label>Точно (мм)</label>
-                  <input type="number" id="kFalshH" min="20" max="300" step="5" value="100">
+                  <input type="number" inputmode="numeric" id="kFalshH" min="20" max="300" step="5" value="100">
                 </div>
                 <div class="mod-meta" id="kFalshInfoLine" style="width:100%;margin-top:2px;">Расчёт по площади (длина × высота × цена ₽/м²). Толщина: Эггер 16 мм, Эвоглосс/Эвософт/Плёнка/Эмаль 18 мм.</div>
               </div>
               <div class="row" style="margin-bottom:0;">
-                <div class="field xs"><label title="Видные декоративные боковины нижних модулей">Бок. низ</label><input type="number" id="kSideLowQty" min="0" max="10" value="0"></div>
-                <div class="field xs"><label title="Видные декоративные боковины верхних модулей">Бок. верх</label><input type="number" id="kSideUpQty" min="0" max="10" value="0"></div>
-                <div class="field xs"><label title="Видные декоративные боковины пеналов и встр. ХЛ">Бок. пенал</label><input type="number" id="kSideTallQty" min="0" max="10" value="0"></div>
+                <div class="field xs"><label title="Видные декоративные боковины нижних модулей">Бок. низ</label><input type="number" inputmode="numeric" id="kSideLowQty" min="0" max="10" value="0"></div>
+                <div class="field xs"><label title="Видные декоративные боковины верхних модулей">Бок. верх</label><input type="number" inputmode="numeric" id="kSideUpQty" min="0" max="10" value="0"></div>
+                <div class="field xs"><label title="Видные декоративные боковины пеналов и встр. ХЛ">Бок. пенал</label><input type="number" inputmode="numeric" id="kSideTallQty" min="0" max="10" value="0"></div>
                 <div class="field xs" style="flex:0 0 auto;"><label>&nbsp;</label><button class="btn btn-sm" id="kAutoSidesBtn" type="button" title="Автоматически определить открытые торцы модулей">Авто-бок.</button></div>
               </div>
             </div>
@@ -808,6 +877,43 @@
                 <span class="mod-meta" id="kDrawersSyncInfo"></span>
               </div>
               <div class="drawer-grid" id="kModuleDrawersBox"></div>
+            </div>
+
+            <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:8px;">
+              <h3 style="margin:0 0 6px;">Доп. позиции, скидка и монтаж</h3>
+              <div class="row" style="margin-bottom:4px;">
+                <div class="field"><label>Произвольный доп (мойка, сушка, вырез, доставка)</label><input type="text" id="kExtraName" placeholder="Например: Мойка + смеситель"></div>
+                <div class="field sm"><label>Сумма (₽)</label><input type="number" inputmode="numeric" id="kExtraSum" step="500" placeholder="5000"></div>
+                <div class="field xs" style="flex:0 0 auto;"><label>&nbsp;</label><button class="btn btn-sm btn-primary" id="kAddExtraBtn" type="button">+ Доп</button></div>
+              </div>
+              <div class="extra-chips" id="kExtraChips">
+                <button class="extra-chip" type="button" data-k-preset-name="Сушка для посуды" data-k-preset-sum="3500">+ Сушка 3 500</button>
+                <button class="extra-chip" type="button" data-k-preset-name="Мойка" data-k-preset-sum="10000">+ Мойка 10 000</button>
+                <button class="extra-chip" type="button" data-k-preset-name="Вырезы под технику/мойку" data-k-preset-sum="2500">+ Вырезы 2 500</button>
+                <button class="extra-chip" type="button" data-k-preset-name="Доставка и подъём" data-k-preset-sum="3000">+ Доставка 3 000</button>
+              </div>
+              <div class="extra-list" id="kExtrasList"></div>
+              <div class="row" style="margin-top:8px;margin-bottom:0;">
+                <div class="field">
+                  <label>Скидка / наценка</label>
+                  <select id="kDiscountType">
+                    <option value="none">Нет</option>
+                    <option value="pct">Скидка % (минус = наценка)</option>
+                    <option value="rub">Скидка ₽ (минус = наценка)</option>
+                  </select>
+                </div>
+                <div class="field xs" id="kDiscountValWrap" style="display:none;"><label>Знач.</label><input type="number" inputmode="numeric" id="kDiscountVal" step="1" value="0"></div>
+                <div class="field">
+                  <label>Монтаж</label>
+                  <select id="kMountMode">
+                    <option value="separate_10">+10% (оплачивается отдельно)</option>
+                    <option value="include_10">Включить +10% в итог</option>
+                    <option value="include_fix">Включить фикс (₽) в итог</option>
+                    <option value="none">Без монтажа</option>
+                  </select>
+                </div>
+                <div class="field xs" id="kMountFixWrap" style="display:none;"><label>Монтаж ₽</label><input type="number" inputmode="numeric" id="kMountFix" min="0" step="1000" value="15000"></div>
+              </div>
             </div>
           </div>
 
@@ -857,23 +963,24 @@
         </div>
 
         <!-- ПРАВАЯ КОЛОНКА: СТОИМОСТЬ + СХЕМЫ (ПЛАН, РАЗВЁРТКИ, 3D) + СМЕТА -->
-        <div>
+        <div id="kRightCol">
+          <div class="card print-only" id="kPrintHeader"></div>
           <div class="card">
             <h2>
               <span>Стоимость кухни</span>
               <div style="display:flex;gap:6px;" class="no-print">
                 <button class="btn btn-sm" id="kCopyBtn" type="button">Текст в WA/TG</button>
-                <button class="btn btn-sm btn-primary" id="kPrintBtn" type="button">Печать / PDF</button>
+                <button class="btn btn-sm btn-primary" id="kPrintBtn" type="button">КП (PDF)</button>
               </div>
             </h2>
             <div class="price-cards k-price-grid" id="kPriceGrid" role="radiogroup" aria-label="Материал фасадов">
               <div class="price-box selected" data-facade="egger" tabindex="0" role="radio" aria-checked="true"><div class="title">Эггер (16 мм)</div><div class="val" id="kSumEgger">0 ₽</div><div class="exact" id="kExactEgger"></div></div>
               <div class="price-box" data-facade="evogloss" tabindex="0" role="radio" aria-checked="false"><div class="title">Эвоглосс (18 мм)</div><div class="val" id="kSumEvogloss">0 ₽</div><div class="exact" id="kExactEvogloss"></div></div>
               <div class="price-box" data-facade="evosoft" tabindex="0" role="radio" aria-checked="false"><div class="title">Эвософт (18 мм)</div><div class="val" id="kSumEvosoft">0 ₽</div><div class="exact" id="kExactEvosoft"></div></div>
-              <div class="price-box" data-facade="film_plain" tabindex="0" role="radio" aria-checked="false"><div class="title">Плёнка б/ф (+5к/м²)</div><div class="val" id="kSumFilmPlain">0 ₽</div><div class="exact" id="kExactFilmPlain"></div></div>
-              <div class="price-box" data-facade="film_milled" tabindex="0" role="radio" aria-checked="false"><div class="title">Плёнка фр. (+7к/м²)</div><div class="val" id="kSumFilmMilled">0 ₽</div><div class="exact" id="kExactFilmMilled"></div></div>
-              <div class="price-box" data-facade="enamel_plain" tabindex="0" role="radio" aria-checked="false"><div class="title">Эмаль б/ф (+10к/м²)</div><div class="val" id="kSumEnamelPlain">0 ₽</div><div class="exact" id="kExactEnamelPlain"></div></div>
-              <div class="price-box" data-facade="enamel_milled" tabindex="0" role="radio" aria-checked="false"><div class="title">Эмаль фр. (+12к/м²)</div><div class="val" id="kSumEnamelMilled">0 ₽</div><div class="exact" id="kExactEnamelMilled"></div></div>
+              <div class="price-box" data-facade="film_plain" tabindex="0" role="radio" aria-checked="false"><div class="title" id="kTitleFilmPlain">Плёнка б/ф (+5к/м²)</div><div class="val" id="kSumFilmPlain">0 ₽</div><div class="exact" id="kExactFilmPlain"></div></div>
+              <div class="price-box" data-facade="film_milled" tabindex="0" role="radio" aria-checked="false"><div class="title" id="kTitleFilmMilled">Плёнка фр. (+7к/м²)</div><div class="val" id="kSumFilmMilled">0 ₽</div><div class="exact" id="kExactFilmMilled"></div></div>
+              <div class="price-box" data-facade="enamel_plain" tabindex="0" role="radio" aria-checked="false"><div class="title" id="kTitleEnamelPlain">Эмаль б/ф (+10к/м²)</div><div class="val" id="kSumEnamelPlain">0 ₽</div><div class="exact" id="kExactEnamelPlain"></div></div>
+              <div class="price-box" data-facade="enamel_milled" tabindex="0" role="radio" aria-checked="false"><div class="title" id="kTitleEnamelMilled">Эмаль фр. (+12к/м²)</div><div class="val" id="kSumEnamelMilled">0 ₽</div><div class="exact" id="kExactEnamelMilled"></div></div>
               <div class="price-box combo-box" data-facade="combo" tabindex="0" role="radio" aria-checked="false"><div class="title">Комбо (по зонам)</div><div class="val" id="kSumCombo">—</div><div class="exact" id="kExactCombo">разные материалы</div></div>
             </div>
 
@@ -910,7 +1017,7 @@
     <!-- ==================== ШКАФЫ ==================== -->
     <div id="view-wardrobe" style="display:none;">
       <div class="grid-2">
-        <div>
+        <div class="no-print">
           <div class="card">
             <h2>
               <span>Параметры шкафа</span>
@@ -934,7 +1041,7 @@
               <label class="check-label"><input type="checkbox" id="wStretch"> Натяжной потолок не сделан (−100 мм)</label>
               <label class="check-label"><input type="checkbox" id="wAntresol"> Антресоль сверху (всегда отд. корпус)</label>
               <label class="check-label"><input type="checkbox" id="wSameColor"> Корпус и фасад одного цвета</label>
-              <label class="check-label"><input type="checkbox" id="wHdf"> Задняя стенка ХДФ (500 ₽/м²)</label>
+              <label class="check-label"><input type="checkbox" id="wHdf"> <span id="wHdfLbl">Задняя стенка ХДФ (500 ₽/м²)</span></label>
             </div>
             <div class="row" id="wAntresolCfg" style="background:var(--accent-soft);border:1px solid #a7f3d0;border-radius:8px;padding:8px 10px;margin:8px 0 4px;">
               <div class="field">
@@ -1044,19 +1151,50 @@
             </div>
 
             <div class="row" style="margin-top:8px;margin-bottom:0;">
-              <div class="field xs" style="max-width:120px;"><label>Запас %</label><input type="number" id="wWaste" min="0" max="50"></div>
+              <div class="field xs" style="max-width:120px;"><label>Запас %</label><input type="number" inputmode="numeric" id="wWaste" min="0" max="50"></div>
+            </div>
+            <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:8px;">
+              <h3 style="margin:0 0 6px;">Доп. позиции, скидка и монтаж</h3>
+              <div class="row" style="margin-bottom:4px;">
+                <div class="field"><label>Произвольный доп (подсветка, пантограф, доставка)</label><input type="text" id="wExtraName" placeholder="Например: Подсветка внутри"></div>
+                <div class="field sm"><label>Сумма (₽)</label><input type="number" inputmode="numeric" id="wExtraSum" step="500" placeholder="4000"></div>
+                <div class="field xs" style="flex:0 0 auto;"><label>&nbsp;</label><button class="btn btn-sm btn-primary" id="wAddExtraBtn" type="button">+ Доп</button></div>
+              </div>
+              <div class="extra-list" id="wExtrasList"></div>
+              <div class="row" style="margin-top:8px;margin-bottom:0;">
+                <div class="field">
+                  <label>Скидка / наценка</label>
+                  <select id="wDiscountType">
+                    <option value="none">Нет</option>
+                    <option value="pct">Скидка % (минус = наценка)</option>
+                    <option value="rub">Скидка ₽ (минус = наценка)</option>
+                  </select>
+                </div>
+                <div class="field xs" id="wDiscountValWrap" style="display:none;"><label>Знач.</label><input type="number" inputmode="numeric" id="wDiscountVal" step="1" value="0"></div>
+                <div class="field">
+                  <label>Монтаж</label>
+                  <select id="wMountMode">
+                    <option value="separate_10">+10% (оплачивается отдельно)</option>
+                    <option value="include_10">Включить +10% в итог</option>
+                    <option value="include_fix">Включить фикс (₽) в итог</option>
+                    <option value="none">Без монтажа</option>
+                  </select>
+                </div>
+                <div class="field xs" id="wMountFixWrap" style="display:none;"><label>Монтаж ₽</label><input type="number" inputmode="numeric" id="wMountFix" min="0" step="1000" value="10000"></div>
+              </div>
             </div>
             <div class="alerts" id="wAlertsBox"></div>
             <div class="notice" id="wManualNote" style="display:none;">Для выбранного фасада стоимость фасада считается вручную (в сумме учтены корпус, ХДФ и фурнитура).</div>
           </div>
         </div>
-        <div>
+        <div id="wRightCol">
+          <div class="card print-only" id="wPrintHeader"></div>
           <div class="card">
             <h2>
               <span>Смета шкафа</span>
               <div style="display:flex;gap:6px;" class="no-print">
                 <button class="btn btn-sm" id="wCopyBtn" type="button">Текст в WA/TG</button>
-                <button class="btn btn-sm btn-primary" id="wPrintBtn" type="button">Печать / PDF</button>
+                <button class="btn btn-sm btn-primary" id="wPrintBtn" type="button">КП (PDF)</button>
               </div>
             </h2>
             <div class="price-cards" style="grid-template-columns:1fr;">
@@ -1084,7 +1222,7 @@
           <span>Раскрой листов ЛДСП (карты раскроя и деталировка)</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;" class="no-print">
             <button class="btn btn-sm" id="wCopyPartsBtn" type="button">Копировать деталировку</button>
-            <button class="btn btn-sm btn-primary" id="wPrintCutBtn" type="button">Печать / PDF</button>
+            <button class="btn btn-sm btn-primary" id="wPrintCutBtn" type="button">Печать раскроя</button>
           </div>
         </h2>
         <div class="cut-controls no-print">
@@ -1189,13 +1327,22 @@
       <h2>
         <span>Сохранённые проекты</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn btn-sm" id="pFilterAll" type="button">Все</button>
+          <button class="btn btn-sm btn-primary" id="pFilterAll" type="button">Все</button>
           <button class="btn btn-sm" id="pFilterKitchen" type="button">Кухни</button>
           <button class="btn btn-sm" id="pFilterWardrobe" type="button">Шкафы</button>
           <button class="btn btn-sm btn-primary" id="pExportBtn" type="button">Экспорт JSON</button>
           <label class="btn btn-sm" style="cursor:pointer;">Импорт JSON<input type="file" id="pImportInput" accept=".json,application/json" style="display:none;"></label>
         </div>
       </h2>
+      <div class="proj-toolbar">
+        <input type="search" id="pSearchInput" placeholder="Поиск проекта по названию..." autocomplete="off">
+        <select id="pSortSelect" title="Сортировка проектов">
+          <option value="updated_desc">Сначала новые</option>
+          <option value="name_asc">По названию (А–Я)</option>
+          <option value="sum_desc">По цене (сначала дороже)</option>
+          <option value="sum_asc">По цене (сначала дешевле)</option>
+        </select>
+      </div>
       <div class="proj-grid" id="projList"></div>
     </div>
   </section>
@@ -1217,6 +1364,16 @@
   </section>
 </main>
 
+<div class="mobile-sticky-bar no-print" id="mobileStickyBar">
+  <div class="msb-info">
+    <span class="msb-val" id="msbVal">0 ₽</span>
+    <span class="msb-sub" id="msbSub">Эггер</span>
+  </div>
+  <div class="msb-actions">
+    <button class="btn btn-sm" id="msbSaveBtn" type="button">Сохранить</button>
+    <button class="btn btn-sm btn-primary" id="msbCopyBtn" type="button">WA/TG</button>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1241,6 +1398,8 @@
   var LS_KEY = "mebel_calc_2026_pro_v10";
   var LS_PREV_KEY = "mebel_calc_2026_pro_v9";
   var LS_SYNC_KEY = "mebel_calc_2026_sync_v1";
+  var LS_DRAFT_KEY = "mebel_calc_2026_draft_v1";
+  var H_COUNTER_COMPACT = 12; // Компакт-плита 12 мм (Slotex / Form & Style)
 
   function canHaveDrawers(modType) {
     return modType === "base" || modType === "cooktop";
@@ -1415,7 +1574,7 @@
     var lowerMode = penalLower || "door";
     var bands = [];
     var zLowTop = hi.hLow;
-    var zCounterBot = hi.hLow - H_COUNTER;
+    var zCounterBot = hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER);
     var lowerTop = hi.useGola ? zCounterBot : zLowTop;
     var zOvenBot = zLowTop;
 
@@ -1604,8 +1763,12 @@
   }
 
   // Точный 1D-раскрой кусков по заготовкам 1.5 м / 3.0 м / 4.2 м (битовая DP)
-  // При равной стоимости предпочитаем стандартные листы 3.0 и 1.5 м вместо 4.2 м
-  function optimizeLinearCut(pieces, p1500, p3000, p4200) {
+  // allowCombine4200 = false (обычная столешница 38 мм и стеновая панель): лист 4.2 м НЕ используется для
+  // объединения двух сторон угловой кухни (даже если сумма <= 4200) — берутся 1.5 или 2 листа, а 4.2 м
+  // ставится только на один непрерывный кусок > 3000 мм.
+  // allowCombine4200 = true (компакт-плита 12 мм): стороны можно складывать на один лист 4.2 м.
+  function optimizeLinearCut(pieces, p1500, p3000, p4200, allowCombine4200) {
+    var canPack4200 = !!allowCombine4200;
     var expanded = [];
     (pieces || []).forEach(function(pc) {
       var rem = Math.round(pc.len || 0);
@@ -1624,13 +1787,16 @@
     if (n <= 12) {
       var N = 1 << n;
       var ssum = new Array(N);
+      var scnt = new Array(N);
       ssum[0] = 0;
+      scnt[0] = 0;
       for (var mask = 1; mask < N; mask++) {
         var lsb = mask & -mask;
         var bitIdx = 0;
         var tmp = lsb;
         while (tmp > 1) { tmp >>= 1; bitIdx++; }
         ssum[mask] = ssum[mask ^ lsb] + expanded[bitIdx];
+        scnt[mask] = scnt[mask ^ lsb] + 1;
       }
       var dp = new Array(N);
       dp[0] = { cost: 0, c42: 0, cnt: 0, c15: 0, c30: 0 };
@@ -1657,8 +1823,12 @@
             var cand30 = { cost: prev.cost + p3000, c42: prev.c42, cnt: prev.cnt + 1, c15: prev.c15, c30: prev.c30 + 1 };
             if (isBetter(cand30, best)) best = cand30;
           }
-          var cand42 = { cost: prev.cost + p4200, c42: prev.c42 + 1, cnt: prev.cnt + 1, c15: prev.c15, c30: prev.c30 };
-          if (isBetter(cand42, best)) best = cand42;
+          // Для 38 мм: лист 4.2 м допустим ТОЛЬКО для одного непрерывного куска > 3000 мм (scnt === 1).
+          // Для компакт-плиты (canPack4200 = true): можно складывать обе стороны в один лист 4.2 м.
+          if (canPack4200 || (scnt[sub] === 1 && s > 3000)) {
+            var cand42 = { cost: prev.cost + p4200, c42: prev.c42 + 1, cnt: prev.cnt + 1, c15: prev.c15, c30: prev.c30 };
+            if (isBetter(cand42, best)) best = cand42;
+          }
         }
         dp[m] = best;
       }
@@ -1674,21 +1844,27 @@
         if (!placed) {
           if (len <= 1500) bins.push({ sz: 1500, rem: 1500 - len });
           else if (len <= 3000) bins.push({ sz: 3000, rem: 3000 - len });
-          else bins.push({ sz: 4200, rem: 4200 - len });
+          else bins.push({ sz: 4200, rem: canPack4200 ? (4200 - len) : 0 });
         }
       });
       bins.forEach(function(b) { if (b.sz === 1500) c15++; else if (b.sz === 3000) c30++; else c42++; });
       cost = c15 * p1500 + c30 * p3000 + c42 * p4200;
     }
 
-    var descParts = [];
-    if (c42 > 0) descParts.push(c42 + " " + pluralRu(c42, "лист", "листа", "листов") + " (4.2 м)");
-    if (c30 > 0) descParts.push(c30 + " " + pluralRu(c30, "лист", "листа", "листов") + " (3.0 м)");
-    if (c15 > 0) {
-      if (c15 === 1) descParts.push("0.5 листа (1.5 м)");
-      else descParts.push((c15 * 0.5) + " л. (" + c15 + "×1.5 м)");
+    var desc = "";
+    if (c42 === 0 && c30 === 1 && c15 === 1) {
+      desc = "1.5 листа (3.0 + 1.5 м)";
+    } else {
+      var descParts = [];
+      if (c42 > 0) descParts.push(c42 + " " + pluralRu(c42, "лист", "листа", "листов") + " (4.2 м)");
+      if (c30 > 0) descParts.push(c30 + " " + pluralRu(c30, "лист", "листа", "листов") + " (3.0 м)");
+      if (c15 > 0) {
+        if (c15 === 1) descParts.push("0.5 листа (1.5 м)");
+        else descParts.push((c15 * 0.5) + " л. (" + c15 + "×1.5 м)");
+      }
+      desc = descParts.join(" + ");
     }
-    return { cost: cost, c15: c15, c30: c30, c42: c42, totalMm: totalMm, desc: descParts.join(" + ") };
+    return { cost: cost, c15: c15, c30: c30, c42: c42, totalMm: totalMm, desc: desc };
   }
 
   // Положение мойки [s0, s1] в локальных координатах t:
@@ -1779,11 +1955,13 @@
           sideLow: 5000, sideUp: 4500, sideTall: 12500
         },
         extras: {
-          drawerFirmax: 5000, bottle: 5000, golaPerM: 3000, golaVertPerM: 3500, falshPerM: 2500, backlightPerM: 4000,
+          drawerFirmax: 5000, drawerBlum: 9000, bottle: 5000, golaPerM: 3000, golaVertPerM: 3500, falshPerM: 2500, backlightPerM: 4000,
           film_plain_m2: 5000, film_milled_m2: 7000, enamel_plain_m2: 10000, enamel_milled_m2: 12000,
           film_panel_m2: 5000, enamel_panel_m2: 10000,
           aventosOrig: 24000, aventosAnalog: 14000,
           top3000: 10000, top1500: 5000, top4200: 15000,
+          compact3000: 30000, compact1500: 15000, compact4200: 42000,
+          stonePerM: 25000,
           panel3000: 8000, panel1500: 4000, panel4200: 15000
         }
       },
@@ -1851,6 +2029,13 @@
     return pr;
   }
 
+  var COUNTERTOP_META = {
+    skif38:    { label: "Столешница «Скиф» 38 мм", short: "38мм влагостойкая «Скиф»", thick: 38 },
+    compact12: { label: "Компакт-плита 12 мм (Slotex / Form & Style)", short: "компакт-плита 12 мм (Slotex / Form & Style)", thick: 12 },
+    stone:     { label: "Столешница искусственный камень", short: "искусственный камень", thick: 38 },
+    none:      { label: "Без столешницы", short: "без столешницы", thick: 0 }
+  };
+
   function normalizeKitchen(k) {
     if (!k) return k;
     if (!KITCHEN_MATERIALS[k.facade]) k.facade = "egger";
@@ -1867,7 +2052,98 @@
         if (v !== "auto" && !KITCHEN_MATERIALS[v]) k.zoneMats[zk] = "auto";
       });
     }
+    if (!COUNTERTOP_META[k.counterType]) k.counterType = "skif38";
+    if (k.hardwareBrand !== "blum") k.hardwareBrand = "firmax";
+    if (!Array.isArray(k.customExtras)) k.customExtras = [];
+    if (["none", "pct", "rub"].indexOf(k.discountType) < 0) k.discountType = "none";
+    if (!isFinite(Number(k.discountVal))) k.discountVal = 0;
+    if (["separate_10", "include_10", "include_fix", "none"].indexOf(k.mountMode) < 0) k.mountMode = "separate_10";
+    if (!isFinite(Number(k.mountFix))) k.mountFix = 15000;
     return k;
+  }
+
+  function normalizeWardrobe(w) {
+    if (!w) return w;
+    if (!w.antresolHeight) w.antresolHeight = 450;
+    if (w.antresolModular == null) w.antresolModular = true;
+    if (!w.shelfWithRods) w.shelfWithRods = "no_rods";
+    if (!w.drawerSection) w.drawerSection = "auto";
+    if (!Array.isArray(w.modules)) w.modules = [];
+    if (w.cutKerf == null) w.cutKerf = 4;
+    if (w.cutTrim == null) w.cutTrim = 10;
+    if (!w.cutGrainMode) w.cutGrainMode = "auto";
+    if (!Array.isArray(w.customExtras)) w.customExtras = [];
+    if (["none", "pct", "rub"].indexOf(w.discountType) < 0) w.discountType = "none";
+    if (!isFinite(Number(w.discountVal))) w.discountVal = 0;
+    if (["separate_10", "include_10", "include_fix", "none"].indexOf(w.mountMode) < 0) w.mountMode = "separate_10";
+    if (!isFinite(Number(w.mountFix))) w.mountFix = 10000;
+    return w;
+  }
+
+  function getFridgeSideThickness(k) {
+    return getMatInfo(getZoneMat(k, "fridgeSides")).thickness || SIDE_PANEL_T;
+  }
+
+  function getModWallWidth(m, fridgeSideThick) {
+    var baseW = Number(m && m.width) || 0;
+    if (m && m.type === "fridge") {
+      return baseW + countFridgeSides(m.fridgeSides || "none") * (fridgeSideThick || SIDE_PANEL_T);
+    }
+    return baseW;
+  }
+
+  function applyCustomExtrasDiscountMount(obj, lines, baseTotal) {
+    var total = baseTotal;
+    var extras = Array.isArray(obj.customExtras) ? obj.customExtras : [];
+    extras.forEach(function(exItem) {
+      var s = Math.round(Number(exItem && exItem.sum) || 0);
+      var nm = String((exItem && exItem.name) || "Доп. позиция").trim() || "Доп. позиция";
+      lines.push({ name: "Доп: " + nm, qty: "1 шт", sum: s });
+      total += s;
+    });
+
+    var dType = obj.discountType || "none";
+    var dVal = Number(obj.discountVal) || 0;
+    var discountSum = 0;
+    if (dType === "pct" && dVal !== 0) {
+      discountSum = Math.round(total * (dVal / 100));
+      lines.push({
+        name: dVal > 0 ? ("Скидка (" + dVal + "%)") : ("Наценка (+" + Math.abs(dVal) + "%)"),
+        qty: dVal > 0 ? ("−" + dVal + "%") : ("+" + Math.abs(dVal) + "%"),
+        sum: -discountSum
+      });
+      total -= discountSum;
+    } else if (dType === "rub" && dVal !== 0) {
+      discountSum = Math.round(dVal);
+      lines.push({
+        name: dVal > 0 ? "Скидка" : "Наценка",
+        qty: "фикс",
+        sum: -discountSum
+      });
+      total -= discountSum;
+    }
+
+    var mMode = obj.mountMode || "separate_10";
+    var mountSum = 0;
+    var mountNote = "Монтаж +10% (оплачивается отдельно)";
+    if (mMode === "include_10") {
+      mountSum = Math.round(Math.max(0, total) * 0.10);
+      lines.push({ name: "Монтаж (10% включён в итог)", qty: "10%", sum: mountSum });
+      total += mountSum;
+      mountNote = "Монтаж включён (" + fmt(mountSum) + ")";
+    } else if (mMode === "include_fix") {
+      mountSum = Math.max(0, Math.round(Number(obj.mountFix) || 0));
+      lines.push({ name: "Монтаж (включён в итог)", qty: "фикс", sum: mountSum });
+      total += mountSum;
+      mountNote = "Монтаж включён (" + fmt(mountSum) + ")";
+    } else if (mMode === "separate_10") {
+      var estMount = round1000(Math.max(0, total) * 0.10);
+      mountNote = "Монтаж +10% (~" + fmt(estMount) + ", оплачивается отдельно)";
+    } else {
+      mountNote = "Без монтажа";
+    }
+
+    return { total: Math.max(0, total), mountSum: mountSum, mountNote: mountNote, discountSum: discountSum };
   }
 
   function getZoneMat(k, zone, overrideSingle) {
@@ -2063,8 +2339,10 @@
     var hasDw = hasDishwasher(k);
     var useGola = !!k.gola;
     var isGolaDw = useGola && hasDw;
-    var hLow = isGolaDw ? H_LOW_GOLA_DW : H_LOW_STD;
-    var hCarcass = hLow - H_PLINTH - H_COUNTER;
+    var cMeta = COUNTERTOP_META[k.counterType] || COUNTERTOP_META.skif38;
+    var hCounter = cMeta.thick;
+    var hCarcass = isGolaDw ? 780 : 720;
+    var hLow = H_PLINTH + hCarcass + hCounter;
     var zUpBot = hLow + H_APRON;
     var hasFalsh = !!k.falsh;
     var falshH = hasFalsh ? Math.max(20, Math.min(300, Number(k.falshHeight) || 100)) : 0;
@@ -2092,7 +2370,7 @@
       desc = "Высота " + effH + " мм (>2700): низ " + hLow + golaNote + " + фартук " + H_APRON + " + верх B9 (" + upH + " мм) + антресоль Г9 (" + H_ANT_G9 + " мм)" + falshNote;
     }
     return {
-      effH: effH, hLow: hLow, hCarcass: hCarcass, zUpBot: zUpBot,
+      effH: effH, hLow: hLow, hCarcass: hCarcass, hCounter: hCounter, zUpBot: zUpBot,
       hasDw: hasDw, useGola: useGola, isGolaDw: isGolaDw,
       hasFalsh: hasFalsh, falshH: falshH, zTopUsable: zTopUsable,
       upTier: upTier, hasAnt: hasAnt, antTier: antTier, antH: antH, upH: upH, desc: desc
@@ -2335,8 +2613,11 @@
     } else if (ap.fridge === "freestanding") {
       var fwMm = Math.max(450, Number(ap.fridgeW) || 600);
       var fhMm = Math.max(1200, Number(ap.fridgeH) || 2000);
-      var fw2 = pickTallWall(ap.fridgeWall, fwMm, "Холодильник");
-      if (fw2) talls[fw2].push({ id: uid(), type: "fridge", width: fwMm, height: fhMm, fridgeSides: ap.fridgeSides || "none" });
+      var fSidesSpec = ap.fridgeSides || "none";
+      var fSideT = getFridgeSideThickness(k);
+      var fOccW = fwMm + countFridgeSides(fSidesSpec) * fSideT;
+      var fw2 = pickTallWall(ap.fridgeWall, fOccW, "Холодильник" + (fOccW > fwMm ? (" + бок. " + fOccW) : ""));
+      if (fw2) talls[fw2].push({ id: uid(), type: "fridge", width: fwMm, height: fhMm, fridgeSides: fSidesSpec });
     }
 
     if (ap.penalOven) {
@@ -2492,8 +2773,9 @@
     hi = heightInfo(k);
 
     // 6. Позиционируем нижние элементы и автоматически строим верхние шкафы + верхний угловой
-    var lowItemsA = buildLowItems(k.modsA, wA, isL, resA, lowerOwner === "A", sinkInCorner && lowerOwner === "A");
-    var lowItemsB = isL ? buildLowItems(k.modsB, wB, true, resB, lowerOwner === "B", sinkInCorner && lowerOwner === "B") : [];
+    var fSideTAuto = getFridgeSideThickness(k);
+    var lowItemsA = buildLowItems(k.modsA, wA, isL, resA, lowerOwner === "A", sinkInCorner && lowerOwner === "A", fSideTAuto);
+    var lowItemsB = isL ? buildLowItems(k.modsB, wB, true, resB, lowerOwner === "B", sinkInCorner && lowerOwner === "B", fSideTAuto) : [];
 
     var upMode = isL ? (ap.upperMode || "both") : (ap.upperMode === "none" ? "none" : "A");
     var hasUpA = (upMode === "both" || upMode === "A");
@@ -2532,7 +2814,7 @@
     k.autoWarnings = warnings;
   }
 
-  function buildLowItems(mods, len, isL, reserve, isOwner, sinkHere) {
+  function buildLowItems(mods, len, isL, reserve, isOwner, sinkHere, fridgeSideThick) {
     var items = [];
     var t = 0;
     if (isL && reserve > 0) {
@@ -2540,7 +2822,7 @@
       t = reserve;
     }
     (mods || []).forEach(function(m) {
-      var w = Number(m.width) || 0;
+      var w = getModWallWidth(m, fridgeSideThick);
       items.push({ kind: "mod", mod: m, t: t, w: w });
       t += w;
     });
@@ -2563,8 +2845,9 @@
     var resB = isL ? (lowerOwner === "B" ? cs : D_LOW) : 0;
     var sinkInCorner = isL && ap.sinkPos === "corner";
 
-    var lowA = buildLowItems(k.modsA, wA, isL, resA, lowerOwner === "A", sinkInCorner && lowerOwner === "A");
-    var lowB = isL ? buildLowItems(k.modsB, wB, true, resB, lowerOwner === "B", sinkInCorner && lowerOwner === "B") : [];
+    var fSideTRu = getFridgeSideThickness(k);
+    var lowA = buildLowItems(k.modsA, wA, isL, resA, lowerOwner === "A", sinkInCorner && lowerOwner === "A", fSideTRu);
+    var lowB = isL ? buildLowItems(k.modsB, wB, true, resB, lowerOwner === "B", sinkInCorner && lowerOwner === "B", fSideTRu) : [];
     var warnings = [];
 
     var upMode = isL ? (ap.upperMode || "both") : (ap.upperMode === "none" ? "none" : "A");
@@ -2593,8 +2876,9 @@
     var resB = isL ? (lowerOwner === "B" ? cs : D_LOW) : 0;
     var sinkInCorner = isL && ap.sinkPos === "corner";
 
-    var lowA = buildLowItems(k.modsA, wA, isL, resA, lowerOwner === "A", sinkInCorner && lowerOwner === "A");
-    var lowB = isL ? buildLowItems(k.modsB, wB, true, resB, lowerOwner === "B", sinkInCorner && lowerOwner === "B") : [];
+    var fSideTRu = getFridgeSideThickness(k);
+    var lowA = buildLowItems(k.modsA, wA, isL, resA, lowerOwner === "A", sinkInCorner && lowerOwner === "A", fSideTRu);
+    var lowB = isL ? buildLowItems(k.modsB, wB, true, resB, lowerOwner === "B", sinkInCorner && lowerOwner === "B", fSideTRu) : [];
 
     var upMode = isL ? (ap.upperMode || "both") : (ap.upperMode === "none" ? "none" : "A");
     var bothUp = isL && (upMode === "both");
@@ -2744,7 +3028,7 @@
           var ovp = lookupPrice(pSet(mLow).H, w);
           var odPos = m.ovenDrawer || (k.appliances && k.appliances.ovenDrawer) || "bottom";
           var odTxt = odPos === "bottom" ? ", ящ. под ДХ" : (odPos === "top" ? ", ящ. над ДХ" : "");
-          var ovBands = buildOvenBaseBands(H_PLINTH, hi.hLow - H_COUNTER, odPos, hi.useGola);
+          var ovBands = buildOvenBaseBands(H_PLINTH, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER), odPos, hi.useGola);
           var ovFacH = ovBands.reduce(function(s, bd) { return s + ((bd.kind === "drawer" || bd.kind === "door") ? (bd.z1 - bd.z0) : 0); }, 0);
           var ovArea = (w * ovFacH) / 1e6;
           var resOv = applyMatPrice(Math.round(ovp.price / 2), ovArea, mLow);
@@ -2810,7 +3094,8 @@
           var cabH = hi.zTopUsable - fh - FRIDGE_GAP;
           var fSides = m.fridgeSides || (k.appliances && k.appliances.fridgeSides) || "none";
           var fSideCnt = countFridgeSides(fSides);
-          add("Холодильник отд. (" + w + "×" + fh + ", " + wLbl + ")", "1 шт", 0);
+          var fNicheW = w + fSideCnt * getMatInfo(mFridgeSide).thickness;
+          add("Холодильник отд. (" + w + "×" + fh + (fSideCnt > 0 ? ", ниша " + fNicheW : "") + ", " + wLbl + ")", "1 шт", 0);
           if (cabH >= 150) {
             var pFUp = pSet(mUp);
             var fcp = lookupPrice(cabH > 420 ? pFUp.G9 : pFUp.G, w);
@@ -2879,18 +3164,36 @@
 
     var counterPieces = collectCountertopPieces(lay);
     if (counterPieces.length > 0) {
-      var topOpt = optimizeLinearCut(counterPieces, ex.top1500, ex.top3000, ex.top4200);
       var pcsLabel = counterPieces.slice().sort(function(a, b) { return b.len - a.len; }).map(function(pc) {
         return pc.wallLbl + ": " + (pc.len / 1000).toFixed(2) + " м";
       }).join(", ");
-      var totM = (topOpt.totalMm / 1000).toFixed(2);
-      var topName = counterPieces.length > 1
-        ? "Столешница «Скиф» 38 мм (" + pcsLabel + " = " + totM + " м)"
-        : "Столешница «Скиф» 38 мм (" + totM + " м)";
-      add(topName, topOpt.desc, topOpt.cost);
+      var totalLenMm = counterPieces.reduce(function(s, pc) { return s + (pc.len || 0); }, 0);
+      var totM = (totalLenMm / 1000).toFixed(2);
+      var cType = k.counterType || "skif38";
+      var cInfo = COUNTERTOP_META[cType] || COUNTERTOP_META.skif38;
+
+      if (cType === "skif38") {
+        var topOpt = optimizeLinearCut(counterPieces, ex.top1500, ex.top3000, ex.top4200, false);
+        var topName = counterPieces.length > 1
+          ? (cInfo.label + " (" + pcsLabel + " = " + totM + " м)")
+          : (cInfo.label + " (" + totM + " м)");
+        add(topName, topOpt.desc, topOpt.cost);
+      } else if (cType === "compact12") {
+        var compOpt = optimizeLinearCut(counterPieces, ex.compact1500 || 15000, ex.compact3000 || 30000, ex.compact4200 || 42000, true);
+        var compName = counterPieces.length > 1
+          ? (cInfo.label + " (" + pcsLabel + " = " + totM + " м)")
+          : (cInfo.label + " (" + totM + " м)");
+        add(compName, compOpt.desc, compOpt.cost);
+      } else if (cType === "stone") {
+        var stRate = Number(ex.stonePerM) || 25000;
+        var stName = counterPieces.length > 1
+          ? (cInfo.label + " (" + pcsLabel + " = " + totM + " м)")
+          : (cInfo.label + " (" + totM + " м)");
+        add(stName, totM + " м × " + fmt(stRate).replace(" ₽", "") + " ₽", Math.round((totalLenMm / 1000) * stRate));
+      }
 
       if (k.wallPanel) {
-        var panOpt = optimizeLinearCut(counterPieces, ex.panel1500, ex.panel3000, ex.panel4200);
+        var panOpt = optimizeLinearCut(counterPieces, ex.panel1500, ex.panel3000, ex.panel4200, false);
         var panName = counterPieces.length > 1
           ? "Стеновая панель «Скиф» h=" + H_APRON + " мм (" + pcsLabel + " = " + totM + " м)"
           : "Стеновая панель «Скиф» (фартук h=" + H_APRON + " мм)";
@@ -2901,8 +3204,11 @@
     var modDrawers = sumModuleDrawers(k);
     var drawers = Number(k.drawers) || 0;
     if (drawers > 0) {
+      var isBlum = (k.hardwareBrand === "blum");
+      var dRate = isBlum ? (Number(ex.drawerBlum) || 9000) : (Number(ex.drawerFirmax) || 5000);
+      var dBrand = isBlum ? "Blum" : "Firmax";
       var dNote = (modDrawers > 0 && drawers === modDrawers) ? "на модулях" : (modDrawers > 0 && drawers > modDrawers ? modDrawers + " на мод. + " + (drawers - modDrawers) + " доп." : "");
-      add("Ящики Фирмакс" + (dNote ? " (" + dNote + ")" : ""), drawers + " шт", drawers * ex.drawerFirmax);
+      add("Ящики " + dBrand + (dNote ? " (" + dNote + ")" : ""), drawers + " шт", drawers * dRate);
     }
 
     if (k.backlight && backLen > 0) {
@@ -2920,7 +3226,7 @@
             var cCnt = golaGapsForDrawers(dc).filter(function(g) { return g > 0; }).length;
             cGolaLen += cCnt * (Number(it.w) || 0);
           } else if (it.mod.type === "bottle") {
-            var inhC = getBottleInheritedCGola(wObj.lowItems, idx, H_PLINTH, hi.hLow - H_COUNTER, true);
+            var inhC = getBottleInheritedCGola(wObj.lowItems, idx, H_PLINTH, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER), true);
             cGolaLen += inhC.length * (Number(it.w) || 0);
           } else if (it.mod.type === "penal") {
             var pH = (hi.hasAnt && hi.effH > 2700) ? (hi.zTopUsable - hi.antH) : hi.zTopUsable;
@@ -3003,9 +3309,13 @@
       add("Авентос (" + (k.aventosType === "orig" ? "оригинал" : "аналог") + ")", avQty + " шт", avQty * (k.aventosType === "orig" ? ex.aventosOrig : ex.aventosAnalog));
     }
 
+    var adj = applyCustomExtrasDiscountMount(k, lines, total);
+    total = adj.total;
+
     return {
       lines: lines, exact: total, rounded: round1000(total), lay: lay, hasPenal: hasPenal,
-      falshLenMm: totalFalshLenMm, falshArea: totalFalshArea, isCombo: isCombo
+      falshLenMm: totalFalshLenMm, falshArea: totalFalshArea, isCombo: isCombo,
+      mountSum: adj.mountSum, mountNote: adj.mountNote, discountSum: adj.discountSum
     };
   }
 
@@ -3258,7 +3568,7 @@
       drawVDim(dx2, y0, floorY, String(hi.effH), "#0f172a", true);
 
       // Нижний ряд
-      var hLowPx = zToPx(hi.hLow), hPlinthPx = zToPx(H_PLINTH), hCounterPx = Math.max(3, zToPx(H_COUNTER));
+      var hLowPx = zToPx(hi.hLow), hPlinthPx = zToPx(H_PLINTH), hCounterPx = hi.hCounter > 0 ? Math.max(2, zToPx(hi.hCounter)) : 0;
       wObj.lowItems.forEach(function(it, lowIdx) {
         var x = sx(it.t, it.w), rw = it.w * scale;
         if (it.kind === "corner") {
@@ -3306,13 +3616,14 @@
 
           p.push('<rect x="' + fInnerX.toFixed(1) + '" y="' + fy.toFixed(1) + '" width="' + fInnerW.toFixed(1) + '" height="' + fhPx.toFixed(1) + '" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/>');
           p.push('<text x="' + (fInnerX + fInnerW / 2).toFixed(1) + '" y="' + (fy + fhPx / 2 - 2).toFixed(1) + '" font-size="8" font-weight="700" text-anchor="middle" fill="#0f172a">ХЛ</text>');
-          p.push('<text x="' + (fInnerX + fInnerW / 2).toFixed(1) + '" y="' + (fy + fhPx / 2 + 9).toFixed(1) + '" font-size="7.2" text-anchor="middle" fill="#334155">' + it.w + '×' + fMm + '</text>');
+          var fBodyW = Number(m.width) || it.w;
+          p.push('<text x="' + (fInnerX + fInnerW / 2).toFixed(1) + '" y="' + (fy + fhPx / 2 + 9).toFixed(1) + '" font-size="7.2" text-anchor="middle" fill="#334155">' + fBodyW + '×' + fMm + '</text>');
           var cabMm = hi.zTopUsable - fMm - FRIDGE_GAP;
           if (cabMm >= 150) {
             var chPx = zToPx(cabMm);
             var cyCab = y0 + zToPx(hi.falshH);
             p.push('<rect x="' + fInnerX.toFixed(1) + '" y="' + cyCab.toFixed(1) + '" width="' + fInnerW.toFixed(1) + '" height="' + chPx.toFixed(1) + '" fill="#dbeafe" stroke="#2563eb" stroke-width="1.1"/>');
-            p.push('<text x="' + (fInnerX + fInnerW / 2).toFixed(1) + '" y="' + (cyCab + chPx / 2 + 3).toFixed(1) + '" font-size="6.8" font-weight="700" text-anchor="middle" fill="#1e3a8a">' + it.w + '×' + cabMm + '</text>');
+            p.push('<text x="' + (fInnerX + fInnerW / 2).toFixed(1) + '" y="' + (cyCab + chPx / 2 + 3).toFixed(1) + '" font-size="6.8" font-weight="700" text-anchor="middle" fill="#1e3a8a">' + fBodyW + '×' + cabMm + '</text>');
           }
           if (hi.hasFalsh) {
             var fPlPx = zToPx(hi.falshH);
@@ -3436,10 +3747,10 @@
           } else {
             // Отрисовка фасадов, выдвижных ящиков и пазов профиля Gola из единой модели buildFrontBands
             var bands = m.type === "bottle"
-              ? buildBottleBands(wObj.lowItems, lowIdx, H_PLINTH, hi.hLow - H_COUNTER, hi.useGola)
+              ? buildBottleBands(wObj.lowItems, lowIdx, H_PLINTH, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER), hi.useGola)
               : (m.type === "oven"
-                ? buildOvenBaseBands(H_PLINTH, hi.hLow - H_COUNTER, m.ovenDrawer || "bottom", hi.useGola)
-                : buildFrontBands(H_PLINTH, hi.hLow - H_COUNTER, dCount, hi.useGola, !canHaveDrawers(m.type)));
+                ? buildOvenBaseBands(H_PLINTH, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER), m.ovenDrawer || "bottom", hi.useGola)
+                : buildFrontBands(H_PLINTH, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER), dCount, hi.useGola, !canHaveDrawers(m.type)));
             bands.forEach(function(bd) {
               var bTop = floorY - zToPx(bd.z1);
               var bH = Math.max(bd.kind === "drawer" || bd.kind === "door" || bd.kind === "oven" ? 4 : 2.8, zToPx(bd.z1 - bd.z0));
@@ -3661,8 +3972,8 @@
         } else {
           var dcA = canHaveDrawers(m.type) ? Math.max(0, Math.min(4, Math.floor(Number(m.drawers) || 0))) : 0;
           var bBandsA = m.type === "bottle"
-            ? buildBottleBands(lay.wallA.lowItems, lowIdx, H_PLINTH, hi.hLow - H_COUNTER, hi.useGola)
-            : (m.type === "oven" ? buildOvenBaseBands(H_PLINTH, hi.hLow - H_COUNTER, m.ovenDrawer || "bottom", hi.useGola) : null);
+            ? buildBottleBands(lay.wallA.lowItems, lowIdx, H_PLINTH, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER), hi.useGola)
+            : (m.type === "oven" ? buildOvenBaseBands(H_PLINTH, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER), m.ovenDrawer || "bottom", hi.useGola) : null);
           var lLbl = (dcA > 0 || m.type === "oven") ? "" : (meta.hood ? meta.short : (m.type === "dw" ? "ПММ" : (m.type === "bottle" ? "Бут" : (m.note === "мойка" ? "мойка" : (m.type === "dobor" ? "доб." : "")))));
           pushBox(x, 0, 0, it.w, D_LOW, hi.hLow, "A", m.type, "#e2e8f0", m.type === "dobor" ? "#f1f5f9" : "#ffffff", "#cbd5e1", lLbl, it.t, it.t + it.w, it.t, it.t + it.w);
           boxes[boxes.length - 1].drawers = dcA;
@@ -3736,8 +4047,8 @@
           } else {
             var dcB = canHaveDrawers(m.type) ? Math.max(0, Math.min(4, Math.floor(Number(m.drawers) || 0))) : 0;
             var bBandsB = m.type === "bottle"
-              ? buildBottleBands(lay.wallB.lowItems, lowIdx, H_PLINTH, hi.hLow - H_COUNTER, hi.useGola)
-              : (m.type === "oven" ? buildOvenBaseBands(H_PLINTH, hi.hLow - H_COUNTER, m.ovenDrawer || "bottom", hi.useGola) : null);
+              ? buildBottleBands(lay.wallB.lowItems, lowIdx, H_PLINTH, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER), hi.useGola)
+              : (m.type === "oven" ? buildOvenBaseBands(H_PLINTH, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER), m.ovenDrawer || "bottom", hi.useGola) : null);
             var lLblB = (dcB > 0 || m.type === "oven") ? "" : (meta.hood ? meta.short : (m.type === "dw" ? "ПММ" : (m.type === "bottle" ? "Бут" : (m.note === "мойка" ? "мойка" : (m.type === "dobor" ? "доб." : "")))));
             pushBox(x, it.t, 0, D_LOW, it.w, hi.hLow, "B", m.type, "#e2e8f0", "#cbd5e1", m.type === "dobor" ? "#f1f5f9" : "#ffffff", lLblB, it.t, it.t + it.w, it.t, it.t + it.w);
             boxes[boxes.length - 1].drawers = dcB;
@@ -4006,10 +4317,10 @@
       if (isLowBase) {
         var isDobor = (bx.kind === "dobor");
         var plL = proj(bx.x, bx.y, H_PLINTH), plFL = proj(bx.x, bx.y + bx.dy, H_PLINTH), plFR = proj(bx.x + bx.dx, bx.y + bx.dy, H_PLINTH), plR = proj(bx.x + bx.dx, bx.y, H_PLINTH);
-        var ctL = proj(bx.x, bx.y, hi.hLow - H_COUNTER), ctFL = proj(bx.x, bx.y + bx.dy, hi.hLow - H_COUNTER), ctFR = proj(bx.x + bx.dx, bx.y + bx.dy, hi.hLow - H_COUNTER), ctR = proj(bx.x + bx.dx, bx.y, hi.hLow - H_COUNTER);
+        var ctL = proj(bx.x, bx.y, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER)), ctFL = proj(bx.x, bx.y + bx.dy, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER)), ctFR = proj(bx.x + bx.dx, bx.y + bx.dy, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER)), ctR = proj(bx.x + bx.dx, bx.y, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER));
         if (!isDobor) {
           var dc3 = canHaveDrawers(bx.kind) ? (bx.drawers || 0) : 0;
-          var bands3 = bx.customBands || buildFrontBands(H_PLINTH, hi.hLow - H_COUNTER, dc3, hi.useGola, !canHaveDrawers(bx.kind));
+          var bands3 = bx.customBands || buildFrontBands(H_PLINTH, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER), dc3, hi.useGola, !canHaveDrawers(bx.kind));
           var dFill3 = bx.wall === "A" ? bx.frontC : bx.sideC;
           var bestDoorMidZ = null, bestDoorH = -1;
           bands3.forEach(function(bd) {
@@ -4389,7 +4700,7 @@
     var dispW = Math.min(720, Math.round(vbW * 1.45));
     document.getElementById("kSvg3DBox").innerHTML =
       '<svg viewBox="' + vbX.toFixed(1) + ' ' + vbY.toFixed(1) + ' ' + vbW.toFixed(1) + ' ' + vbH.toFixed(1) + '" width="' + dispW + '" xmlns="http://www.w3.org/2000/svg">' +
-      '<text x="' + (vbX + 4).toFixed(1) + '" y="' + (vbY + 12).toFixed(1) + '" font-size="9.5" font-weight="700" fill="#0f172a">3D-схема в аксонометрии (ч/б · низ ' + hi.hLow + ' мм' + (hi.isGolaDw ? ' [Gola+ПММ]' : (hi.useGola ? ' [Gola]' : '')) + ' · фартук ' + H_APRON + ' мм · столешница ' + H_COUNTER + ' мм)</text>' +
+      '<text x="' + (vbX + 4).toFixed(1) + '" y="' + (vbY + 12).toFixed(1) + '" font-size="9.5" font-weight="700" fill="#0f172a">3D-схема в аксонометрии (ч/б · низ ' + hi.hLow + ' мм' + (hi.isGolaDw ? ' [Gola+ПММ]' : (hi.useGola ? ' [Gola]' : '')) + ' · фартук ' + H_APRON + ' мм · столешница ' + (hi.hCounter > 0 ? (hi.hCounter + ' мм') : 'нет') + ')</text>' +
       out.join("") + '</svg>';
   }
 
@@ -5143,6 +5454,7 @@
   }
 
   function calcWardrobe(w) {
+    normalizeWardrobe(w);
     var pr = state.prices.wardrobe;
     var g = wardrobeGeo(w);
     var pList = buildWardrobeParts(w, g);
@@ -5290,8 +5602,11 @@
       warnings.push({ level: "warn", text: "Все секции заняты штангами — полки размещены в последней секции (переключите «Оставлять полки во всех секциях» для распределения)." });
     }
 
+    var wAdj = applyCustomExtrasDiscountMount(w, lines, total);
+    total = wAdj.total;
     return {
       lines: lines, exact: total, rounded: round1000(total),
+      mountSum: wAdj.mountSum, mountNote: wAdj.mountNote, discountSum: wAdj.discountSum,
       effH: g.effH, mainH: g.mainH, antH: g.antH,
       geo: g, warnings: warnings, manualFacade: manualFacade,
       facIsLdsp: facIsLdsp, cutGroups: cutGroups, partList: pList,
@@ -5808,9 +6123,209 @@
   var syncCfg = readSyncCfg();
   var syncRuntime = { inFlight: false, queued: false, timer: null, status: "idle", error: "" };
 
-  state.curK = normalizeKitchen(clone(state.projects.find(function(x) { return x.kind === "kitchen"; }) || presets()[0]));
-  state.curW = clone(state.projects.find(function(x) { return x.kind === "wardrobe"; }) || presets()[3]);
+  function readDraft() {
+    try {
+      var raw = window.localStorage.getItem(LS_DRAFT_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  var savedDraft = readDraft();
+  var baseK = state.projects.find(function(x) { return x.kind === "kitchen"; }) || presets()[0];
+  var baseW = state.projects.find(function(x) { return x.kind === "wardrobe"; }) || presets()[3];
+  state.curK = normalizeKitchen(clone((savedDraft && savedDraft.curK) ? savedDraft.curK : baseK));
+  state.curW = normalizeWardrobe(clone((savedDraft && savedDraft.curW) ? savedDraft.curW : baseW));
+  if (savedDraft && (savedDraft.mode === "kitchen" || savedDraft.mode === "wardrobe")) state.mode = savedDraft.mode;
   if (!state.curK.appliances) state.curK.appliances = defaultAppliances();
+
+  var draftTimer = null;
+  function saveDraftDebounced() {
+    if (draftTimer) clearTimeout(draftTimer);
+    draftTimer = setTimeout(function() {
+      draftTimer = null;
+      try {
+        window.localStorage.setItem(LS_DRAFT_KEY, JSON.stringify({
+          mode: state.mode, curK: state.curK, curW: state.curW, ts: Date.now()
+        }));
+      } catch (e) {}
+    }, 250);
+  }
+
+  function cleanSnapshot(obj) {
+    if (!obj) return "";
+    var c = clone(obj);
+    delete c.updatedAt;
+    delete c._prevLayout;
+    delete c._lastUpTier;
+    delete c._manualEdited;
+    return JSON.stringify(c);
+  }
+
+  function isProjectDirty(curObj) {
+    if (!curObj) return false;
+    var saved = state.projects.find(function(p) { return p.id === curObj.id; });
+    if (!saved) return true;
+    return cleanSnapshot(curObj) !== cleanSnapshot(saved);
+  }
+
+  function updateDirtyIndicators() {
+    var kDirty = isProjectDirty(state.curK);
+    var wDirty = isProjectDirty(state.curW);
+    var kb = document.getElementById("kSaveBtn");
+    var wb = document.getElementById("wSaveBtn");
+    if (kb) {
+      kb.textContent = kDirty ? "Сохранить •" : "Сохранить";
+      kb.classList.toggle("btn-dirty", kDirty);
+    }
+    if (wb) {
+      wb.textContent = wDirty ? "Сохранить •" : "Сохранить";
+      wb.classList.toggle("btn-dirty", wDirty);
+    }
+    var msbSave = document.getElementById("msbSaveBtn");
+    if (msbSave) {
+      var curD = state.mode === "kitchen" ? kDirty : wDirty;
+      msbSave.textContent = curD ? "Сохранить •" : "Сохранить";
+      msbSave.classList.toggle("btn-dirty", curD);
+    }
+  }
+
+  function updateMobileStickyBar(valText, subText) {
+    var bar = document.getElementById("mobileStickyBar");
+    if (!bar) return;
+    bar.classList.toggle("visible", state.tab === "calc");
+    if (valText != null) document.getElementById("msbVal").textContent = valText;
+    if (subText != null) document.getElementById("msbSub").textContent = subText;
+  }
+
+  function refreshDynamicPriceLabels() {
+    var kp = state.prices.kitchen;
+    var ex = kp.extras;
+    var wp = state.prices.wardrobe;
+    var fmtShortK = function(v) {
+      var n = Number(v) || 0;
+      return (n >= 1000 && n % 1000 === 0) ? ((n / 1000) + "к") : fmt(n).replace(" ₽", "");
+    };
+
+    var elBl = document.getElementById("kBacklightLbl");
+    if (elBl) elBl.textContent = "Подсветка (" + fmt(ex.backlightPerM) + "/м, −600 мм вытяжка)";
+    var elGl = document.getElementById("kGolaLbl");
+    if (elGl) elGl.textContent = "Профиль Gola (" + fmt(ex.golaPerM) + "/м)";
+    var avSel = document.getElementById("kAventosType");
+    if (avSel && avSel.options.length >= 2) {
+      avSel.options[0].textContent = "Аналог (" + fmt(ex.aventosAnalog) + ")";
+      avSel.options[1].textContent = "Оригинал (" + fmt(ex.aventosOrig) + ")";
+    }
+    var hwSel = document.getElementById("kHardwareBrand");
+    if (hwSel && hwSel.options.length >= 2) {
+      hwSel.options[0].textContent = "Firmax (" + fmt(ex.drawerFirmax) + ")";
+      hwSel.options[1].textContent = "Blum (" + fmt(ex.drawerBlum || 9000) + ")";
+    }
+    var hintEl = document.getElementById("kPanelRatesHint");
+    if (hintEl) {
+      hintEl.innerHTML = "Планки/боковины: <strong>Эггер (16 мм) — " + fmt(kp.egger.panelM2).replace(" ₽", "") + "</strong>, <strong>Эвоглосс (18 мм) — " + fmt(kp.evogloss.panelM2).replace(" ₽", "") + "</strong>, <strong>Эвософт (18 мм) — " + fmt(kp.evosoft.panelM2).replace(" ₽", "") + "</strong>, <strong>Плёнка (18 мм) — " + fmt(ex.film_panel_m2).replace(" ₽", "") + "</strong>, <strong>Эмаль (18 мм) — " + fmt(ex.enamel_panel_m2).replace(" ₽", "") + " ₽/м²</strong>.";
+    }
+    var tMap = {
+      kTitleFilmPlain: "Плёнка б/ф (+" + fmtShortK(ex.film_plain_m2) + "/м²)",
+      kTitleFilmMilled: "Плёнка фр. (+" + fmtShortK(ex.film_milled_m2) + "/м²)",
+      kTitleEnamelPlain: "Эмаль б/ф (+" + fmtShortK(ex.enamel_plain_m2) + "/м²)",
+      kTitleEnamelMilled: "Эмаль фр. (+" + fmtShortK(ex.enamel_milled_m2) + "/м²)"
+    };
+    Object.keys(tMap).forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = tMap[id];
+    });
+
+    var wHdfL = document.getElementById("wHdfLbl");
+    if (wHdfL) wHdfL.textContent = "Задняя стенка ХДФ (" + fmt(wp.hdfPerM2) + "/м²)";
+    var wBody = document.getElementById("wBodyMat");
+    if (wBody && wBody.options.length >= 4) {
+      wBody.options[0].textContent = "Увадрев однотонный (" + fmt(wp.uvadrev_plain) + "/л.)";
+      wBody.options[1].textContent = "Увадрев под дерево (" + fmt(wp.uvadrev_wood) + "/л.)";
+      wBody.options[2].textContent = "Эггер однотонный (" + fmt(wp.egger_plain) + "/л.)";
+      wBody.options[3].textContent = "Эггер под дерево (" + fmt(wp.egger_wood) + "/л.)";
+    }
+    var wFac = document.getElementById("wFacadeMat");
+    if (wFac) {
+      var wFacMap = {
+        film_plain: "Плёнка без фрезеровки (" + fmt(wp.film_plain) + "/м²)",
+        film_milled: "Плёнка с фрезеровкой (" + fmt(wp.film_milled) + "/м²)",
+        enamel_plain: "Эмаль без фрезеровки (" + fmt(wp.enamel_plain) + "/м²)",
+        enamel_milled: "Эмаль с фрезеровкой (" + fmt(wp.enamel_milled) + "/м²)",
+        glass_plain: "Стекло в мет. профиле (" + fmt(wp.glass_plain) + "/м² + профиль)",
+        glass_rib: "Рифлёное стекло в профиле (" + fmt(wp.glass_rib) + "/м² + профиль)",
+        mirror_sliding: "Купе: зеркало (" + fmt(wp.mirror_sliding) + "/м²)"
+      };
+      Array.prototype.forEach.call(wFac.options, function(opt) {
+        if (wFacMap[opt.value]) opt.textContent = wFacMap[opt.value];
+      });
+    }
+  }
+
+  function renderExtrasListDom(listId, arr, attrPrefix) {
+    var el = document.getElementById(listId);
+    if (!el) return;
+    if (!arr || !arr.length) { el.innerHTML = ""; return; }
+    el.innerHTML = arr.map(function(it, idx) {
+      return '<div class="extra-item"><span><strong>' + esc(it.name) + '</strong></span><span style="display:inline-flex;align-items:center;gap:6px;"><strong>' + fmt(it.sum) + '</strong><button class="btn btn-sm btn-danger" type="button" data-' + attrPrefix + '-del-extra="' + idx + '">×</button></span></div>';
+    }).join("");
+  }
+
+  function renderKitchenPrintHeader(k, act) {
+    var el = document.getElementById("kPrintHeader");
+    if (!el) return;
+    var hi = act.lay.hi;
+    var today = new Date().toLocaleDateString("ru-RU");
+    var dims = k.layout === "L"
+      ? ("Г-образная: " + k.wallA + " × " + k.wallB + " мм, высота " + hi.effH + " мм")
+      : ("Прямая: " + k.wallA + " мм, высота " + hi.effH + " мм");
+    var matTxt = k.splitMaterials ? ("Комбо: " + formatZoneMatSummary(k)) : (FACADE_NAMES[k.facade] || "Эггер");
+    var cMeta = COUNTERTOP_META[k.counterType] || COUNTERTOP_META.skif38;
+    var hwTxt = (k.hardwareBrand === "blum" ? "Blum" : "Firmax") + " с доводчиками";
+    el.innerHTML =
+      '<div class="kp-header">' +
+        '<div class="kp-header-top">' +
+          '<div><h1 class="kp-title">' + esc(k.name || "Коммерческое предложение — Кухня") + '</h1><div class="mod-meta">Коммерческое предложение на изготовление кухни</div></div>' +
+          '<div class="kp-date">Дата: ' + today + '<br>Срок действия: 14 дней</div>' +
+        '</div>' +
+        '<div class="kp-specs">' +
+          '<div><strong>Габариты:</strong> ' + esc(dims) + '</div>' +
+          '<div><strong>Фасады:</strong> ' + esc(matTxt) + '</div>' +
+          '<div><strong>Столешница:</strong> ' + esc(cMeta.short) + '</div>' +
+          '<div><strong>Фурнитура:</strong> ' + esc(hwTxt) + '</div>' +
+        '</div>' +
+        '<div class="kp-total-box">' +
+          '<span class="kp-sum">Итого: ' + fmt(act.rounded) + '</span>' +
+          '<span class="kp-mount">' + esc(act.mountNote) + '</span>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderWardrobePrintHeader(w, res) {
+    var el = document.getElementById("wPrintHeader");
+    if (!el) return;
+    var g = res.geo;
+    var today = new Date().toLocaleDateString("ru-RU");
+    var facOpt = document.getElementById("wFacadeMat");
+    var facTxt = (facOpt && facOpt.selectedOptions && facOpt.selectedOptions[0]) ? facOpt.selectedOptions[0].textContent : w.facadeMat;
+    var bodyOpt = document.getElementById("wBodyMat");
+    var bodyTxt = (bodyOpt && bodyOpt.selectedOptions && bodyOpt.selectedOptions[0]) ? bodyOpt.selectedOptions[0].textContent : w.bodyMat;
+    el.innerHTML =
+      '<div class="kp-header">' +
+        '<div class="kp-header-top">' +
+          '<div><h1 class="kp-title">' + esc(w.name || "Коммерческое предложение — Шкаф") + '</h1><div class="mod-meta">Коммерческое предложение на изготовление шкафа</div></div>' +
+          '<div class="kp-date">Дата: ' + today + '<br>Срок действия: 14 дней</div>' +
+        '</div>' +
+        '<div class="kp-specs">' +
+          '<div><strong>Габариты:</strong> ' + g.W + ' × ' + res.effH + ' × ' + g.D + ' мм (' + (w.doorKind === "sliding" ? "купе" : "распашной") + ')</div>' +
+          '<div><strong>Корпус:</strong> ' + esc(bodyTxt) + '</div>' +
+          '<div><strong>Фасад:</strong> ' + esc(facTxt) + '</div>' +
+          '<div><strong>Наполнение:</strong> ' + (g.isModular ? (g.sec + ' отд. модулей') : (g.sec + ' секц.')) + ', ' + g.doors + ' дв., ' + g.rods + ' шт., ' + g.shelfLevels + ' пол.</div>' +
+        '</div>' +
+        '<div class="kp-total-box">' +
+          '<span class="kp-sum">Итого: ' + fmt(res.rounded) + '</span>' +
+          '<span class="kp-mount">' + esc(res.mountNote) + '</span>' +
+        '</div>' +
+      '</div>';
+  }
 
   function isSyncConfigured() {
     return !!(syncCfg.url && syncCfg.token);
@@ -6117,8 +6632,9 @@
   }
 
   function renderManualWall(wallKey, wObj, mods, uppers) {
+    var frSideT = getFridgeSideThickness(state.curK);
     document.getElementById("kLabel" + wallKey).textContent = wObj.len;
-    var used = (mods || []).reduce(function(s, m) { return s + (Number(m.width) || 0); }, 0) + wObj.reserve;
+    var used = (mods || []).reduce(function(s, m) { return s + getModWallWidth(m, frSideT); }, 0) + wObj.reserve;
     var diff = wObj.len - used;
     document.getElementById("kStat" + wallKey + "Low").textContent = used + " / " + wObj.len + " мм (" + (diff === 0 ? "ровно" : (diff > 0 ? "остаток " + diff + " мм" : "перебор " + Math.abs(diff) + " мм")) + ")";
     var bar = document.getElementById("kBar" + wallKey + "Low");
@@ -6169,7 +6685,9 @@
       var toBotBtn = (m.type === "dobor" && Number(m.width) >= 140 && Number(m.width) <= 320)
         ? '<button class="btn btn-sm" data-dobor-bottle-wall="' + wallKey + '" data-dobor-bottle-idx="' + idx + '" type="button" title="Заменить добор на бутылочницу (база H-150/200 + механизм)">→ Бут.</button>'
         : '';
-      html += '<div class="mod-item"><div><strong>' + lbl + '</strong>' + (m.note ? ' <span class="pill blue">' + m.note + '</span>' : '') + '</div><div class="mod-controls">' + toBotBtn + '<input type="number" class="mod-w-input" data-edit-wall="' + wallKey + '" data-edit-idx="' + idx + '" data-edit-field="width" value="' + m.width + '">' + fh + drSel + '<button class="btn btn-sm" data-move-wall="' + wallKey + '" data-move-idx="' + idx + '" data-dir="-1" type="button" title="Ближе к углу">↑</button><button class="btn btn-sm" data-move-wall="' + wallKey + '" data-move-idx="' + idx + '" data-dir="1" type="button" title="Дальше от угла">↓</button><button class="btn btn-sm btn-danger" data-del-wall="' + wallKey + '" data-del-idx="' + idx + '" type="button">×</button></div></div>';
+      var fOccExtra = (m.type === "fridge" && countFridgeSides(m.fridgeSides || "none") > 0)
+        ? (' <span class="pill">ниша ' + getModWallWidth(m, frSideT) + ' мм</span>') : '';
+      html += '<div class="mod-item"><div><strong>' + lbl + '</strong>' + (m.note ? ' <span class="pill blue">' + m.note + '</span>' : '') + fOccExtra + '</div><div class="mod-controls">' + toBotBtn + '<input type="number" class="mod-w-input" data-edit-wall="' + wallKey + '" data-edit-idx="' + idx + '" data-edit-field="width" value="' + m.width + '">' + fh + drSel + '<button class="btn btn-sm" data-move-wall="' + wallKey + '" data-move-idx="' + idx + '" data-dir="-1" type="button" title="Ближе к углу">↑</button><button class="btn btn-sm" data-move-wall="' + wallKey + '" data-move-idx="' + idx + '" data-dir="1" type="button" title="Дальше от угла">↓</button><button class="btn btn-sm btn-danger" data-del-wall="' + wallKey + '" data-del-idx="' + idx + '" type="button">×</button></div></div>';
     });
     document.getElementById("kList" + wallKey).innerHTML = html;
 
@@ -6190,11 +6708,12 @@
     var isL = k.layout === "L";
     if (!k._prevLayout) k._prevLayout = k.layout;
 
-    document.getElementById("kName").value = k.name || "";
+    refreshDynamicPriceLabels();
+    setValIfIdle("kName", k.name || "");
     document.getElementById("kLayout").value = k.layout;
-    document.getElementById("kWallA").value = k.wallA;
-    document.getElementById("kWallB").value = k.wallB;
-    document.getElementById("kCeiling").value = k.ceiling;
+    setValIfIdle("kWallA", k.wallA);
+    setValIfIdle("kWallB", k.wallB);
+    setValIfIdle("kCeiling", k.ceiling);
     document.getElementById("kStretch").checked = !!k.stretch;
     document.getElementById("kWallBSide").value = k.wallBSide || "right";
     document.getElementById("kCornerOwner").value = k.cornerOwner || "B";
@@ -6202,8 +6721,8 @@
 
     document.getElementById("apFridge").value = ap.fridge;
     document.getElementById("apFridgeWall").value = ap.fridgeWall;
-    document.getElementById("apFridgeW").value = ap.fridgeW;
-    document.getElementById("apFridgeH").value = ap.fridgeH;
+    setValIfIdle("apFridgeW", ap.fridgeW);
+    setValIfIdle("apFridgeH", ap.fridgeH);
     document.getElementById("apFridgeSides").value = ap.fridgeSides || "none";
     document.getElementById("apXlOpening").value = ap.xlOpening || "handles";
     document.getElementById("apCooktop").checked = !!ap.cooktop;
@@ -6220,21 +6739,30 @@
     document.getElementById("apSinkPos").value = isL ? ap.sinkPos : "A";
     document.getElementById("apUpperMode").value = isL ? ap.upperMode : (ap.upperMode === "none" ? "none" : "A");
 
+    document.getElementById("kCounterType").value = k.counterType || "skif38";
+    document.getElementById("kHardwareBrand").value = k.hardwareBrand || "firmax";
+    document.getElementById("kDrawersLbl").textContent = k.hardwareBrand === "blum" ? "Ящики Blum" : "Ящики Firmax";
     document.getElementById("kBacklight").checked = !!k.backlight;
     document.getElementById("kWallPanel").checked = !!k.wallPanel;
     document.getElementById("kGola").checked = !!k.gola;
-    document.getElementById("kAventosQty").value = k.aventosQty || 0;
+    setValIfIdle("kAventosQty", k.aventosQty || 0);
     document.getElementById("kAventosType").value = k.aventosType || "analog";
-    document.getElementById("kDrawers").value = k.drawers || 0;
+    setValIfIdle("kDrawers", k.drawers || 0);
     document.getElementById("kFalsh").checked = !!k.falsh;
     document.getElementById("kFalshCfg").style.display = k.falsh ? "flex" : "none";
     var curFalshH = Number(k.falshHeight) || 100;
-    var falshHInput = document.getElementById("kFalshH");
-    if (document.activeElement !== falshHInput) falshHInput.value = curFalshH;
+    setValIfIdle("kFalshH", curFalshH);
     document.getElementById("kFalshPreset").value = K_FALSH_PRESETS.indexOf(curFalshH) >= 0 ? String(curFalshH) : "custom";
-    document.getElementById("kSideLowQty").value = Number(k.sideLowQty) || 0;
-    document.getElementById("kSideUpQty").value = Number(k.sideUpQty) || 0;
-    document.getElementById("kSideTallQty").value = Number(k.sideTallQty) || 0;
+    setValIfIdle("kSideLowQty", Number(k.sideLowQty) || 0);
+    setValIfIdle("kSideUpQty", Number(k.sideUpQty) || 0);
+    setValIfIdle("kSideTallQty", Number(k.sideTallQty) || 0);
+    document.getElementById("kDiscountType").value = k.discountType || "none";
+    document.getElementById("kDiscountValWrap").style.display = (k.discountType && k.discountType !== "none") ? "flex" : "none";
+    setValIfIdle("kDiscountVal", Number(k.discountVal) || 0);
+    document.getElementById("kMountMode").value = k.mountMode || "separate_10";
+    document.getElementById("kMountFixWrap").style.display = k.mountMode === "include_fix" ? "flex" : "none";
+    setValIfIdle("kMountFix", Number(k.mountFix) || 15000);
+    renderExtrasListDom("kExtrasList", k.customExtras, "k");
 
     document.getElementById("kSplitMaterials").checked = !!k.splitMaterials;
     document.getElementById("kZoneMatsBox").style.display = k.splitMaterials ? "grid" : "none";
@@ -6436,6 +6964,13 @@
     renderPlanSvg(act.lay, frSideT);
     renderElevationsSvg(act.lay, !!k.wallPanel, frSideT);
     render3DSvg(act.lay, !!k.wallPanel, frSideT);
+    renderKitchenPrintHeader(k, act);
+    if (state.mode === "kitchen") {
+      var subLbl = k.splitMaterials ? "Кухня · Комбо" : ("Кухня · " + (FACADE_NAMES[k.facade] || "Эггер"));
+      updateMobileStickyBar(fmt(act.rounded), subLbl);
+    }
+    updateDirtyIndicators();
+    saveDraftDebounced();
   }
 
   function parseOptNum(el) {
@@ -6608,10 +7143,17 @@
 
     renderWardrobeSvg(w, r);
     renderWardrobeCutting(w, r);
+    renderWardrobePrintHeader(w, r);
+    if (state.mode === "wardrobe") {
+      updateMobileStickyBar(fmt(r.rounded), "Шкаф · " + r.geo.W + "×" + r.effH + " мм");
+    }
+    updateDirtyIndicators();
+    saveDraftDebounced();
   }
 
   function renderWardrobe(rebuildMods) {
-    var w = state.curW;
+    refreshDynamicPriceLabels();
+    var w = normalizeWardrobe(state.curW);
     if (!Array.isArray(w.modules)) w.modules = [];
     if (w.antresolModular == null) w.antresolModular = true;
     if (!w.shelfWithRods) w.shelfWithRods = "no_rods";
@@ -6637,6 +7179,13 @@
     document.getElementById("wBodyMat").value = w.bodyMat;
     document.getElementById("wFacadeMat").value = w.facadeMat;
     setValIfIdle("wWaste", w.waste);
+    document.getElementById("wDiscountType").value = w.discountType || "none";
+    document.getElementById("wDiscountValWrap").style.display = (w.discountType && w.discountType !== "none") ? "flex" : "none";
+    setValIfIdle("wDiscountVal", Number(w.discountVal) || 0);
+    document.getElementById("wMountMode").value = w.mountMode || "separate_10";
+    document.getElementById("wMountFixWrap").style.display = w.mountMode === "include_fix" ? "flex" : "none";
+    setValIfIdle("wMountFix", Number(w.mountFix) || 10000);
+    renderExtrasListDom("wExtrasList", w.customExtras, "w");
 
     var isMod = !!w.modular;
     document.getElementById("wModular").checked = isMod;
@@ -6686,7 +7235,25 @@
 
   function renderProjects() {
     updateSyncUI();
-    var list = state.projects.filter(function(p) { return state.projFilter === "all" || p.kind === state.projFilter; });
+    ["All", "Kitchen", "Wardrobe"].forEach(function(k) {
+      var btn = document.getElementById("pFilter" + k);
+      if (btn) btn.classList.toggle("btn-primary", state.projFilter === k.toLowerCase());
+    });
+    var qEl = document.getElementById("pSearchInput");
+    var q = qEl ? String(qEl.value || "").trim().toLowerCase() : "";
+    var sortEl = document.getElementById("pSortSelect");
+    var sortBy = sortEl ? sortEl.value : "updated_desc";
+    var list = state.projects.filter(function(p) {
+      if (state.projFilter !== "all" && p.kind !== state.projFilter) return false;
+      if (q && String(p.name || "").toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    }).slice();
+    list.sort(function(a, b) {
+      if (sortBy === "name_asc") return String(a.name || "").localeCompare(String(b.name || ""), "ru");
+      if (sortBy === "sum_desc") return calcProjectSum(b) - calcProjectSum(a);
+      if (sortBy === "sum_asc") return calcProjectSum(a) - calcProjectSum(b);
+      return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0);
+    });
     if (armedDeleteProjId && !list.some(function(p) { return p.id === armedDeleteProjId; })) {
       armedDeleteProjId = null;
     }
@@ -6729,16 +7296,21 @@
       enamel_milled_m2: "Фасады эмаль фр. (+к Эвоглосс, ₽/м²)",
       film_panel_m2: "Планка/бок. плёнка 18 мм (₽/м²)",
       enamel_panel_m2: "Планка/бок. эмаль 18 мм (₽/м²)",
-      drawerFirmax: "Ящик Фирмакс (₽/шт)",
+      drawerFirmax: "Ящик Firmax (₽/шт)",
+      drawerBlum: "Ящик Blum (₽/шт)",
       bottle: "Механизм бутылочницы (₽)",
       golaPerM: "Профиль Gola (₽/м)",
       golaVertPerM: "Верт. Gola ХЛ (₽/м)",
       backlightPerM: "Подсветка (₽/м)",
       aventosOrig: "Авентос оригинал (₽)",
       aventosAnalog: "Авентос аналог (₽)",
-      top1500: "Столешница 1.5 м (₽)",
-      top3000: "Столешница 3.0 м (₽)",
-      top4200: "Столешница 4.2 м (₽)",
+      top1500: "Столешница 38 мм 1.5 м (₽)",
+      top3000: "Столешница 38 мм 3.0 м (₽)",
+      top4200: "Столешница 38 мм 4.2 м (₽)",
+      compact1500: "Компакт-плита 12 мм 1.5 м (₽)",
+      compact3000: "Компакт-плита 12 мм 3.0 м (₽)",
+      compact4200: "Компакт-плита 12 мм 4.2 м (₽)",
+      stonePerM: "Искусственный камень (₽/м)",
       panel1500: "Стеновая панель 1.5 м (₽)",
       panel3000: "Стеновая панель 3.0 м (₽)",
       panel4200: "Стеновая панель 4.2 м (₽)"
@@ -6752,9 +7324,35 @@
     document.getElementById("prKitchenBox").innerHTML = kHtml;
 
     var wp = state.prices.wardrobe;
+    var wLabels = {
+      uvadrev_plain: "ЛДСП Увадрев однотонный (₽/лист)",
+      uvadrev_wood: "ЛДСП Увадрев дерево (₽/лист)",
+      egger_plain: "ЛДСП Эггер однотонный (₽/лист)",
+      egger_wood: "ЛДСП Эггер дерево (₽/лист)",
+      sheetAreaUvadrev: "Площадь листа Увадрев (м²)",
+      sheetAreaEgger: "Площадь листа Эггер (м²)",
+      sheetLUvadrev: "Длина листа Увадрев (мм)",
+      sheetWUvadrev: "Ширина листа Увадрев (мм)",
+      sheetLEgger: "Длина листа Эггер (мм)",
+      sheetWEgger: "Ширина листа Эггер (мм)",
+      film_plain: "Фасад плёнка без фрезеровки (₽/м²)",
+      film_milled: "Фасад плёнка с фрезеровкой (₽/м²)",
+      enamel_plain: "Фасад эмаль без фрезеровки (₽/м²)",
+      enamel_milled: "Фасад эмаль с фрезеровкой (₽/м²)",
+      glass_plain: "Фасад стекло в профиле (₽/м²)",
+      glass_rib: "Фасад рифлёное стекло (₽/м²)",
+      profilePerM: "Металлический профиль стекла (₽/м)",
+      slidingLdspExtra: "Система купе для ЛДСП (₽/м²)",
+      mirror_sliding: "Двери купе зеркало (₽/м²)",
+      hingeLdsp: "Петля для ЛДСП (₽/шт)",
+      hingeGlass: "Петля для стекла (₽/шт)",
+      drawerBall: "Ящик шариковый (₽/шт)",
+      drawerFirmax: "Ящик Firmax скрыт. монтажа (₽/шт)",
+      hdfPerM2: "Задняя стенка ХДФ (₽/м²)"
+    };
     var wHtml = '<table><thead><tr><th>Позиция (шкафы)</th><th class="num">Значение / ₽</th></tr></thead><tbody>';
     Object.keys(wp).forEach(function(key) {
-      wHtml += '<tr><td>' + key + '</td><td class="num"><input type="number" step="0.01" style="width:120px;text-align:right;" data-pg="wardrobe" data-pk="' + key + '" value="' + wp[key] + '"></td></tr>';
+      wHtml += '<tr><td>' + esc(wLabels[key] || key) + '</td><td class="num"><input type="number" step="0.01" style="width:120px;text-align:right;" data-pg="wardrobe" data-pk="' + key + '" value="' + wp[key] + '"></td></tr>';
     });
     document.getElementById("prWardrobeBox").innerHTML = wHtml + '</tbody></table>';
   }
@@ -6827,6 +7425,7 @@
     if (t === "projects") renderProjects();
     if (t === "prices") renderPrices();
     if (t === "calc") { if (state.mode === "kitchen") renderKitchen(); else renderWardrobe(); }
+    updateMobileStickyBar(null, null);
     ouiSyncAllPills();
   }
 
@@ -6918,14 +7517,28 @@
     });
   });
 
-  function syncKitchen(rebuildAuto) {
-    var k = state.curK;
+  function updateUpperTiersInPlace(k) {
+    var hi = heightInfo(k);
+    var normTier = hi.upTier; // "B" or "B9"
+    [k.uppersA || [], k.uppersB || []].forEach(function(arr) {
+      arr.forEach(function(u) {
+        if (u.type === "B" || u.type === "B9") u.type = normTier;
+        else if (u.type === "U_B" || u.type === "U_B9") u.type = (normTier === "B9" ? "U_B9" : "U_B");
+      });
+    });
+  }
+
+  function syncKitchen(rebuildAuto, forceRebuild) {
+    var k = normalizeKitchen(state.curK);
     var ap = k.appliances || (k.appliances = defaultAppliances());
     k.name = document.getElementById("kName").value;
     k.layout = document.getElementById("kLayout").value;
-    k.wallA = Math.max(600, Number(document.getElementById("kWallA").value) || 1800);
-    k.wallB = Math.max(600, Number(document.getElementById("kWallB").value) || 1550);
-    k.ceiling = Math.max(2100, Number(document.getElementById("kCeiling").value) || 2600);
+    var nWallA = parseOptNum(document.getElementById("kWallA"));
+    if (nWallA !== null && nWallA >= 600) k.wallA = Math.min(10000, Math.round(nWallA));
+    var nWallB = parseOptNum(document.getElementById("kWallB"));
+    if (nWallB !== null && nWallB >= 600) k.wallB = Math.min(10000, Math.round(nWallB));
+    var nCeil = parseOptNum(document.getElementById("kCeiling"));
+    if (nCeil !== null && nCeil >= 1800) k.ceiling = Math.min(3500, Math.round(nCeil));
     k.stretch = document.getElementById("kStretch").checked;
     k.wallBSide = document.getElementById("kWallBSide").value;
     k.cornerOwner = document.getElementById("kCornerOwner").value;
@@ -6933,8 +7546,10 @@
 
     ap.fridge = document.getElementById("apFridge").value;
     ap.fridgeWall = document.getElementById("apFridgeWall").value;
-    ap.fridgeW = Math.max(450, Number(document.getElementById("apFridgeW").value) || 600);
-    ap.fridgeH = Math.max(1200, Number(document.getElementById("apFridgeH").value) || 2000);
+    var nFw = parseOptNum(document.getElementById("apFridgeW"));
+    if (nFw !== null && nFw >= 450) ap.fridgeW = Math.min(1200, Math.round(nFw));
+    var nFh = parseOptNum(document.getElementById("apFridgeH"));
+    if (nFh !== null && nFh >= 1000) ap.fridgeH = Math.min(2600, Math.round(nFh));
     ap.fridgeSides = document.getElementById("apFridgeSides").value || "none";
     ap.xlOpening = document.getElementById("apXlOpening").value || "handles";
     ap.cooktop = document.getElementById("apCooktop").checked;
@@ -6962,37 +7577,88 @@
     }
     k._prevLayout = k.layout;
 
+    k.counterType = document.getElementById("kCounterType").value || "skif38";
+    k.hardwareBrand = document.getElementById("kHardwareBrand").value || "firmax";
     k.backlight = document.getElementById("kBacklight").checked;
     k.wallPanel = document.getElementById("kWallPanel").checked;
     k.gola = document.getElementById("kGola").checked;
-    k.aventosQty = Math.max(0, Number(document.getElementById("kAventosQty").value) || 0);
+    var nAv = parseOptNum(document.getElementById("kAventosQty"));
+    if (nAv !== null) k.aventosQty = Math.max(0, Math.min(20, Math.floor(nAv)));
     k.aventosType = document.getElementById("kAventosType").value;
-    k.drawers = Math.max(0, Number(document.getElementById("kDrawers").value) || 0);
+    var nDr = parseOptNum(document.getElementById("kDrawers"));
+    if (nDr !== null) k.drawers = Math.max(0, Math.min(20, Math.floor(nDr)));
     k.falsh = document.getElementById("kFalsh").checked;
-    var fhRaw = Number(document.getElementById("kFalshH").value);
-    if (isFinite(fhRaw) && fhRaw >= 20) k.falshHeight = Math.min(300, fhRaw);
-    k.sideLowQty = Math.max(0, Math.floor(Number(document.getElementById("kSideLowQty").value) || 0));
-    k.sideUpQty = Math.max(0, Math.floor(Number(document.getElementById("kSideUpQty").value) || 0));
-    k.sideTallQty = Math.max(0, Math.floor(Number(document.getElementById("kSideTallQty").value) || 0));
+    var nFh2 = parseOptNum(document.getElementById("kFalshH"));
+    if (nFh2 !== null && nFh2 >= 20) k.falshHeight = Math.min(300, Math.round(nFh2));
+    var nSL = parseOptNum(document.getElementById("kSideLowQty"));
+    if (nSL !== null) k.sideLowQty = Math.max(0, Math.min(10, Math.floor(nSL)));
+    var nSU = parseOptNum(document.getElementById("kSideUpQty"));
+    if (nSU !== null) k.sideUpQty = Math.max(0, Math.min(10, Math.floor(nSU)));
+    var nST = parseOptNum(document.getElementById("kSideTallQty"));
+    if (nST !== null) k.sideTallQty = Math.max(0, Math.min(10, Math.floor(nST)));
+    k.discountType = document.getElementById("kDiscountType").value || "none";
+    var nDisc = parseOptNum(document.getElementById("kDiscountVal"));
+    if (nDisc !== null) k.discountVal = nDisc;
+    k.mountMode = document.getElementById("kMountMode").value || "separate_10";
+    var nMFix = parseOptNum(document.getElementById("kMountFix"));
+    if (nMFix !== null) k.mountFix = Math.max(0, Math.round(nMFix));
 
     if (rebuildAuto) {
-      autoBuildKitchen(k);
+      if (!forceRebuild && k._manualEdited) {
+        var ok = window.confirm("У кухни есть ручные правки модулей. Перестроить расстановку автоматически?\n\n«ОК» — перестроить с нуля\n«Отмена» — сохранить ваши ручные модули");
+        if (ok) {
+          k._manualEdited = false;
+          autoBuildKitchen(k);
+        } else {
+          updateUpperTiersInPlace(k);
+        }
+      } else {
+        k._manualEdited = false;
+        autoBuildKitchen(k);
+      }
     } else {
-      // При изменении потолка/угла/формы сохраняем актуальность верхних тиров если они помечены auto? Проще пересобрать по кнопке, а здесь только перерендерить
-      renderKitchen();
-      return;
+      updateUpperTiersInPlace(k);
     }
     renderKitchen();
   }
 
-  // Поля, которые пересчитывают смету без сброса ручных правок модулей (при желании жмём «Рассчитать и расставить»)
-  ["kName", "kBacklight", "kWallPanel", "kGola", "kAventosQty", "kAventosType", "kDrawers",
-   "kFalsh", "kFalshH", "kSideLowQty", "kSideUpQty", "kSideTallQty"].forEach(function(id) {
+  // Безопасная нормализация числовых полей кухни на blur (чтобы на телефоне можно было спокойно стереть 0)
+  var K_BLUR_RULES = {
+    kWallA:       { prop: "wallA",       def: 3000, min: 600,  max: 10000, isInt: true },
+    kWallB:       { prop: "wallB",       def: 1800, min: 600,  max: 10000, isInt: true },
+    kCeiling:     { prop: "ceiling",     def: 2600, min: 1800, max: 3500,  isInt: true },
+    kAventosQty:  { prop: "aventosQty",  def: 0,    min: 0,    max: 20,    isInt: true },
+    kDrawers:     { prop: "drawers",     def: 0,    min: 0,    max: 20,    isInt: true },
+    kFalshH:      { prop: "falshHeight", def: 100,  min: 20,   max: 300,   isInt: true },
+    kSideLowQty:  { prop: "sideLowQty",  def: 0,    min: 0,    max: 10,    isInt: true },
+    kSideUpQty:   { prop: "sideUpQty",   def: 0,    min: 0,    max: 10,    isInt: true },
+    kSideTallQty: { prop: "sideTallQty", def: 0,    min: 0,    max: 10,    isInt: true },
+    kDiscountVal: { prop: "discountVal", def: 0,    min: -500000, max: 500000, isInt: false },
+    kMountFix:    { prop: "mountFix",    def: 15000,min: 0,    max: 500000, isInt: true }
+  };
+  Object.keys(K_BLUR_RULES).forEach(function(id) {
     var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("blur", function() {
+      var r = K_BLUR_RULES[id];
+      var n = parseOptNum(el);
+      var v = (n === null) ? r.def : Math.max(r.min, Math.min(r.max, r.isInt ? Math.round(n) : n));
+      state.curK[r.prop] = v;
+      el.value = v;
+      renderKitchen();
+    });
+  });
+
+  // Поля, которые пересчитывают смету БЕЗ сброса ручных правок модулей (включая потолок и натяжной!)
+  ["kName", "kCeiling", "kStretch", "kCounterType", "kHardwareBrand",
+   "kBacklight", "kWallPanel", "kGola", "kAventosQty", "kAventosType", "kDrawers",
+   "kFalsh", "kFalshH", "kSideLowQty", "kSideUpQty", "kSideTallQty",
+   "kDiscountType", "kDiscountVal", "kMountMode", "kMountFix"].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
     el.addEventListener("input", function() { syncKitchen(false); });
     el.addEventListener("change", function() { syncKitchen(false); });
   });
-
   document.getElementById("kFalshPreset").addEventListener("change", function() {
     if (this.value === "custom") {
       document.getElementById("kFalshH").focus();
@@ -7003,8 +7669,6 @@
     document.getElementById("kFalshH").value = state.curK.falshHeight;
     renderKitchen();
   });
-  document.getElementById("kFalshH").addEventListener("blur", function() { renderKitchen(); });
-
   document.getElementById("kAutoSidesBtn").addEventListener("click", function() {
     var res = autoDetectVisibleSides(state.curK);
     state.curK.sideLowQty = res.low;
@@ -7014,7 +7678,34 @@
     toast("Видные боковины: низ " + res.low + ", верх " + res.up + ", пенал " + res.tall);
   });
 
-  // Смена настроек холодильника/духовки/пенала обновляет соответствующие модули на месте (без сброса ручной раскладки!)
+  // Произвольные допы кухни (добавление, быстрые чипы, удаление)
+  function addKitchenExtra(name, sum) {
+    normalizeKitchen(state.curK);
+    var nm = String(name || "").trim();
+    var sm = Math.round(Number(sum) || 0);
+    if (!nm) { toast("Укажите название доп. позиции"); return; }
+    state.curK.customExtras.push({ id: uid(), name: nm, sum: sm });
+    renderKitchen();
+    toast("Добавлено: " + nm);
+  }
+  document.getElementById("kAddExtraBtn").addEventListener("click", function() {
+    var nEl = document.getElementById("kExtraName"), sEl = document.getElementById("kExtraSum");
+    addKitchenExtra(nEl.value, sEl.value);
+    nEl.value = ""; sEl.value = "";
+  });
+  document.getElementById("kExtraChips").addEventListener("click", function(e) {
+    var nm = e.target.getAttribute("data-k-preset-name");
+    if (nm) addKitchenExtra(nm, e.target.getAttribute("data-k-preset-sum"));
+  });
+  document.getElementById("kExtrasList").addEventListener("click", function(e) {
+    var idx = e.target.getAttribute("data-k-del-extra");
+    if (idx != null) {
+      state.curK.customExtras.splice(Number(idx), 1);
+      renderKitchen();
+    }
+  });
+
+  // Опции конкретных модулей (боковины ХЛ, открывание XL, ящик у ДХ, ящики в пенале)
   function syncModPropsInPlace(propName, modType, val, updateDrawers) {
     var all = (state.curK.modsA || []).concat(state.curK.modsB || []);
     all.forEach(function(m) {
@@ -7025,6 +7716,7 @@
   document.getElementById("apFridgeSides").addEventListener("change", function() {
     state.curK.appliances.fridgeSides = this.value;
     syncModPropsInPlace("fridgeSides", "fridge", this.value, false);
+    if (!state.curK._manualEdited) autoBuildKitchen(state.curK);
     renderKitchen();
   });
   document.getElementById("apXlOpening").addEventListener("change", function() {
@@ -7043,16 +7735,16 @@
     renderKitchen();
   });
 
-  // Размеры, геометрия угла и техника — при смене перестраивают кухню автоматически!
-  ["kLayout", "kWallA", "kWallB", "kCeiling", "kStretch", "kWallBSide", "kCornerOwner", "kCornerSize",
+  // Размеры стен, геометрия угла и техника — при смене перестраивают кухню (с защитой ручных правок!)
+  ["kLayout", "kWallA", "kWallB", "kWallBSide", "kCornerOwner", "kCornerSize",
    "apFridge", "apFridgeWall", "apFridgeW", "apFridgeH", "apCooktop", "apCooktopW", "apCooktopWall",
    "apPenalOven", "apPenalWall", "apPenalStorage", "apPenalStorageWall", "apDw", "apBottle", "apSinkPos", "apUpperMode"].forEach(function(id) {
     var el = document.getElementById(id);
-    el.addEventListener("change", function() { syncKitchen(true); });
+    el.addEventListener("change", function() { syncKitchen(true, false); });
   });
 
   document.getElementById("kAutoBuildBtn").addEventListener("click", function() {
-    syncKitchen(true);
+    syncKitchen(true, true);
     toast("Кухня пересчитана и расставлена");
   });
   document.getElementById("kRebuildUppersBtn").addEventListener("click", function() {
@@ -7076,33 +7768,35 @@
     return m;
   }
   document.getElementById("kAddBtnA").addEventListener("click", function() {
-    state.curK.modsA.push(createManualMod(document.getElementById("kAddTypeA").value, document.getElementById("kAddWidthA").value));
+    state.curK.modsA.push(createManualMod(document.getElementById("kAddTypeA").value, document.getElementById("kAddWidthA").value)); state.curK._manualEdited = true;
     state.curK.drawers = sumModuleDrawers(state.curK);
     renderKitchen();
   });
   document.getElementById("kAddBtnB").addEventListener("click", function() {
-    state.curK.modsB.push(createManualMod(document.getElementById("kAddTypeB").value, document.getElementById("kAddWidthB").value));
+    state.curK.modsB.push(createManualMod(document.getElementById("kAddTypeB").value, document.getElementById("kAddWidthB").value)); state.curK._manualEdited = true;
     state.curK.drawers = sumModuleDrawers(state.curK);
     renderKitchen();
   });
   document.getElementById("kAddUpperBtnA").addEventListener("click", function() {
-    state.curK.uppersA.push({ id: uid(), type: document.getElementById("kAddUpperTypeA").value, width: Number(document.getElementById("kAddUpperWidthA").value) || 600 });
+    state.curK.uppersA.push({ id: uid(), type: document.getElementById("kAddUpperTypeA").value, width: Number(document.getElementById("kAddUpperWidthA").value) || 600 }); state.curK._manualEdited = true;
     renderKitchen();
   });
   document.getElementById("kAddUpperBtnB").addEventListener("click", function() {
-    state.curK.uppersB.push({ id: uid(), type: document.getElementById("kAddUpperTypeB").value, width: Number(document.getElementById("kAddUpperWidthB").value) || 600 });
+    state.curK.uppersB.push({ id: uid(), type: document.getElementById("kAddUpperTypeB").value, width: Number(document.getElementById("kAddUpperWidthB").value) || 600 }); state.curK._manualEdited = true;
     renderKitchen();
   });
 
   document.getElementById("kFillA").addEventListener("click", function() {
     var k = state.curK, r = computeLayout(k).wallA;
-    var used = k.modsA.reduce(function(s, m) { return s + (Number(m.width) || 0); }, 0) + r.reserve;
-    if (k.wallA - used > 0) { k.modsA.push({ id: uid(), type: "dobor", width: k.wallA - used }); renderKitchen(); }
+    var fT = getFridgeSideThickness(k);
+    var used = k.modsA.reduce(function(s, m) { return s + getModWallWidth(m, fT); }, 0) + r.reserve;
+    if (k.wallA - used > 0) { k.modsA.push({ id: uid(), type: "dobor", width: k.wallA - used }); k._manualEdited = true; renderKitchen(); }
   });
   document.getElementById("kFillB").addEventListener("click", function() {
     var k = state.curK, r = computeLayout(k).wallB;
-    var used = k.modsB.reduce(function(s, m) { return s + (Number(m.width) || 0); }, 0) + r.reserve;
-    if (k.wallB - used > 0) { k.modsB.push({ id: uid(), type: "dobor", width: k.wallB - used }); renderKitchen(); }
+    var fT = getFridgeSideThickness(k);
+    var used = k.modsB.reduce(function(s, m) { return s + getModWallWidth(m, fT); }, 0) + r.reserve;
+    if (k.wallB - used > 0) { k.modsB.push({ id: uid(), type: "dobor", width: k.wallB - used }); k._manualEdited = true; renderKitchen(); }
   });
 
   document.getElementById("view-kitchen").addEventListener("change", function(e) {
@@ -7136,7 +7830,7 @@
       var list = ew === "A" ? state.curK.modsA : state.curK.modsB;
       var it = list[Number(e.target.getAttribute("data-edit-idx"))];
       if (it) {
-        it[e.target.getAttribute("data-edit-field")] = Number(e.target.value) || 100;
+        it[e.target.getAttribute("data-edit-field")] = Number(e.target.value) || 100; state.curK._manualEdited = true;
         renderKitchen();
       }
     }
@@ -7145,7 +7839,7 @@
       var ul = euw === "A" ? state.curK.uppersA : state.curK.uppersB;
       var ui = ul[Number(e.target.getAttribute("data-edit-up-idx"))];
       if (ui) {
-        ui.width = Number(e.target.value) || 150;
+        ui.width = Number(e.target.value) || 150; state.curK._manualEdited = true;
         // Сбрасываем сохранённые t при ручном редактировании ширины, чтобы шкафы перераспределились без наложения
         ul.forEach(function(x) { delete x.t; });
         renderKitchen();
@@ -7156,7 +7850,7 @@
       var ult = eutw === "A" ? state.curK.uppersA : state.curK.uppersB;
       var uit = ult[Number(e.target.getAttribute("data-edit-up-type-idx"))];
       if (uit) {
-        uit.type = e.target.value;
+        uit.type = e.target.value; state.curK._manualEdited = true;
         renderKitchen();
       }
     }
@@ -7164,11 +7858,11 @@
 
   document.getElementById("view-kitchen").addEventListener("click", function(e) {
     var dw = e.target.getAttribute("data-del-wall");
-    if (dw) { var arrDel = (dw === "A" ? state.curK.modsA : state.curK.modsB); var remMod = arrDel.splice(Number(e.target.getAttribute("data-del-idx")), 1)[0]; if (remMod && getModDrawerCount(remMod, state.curK.appliances) > 0) state.curK.drawers = sumModuleDrawers(state.curK); renderKitchen(); }
+    if (dw) { var arrDel = (dw === "A" ? state.curK.modsA : state.curK.modsB); var remMod = arrDel.splice(Number(e.target.getAttribute("data-del-idx")), 1)[0]; state.curK._manualEdited = true; if (remMod && getModDrawerCount(remMod, state.curK.appliances) > 0) state.curK.drawers = sumModuleDrawers(state.curK); renderKitchen(); }
     var du = e.target.getAttribute("data-del-up-wall");
     if (du) {
       var ul = du === "A" ? state.curK.uppersA : state.curK.uppersB;
-      ul.splice(Number(e.target.getAttribute("data-del-up-idx")), 1);
+      ul.splice(Number(e.target.getAttribute("data-del-up-idx")), 1); state.curK._manualEdited = true;
       ul.forEach(function(x) { delete x.t; });
       renderKitchen();
     }
@@ -7178,7 +7872,7 @@
       var i = Number(e.target.getAttribute("data-move-idx"));
       var j = i + Number(e.target.getAttribute("data-dir"));
       if (j >= 0 && j < arr.length) {
-        var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+        var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp; state.curK._manualEdited = true;
         renderKitchen();
       }
     }
@@ -7190,7 +7884,7 @@
       var dbItem = dbList[Number(e.target.getAttribute("data-dobor-bottle-idx"))];
       if (dbItem) {
         dbItem.type = "bottle";
-        dbItem.drawers = 0;
+        dbItem.drawers = 0; state.curK._manualEdited = true;
         renderKitchen();
         toast("Добор " + dbItem.width + " мм заменён на бутылочницу");
       }
@@ -7207,6 +7901,7 @@
     var i = state.projects.findIndex(function(p) { return p.id === c.id; });
     if (i >= 0) state.projects[i] = c; else state.projects.unshift(c);
     persist({ dirty: true, autoSync: true, debounceMs: 300 });
+    updateDirtyIndicators(); saveDraftDebounced();
     toast("Кухня сохранена");
   });
   document.getElementById("kNewBtn").addEventListener("click", function() {
@@ -7222,7 +7917,18 @@
     state.curK = nk;
     renderKitchen();
   });
-  document.getElementById("kPrintBtn").addEventListener("click", function() { window.print(); });
+  function printWithClass(cls) {
+    document.body.classList.remove("print-client", "print-workshop");
+    if (cls) document.body.classList.add(cls);
+    var cleanup = function() {
+      document.body.classList.remove("print-client", "print-workshop");
+      window.removeEventListener("afterprint", cleanup);
+    };
+    window.addEventListener("afterprint", cleanup);
+    window.print();
+    setTimeout(cleanup, 1500);
+  }
+  document.getElementById("kPrintBtn").addEventListener("click", function() { printWithClass("print-client"); });
   function copyText(txt, okMsg) {
     function fallback() {
       var ta = document.createElement("textarea");
@@ -7251,14 +7957,16 @@
     var facLine = state.curK.splitMaterials
       ? ("Фасады (комбо): " + formatZoneMatSummary(state.curK))
       : ("Фасады: " + (FACADE_NAMES[state.curK.facade] || state.curK.facade));
-    var t = [
+    var cMeta = COUNTERTOP_META[state.curK.counterType] || COUNTERTOP_META.skif38;
+    var hwLbl = (state.curK.hardwareBrand === "blum" ? "Blum" : "Firmax") + " с доводчиками";
+    var linesWa = [
       "Цена: " + fmt(r.rounded),
       facLine,
-      "Столешница: 38мм влагостойкая",
-      "Фурнитура с доводчиками",
-      "Монтаж +10% (оплачивается отдельно)"
-    ].join("\n");
-    copyText(t, "Текст для WA/TG скопирован");
+      "Столешница: " + cMeta.short,
+      "Фурнитура: " + hwLbl,
+      r.mountNote
+    ];
+    copyText(linesWa.join("\n"), "Текст для WA/TG скопирован");
   });
 
   // Шкафы
@@ -7610,13 +8318,52 @@
     var i = state.projects.findIndex(function(p) { return p.id === c.id; });
     if (i >= 0) state.projects[i] = c; else state.projects.unshift(c);
     persist({ dirty: true, autoSync: true, debounceMs: 300 });
+    updateDirtyIndicators(); saveDraftDebounced();
     toast("Шкаф сохранён");
   });
   document.getElementById("wNewBtn").addEventListener("click", function() {
     state.curW = clone(presets()[3]); state.curW.id = uid(); state.curW.name = "Новый шкаф"; renderWardrobe(true);
   });
-  document.getElementById("wPrintBtn").addEventListener("click", function() { window.print(); });
-  document.getElementById("wPrintCutBtn").addEventListener("click", function() { window.print(); });
+  document.getElementById("wPrintBtn").addEventListener("click", function() { printWithClass("print-client"); });
+  document.getElementById("wPrintCutBtn").addEventListener("click", function() {
+    var det = document.getElementById("wPartsDetails");
+    if (det) det.open = true;
+    printWithClass("print-workshop");
+  });
+  document.getElementById("wAddExtraBtn").addEventListener("click", function() {
+    normalizeWardrobe(state.curW);
+    var nEl = document.getElementById("wExtraName"), sEl = document.getElementById("wExtraSum");
+    var nm = String(nEl.value || "").trim();
+    var sm = Math.round(Number(sEl.value) || 0);
+    if (!nm) { toast("Укажите название доп. позиции"); return; }
+    state.curW.customExtras.push({ id: uid(), name: nm, sum: sm });
+    nEl.value = ""; sEl.value = "";
+    renderWardrobe(false);
+    toast("Добавлено: " + nm);
+  });
+  document.getElementById("wExtrasList").addEventListener("click", function(e) {
+    var idx = e.target.getAttribute("data-w-del-extra");
+    if (idx != null) {
+      state.curW.customExtras.splice(Number(idx), 1);
+      renderWardrobe(false);
+    }
+  });
+  ["wDiscountType", "wDiscountVal", "wMountMode", "wMountFix"].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var applyWFin = function() {
+      normalizeWardrobe(state.curW);
+      state.curW.discountType = document.getElementById("wDiscountType").value || "none";
+      var dv = parseOptNum(document.getElementById("wDiscountVal"));
+      if (dv !== null) state.curW.discountVal = dv;
+      state.curW.mountMode = document.getElementById("wMountMode").value || "separate_10";
+      var mf = parseOptNum(document.getElementById("wMountFix"));
+      if (mf !== null) state.curW.mountFix = Math.max(0, Math.round(mf));
+      renderWardrobe(false);
+    };
+    el.addEventListener("input", applyWFin);
+    el.addEventListener("change", applyWFin);
+  });
   document.getElementById("wCopyPartsBtn").addEventListener("click", function() {
     var r = calcWardrobe(state.curW);
     var g = r.geo;
@@ -7657,13 +8404,15 @@
       "\nРаскрой: " + r.cutGroups.map(function(cg) { return cg.fmt.label + " (" + cg.fmt.L + "×" + cg.fmt.W + "): " + cg.sheetCount + " л."; }).join(", ") +
       "\nИтого: " + fmt(r.rounded);
     var bodyLines = r.lines.filter(function(l) { return l.name.indexOf("↳") !== 0; }).map(function(l) { return "- " + l.name + ": " + fmt(l.sum); }).join("\n");
-    copyText(header + "\n" + bodyLines, "Смета скопирована");
+    copyText(header + "\n" + r.mountNote + "\n" + bodyLines, "Смета скопирована");
   });
 
   // Проекты
   document.getElementById("pFilterAll").addEventListener("click", function() { state.projFilter = "all"; renderProjects(); });
   document.getElementById("pFilterKitchen").addEventListener("click", function() { state.projFilter = "kitchen"; renderProjects(); });
   document.getElementById("pFilterWardrobe").addEventListener("click", function() { state.projFilter = "wardrobe"; renderProjects(); });
+  document.getElementById("pSearchInput").addEventListener("input", function() { renderProjects(); });
+  document.getElementById("pSortSelect").addEventListener("change", function() { renderProjects(); });
   document.getElementById("projList").addEventListener("click", function(e) {
     var oid = e.target.getAttribute("data-open-id");
     if (oid) {
@@ -7838,6 +8587,7 @@
     else if (pg === "extras" && pk) state.prices.kitchen.extras[pk] = v;
     else if (pg === "wardrobe" && pk) state.prices.wardrobe[pk] = v;
     state.pricesUpdatedAt = Date.now();
+    refreshDynamicPriceLabels();
     persist({ dirty: true, autoSync: true, debounceMs: 1800 });
   });
 
@@ -7889,9 +8639,23 @@
     });
   }
 
+  document.getElementById("msbSaveBtn").addEventListener("click", function() {
+    document.getElementById(state.mode === "kitchen" ? "kSaveBtn" : "wSaveBtn").click();
+  });
+  document.getElementById("msbCopyBtn").addEventListener("click", function() {
+    document.getElementById(state.mode === "kitchen" ? "kCopyBtn" : "wCopyBtn").click();
+  });
+  window.addEventListener("beforeunload", function(e) {
+    if (isProjectDirty(state.curK) || isProjectDirty(state.curW)) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+
   fillSelects();
   fillSyncForm();
-  renderKitchen();
+  refreshDynamicPriceLabels();
+  setMode(state.mode || "kitchen");
   requestAnimationFrame(ouiSyncAllPills);
   document.addEventListener("visibilitychange", function() {
     if (document.visibilityState === "visible" && isSyncConfigured() && syncCfg.autoSync && navigator.onLine !== false && (Date.now() - (syncCfg.lastSyncAt || 0) > 60000)) {
