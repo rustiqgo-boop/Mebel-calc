@@ -32,6 +32,11 @@
     --ok-soft: #f0fdf4;
     --radius: 10px;
     --shadow: 0 1px 3px rgba(15,23,42,0.08);
+    /* Open UI Motion Layer (21ar/open-ui: Shots 1601, Snippets 047, Snippets 108, Shots 1686) */
+    --oui-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
+    --oui-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --oui-dur-fast: 160ms;
+    --oui-dur-med: 260ms;
   }
   body.mode-wardrobe {
     --accent: #059669;
@@ -61,12 +66,23 @@
   }
   .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 17px; }
   .brand-badge { background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
-  .mode-switch { display: inline-flex; background: var(--bg); padding: 3px; border-radius: 8px; border: 1px solid var(--border); }
-  .mode-btn { border: none; background: transparent; padding: 6px 15px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--muted); transition: 0.15s; }
+  /* Pattern 1 (21ar/open-ui: Snippets 047 & Shots 1601) — Sliding Segmented Control */
+  .mode-switch { position: relative; display: inline-flex; background: var(--bg); padding: 3px; border-radius: 9px; border: 1px solid var(--border); isolation: isolate; }
+  .mode-switch .oui-pill-indicator { position: absolute; top: 3px; left: 0; bottom: 3px; border-radius: 6px; background: var(--accent); box-shadow: 0 1px 3px rgba(15,23,42,0.16); z-index: 0; pointer-events: none; transition: transform var(--oui-dur-med) var(--oui-spring), width var(--oui-dur-med) var(--oui-spring), background-color var(--oui-dur-fast) ease; opacity: 0; }
+  .mode-switch.oui-ready .oui-pill-indicator { opacity: 1; }
+  .mode-btn { position: relative; z-index: 1; border: none; background: transparent; padding: 6px 15px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--muted); transition: color var(--oui-dur-fast) ease, transform var(--oui-dur-fast) ease; }
+  .mode-btn:active { transform: scale(0.97); }
   .mode-btn.active { background: var(--accent); color: #fff; }
-  .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-  .tab-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 6px 13px; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 600; }
+  .mode-switch.oui-ready .mode-btn.active { background: transparent; color: #fff; }
+
+  .nav-tabs { position: relative; display: inline-flex; gap: 4px; flex-wrap: nowrap; background: var(--bg); padding: 3px; border-radius: 9px; border: 1px solid var(--border); isolation: isolate; }
+  .nav-tabs .oui-pill-indicator { position: absolute; top: 3px; left: 0; bottom: 3px; border-radius: 6px; background: var(--surface); border: 1px solid var(--accent); box-shadow: 0 1px 2px rgba(15,23,42,0.08); z-index: 0; pointer-events: none; transition: transform var(--oui-dur-med) var(--oui-spring), width var(--oui-dur-med) var(--oui-spring), border-color var(--oui-dur-fast) ease; opacity: 0; }
+  .nav-tabs.oui-ready .oui-pill-indicator { opacity: 1; }
+  .tab-btn { position: relative; z-index: 1; border: 1px solid transparent; background: transparent; color: var(--muted); padding: 6px 13px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; transition: color var(--oui-dur-fast) ease, transform var(--oui-dur-fast) ease; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn:active { transform: scale(0.97); }
   .tab-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .nav-tabs.oui-ready .tab-btn.active { border-color: transparent; background: transparent; color: var(--accent); }
 
   main { max-width: 1380px; margin: 18px auto; padding: 0 14px 60px; }
   .panel { display: none; }
@@ -168,9 +184,13 @@
   .zone-mat-grid .field { min-width: 0; }
   .zone-mat-grid select { padding: 5px 6px; font-size: 12.5px; }
   @media (max-width: 560px) { .price-cards { grid-template-columns: 1fr; } }
-  .price-box { border: 2px solid var(--border); border-radius: 8px; padding: 9px 11px; cursor: pointer; background: #fff; transition: 0.12s; }
-  .price-box:hover { border-color: #cbd5e1; }
-  .price-box.selected { border-color: var(--accent); background: var(--accent-soft); }
+  /* Pattern 3 (21ar/open-ui: Shots 1686) — Tactile Pricing Card & Accordion Reveal */
+  .price-box { border: 2px solid var(--border); border-radius: 8px; padding: 9px 11px; cursor: pointer; background: #fff; transition: border-color var(--oui-dur-fast) ease, background-color var(--oui-dur-fast) ease, transform var(--oui-dur-med) var(--oui-spring), box-shadow var(--oui-dur-med) var(--oui-ease-out); }
+  .price-box:hover { border-color: #94a3b8; transform: translateY(-1px); box-shadow: 0 3px 10px rgba(15,23,42,0.06); }
+  .price-box:active { transform: scale(0.97); }
+  .price-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .price-box.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 2px 8px rgba(37,99,235,0.14); }
+  .mode-wardrobe .price-box.selected { box-shadow: 0 2px 8px rgba(5,150,105,0.14); }
   .price-box .title { font-size: 11.5px; color: var(--muted); font-weight: 700; }
   .price-box .val { font-size: 20px; font-weight: 800; margin-top: 2px; color: var(--text); }
   .price-box .exact { font-size: 11px; color: var(--muted); }
@@ -359,6 +379,79 @@
   .token-wrap { display: flex; gap: 6px; align-items: center; }
   .token-wrap input { flex: 1; }
 
+
+  /* Open UI Animations: Crossfade Shift (Shots 1601), Accordion Reveal (Shots 1686), Discard Pill Pop (Snippets 108) */
+  @keyframes ouiFadeShift {
+    from { opacity: 0.35; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes ouiAccordionReveal {
+    from { opacity: 0; transform: translateY(-4px) scale(0.985); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes ouiPillPop {
+    from { opacity: 0; transform: scale(0.86); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  .oui-fade-shift { animation: ouiFadeShift 190ms var(--oui-ease-out); }
+  .oui-accordion-reveal { animation: ouiAccordionReveal var(--oui-dur-med) var(--oui-spring); transform-origin: top center; }
+  .panel.active { animation: ouiFadeShift 180ms var(--oui-ease-out); }
+
+  /* Pattern 2 (21ar/open-ui: Snippets 108 — Clip Discard Pill Pop) */
+  .oui-del-wrap { display: inline-flex; align-items: center; gap: 4px; }
+  .oui-del-confirm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 4px;
+    border-radius: 99px;
+    background: var(--danger-soft);
+    border: 1px solid #fca5a5;
+    animation: ouiPillPop 220ms var(--oui-spring);
+    transform-origin: left center;
+  }
+  .oui-del-confirm-btn {
+    border: none;
+    background: var(--danger);
+    color: #fff;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform var(--oui-dur-fast) ease, background-color var(--oui-dur-fast) ease;
+  }
+  .oui-del-confirm-btn:hover { background: #b91c1c; }
+  .oui-del-confirm-btn:active { transform: scale(0.95); }
+  .oui-del-cancel-btn {
+    border: none;
+    background: transparent;
+    color: #7f1d1d;
+    padding: 3px 7px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .oui-del-cancel-btn:hover { background: rgba(220,38,38,0.1); }
+  .proj-card { transition: border-color var(--oui-dur-fast) ease, box-shadow var(--oui-dur-fast) ease, transform var(--oui-dur-fast) ease; }
+  .proj-card:hover { border-color: #cbd5e1; box-shadow: 0 4px 12px rgba(15,23,42,0.06); }
+  .proj-card.oui-armed { border-color: #fca5a5; background: #fffafa; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mode-switch .oui-pill-indicator,
+    .nav-tabs .oui-pill-indicator,
+    .mode-btn, .tab-btn, .price-box, .proj-card, .oui-del-confirm-btn {
+      transition: none !important;
+    }
+    .oui-fade-shift, .oui-accordion-reveal, .panel.active, .oui-del-confirm-pill {
+      animation: none !important;
+    }
+    .price-box:hover, .price-box:active, .mode-btn:active, .tab-btn:active {
+      transform: none !important;
+    }
+  }
+
   @media print {
     header, .no-print, .toast, details.editor-wrap:not(#wPartsDetails), #wPartsDetails:not([open]) { display: none !important; }
     body { background: #fff; }
@@ -387,14 +480,16 @@
       <button class="pwa-install-btn" id="pwaInstallBtn" type="button">⬇ Установить</button>
     </span>
   </div>
-  <div class="mode-switch">
-    <button class="mode-btn active" id="modeKitchenBtn" type="button">Кухни</button>
-    <button class="mode-btn" id="modeWardrobeBtn" type="button">Шкафы</button>
+  <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="Тип мебели">
+    <span class="oui-pill-indicator" id="modePillIndicator" aria-hidden="true"></span>
+    <button class="mode-btn active" id="modeKitchenBtn" type="button" role="tab" aria-selected="true">Кухни</button>
+    <button class="mode-btn" id="modeWardrobeBtn" type="button" role="tab" aria-selected="false">Шкафы</button>
   </div>
-  <div class="nav-tabs">
-    <button class="tab-btn active" data-tab="calc" type="button">Расчёт</button>
-    <button class="tab-btn" data-tab="projects" type="button">Проекты</button>
-    <button class="tab-btn" data-tab="prices" type="button">Прайс-лист</button>
+  <div class="nav-tabs" id="navTabs" role="tablist" aria-label="Разделы калькулятора">
+    <span class="oui-pill-indicator" id="navPillIndicator" aria-hidden="true"></span>
+    <button class="tab-btn active" data-tab="calc" type="button" role="tab" aria-selected="true">Расчёт</button>
+    <button class="tab-btn" data-tab="projects" type="button" role="tab" aria-selected="false">Проекты</button>
+    <button class="tab-btn" data-tab="prices" type="button" role="tab" aria-selected="false">Прайс-лист</button>
   </div>
 </header>
 
@@ -771,15 +866,15 @@
                 <button class="btn btn-sm btn-primary" id="kPrintBtn" type="button">Печать / PDF</button>
               </div>
             </h2>
-            <div class="price-cards k-price-grid">
-              <div class="price-box selected" data-facade="egger"><div class="title">Эггер (16 мм)</div><div class="val" id="kSumEgger">0 ₽</div><div class="exact" id="kExactEgger"></div></div>
-              <div class="price-box" data-facade="evogloss"><div class="title">Эвоглосс (18 мм)</div><div class="val" id="kSumEvogloss">0 ₽</div><div class="exact" id="kExactEvogloss"></div></div>
-              <div class="price-box" data-facade="evosoft"><div class="title">Эвософт (18 мм)</div><div class="val" id="kSumEvosoft">0 ₽</div><div class="exact" id="kExactEvosoft"></div></div>
-              <div class="price-box" data-facade="film_plain"><div class="title">Плёнка б/ф (+5к/м²)</div><div class="val" id="kSumFilmPlain">0 ₽</div><div class="exact" id="kExactFilmPlain"></div></div>
-              <div class="price-box" data-facade="film_milled"><div class="title">Плёнка фр. (+7к/м²)</div><div class="val" id="kSumFilmMilled">0 ₽</div><div class="exact" id="kExactFilmMilled"></div></div>
-              <div class="price-box" data-facade="enamel_plain"><div class="title">Эмаль б/ф (+10к/м²)</div><div class="val" id="kSumEnamelPlain">0 ₽</div><div class="exact" id="kExactEnamelPlain"></div></div>
-              <div class="price-box" data-facade="enamel_milled"><div class="title">Эмаль фр. (+12к/м²)</div><div class="val" id="kSumEnamelMilled">0 ₽</div><div class="exact" id="kExactEnamelMilled"></div></div>
-              <div class="price-box combo-box" data-facade="combo"><div class="title">Комбо (по зонам)</div><div class="val" id="kSumCombo">—</div><div class="exact" id="kExactCombo">разные материалы</div></div>
+            <div class="price-cards k-price-grid" id="kPriceGrid" role="radiogroup" aria-label="Материал фасадов">
+              <div class="price-box selected" data-facade="egger" tabindex="0" role="radio" aria-checked="true"><div class="title">Эггер (16 мм)</div><div class="val" id="kSumEgger">0 ₽</div><div class="exact" id="kExactEgger"></div></div>
+              <div class="price-box" data-facade="evogloss" tabindex="0" role="radio" aria-checked="false"><div class="title">Эвоглосс (18 мм)</div><div class="val" id="kSumEvogloss">0 ₽</div><div class="exact" id="kExactEvogloss"></div></div>
+              <div class="price-box" data-facade="evosoft" tabindex="0" role="radio" aria-checked="false"><div class="title">Эвософт (18 мм)</div><div class="val" id="kSumEvosoft">0 ₽</div><div class="exact" id="kExactEvosoft"></div></div>
+              <div class="price-box" data-facade="film_plain" tabindex="0" role="radio" aria-checked="false"><div class="title">Плёнка б/ф (+5к/м²)</div><div class="val" id="kSumFilmPlain">0 ₽</div><div class="exact" id="kExactFilmPlain"></div></div>
+              <div class="price-box" data-facade="film_milled" tabindex="0" role="radio" aria-checked="false"><div class="title">Плёнка фр. (+7к/м²)</div><div class="val" id="kSumFilmMilled">0 ₽</div><div class="exact" id="kExactFilmMilled"></div></div>
+              <div class="price-box" data-facade="enamel_plain" tabindex="0" role="radio" aria-checked="false"><div class="title">Эмаль б/ф (+10к/м²)</div><div class="val" id="kSumEnamelPlain">0 ₽</div><div class="exact" id="kExactEnamelPlain"></div></div>
+              <div class="price-box" data-facade="enamel_milled" tabindex="0" role="radio" aria-checked="false"><div class="title">Эмаль фр. (+12к/м²)</div><div class="val" id="kSumEnamelMilled">0 ₽</div><div class="exact" id="kExactEnamelMilled"></div></div>
+              <div class="price-box combo-box" data-facade="combo" tabindex="0" role="radio" aria-checked="false"><div class="title">Комбо (по зонам)</div><div class="val" id="kSumCombo">—</div><div class="exact" id="kExactCombo">разные материалы</div></div>
             </div>
 
             <h3>Схемы проекта</h3>
@@ -6217,7 +6312,9 @@
 
     document.querySelectorAll(".price-box[data-facade]").forEach(function(b) {
       var df = b.getAttribute("data-facade");
-      b.classList.toggle("selected", k.splitMaterials ? (df === "combo") : (df === k.facade));
+      var isSel = k.splitMaterials ? (df === "combo") : (df === k.facade);
+      b.classList.toggle("selected", isSel);
+      b.setAttribute("aria-checked", isSel ? "true" : "false");
     });
 
     document.getElementById("kEstFacadeName").textContent = k.splitMaterials
@@ -6585,13 +6682,25 @@
     updateWardrobeOutputs(w);
   }
 
+  var armedDeleteProjId = null;
+
   function renderProjects() {
     updateSyncUI();
     var list = state.projects.filter(function(p) { return state.projFilter === "all" || p.kind === state.projFilter; });
+    if (armedDeleteProjId && !list.some(function(p) { return p.id === armedDeleteProjId; })) {
+      armedDeleteProjId = null;
+    }
     document.getElementById("projList").innerHTML = list.map(function(p) {
       var sum = calcProjectSum(p);
       var upd = (p.updatedAt && Number(p.updatedAt) > 1000) ? ('<div class="proj-meta">изменён: ' + formatShortTime(Number(p.updatedAt)) + '</div>') : '<div class="proj-meta">шаблон</div>';
-      return '<div class="proj-card"><div class="head"><strong>' + esc(p.name) + '</strong><span class="pill ' + (p.kind === "kitchen" ? "blue" : "ok") + '">' + (p.kind === "kitchen" ? "Кухня" : "Шкаф") + '</span></div><div style="font-size:18px;font-weight:800;">' + fmt(sum) + '</div>' + upd + '<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-sm btn-primary" data-open-id="' + p.id + '" type="button">Открыть</button><button class="btn btn-sm" data-dup-id="' + p.id + '" type="button">Копия</button><button class="btn btn-sm btn-danger" data-del-id="' + p.id + '" type="button">Удалить</button></div></div>';
+      var isArmed = (armedDeleteProjId === p.id);
+      var delCtrl = isArmed
+        ? ('<span class="oui-del-confirm-pill" role="group" aria-label="Подтверждение удаления">' +
+            '<button class="oui-del-confirm-btn" data-del-confirm-id="' + p.id + '" type="button">Удалить?</button>' +
+            '<button class="oui-del-cancel-btn" data-del-cancel-id="' + p.id + '" type="button" title="Отмена">Отмена</button>' +
+          '</span>')
+        : ('<button class="btn btn-sm btn-danger" data-del-arm-id="' + p.id + '" type="button">Удалить</button>');
+      return '<div class="proj-card' + (isArmed ? ' oui-armed' : '') + '"><div class="head"><strong>' + esc(p.name) + '</strong><span class="pill ' + (p.kind === "kitchen" ? "blue" : "ok") + '">' + (p.kind === "kitchen" ? "Кухня" : "Шкаф") + '</span></div><div style="font-size:18px;font-weight:800;">' + fmt(sum) + '</div>' + upd + '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><button class="btn btn-sm btn-primary" data-open-id="' + p.id + '" type="button">Открыть</button><button class="btn btn-sm" data-dup-id="' + p.id + '" type="button">Копия</button><span class="oui-del-wrap">' + delCtrl + '</span></div></div>';
     }).join("") || '<div class="notice">Проектов пока нет.</div>';
   }
 
@@ -6653,48 +6762,136 @@
   /* =====================================================================
      СОБЫТИЯ И НАВИГАЦИЯ
      ===================================================================== */
+  /* Open UI Interaction Helpers (21ar/open-ui: Snippets 047, Shots 1601, Shots 1686) */
+  function ouiMovePill(containerId, pillId) {
+    var box = document.getElementById(containerId);
+    var pill = document.getElementById(pillId);
+    if (!box || !pill) return;
+    var active = box.querySelector("button.active");
+    if (!active || active.offsetWidth <= 0) return;
+    pill.style.width = active.offsetWidth + "px";
+    pill.style.transform = "translate3d(" + active.offsetLeft + "px, 0, 0)";
+    if (!box.classList.contains("oui-ready")) {
+      requestAnimationFrame(function() { box.classList.add("oui-ready"); });
+    }
+  }
+
+  function ouiSyncAllPills() {
+    ouiMovePill("modeSwitch", "modePillIndicator");
+    ouiMovePill("navTabs", "navPillIndicator");
+  }
+
+  function ouiPulseFade(el) {
+    if (!el) return;
+    el.classList.remove("oui-fade-shift");
+    void el.offsetWidth;
+    el.classList.add("oui-fade-shift");
+  }
+
+  function ouiTriggerAccordion(el) {
+    if (!el) return;
+    el.classList.remove("oui-accordion-reveal");
+    void el.offsetWidth;
+    el.classList.add("oui-accordion-reveal");
+  }
+
   function setMode(m) {
     state.mode = m;
     document.body.className = m === "wardrobe" ? "mode-wardrobe" : "mode-kitchen";
     var tcMeta = document.getElementById("metaThemeColor");
     if (tcMeta) tcMeta.setAttribute("content", m === "wardrobe" ? "#059669" : "#2563eb");
     document.getElementById("brandBadge").textContent = m === "wardrobe" ? "Шкафы" : "Кухни";
-    document.getElementById("modeKitchenBtn").classList.toggle("active", m === "kitchen");
-    document.getElementById("modeWardrobeBtn").classList.toggle("active", m === "wardrobe");
-    document.getElementById("view-kitchen").style.display = m === "kitchen" ? "block" : "none";
-    document.getElementById("view-wardrobe").style.display = m === "wardrobe" ? "block" : "none";
+    var kb = document.getElementById("modeKitchenBtn"), wb = document.getElementById("modeWardrobeBtn");
+    kb.classList.toggle("active", m === "kitchen");
+    wb.classList.toggle("active", m === "wardrobe");
+    kb.setAttribute("aria-selected", m === "kitchen" ? "true" : "false");
+    wb.setAttribute("aria-selected", m === "wardrobe" ? "true" : "false");
+    var vk = document.getElementById("view-kitchen"), vw = document.getElementById("view-wardrobe");
+    vk.style.display = m === "kitchen" ? "block" : "none";
+    vw.style.display = m === "wardrobe" ? "block" : "none";
+    ouiPulseFade(m === "kitchen" ? vk : vw);
     if (m === "kitchen") renderKitchen(); else renderWardrobe(true);
+    ouiSyncAllPills();
   }
 
   function setTab(t) {
     state.tab = t;
-    document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.toggle("active", b.getAttribute("data-tab") === t); });
+    armedDeleteProjId = null;
+    document.querySelectorAll(".tab-btn").forEach(function(b) {
+      var act = b.getAttribute("data-tab") === t;
+      b.classList.toggle("active", act);
+      b.setAttribute("aria-selected", act ? "true" : "false");
+    });
     document.querySelectorAll(".panel").forEach(function(p) { p.classList.remove("active"); });
     document.getElementById("panel-" + t).classList.add("active");
     if (t === "projects") renderProjects();
     if (t === "prices") renderPrices();
     if (t === "calc") { if (state.mode === "kitchen") renderKitchen(); else renderWardrobe(); }
+    ouiSyncAllPills();
   }
 
   document.getElementById("modeKitchenBtn").addEventListener("click", function() { setMode("kitchen"); setTab("calc"); });
   document.getElementById("modeWardrobeBtn").addEventListener("click", function() { setMode("wardrobe"); setTab("calc"); });
   document.querySelectorAll(".tab-btn").forEach(function(b) { b.addEventListener("click", function() { setTab(b.getAttribute("data-tab")); }); });
-  document.querySelectorAll(".price-box[data-facade]").forEach(function(b) {
-    b.addEventListener("click", function() {
-      var df = b.getAttribute("data-facade");
-      normalizeKitchen(state.curK);
-      if (df === "combo") {
-        state.curK.splitMaterials = true;
-        renderKitchen();
-        var box = document.getElementById("kZoneMatsBox");
-        if (box) box.scrollIntoView({ behavior: "smooth", block: "center" });
-      } else {
-        state.curK.splitMaterials = false;
-        state.curK.facade = df;
-        renderKitchen();
+  function activateFacadeCard(df) {
+    normalizeKitchen(state.curK);
+    var wasCombo = !!state.curK.splitMaterials;
+    if (df === "combo") {
+      state.curK.splitMaterials = true;
+      renderKitchen();
+      var box = document.getElementById("kZoneMatsBox");
+      if (box) {
+        if (!wasCombo) ouiTriggerAccordion(box);
+        box.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    } else {
+      state.curK.splitMaterials = false;
+      state.curK.facade = df;
+      renderKitchen();
+    }
+    ouiPulseFade(document.getElementById("kEstimateBody"));
+    ouiPulseFade(document.getElementById("kEstFacadeName"));
+  }
+
+  var facadeCards = Array.prototype.slice.call(document.querySelectorAll(".price-box[data-facade]"));
+  facadeCards.forEach(function(b, idx) {
+    b.addEventListener("click", function() { activateFacadeCard(b.getAttribute("data-facade")); });
+    b.addEventListener("keydown", function(e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        activateFacadeCard(b.getAttribute("data-facade"));
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        var nxt = facadeCards[(idx + 1) % facadeCards.length];
+        nxt.focus();
+        activateFacadeCard(nxt.getAttribute("data-facade"));
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        var prv = facadeCards[(idx - 1 + facadeCards.length) % facadeCards.length];
+        prv.focus();
+        activateFacadeCard(prv.getAttribute("data-facade"));
       }
     });
   });
+
+  // Клавиатурная навигация (← / →) для segmented-переключателей (AI.md Accessibility)
+  function bindTablistArrows(containerId) {
+    var box = document.getElementById(containerId);
+    if (!box) return;
+    box.addEventListener("keydown", function(e) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      var btns = Array.prototype.slice.call(box.querySelectorAll('button[role="tab"]'));
+      var idx = btns.indexOf(document.activeElement);
+      if (idx < 0) return;
+      e.preventDefault();
+      var nextIdx = (idx + (e.key === "ArrowRight" ? 1 : -1) + btns.length) % btns.length;
+      btns[nextIdx].focus();
+      btns[nextIdx].click();
+    });
+  }
+  bindTablistArrows("modeSwitch");
+  bindTablistArrows("navTabs");
+  window.addEventListener("resize", ouiSyncAllPills);
 
   document.getElementById("kSplitMaterials").addEventListener("change", function() {
     normalizeKitchen(state.curK);
@@ -6704,6 +6901,8 @@
     }
     state.curK.splitMaterials = this.checked;
     renderKitchen();
+    if (this.checked) ouiTriggerAccordion(document.getElementById("kZoneMatsBox"));
+    ouiPulseFade(document.getElementById("kEstimateBody"));
   });
   var zoneSelectMap = {
     zmLower: "lower", zmUpper: "upper", zmAntresol: "antresol", zmPenal: "penal",
@@ -7481,13 +7680,48 @@
         renderProjects(); toast("Копия создана");
       }
     }
-    var did = e.target.getAttribute("data-del-id");
+    var armId = e.target.getAttribute("data-del-arm-id");
+    if (armId) {
+      armedDeleteProjId = armId;
+      renderProjects();
+      var confirmBtn = document.querySelector('[data-del-confirm-id="' + armId + '"]');
+      if (confirmBtn) confirmBtn.focus();
+      return;
+    }
+    var cancelId = e.target.getAttribute("data-del-cancel-id");
+    if (cancelId) {
+      armedDeleteProjId = null;
+      renderProjects();
+      var reArmBtn = document.querySelector('[data-del-arm-id="' + cancelId + '"]');
+      if (reArmBtn) reArmBtn.focus();
+      return;
+    }
+    var did = e.target.getAttribute("data-del-confirm-id") || e.target.getAttribute("data-del-id");
     if (did) {
+      armedDeleteProjId = null;
       if (!state.deleted) state.deleted = {};
       state.deleted[did] = Date.now();
       state.projects = state.projects.filter(function(x) { return x.id !== did; });
       persist({ dirty: true, autoSync: true, debounceMs: 300 });
-      renderProjects(); toast("Удалено");
+      renderProjects(); toast("Проект удалён");
+    }
+  });
+  document.addEventListener("click", function(e) {
+    if (!armedDeleteProjId) return;
+    if (!e.target || !e.target.closest || !e.target.closest(".oui-del-wrap")) {
+      armedDeleteProjId = null;
+      if (state.tab === "projects") renderProjects();
+    }
+  });
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape" && armedDeleteProjId) {
+      var prevId = armedDeleteProjId;
+      armedDeleteProjId = null;
+      if (state.tab === "projects") {
+        renderProjects();
+        var rb = document.querySelector('[data-del-arm-id="' + prevId + '"]');
+        if (rb) rb.focus();
+      }
     }
   });
   document.getElementById("pExportBtn").addEventListener("click", function() {
@@ -7658,6 +7892,7 @@
   fillSelects();
   fillSyncForm();
   renderKitchen();
+  requestAnimationFrame(ouiSyncAllPills);
   document.addEventListener("visibilitychange", function() {
     if (document.visibilityState === "visible" && isSyncConfigured() && syncCfg.autoSync && navigator.onLine !== false && (Date.now() - (syncCfg.lastSyncAt || 0) > 60000)) {
       scheduleCloudSync(500);
