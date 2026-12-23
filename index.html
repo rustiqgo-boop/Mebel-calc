@@ -490,6 +490,44 @@
     .toast { bottom: calc(68px + env(safe-area-inset-bottom)); }
   }
 
+  /* v18: Вкладка «Заявки» и чек-лист опроса клиента */
+  .tab-count { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 5px; margin-left: 4px; border-radius: 99px; font-size: 10.5px; font-weight: 800; background: var(--accent); color: #fff; vertical-align: middle; }
+  .tab-count.empty { display: none; }
+  .lead-status { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .lead-status.st-new { background: #dbeafe; color: #1d4ed8; }
+  .lead-status.st-in_work { background: #fef3c7; color: #92400e; }
+  .lead-status.st-quoted { background: #ede9fe; color: #6d28d9; }
+  .lead-status.st-measure { background: #dcfce7; color: #166534; }
+  .lead-status.st-done { background: #d1fae5; color: #065f46; }
+  .lead-status.st-lost { background: #e2e8f0; color: #475569; }
+  .lead-grid { display: grid; grid-template-columns: minmax(340px, 1.05fr) minmax(340px, 0.95fr); gap: 16px; align-items: start; }
+  @media (max-width: 980px) { .lead-grid { grid-template-columns: 1fr; } }
+  .lead-list { display: flex; flex-direction: column; gap: 9px; }
+  .lead-card { border: 1px solid var(--border); border-radius: 9px; padding: 11px 12px; background: #fff; display: flex; flex-direction: column; gap: 6px; transition: border-color var(--oui-dur-fast) ease, box-shadow var(--oui-dur-fast) ease; }
+  .lead-card:hover { border-color: #94a3b8; box-shadow: 0 3px 10px rgba(15,23,42,0.06); }
+  .lead-card.active-edit { border-color: var(--accent); background: #f8fbff; box-shadow: 0 2px 8px rgba(37,99,235,0.12); }
+  .lead-card.oui-armed { border-color: #fca5a5; background: #fffafa; }
+  .lead-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+  .lead-card-title { font-weight: 800; font-size: 14px; color: var(--text); }
+  .lead-card-sub { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+  .lead-card-sub a { color: var(--accent); font-weight: 700; text-decoration: none; }
+  .lead-card-specs { font-size: 12px; color: #334155; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; line-height: 1.4; }
+  .lead-card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .cl-section { border: 1px solid var(--border); border-radius: 8px; padding: 10px 11px; margin-bottom: 10px; background: var(--surface-alt); }
+  .cl-section-title { font-size: 12px; font-weight: 800; color: var(--text); text-transform: uppercase; letter-spacing: 0.03em; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .cl-progress { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
+  .cl-progress .bar-track { flex: 1; margin-top: 0; }
+  textarea.cl-notes { font-family: inherit; font-size: 13px; padding: 7px 8px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--text); width: 100%; min-height: 68px; resize: vertical; }
+  textarea.cl-notes:focus { outline: none; border-color: var(--accent); }
+  .calc-lead-bar { background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%); border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+  body.mode-wardrobe .calc-lead-bar { background: linear-gradient(180deg, #ecfdf5 0%, #f8fafc 100%); border-color: #a7f3d0; }
+  .calc-lead-brief { margin-top: 7px; padding-top: 7px; border-top: 1px dashed #cbd5e1; font-size: 12px; color: #334155; display: flex; flex-direction: column; gap: 4px; }
+  .calc-lead-brief-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  @media (max-width: 640px) {
+    .tab-btn { padding: 7px 4px; font-size: 12px; }
+    .tab-count { min-width: 15px; height: 15px; font-size: 9.5px; padding: 0 3px; margin-left: 2px; }
+  }
+
   .print-only { display: none; }
   .kp-header { border-bottom: 2px solid var(--accent); padding-bottom: 10px; margin-bottom: 12px; }
   .kp-header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
@@ -542,6 +580,7 @@
   <div class="nav-tabs" id="navTabs" role="tablist" aria-label="Разделы калькулятора">
     <span class="oui-pill-indicator" id="navPillIndicator" aria-hidden="true"></span>
     <button class="tab-btn active" data-tab="calc" type="button" role="tab" aria-selected="true">Расчёт</button>
+    <button class="tab-btn" data-tab="leads" type="button" role="tab" aria-selected="false">Заявки<span class="tab-count empty" id="leadsTabBadge">0</span></button>
     <button class="tab-btn" data-tab="projects" type="button" role="tab" aria-selected="false">Проекты</button>
     <button class="tab-btn" data-tab="prices" type="button" role="tab" aria-selected="false">Прайс-лист</button>
   </div>
@@ -555,6 +594,20 @@
       <div class="grid-2">
         <!-- ЛЕВАЯ КОЛОНКА: РАЗМЕРЫ + ТЕХНИКА + ДОПЫ + РУЧНАЯ ПРАВКА -->
         <div class="no-print">
+          <div class="calc-lead-bar no-print" id="kLeadBar">
+            <div class="row" style="margin-bottom:0;align-items:center;">
+              <div class="field" style="min-width:160px;">
+                <label>Подтянуть из заявки (чек-листа)</label>
+                <select id="kLeadSelect"><option value="">— Выберите заявку (кухня) —</option></select>
+              </div>
+              <div style="display:flex;gap:5px;flex:0 0 auto;align-self:flex-end;">
+                <button class="btn btn-sm btn-primary" id="kLoadLeadBtn" type="button">Подтянуть</button>
+                <button class="btn btn-sm" id="kOpenLeadsBtn" type="button" title="Перейти ко всем заявкам">Заявки</button>
+              </div>
+            </div>
+            <div class="calc-lead-brief" id="kLeadBrief" style="display:none;"></div>
+          </div>
+
           <div class="card">
             <h2>
               <span>1. Размеры помещения и угол</span>
@@ -1032,6 +1085,20 @@
     <div id="view-wardrobe" style="display:none;">
       <div class="grid-2">
         <div class="no-print">
+          <div class="calc-lead-bar no-print" id="wLeadBar">
+            <div class="row" style="margin-bottom:0;align-items:center;">
+              <div class="field" style="min-width:160px;">
+                <label>Подтянуть из заявки (чек-листа)</label>
+                <select id="wLeadSelect"><option value="">— Выберите заявку (шкаф) —</option></select>
+              </div>
+              <div style="display:flex;gap:5px;flex:0 0 auto;align-self:flex-end;">
+                <button class="btn btn-sm btn-primary" id="wLoadLeadBtn" type="button">Подтянуть</button>
+                <button class="btn btn-sm" id="wOpenLeadsBtn" type="button" title="Перейти ко всем заявкам">Заявки</button>
+              </div>
+            </div>
+            <div class="calc-lead-brief" id="wLeadBrief" style="display:none;"></div>
+          </div>
+
           <div class="card">
             <h2>
               <span>Параметры шкафа</span>
@@ -1306,6 +1373,365 @@
             </table>
           </div>
         </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ЗАЯВКИ И ЧЕК-ЛИСТ ОПРОСА ==================== -->
+  <section id="panel-leads" class="panel">
+    <div class="lead-grid">
+      <!-- ЛЕВАЯ КОЛОНКА: ЧЕК-ЛИСТ ОПРОСА ПРИ СОЗВОНЕ -->
+      <div class="card">
+        <h2>
+          <span id="lFormTitle">Чек-лист опроса клиента</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" id="lNewBtn" type="button">+ Новая заявка</button>
+            <button class="btn btn-sm" id="lCopyBriefBtn" type="button">Текст брифа</button>
+            <button class="btn btn-sm btn-primary" id="lSaveBtn" type="button">Сохранить заявку</button>
+          </div>
+        </h2>
+
+        <div class="cl-progress">
+          <span id="lProgressText">Чек-лист: 0%</span>
+          <div class="bar-track"><div class="bar-fill" id="lProgressBar" style="width:0%;"></div></div>
+        </div>
+
+        <!-- 1. Контакты и статус -->
+        <div class="cl-section">
+          <div class="cl-section-title">
+            <span>1. Контактные данные и статус</span>
+            <span class="lead-status st-new" id="lFormStatusPill">Новая</span>
+          </div>
+          <div class="row">
+            <div class="field"><label>Имя клиента *</label><input type="text" id="lClientName" placeholder="Например: Алексей"></div>
+            <div class="field"><label>Телефон</label><input type="tel" id="lClientPhone" placeholder="+7 999 000-00-00"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Адрес / ЖК</label><input type="text" id="lAddress" placeholder="ЖК / улица / район"></div>
+            <div class="field sm">
+              <label>Статус</label>
+              <select id="lStatus">
+                <option value="new">Новая</option>
+                <option value="in_work">В работе / Просчёт</option>
+                <option value="quoted">КП отправлено</option>
+                <option value="measure">Замер назначен</option>
+                <option value="done">Договор / Выполнено</option>
+                <option value="lost">Отказ</option>
+              </select>
+            </div>
+            <div class="field sm">
+              <label>Источник</label>
+              <select id="lSource">
+                <option value="avito">Авито</option>
+                <option value="wa_tg">WhatsApp / TG</option>
+                <option value="insta_vk">Instagram / ВК</option>
+                <option value="site">Сайт</option>
+                <option value="ref">Рекомендация</option>
+                <option value="other">Другое</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" style="margin-bottom:0;">
+            <div class="field sm"><label>Бюджет (₽)</label><input type="text" id="lBudget" placeholder="до 250 000"></div>
+            <div class="field sm"><label>Сроки</label><input type="text" id="lDeadline" placeholder="через 1 мес."></div>
+            <div class="field sm"><label>Этаж / лифт</label><input type="text" id="lFloorLift" placeholder="5 эт., груз. лифт"></div>
+            <div class="field sm"><label>Дата замера</label><input type="date" id="lMeasureDate"></div>
+          </div>
+        </div>
+
+        <!-- 2. Какая мебель -->
+        <div class="cl-section">
+          <div class="cl-section-title"><span>2. Какая мебель нужна</span></div>
+          <div class="row" style="margin-bottom:0;">
+            <div class="field">
+              <label>Тип мебели</label>
+              <select id="lFurnitureType">
+                <option value="kitchen">Кухня</option>
+                <option value="wardrobe">Шкаф</option>
+                <option value="hallway">Прихожая</option>
+                <option value="dressing">Гардеробная</option>
+                <option value="kids">Детская / Рабочая зона</option>
+                <option value="other">Другая мебель</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Стиль / цвета (со слов клиента)</label>
+              <input type="text" id="lStyleColor" placeholder="Например: белая матовая + дерево">
+            </div>
+          </div>
+        </div>
+
+        <!-- 3A. Чек-лист КУХНЯ -->
+        <div class="cl-section" id="lChecklistKitchen">
+          <div class="cl-section-title">
+            <span>3. Чек-лист опроса — Кухня</span>
+            <span class="pill blue">Подтягивается в расчёт</span>
+          </div>
+          <div class="row">
+            <div class="field sm">
+              <label>Форма кухни</label>
+              <select id="lkLayout">
+                <option value="L">Г-образная</option>
+                <option value="straight">Прямая</option>
+              </select>
+            </div>
+            <div class="field sm"><label>Стена А (мм)</label><input type="number" inputmode="numeric" id="lkWallA" min="600" max="10000" step="10" placeholder="3000"></div>
+            <div class="field sm" id="lkWallBWrap"><label>Стена Б (мм)</label><input type="number" inputmode="numeric" id="lkWallB" min="600" max="10000" step="10" placeholder="2000"></div>
+            <div class="field sm"><label>Потолок (мм)</label><input type="number" inputmode="numeric" id="lkCeiling" min="2100" max="3500" step="10" placeholder="2600"></div>
+          </div>
+          <div class="row" id="lkCornerRow">
+            <div class="field">
+              <label>Стена Б расположена</label>
+              <select id="lkWallBSide">
+                <option value="right">Справа от А</option>
+                <option value="left">Слева от А</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Дверь нижнего угла</label>
+              <select id="lkCornerOwner">
+                <option value="B">Со стороны Б</option>
+                <option value="A">Со стороны А</option>
+              </select>
+            </div>
+            <div class="field xs">
+              <label>Угл (мм)</label>
+              <select id="lkCornerSize">
+                <option value="900">900</option>
+                <option value="1000" selected>1000</option>
+                <option value="1100">1100</option>
+                <option value="1200">1200</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Верхние шкафы</label>
+              <select id="lkUpperMode">
+                <option value="both">Обе стены (А и Б)</option>
+                <option value="A">Только стена А</option>
+                <option value="B">Только стена Б</option>
+                <option value="none">Без верха</option>
+              </select>
+            </div>
+          </div>
+          <div class="check-row" style="margin:4px 0 8px;">
+            <label class="check-label"><input type="checkbox" id="lkStretch"> Натяжной потолок не сделан (−100 мм)</label>
+          </div>
+
+          <h3 style="margin:8px 0 6px;">Техника клиента</h3>
+          <div class="row">
+            <div class="field">
+              <label>Холодильник</label>
+              <select id="lkFridge">
+                <option value="freestanding">Отдельностоящий</option>
+                <option value="builtin">Встроенный (XL 600)</option>
+                <option value="none">Нет</option>
+              </select>
+            </div>
+            <div class="field xs" id="lkFridgeWWrap"><label>Ш ХЛ</label><input type="number" inputmode="numeric" id="lkFridgeW" value="600" step="10"></div>
+            <div class="field xs" id="lkFridgeHWrap"><label>В ХЛ</label><input type="number" inputmode="numeric" id="lkFridgeH" value="2000" step="10"></div>
+            <div class="field">
+              <label>Варочная / Духовка</label>
+              <select id="lkOvenPlace">
+                <option value="under_cooktop">Духовка под варочной</option>
+                <option value="penal">Пенал ДХ + СВЧ (600)</option>
+                <option value="cooktop_only">Только варочная (без ДХ)</option>
+                <option value="none">Без варочной и ДХ</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field xs">
+              <label>Варка (мм)</label>
+              <select id="lkCooktopW">
+                <option value="450">450</option>
+                <option value="600" selected>600</option>
+                <option value="800">800</option>
+                <option value="900">900</option>
+              </select>
+            </div>
+            <div class="field sm">
+              <label>ПММ</label>
+              <select id="lkDw">
+                <option value="0">Нет</option>
+                <option value="450">450 мм</option>
+                <option value="600">600 мм</option>
+              </select>
+            </div>
+            <div class="field sm">
+              <label>Бутылочница</label>
+              <select id="lkBottle">
+                <option value="none">Нет</option>
+                <option value="150">150 мм</option>
+                <option value="200">200 мм</option>
+                <option value="300">300 мм</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Где раковина</label>
+              <select id="lkSinkPos">
+                <option value="corner">В углу</option>
+                <option value="A">Стена А</option>
+                <option value="B">Стена Б</option>
+              </select>
+            </div>
+          </div>
+          <div class="check-row" style="margin:2px 0 8px;">
+            <label class="check-label"><input type="checkbox" id="lkPenalStorage"> Доп. глухой пенал 600</label>
+            <label class="check-label"><input type="checkbox" id="lkHasBoiler"> Газ / котёл / трубы</label>
+            <label class="check-label"><input type="checkbox" id="lkHasBox"> Короба / выступы / подоконник</label>
+          </div>
+
+          <h3 style="margin:8px 0 6px;">Материалы, столешница и опции</h3>
+          <div class="row">
+            <div class="field">
+              <label>Фасады</label>
+              <select id="lkFacade">
+                <option value="egger">Эггер (ЛДСП 16 мм)</option>
+                <option value="evogloss">Эвоглосс (18 мм)</option>
+                <option value="evosoft">Эвософт (18 мм)</option>
+                <option value="film_plain">Плёнка без фрезеровки</option>
+                <option value="film_milled">Плёнка с фрезеровкой</option>
+                <option value="enamel_plain">Эмаль без фрезеровки</option>
+                <option value="enamel_milled">Эмаль с фрезеровкой</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Столешница</label>
+              <select id="lkCounterType">
+                <option value="skif38">«Скиф» 38 мм влагостойкая</option>
+                <option value="compact12">Компакт-плита 12 мм</option>
+                <option value="stone">Искусственный камень</option>
+                <option value="none">Без столешницы</option>
+              </select>
+            </div>
+            <div class="field sm">
+              <label>Фурнитура</label>
+              <select id="lkHardwareBrand">
+                <option value="firmax">Firmax</option>
+                <option value="blum">Blum</option>
+              </select>
+            </div>
+          </div>
+          <div class="check-row" style="margin:4px 0 0;">
+            <label class="check-label"><input type="checkbox" id="lkBacklight"> Подсветка</label>
+            <label class="check-label"><input type="checkbox" id="lkWallPanel"> Стеновая панель (фартук)</label>
+            <label class="check-label"><input type="checkbox" id="lkGola"> Профиль Gola низ</label>
+            <label class="check-label"><input type="checkbox" id="lkGolaUpper"> Профиль Gola верх</label>
+            <label class="check-label"><input type="checkbox" id="lkFalsh"> Фальш-планка до потолка</label>
+          </div>
+        </div>
+
+        <!-- 3B. Чек-лист ШКАФ / ПРОЧАЯ КОРПУСНАЯ МЕБЕЛЬ -->
+        <div class="cl-section" id="lChecklistWardrobe" style="display:none;">
+          <div class="cl-section-title">
+            <span id="lChecklistWardrobeTitle">3. Чек-лист опроса — Шкаф</span>
+            <span class="pill ok">Подтягивается в расчёт</span>
+          </div>
+          <div class="row">
+            <div class="field sm"><label>Ширина (мм)</label><input type="number" inputmode="numeric" id="lwWidth" min="400" max="6000" step="10" placeholder="2000"></div>
+            <div class="field sm"><label>Высота (мм)</label><input type="number" inputmode="numeric" id="lwHeight" min="1000" max="3500" step="10" placeholder="2500"></div>
+            <div class="field sm"><label>Глубина (мм)</label><input type="number" inputmode="numeric" id="lwDepth" min="300" max="900" step="10" placeholder="600"></div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>Двери</label>
+              <select id="lwDoorKind">
+                <option value="hinged">Распашной</option>
+                <option value="sliding">Купе</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Конструкция</label>
+              <select id="lwBuild">
+                <option value="case">Корпусный</option>
+                <option value="builtin">Встроенный (в нишу)</option>
+              </select>
+            </div>
+            <div class="field xs"><label>Антр. (мм)</label><input type="number" inputmode="numeric" id="lwAntresolH" value="450" step="10"></div>
+          </div>
+          <div class="check-row" style="margin:2px 0 8px;">
+            <label class="check-label"><input type="checkbox" id="lwStretch"> Натяжной потолок не сделан (−100 мм)</label>
+            <label class="check-label"><input type="checkbox" id="lwAntresol"> Антресоль сверху</label>
+            <label class="check-label"><input type="checkbox" id="lwSameColor" checked> Корпус и фасад одного цвета</label>
+            <label class="check-label"><input type="checkbox" id="lwHdf" checked> Задняя стенка ХДФ</label>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>Корпус (ЛДСП)</label>
+              <select id="lwBodyMat">
+                <option value="uvadrev_plain">Увадрев однотонный</option>
+                <option value="uvadrev_wood">Увадрев под дерево</option>
+                <option value="egger_plain">Эггер однотонный</option>
+                <option value="egger_wood">Эггер под дерево</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Фасад</label>
+              <select id="lwFacadeMat">
+                <option value="uvadrev_plain">ЛДСП Увадрев однот.</option>
+                <option value="uvadrev_wood">ЛДСП Увадрев дерево</option>
+                <option value="egger_plain">ЛДСП Эггер однот.</option>
+                <option value="egger_wood">ЛДСП Эггер дерево</option>
+                <option value="film_plain">Плёнка без фрезеровки</option>
+                <option value="film_milled">Плёнка с фрезеровкой</option>
+                <option value="enamel_plain">Эмаль без фрезеровки</option>
+                <option value="enamel_milled">Эмаль с фрезеровкой</option>
+                <option value="glass_plain">Стекло в мет. профиле</option>
+                <option value="glass_rib">Рифлёное стекло в профиле</option>
+                <option value="mirror_sliding">Купе: зеркало</option>
+                <option value="evogloss_manual">Evogloss (вручную)</option>
+                <option value="evosoft_manual">Evosoft (вручную)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" style="margin-bottom:0;">
+            <div class="field xs"><label>Секций</label><input type="number" inputmode="numeric" id="lwSections" min="1" max="8" value="3"></div>
+            <div class="field xs"><label>Створок</label><input type="number" inputmode="numeric" id="lwDoors" min="1" max="10" value="4"></div>
+            <div class="field xs"><label>Штанг</label><input type="number" inputmode="numeric" id="lwRods" min="0" max="8" value="2"></div>
+            <div class="field xs"><label>Полок</label><input type="number" inputmode="numeric" id="lwShelves" min="0" max="40" value="6"></div>
+            <div class="field xs"><label>Ящ. шар.</label><input type="number" inputmode="numeric" id="lwDrawersBall" min="0" max="20" value="0"></div>
+            <div class="field xs"><label>Ящ. Firmax</label><input type="number" inputmode="numeric" id="lwDrawersFirmax" min="0" max="20" value="3"></div>
+          </div>
+        </div>
+
+        <!-- 4. Заметки администратора -->
+        <div class="cl-section" style="margin-bottom:10px;">
+          <div class="cl-section-title"><span>4. Комментарии и пожелания со слов клиента</span></div>
+          <textarea class="cl-notes" id="lNotes" placeholder="Особенности помещения, пожелания по цвету, наличие эскиза/проекта, когда удобно перезвонить или приехать на замер..."></textarea>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+          <button class="btn btn-primary btn-lg" id="lSaveAndCalcBtn" type="button" style="flex:1;">Сохранить и перенести в расчёт →</button>
+          <button class="btn btn-lg" id="lSaveOnlyBtn" type="button">Только сохранить</button>
+        </div>
+      </div>
+
+      <!-- ПРАВАЯ КОЛОНКА: СПИСОК ЗАЯВОК -->
+      <div class="card">
+        <h2>
+          <span>Список заявок (<span id="lCountTotal">0</span>)</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" id="lSyncBtn" type="button" title="Обновить заявки из Google Таблицы">↻ Синхр.</button>
+            <button class="btn btn-sm btn-primary" id="lFilterAll" type="button">Все</button>
+            <button class="btn btn-sm" id="lFilterKitchen" type="button">Кухни</button>
+            <button class="btn btn-sm" id="lFilterWardrobe" type="button">Шкафы</button>
+            <button class="btn btn-sm" id="lFilterOther" type="button">Другое</button>
+          </div>
+        </h2>
+        <div class="proj-toolbar">
+          <input type="search" id="lSearchInput" placeholder="Поиск по имени, телефону, адресу..." autocomplete="off">
+          <select id="lStatusFilter" title="Фильтр по статусу">
+            <option value="all">Все статусы</option>
+            <option value="active">Только активные</option>
+            <option value="new">Новые</option>
+            <option value="in_work">В работе / Просчёт</option>
+            <option value="quoted">КП отправлено</option>
+            <option value="measure">Замер назначен</option>
+            <option value="done">Договор / Выполнено</option>
+            <option value="lost">Отказ</option>
+          </select>
+        </div>
+        <div class="lead-list" id="leadsList"></div>
       </div>
     </div>
   </section>
@@ -6152,11 +6578,12 @@
 
   var state = {
     mode: "kitchen", tab: "calc", projFilter: "all", priceTab: "kitchen",
+    leadFilter: "all", leadStatusFilter: "all",
     prices: normalizePrices((stored && stored.prices) ? stored.prices : defaultPrices()),
     pricesUpdatedAt: initPricesTs,
     projects: initProjects,
     deleted: initDeleted,
-    curK: null, curW: null
+    curK: null, curW: null, curLead: null
   };
   var syncCfg = readSyncCfg();
   var syncRuntime = { inFlight: false, queued: false, timer: null, status: "idle", error: "" };
@@ -6391,6 +6818,7 @@
   }
   function calcProjectSum(p) {
     try {
+      if (p.kind === "lead") return Number(p.estimatedSum) || 0;
       return p.kind === "kitchen" ? calcKitchen(p).rounded : calcWardrobe(p).rounded;
     } catch (e) { return 0; }
   }
@@ -6425,7 +6853,7 @@
       msg = "Есть локальные изменения — нажмите «Синхронизировать» или подождите автоотправки.";
     } else if (syncCfg.lastSyncAt > 0) {
       cls = "ok"; label = "Обновлено " + formatShortTime(syncCfg.lastSyncAt); hLabel = "☁ ОК";
-      msg = "Общая память активна. Проектов: " + state.projects.length + ". Последняя синхронизация: " + formatShortTime(syncCfg.lastSyncAt) + ".";
+      var pCntS = state.projects.filter(function(x) { return x.kind !== "lead"; }).length; var lCntS = state.projects.filter(function(x) { return x.kind === "lead"; }).length; msg = "Общая память активна. Проектов: " + pCntS + " · Заявок: " + lCntS + ". Последняя синхронизация: " + formatShortTime(syncCfg.lastSyncAt) + ".";
     } else {
       cls = "busy"; label = "Готово к обмену"; hLabel = "☁ Обл.";
       msg = "Настройки сохранены. Нажмите «Синхронизировать», чтобы связаться с Google Таблицей.";
@@ -6616,7 +7044,10 @@
           deleted: state.deleted
         });
 
+        updateLeadsTabBadge();
+        refreshCalcLeadSelectors();
         if (state.tab === "projects") renderProjects();
+        if (state.tab === "leads") renderLeadsList();
         if (pricesChanged) {
           var actTag = document.activeElement ? document.activeElement.tagName : "";
           var inPriceInput = (state.tab === "prices" && actTag === "INPUT");
@@ -7018,6 +7449,7 @@
       var subLbl = k.splitMaterials ? "Кухня · Комбо" : ("Кухня · " + (FACADE_NAMES[k.facade] || "Эггер"));
       updateMobileStickyBar(fmt(act.rounded), subLbl);
     }
+    renderCalcLeadBrief("kitchen");
     updateDirtyIndicators();
     saveDraftDebounced();
   }
@@ -7196,6 +7628,7 @@
     if (state.mode === "wardrobe") {
       updateMobileStickyBar(fmt(r.rounded), "Шкаф · " + r.geo.W + "×" + r.effH + " мм");
     }
+    renderCalcLeadBrief("wardrobe");
     updateDirtyIndicators();
     saveDraftDebounced();
   }
@@ -7293,6 +7726,7 @@
     var sortEl = document.getElementById("pSortSelect");
     var sortBy = sortEl ? sortEl.value : "updated_desc";
     var list = state.projects.filter(function(p) {
+      if (p.kind === "lead") return false;
       if (state.projFilter !== "all" && p.kind !== state.projFilter) return false;
       if (q && String(p.name || "").toLowerCase().indexOf(q) < 0) return false;
       return true;
@@ -7472,9 +7906,10 @@
     });
     document.querySelectorAll(".panel").forEach(function(p) { p.classList.remove("active"); });
     document.getElementById("panel-" + t).classList.add("active");
+    if (t === "leads") renderLeadsTab();
     if (t === "projects") renderProjects();
     if (t === "prices") renderPrices();
-    if (t === "calc") { if (state.mode === "kitchen") renderKitchen(); else renderWardrobe(); }
+    if (t === "calc") { refreshCalcLeadSelectors(); if (state.mode === "kitchen") renderKitchen(); else renderWardrobe(); }
     updateMobileStickyBar(null, null);
     ouiSyncAllPills();
   }
@@ -7961,6 +8396,7 @@
     var i = state.projects.findIndex(function(p) { return p.id === c.id; });
     if (i >= 0) state.projects[i] = c; else state.projects.unshift(c);
     persist({ dirty: true, autoSync: true, debounceMs: 300 });
+    syncEstimateToLinkedLead(c, calcKitchen(c).rounded);
     updateDirtyIndicators(); saveDraftDebounced();
     toast("Кухня сохранена");
   });
@@ -8378,6 +8814,7 @@
     var i = state.projects.findIndex(function(p) { return p.id === c.id; });
     if (i >= 0) state.projects[i] = c; else state.projects.unshift(c);
     persist({ dirty: true, autoSync: true, debounceMs: 300 });
+    syncEstimateToLinkedLead(c, calcWardrobe(c).rounded);
     updateDirtyIndicators(); saveDraftDebounced();
     toast("Шкаф сохранён");
   });
@@ -8728,7 +9165,821 @@
     }
   });
 
+
+  /* =====================================================================
+     ВКЛАДКА «ЗАЯВКИ» И ЧЕК-ЛИСТ ОПРОСА КЛИЕНТА (v18)
+     ===================================================================== */
+  var LEAD_STATUS_META = {
+    new:     { label: "Новая",              cls: "st-new" },
+    in_work: { label: "В работе / Просчёт", cls: "st-in_work" },
+    quoted:  { label: "КП отправлено",      cls: "st-quoted" },
+    measure: { label: "Замер назначен",     cls: "st-measure" },
+    done:    { label: "Договор / Выполнено",cls: "st-done" },
+    lost:    { label: "Отказ",              cls: "st-lost" }
+  };
+  var LEAD_SOURCE_LABELS = {
+    avito: "Авито", wa_tg: "WhatsApp / TG", insta_vk: "Instagram / ВК",
+    site: "Сайт", ref: "Рекомендация", other: "Другое"
+  };
+  var LEAD_FURNITURE_LABELS = {
+    kitchen: "Кухня", wardrobe: "Шкаф", hallway: "Прихожая",
+    dressing: "Гардеробная", kids: "Детская / Рабочая зона", other: "Другая мебель"
+  };
+  var armedDeleteLeadId = null;
+
+  function defaultLead() {
+    return {
+      id: "",
+      kind: "lead",
+      name: "",
+      clientName: "",
+      phone: "",
+      address: "",
+      status: "new",
+      source: "avito",
+      budget: "",
+      deadline: "",
+      floorLift: "",
+      measureDate: "",
+      furnitureType: "kitchen",
+      styleColor: "",
+      notes: "",
+      estimatedSum: 0,
+      linkedProjectId: "",
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      kCheck: {
+        layout: "L", wallA: 3000, wallB: 2000, ceiling: 2600, stretch: false,
+        wallBSide: "right", cornerOwner: "B", cornerSize: 1000, upperMode: "both",
+        fridge: "freestanding", fridgeW: 600, fridgeH: 2000,
+        ovenPlace: "under_cooktop", cooktopW: 600, dw: 600, bottle: "none", sinkPos: "corner",
+        penalStorage: false, hasBoiler: false, hasBox: false,
+        facade: "egger", counterType: "skif38", hardwareBrand: "firmax",
+        backlight: false, wallPanel: false, gola: false, golaUpper: false, falsh: false
+      },
+      wCheck: {
+        width: 2000, height: 2500, depth: 600, doorKind: "hinged", build: "case",
+        stretch: false, antresol: true, antresolHeight: 450, sameColor: true, hdf: true,
+        bodyMat: "uvadrev_plain", facadeMat: "uvadrev_plain",
+        sections: 3, doors: 4, rods: 2, shelves: 6, drawersBall: 0, drawersFirmax: 3
+      }
+    };
+  }
+
+  function normalizeLead(l) {
+    var def = defaultLead();
+    if (!l || typeof l !== "object") return def;
+    l.kind = "lead";
+    if (!LEAD_STATUS_META[l.status]) l.status = "new";
+    if (!LEAD_SOURCE_LABELS[l.source]) l.source = "other";
+    if (!LEAD_FURNITURE_LABELS[l.furnitureType]) l.furnitureType = "kitchen";
+    if (!l.kCheck || typeof l.kCheck !== "object") l.kCheck = clone(def.kCheck);
+    else Object.keys(def.kCheck).forEach(function(key) { if (l.kCheck[key] === undefined) l.kCheck[key] = def.kCheck[key]; });
+    if (!l.wCheck || typeof l.wCheck !== "object") l.wCheck = clone(def.wCheck);
+    else Object.keys(def.wCheck).forEach(function(key) { if (l.wCheck[key] === undefined) l.wCheck[key] = def.wCheck[key]; });
+    return l;
+  }
+
+  function getLeads() {
+    return state.projects.filter(function(p) { return p && p.kind === "lead"; })
+      .sort(function(a, b) { return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0); });
+  }
+
+  function getLeadById(id) {
+    if (!id) return null;
+    return state.projects.find(function(p) { return p && p.kind === "lead" && p.id === id; }) || null;
+  }
+
+  function computeLeadProgress(l) {
+    normalizeLead(l);
+    var total = 0, filled = 0;
+    function chk(val) { total++; if (val) filled++; }
+    chk(String(l.clientName || "").trim().length > 0);
+    chk(String(l.phone || "").trim().length >= 5);
+    chk(String(l.address || "").trim().length > 0);
+    chk(String(l.styleColor || "").trim().length > 0);
+    chk(String(l.budget || "").trim().length > 0 || String(l.deadline || "").trim().length > 0);
+    if (l.furnitureType === "kitchen") {
+      var kc = l.kCheck;
+      chk((Number(kc.wallA) || 0) >= 600);
+      chk(kc.layout === "straight" || (Number(kc.wallB) || 0) >= 600);
+      chk((Number(kc.ceiling) || 0) >= 2000);
+      chk(!!kc.facade);
+      chk(!!kc.counterType);
+    } else {
+      var wc = l.wCheck;
+      chk((Number(wc.width) || 0) >= 400);
+      chk((Number(wc.height) || 0) >= 1000);
+      chk((Number(wc.depth) || 0) >= 300);
+      chk(!!wc.bodyMat && !!wc.facadeMat);
+    }
+    return { filled: filled, total: total, pct: total ? Math.round((filled / total) * 100) : 0 };
+  }
+
+  function buildLeadDisplayName(l) {
+    var fLbl = LEAD_FURNITURE_LABELS[l.furnitureType] || "Мебель";
+    var cl = String(l.clientName || "").trim() || "Без имени";
+    var dim = "";
+    if (l.furnitureType === "kitchen" && l.kCheck) {
+      dim = l.kCheck.layout === "L"
+        ? ((l.kCheck.wallA || "?") + "×" + (l.kCheck.wallB || "?"))
+        : String(l.kCheck.wallA || "?");
+    } else if (l.wCheck) {
+      dim = (l.wCheck.width || "?") + "×" + (l.wCheck.height || "?");
+    }
+    return fLbl + " — " + cl + (dim ? (" (" + dim + ")") : "");
+  }
+
+  function summarizeLeadSpecs(l) {
+    normalizeLead(l);
+    var parts = [];
+    if (l.furnitureType === "kitchen") {
+      var kc = l.kCheck;
+      parts.push((kc.layout === "L" ? "Г-обр. " + kc.wallA + "×" + kc.wallB : "Прямая " + kc.wallA) + ", h=" + kc.ceiling + (kc.stretch ? " (−100)" : ""));
+      parts.push("Фасады: " + (FACADE_NAMES[kc.facade] || kc.facade));
+      parts.push("Столешница: " + ((COUNTERTOP_META[kc.counterType] && COUNTERTOP_META[kc.counterType].short) || kc.counterType));
+      var tech = [];
+      if (kc.fridge === "builtin") tech.push("ХЛ встр.");
+      else if (kc.fridge === "freestanding") tech.push("ХЛ отд. " + kc.fridgeW + "×" + kc.fridgeH);
+      if (kc.ovenPlace === "penal") tech.push("Пенал ДХ+СВ");
+      else if (kc.ovenPlace === "under_cooktop") tech.push("ДХ под варкой");
+      else if (kc.ovenPlace === "cooktop_only") tech.push("Варка " + kc.cooktopW);
+      if (Number(kc.dw) > 0) tech.push("ПММ " + kc.dw);
+      if (kc.bottle && kc.bottle !== "none") tech.push("Бут. " + kc.bottle);
+      if (kc.penalStorage) tech.push("Глухой пенал");
+      if (tech.length) parts.push("Техника: " + tech.join(", "));
+      var opts = [];
+      if (kc.gola) opts.push("Gola низ");
+      if (kc.golaUpper) opts.push("Gola верх");
+      if (kc.backlight) opts.push("Подсветка");
+      if (kc.wallPanel) opts.push("Фартук");
+      if (kc.falsh) opts.push("Фальш-планка");
+      if (kc.hardwareBrand === "blum") opts.push("Blum");
+      if (opts.length) parts.push("Опции: " + opts.join(", "));
+      if (kc.hasBoiler || kc.hasBox) {
+        var flags = [];
+        if (kc.hasBoiler) flags.push("газ/котёл/трубы");
+        if (kc.hasBox) flags.push("короба/выступы");
+        parts.push("⚠ " + flags.join(", "));
+      }
+    } else {
+      var wc = l.wCheck;
+      parts.push((wc.doorKind === "sliding" ? "Купе" : "Распашной") + " (" + (wc.build === "builtin" ? "встроенный" : "корпусный") + ") " + wc.width + "×" + wc.height + "×" + wc.depth + " мм" + (wc.stretch ? " (−100)" : ""));
+      if (wc.antresol) parts.push("Антресоль " + wc.antresolHeight + " мм");
+      parts.push("Наполнение: " + wc.sections + " секц., " + wc.doors + " дв., " + wc.rods + " шт., " + wc.shelves + " пол., " + ((Number(wc.drawersBall) || 0) + (Number(wc.drawersFirmax) || 0)) + " ящ.");
+    }
+    if (l.styleColor) parts.push("Стиль/цвет: " + l.styleColor);
+    return parts.join(" · ");
+  }
+
+  function updateLeadsTabBadge() {
+    var b = document.getElementById("leadsTabBadge");
+    if (!b) return;
+    var activeCnt = getLeads().filter(function(l) { return l.status === "new" || l.status === "in_work"; }).length;
+    b.textContent = String(activeCnt);
+    b.classList.toggle("empty", activeCnt === 0);
+  }
+
+  function updateLeadFormVisibility() {
+    var ft = document.getElementById("lFurnitureType").value;
+    var isK = (ft === "kitchen");
+    document.getElementById("lChecklistKitchen").style.display = isK ? "block" : "none";
+    document.getElementById("lChecklistWardrobe").style.display = isK ? "none" : "block";
+    if (!isK) {
+      document.getElementById("lChecklistWardrobeTitle").textContent = "3. Чек-лист опроса — " + (LEAD_FURNITURE_LABELS[ft] || "Мебель");
+    }
+    var isL = document.getElementById("lkLayout").value === "L";
+    document.getElementById("lkWallBWrap").style.display = isL ? "flex" : "none";
+    document.getElementById("lkCornerRow").style.display = isL ? "flex" : "none";
+    var fr = document.getElementById("lkFridge").value;
+    document.getElementById("lkFridgeWWrap").style.display = fr === "freestanding" ? "flex" : "none";
+    document.getElementById("lkFridgeHWrap").style.display = fr === "freestanding" ? "flex" : "none";
+
+    var stKey = document.getElementById("lStatus").value;
+    var stMeta = LEAD_STATUS_META[stKey] || LEAD_STATUS_META.new;
+    var pill = document.getElementById("lFormStatusPill");
+    if (pill) { pill.className = "lead-status " + stMeta.cls; pill.textContent = stMeta.label; }
+
+    var cur = readLeadFormToObj();
+    var prg = computeLeadProgress(cur);
+    document.getElementById("lProgressText").textContent = "Чек-лист: " + prg.filled + " / " + prg.total + " (" + prg.pct + "%)";
+    var bar = document.getElementById("lProgressBar");
+    bar.style.width = prg.pct + "%";
+    bar.className = "bar-fill" + (prg.pct < 50 ? " warn" : "");
+
+    var calcBtn = document.getElementById("lSaveAndCalcBtn");
+    if (calcBtn) {
+      calcBtn.textContent = isK
+        ? "Сохранить и перенести в расчёт кухни →"
+        : "Сохранить и перенести в расчёт шкафа →";
+    }
+  }
+
+  function fillLeadForm(l) {
+    l = normalizeLead(clone(l || defaultLead()));
+    state.curLead = l;
+    document.getElementById("lFormTitle").textContent = l.id ? "Редактирование заявки (чек-лист)" : "Новая заявка — чек-лист опроса";
+    document.getElementById("lClientName").value = l.clientName || "";
+    document.getElementById("lClientPhone").value = l.phone || "";
+    document.getElementById("lAddress").value = l.address || "";
+    document.getElementById("lStatus").value = l.status || "new";
+    document.getElementById("lSource").value = l.source || "avito";
+    document.getElementById("lBudget").value = l.budget || "";
+    document.getElementById("lDeadline").value = l.deadline || "";
+    document.getElementById("lFloorLift").value = l.floorLift || "";
+    document.getElementById("lMeasureDate").value = l.measureDate || "";
+    document.getElementById("lFurnitureType").value = l.furnitureType || "kitchen";
+    document.getElementById("lStyleColor").value = l.styleColor || "";
+    document.getElementById("lNotes").value = l.notes || "";
+
+    var kc = l.kCheck;
+    document.getElementById("lkLayout").value = kc.layout || "L";
+    document.getElementById("lkWallA").value = kc.wallA || 3000;
+    document.getElementById("lkWallB").value = kc.wallB || 2000;
+    document.getElementById("lkCeiling").value = kc.ceiling || 2600;
+    document.getElementById("lkStretch").checked = !!kc.stretch;
+    document.getElementById("lkWallBSide").value = kc.wallBSide || "right";
+    document.getElementById("lkCornerOwner").value = kc.cornerOwner || "B";
+    document.getElementById("lkCornerSize").value = String(kc.cornerSize || 1000);
+    document.getElementById("lkUpperMode").value = kc.upperMode || "both";
+    document.getElementById("lkFridge").value = kc.fridge || "freestanding";
+    document.getElementById("lkFridgeW").value = kc.fridgeW || 600;
+    document.getElementById("lkFridgeH").value = kc.fridgeH || 2000;
+    document.getElementById("lkOvenPlace").value = kc.ovenPlace || "under_cooktop";
+    document.getElementById("lkCooktopW").value = String(kc.cooktopW || 600);
+    document.getElementById("lkDw").value = String(kc.dw || 0);
+    document.getElementById("lkBottle").value = kc.bottle || "none";
+    document.getElementById("lkSinkPos").value = kc.sinkPos || "corner";
+    document.getElementById("lkPenalStorage").checked = !!kc.penalStorage;
+    document.getElementById("lkHasBoiler").checked = !!kc.hasBoiler;
+    document.getElementById("lkHasBox").checked = !!kc.hasBox;
+    document.getElementById("lkFacade").value = kc.facade || "egger";
+    document.getElementById("lkCounterType").value = kc.counterType || "skif38";
+    document.getElementById("lkHardwareBrand").value = kc.hardwareBrand || "firmax";
+    document.getElementById("lkBacklight").checked = !!kc.backlight;
+    document.getElementById("lkWallPanel").checked = !!kc.wallPanel;
+    document.getElementById("lkGola").checked = !!kc.gola;
+    document.getElementById("lkGolaUpper").checked = !!kc.golaUpper;
+    document.getElementById("lkFalsh").checked = !!kc.falsh;
+
+    var wc = l.wCheck;
+    document.getElementById("lwWidth").value = wc.width || 2000;
+    document.getElementById("lwHeight").value = wc.height || 2500;
+    document.getElementById("lwDepth").value = wc.depth || 600;
+    document.getElementById("lwDoorKind").value = wc.doorKind || "hinged";
+    document.getElementById("lwBuild").value = wc.build || "case";
+    document.getElementById("lwStretch").checked = !!wc.stretch;
+    document.getElementById("lwAntresol").checked = !!wc.antresol;
+    document.getElementById("lwAntresolH").value = wc.antresolHeight || 450;
+    document.getElementById("lwSameColor").checked = wc.sameColor !== false;
+    document.getElementById("lwHdf").checked = wc.hdf !== false;
+    document.getElementById("lwBodyMat").value = wc.bodyMat || "uvadrev_plain";
+    document.getElementById("lwFacadeMat").value = wc.facadeMat || "uvadrev_plain";
+    document.getElementById("lwSections").value = wc.sections || 3;
+    document.getElementById("lwDoors").value = wc.doors || 4;
+    document.getElementById("lwRods").value = wc.rods != null ? wc.rods : 2;
+    document.getElementById("lwShelves").value = wc.shelves != null ? wc.shelves : 6;
+    document.getElementById("lwDrawersBall").value = wc.drawersBall || 0;
+    document.getElementById("lwDrawersFirmax").value = wc.drawersFirmax || 0;
+
+    updateLeadFormVisibility();
+  }
+
+  function readLeadFormToObj() {
+    var base = state.curLead ? clone(state.curLead) : defaultLead();
+    normalizeLead(base);
+    base.clientName = String(document.getElementById("lClientName").value || "").trim();
+    base.phone = String(document.getElementById("lClientPhone").value || "").trim();
+    base.address = String(document.getElementById("lAddress").value || "").trim();
+    base.status = document.getElementById("lStatus").value;
+    base.source = document.getElementById("lSource").value;
+    base.budget = String(document.getElementById("lBudget").value || "").trim();
+    base.deadline = String(document.getElementById("lDeadline").value || "").trim();
+    base.floorLift = String(document.getElementById("lFloorLift").value || "").trim();
+    base.measureDate = document.getElementById("lMeasureDate").value || "";
+    base.furnitureType = document.getElementById("lFurnitureType").value;
+    base.styleColor = String(document.getElementById("lStyleColor").value || "").trim();
+    base.notes = String(document.getElementById("lNotes").value || "").trim();
+
+    base.kCheck = {
+      layout: document.getElementById("lkLayout").value,
+      wallA: Math.max(600, Number(document.getElementById("lkWallA").value) || 3000),
+      wallB: Math.max(600, Number(document.getElementById("lkWallB").value) || 2000),
+      ceiling: Math.max(2000, Number(document.getElementById("lkCeiling").value) || 2600),
+      stretch: document.getElementById("lkStretch").checked,
+      wallBSide: document.getElementById("lkWallBSide").value,
+      cornerOwner: document.getElementById("lkCornerOwner").value,
+      cornerSize: Number(document.getElementById("lkCornerSize").value) || 1000,
+      upperMode: document.getElementById("lkUpperMode").value,
+      fridge: document.getElementById("lkFridge").value,
+      fridgeW: Math.max(450, Number(document.getElementById("lkFridgeW").value) || 600),
+      fridgeH: Math.max(1200, Number(document.getElementById("lkFridgeH").value) || 2000),
+      ovenPlace: document.getElementById("lkOvenPlace").value,
+      cooktopW: Number(document.getElementById("lkCooktopW").value) || 600,
+      dw: Number(document.getElementById("lkDw").value) || 0,
+      bottle: document.getElementById("lkBottle").value,
+      sinkPos: document.getElementById("lkSinkPos").value,
+      penalStorage: document.getElementById("lkPenalStorage").checked,
+      hasBoiler: document.getElementById("lkHasBoiler").checked,
+      hasBox: document.getElementById("lkHasBox").checked,
+      facade: document.getElementById("lkFacade").value,
+      counterType: document.getElementById("lkCounterType").value,
+      hardwareBrand: document.getElementById("lkHardwareBrand").value,
+      backlight: document.getElementById("lkBacklight").checked,
+      wallPanel: document.getElementById("lkWallPanel").checked,
+      gola: document.getElementById("lkGola").checked,
+      golaUpper: document.getElementById("lkGolaUpper").checked,
+      falsh: document.getElementById("lkFalsh").checked
+    };
+
+    base.wCheck = {
+      width: Math.max(400, Number(document.getElementById("lwWidth").value) || 2000),
+      height: Math.max(1000, Number(document.getElementById("lwHeight").value) || 2500),
+      depth: Math.max(300, Number(document.getElementById("lwDepth").value) || 600),
+      doorKind: document.getElementById("lwDoorKind").value,
+      build: document.getElementById("lwBuild").value,
+      stretch: document.getElementById("lwStretch").checked,
+      antresol: document.getElementById("lwAntresol").checked,
+      antresolHeight: Math.max(250, Number(document.getElementById("lwAntresolH").value) || 450),
+      sameColor: document.getElementById("lwSameColor").checked,
+      hdf: document.getElementById("lwHdf").checked,
+      bodyMat: document.getElementById("lwBodyMat").value,
+      facadeMat: document.getElementById("lwFacadeMat").value,
+      sections: Math.max(1, Number(document.getElementById("lwSections").value) || 3),
+      doors: Math.max(1, Number(document.getElementById("lwDoors").value) || 4),
+      rods: Math.max(0, Number(document.getElementById("lwRods").value) || 0),
+      shelves: Math.max(0, Number(document.getElementById("lwShelves").value) || 0),
+      drawersBall: Math.max(0, Number(document.getElementById("lwDrawersBall").value) || 0),
+      drawersFirmax: Math.max(0, Number(document.getElementById("lwDrawersFirmax").value) || 0)
+    };
+
+    base.name = buildLeadDisplayName(base);
+    return base;
+  }
+
+  function saveCurrentLead(silent) {
+    var obj = readLeadFormToObj();
+    if (!obj.clientName) {
+      toast("Укажите имя клиента");
+      document.getElementById("lClientName").focus();
+      return null;
+    }
+    var nowTs = Date.now();
+    if (!obj.id) { obj.id = "lead_" + uid(); obj.createdAt = nowTs; }
+    obj.updatedAt = nowTs;
+    if (state.deleted && state.deleted[obj.id]) delete state.deleted[obj.id];
+    var idx = state.projects.findIndex(function(p) { return p.id === obj.id; });
+    if (idx >= 0) state.projects[idx] = clone(obj);
+    else state.projects.unshift(clone(obj));
+    state.curLead = clone(obj);
+    document.getElementById("lFormTitle").textContent = "Редактирование заявки (чек-лист)";
+    persist({ dirty: true, autoSync: true, debounceMs: 300 });
+    updateLeadsTabBadge();
+    refreshCalcLeadSelectors();
+    renderLeadsList();
+    if (!silent) toast("Заявка сохранена: " + obj.clientName);
+    return obj;
+  }
+
+  function formatLeadBriefText(l) {
+    normalizeLead(l);
+    var st = (LEAD_STATUS_META[l.status] || LEAD_STATUS_META.new).label;
+    var srcLbl = LEAD_SOURCE_LABELS[l.source] || l.source;
+    var lines = [
+      "ЗАЯВКА: " + buildLeadDisplayName(l),
+      "Статус: " + st + " | Источник: " + srcLbl,
+      "Клиент: " + (l.clientName || "—") + (l.phone ? (" | Тел: " + l.phone) : "")
+    ];
+    if (l.address) lines.push("Адрес / ЖК: " + l.address + (l.floorLift ? (" (" + l.floorLift + ")") : ""));
+    if (l.budget || l.deadline) lines.push("Бюджет: " + (l.budget || "—") + " | Сроки: " + (l.deadline || "—"));
+    if (l.measureDate) lines.push("Дата замера: " + l.measureDate);
+    lines.push("Параметры чек-листа: " + summarizeLeadSpecs(l));
+    if (l.notes) lines.push("Комментарий: " + l.notes);
+    if (Number(l.estimatedSum) > 0) lines.push("Предварительный расчёт: " + fmt(l.estimatedSum));
+    return lines.join("\n");
+  }
+
+  // Перенос данных из чек-листа заявки прямо в калькулятор (кухни или шкафа)
+  function applyLeadToCalculator(lead, targetMode) {
+    if (!lead) { toast("Заявка не найдена"); return; }
+    normalizeLead(lead);
+    var mode = targetMode || (lead.furnitureType === "kitchen" ? "kitchen" : "wardrobe");
+    var titleBase = buildLeadDisplayName(lead);
+
+    if (mode === "kitchen") {
+      var kc = lead.kCheck;
+      var k = normalizeKitchen({
+        id: uid(),
+        kind: "kitchen",
+        leadId: lead.id,
+        name: titleBase,
+        layout: kc.layout || "L",
+        wallA: Number(kc.wallA) || 3000,
+        wallB: Number(kc.wallB) || 2000,
+        ceiling: Number(kc.ceiling) || 2600,
+        stretch: !!kc.stretch,
+        backlight: !!kc.backlight,
+        wallPanel: !!kc.wallPanel,
+        gola: !!kc.gola,
+        golaUpper: !!kc.golaUpper,
+        aventosQty: 0,
+        aventosType: "analog",
+        falsh: !!kc.falsh,
+        falshHeight: 100,
+        sideLowQty: 0, sideUpQty: 0, sideTallQty: 0,
+        drawers: 3,
+        facade: kc.facade || "egger",
+        splitMaterials: false,
+        zoneMats: defaultZoneMats(kc.facade || "egger"),
+        counterType: kc.counterType || "skif38",
+        hardwareBrand: kc.hardwareBrand || "firmax",
+        wallBSide: kc.wallBSide || "right",
+        cornerOwner: kc.cornerOwner || "B",
+        cornerSize: Number(kc.cornerSize) || 1000,
+        appliances: {
+          fridge: kc.fridge || "freestanding",
+          fridgeW: Number(kc.fridgeW) || 600,
+          fridgeH: Number(kc.fridgeH) || 2000,
+          fridgeWall: "auto",
+          fridgeSides: "none",
+          xlOpening: "handles",
+          penalOven: kc.ovenPlace === "penal",
+          penalWall: "auto",
+          penalLower: "door",
+          penalStorage: !!kc.penalStorage,
+          penalStorageWall: "auto",
+          cooktop: kc.ovenPlace !== "none",
+          cooktopW: Number(kc.cooktopW) || 600,
+          cooktopWall: "auto",
+          ovenDrawer: kc.ovenPlace === "cooktop_only" ? "none" : "bottom",
+          dw: Number(kc.dw) || 0,
+          bottle: kc.bottle || "none",
+          sinkPos: kc.sinkPos || "corner",
+          upperMode: kc.upperMode || "both"
+        },
+        modsA: [], modsB: [], uppersA: [], uppersB: [], autoWarnings: [],
+        customExtras: [], discountType: "none", discountVal: 0, mountMode: "separate_10", mountFix: 15000
+      });
+      autoBuildKitchen(k);
+      if (kc.ovenPlace === "cooktop_only") {
+        (k.modsA || []).concat(k.modsB || []).forEach(function(m) {
+          if (m.type === "oven") { m.type = "cooktop"; m.drawers = 3; }
+        });
+        k.drawers = sumModuleDrawers(k);
+      }
+      state.curK = k;
+      if (lead.status === "new") {
+        lead.status = "in_work";
+        lead.updatedAt = Date.now();
+        persist({ dirty: true, autoSync: true, debounceMs: 500 });
+      }
+      setMode("kitchen");
+      setTab("calc");
+      refreshCalcLeadSelectors();
+      toast("Параметры из чек-листа подтянуты в расчёт кухни");
+    } else {
+      var wc = lead.wCheck;
+      var w = normalizeWardrobe({
+        id: uid(),
+        kind: "wardrobe",
+        leadId: lead.id,
+        name: titleBase,
+        doorKind: wc.doorKind || "hinged",
+        build: wc.build || "case",
+        width: Number(wc.width) || 2000,
+        height: Number(wc.height) || 2500,
+        depth: Number(wc.depth) || 600,
+        stretch: !!wc.stretch,
+        antresol: !!wc.antresol,
+        antresolHeight: Number(wc.antresolHeight) || 450,
+        antresolModular: true,
+        sameColor: wc.sameColor !== false,
+        hdf: wc.hdf !== false,
+        bodyMat: wc.bodyMat || "uvadrev_plain",
+        facadeMat: wc.facadeMat || "uvadrev_plain",
+        modular: false,
+        shelfWithRods: "all_sections",
+        drawerSection: "auto",
+        sections: Number(wc.sections) || 3,
+        doors: Number(wc.doors) || 4,
+        rods: Number(wc.rods) || 0,
+        shelves: Number(wc.shelves) || 0,
+        drawersBall: Number(wc.drawersBall) || 0,
+        drawersFirmax: Number(wc.drawersFirmax) || 0,
+        waste: 15,
+        modules: [],
+        cutKerf: 4, cutTrim: 10, cutGrainMode: "auto", useCutInPrice: false,
+        customExtras: [], discountType: "none", discountVal: 0, mountMode: "separate_10", mountFix: 10000
+      });
+      state.curW = w;
+      if (lead.status === "new") {
+        lead.status = "in_work";
+        lead.updatedAt = Date.now();
+        persist({ dirty: true, autoSync: true, debounceMs: 500 });
+      }
+      setMode("wardrobe");
+      setTab("calc");
+      refreshCalcLeadSelectors();
+      toast("Параметры из чек-листа подтянуты в расчёт шкафа");
+    }
+  }
+
+  function syncEstimateToLinkedLead(projObj, sumVal, markQuoted) {
+    if (!projObj || !projObj.leadId) return;
+    var lead = getLeadById(projObj.leadId);
+    if (!lead) return;
+    lead.estimatedSum = Number(sumVal) || 0;
+    lead.linkedProjectId = projObj.id || "";
+    if (markQuoted) lead.status = "quoted";
+    else if (lead.status === "new") lead.status = "in_work";
+    lead.updatedAt = Date.now();
+    persist({ dirty: true, autoSync: true, debounceMs: 400 });
+    updateLeadsTabBadge();
+    renderCalcLeadBrief(projObj.kind);
+  }
+
+  function refreshCalcLeadSelectors() {
+    var leads = getLeads();
+    var kSel = document.getElementById("kLeadSelect");
+    var wSel = document.getElementById("wLeadSelect");
+    if (kSel) {
+      var kLeads = leads.filter(function(l) { return l.furnitureType === "kitchen"; });
+      var curKLead = (state.curK && state.curK.leadId) || "";
+      kSel.innerHTML = '<option value="">— Выберите заявку (кухня: ' + kLeads.length + ') —</option>' +
+        kLeads.map(function(l) {
+          var st = (LEAD_STATUS_META[l.status] || LEAD_STATUS_META.new).label;
+          return '<option value="' + esc(l.id) + '">' + esc(buildLeadDisplayName(l) + " · " + st) + '</option>';
+        }).join("");
+      if (curKLead && kLeads.some(function(l) { return l.id === curKLead; })) kSel.value = curKLead;
+    }
+    if (wSel) {
+      var wLeads = leads.filter(function(l) { return l.furnitureType !== "kitchen"; });
+      var curWLead = (state.curW && state.curW.leadId) || "";
+      wSel.innerHTML = '<option value="">— Выберите заявку (шкаф/др.: ' + wLeads.length + ') —</option>' +
+        wLeads.map(function(l) {
+          var st = (LEAD_STATUS_META[l.status] || LEAD_STATUS_META.new).label;
+          return '<option value="' + esc(l.id) + '">' + esc(buildLeadDisplayName(l) + " · " + st) + '</option>';
+        }).join("");
+      if (curWLead && wLeads.some(function(l) { return l.id === curWLead; })) wSel.value = curWLead;
+    }
+    renderCalcLeadBrief("kitchen");
+    renderCalcLeadBrief("wardrobe");
+  }
+
+  function renderCalcLeadBrief(kind) {
+    var isK = (kind === "kitchen");
+    var curObj = isK ? state.curK : state.curW;
+    var box = document.getElementById(isK ? "kLeadBrief" : "wLeadBrief");
+    if (!box) return;
+    var lead = curObj && curObj.leadId ? getLeadById(curObj.leadId) : null;
+    if (!lead) { box.style.display = "none"; box.innerHTML = ""; return; }
+    var st = LEAD_STATUS_META[lead.status] || LEAD_STATUS_META.new;
+    var telHref = lead.phone ? ("tel:" + String(lead.phone).replace(/[^+0-9]/g, "")) : "";
+    var metaParts = [];
+    if (lead.address) metaParts.push("📍 " + esc(lead.address));
+    if (lead.floorLift) metaParts.push(esc(lead.floorLift));
+    if (lead.budget) metaParts.push("💰 " + esc(lead.budget));
+    if (lead.deadline) metaParts.push("⏱ " + esc(lead.deadline));
+    if (lead.styleColor) metaParts.push("🎨 " + esc(lead.styleColor));
+    var warnHtml = "";
+    if (isK && lead.kCheck && (lead.kCheck.hasBoiler || lead.kCheck.hasBox)) {
+      var wf = [];
+      if (lead.kCheck.hasBoiler) wf.push("газ/котёл/трубы");
+      if (lead.kCheck.hasBox) wf.push("короба/выступы");
+      warnHtml = '<div style="color:#92400e;font-weight:700;">⚠ Учесть при замере: ' + esc(wf.join(", ")) + '</div>';
+    }
+    box.style.display = "flex";
+    box.innerHTML =
+      '<div class="calc-lead-brief-head">' +
+        '<span><strong>' + esc(lead.clientName || "Клиент") + '</strong> ' +
+        (telHref ? ('<a href="' + esc(telHref) + '" style="color:var(--accent);font-weight:700;text-decoration:none;margin-left:4px;">' + esc(lead.phone) + '</a> ') : '') +
+        '<span class="lead-status ' + st.cls + '">' + esc(st.label) + '</span></span>' +
+        '<span style="display:inline-flex;gap:4px;">' +
+          '<button class="btn btn-sm" type="button" data-lead-write-sum="' + kind + '" title="Записать текущую расчётную сумму в заявку и поставить статус КП отправлено">Записать итог в заявку</button>' +
+          '<button class="btn btn-sm" type="button" data-lead-edit-from-calc="' + esc(lead.id) + '">Чек-лист</button>' +
+          '<button class="btn btn-sm" type="button" data-lead-unlink="' + kind + '" title="Отвязать заявку">×</button>' +
+        '</span>' +
+      '</div>' +
+      (metaParts.length ? ('<div class="mod-meta">' + metaParts.join(" · ") + '</div>') : '') +
+      warnHtml +
+      (lead.notes ? ('<div style="font-size:11.5px;color:#0f172a;">💬 ' + esc(lead.notes) + '</div>') : '');
+  }
+
+  function renderLeadsList() {
+    updateLeadsTabBadge();
+    ["All", "Kitchen", "Wardrobe", "Other"].forEach(function(k) {
+      var btn = document.getElementById("lFilter" + k);
+      if (btn) btn.classList.toggle("btn-primary", state.leadFilter === k.toLowerCase());
+    });
+    var q = String((document.getElementById("lSearchInput") || {}).value || "").trim().toLowerCase();
+    var stF = (document.getElementById("lStatusFilter") || {}).value || "all";
+    var allLeads = getLeads();
+    document.getElementById("lCountTotal").textContent = String(allLeads.length);
+
+    var list = allLeads.filter(function(l) {
+      if (state.leadFilter === "kitchen" && l.furnitureType !== "kitchen") return false;
+      if (state.leadFilter === "wardrobe" && l.furnitureType !== "wardrobe") return false;
+      if (state.leadFilter === "other" && (l.furnitureType === "kitchen" || l.furnitureType === "wardrobe")) return false;
+      if (stF === "active" && (l.status === "done" || l.status === "lost")) return false;
+      else if (stF !== "all" && stF !== "active" && l.status !== stF) return false;
+      if (q) {
+        var hay = [l.clientName, l.phone, l.address, l.styleColor, l.notes, LEAD_FURNITURE_LABELS[l.furnitureType]].join(" ").toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+
+    if (armedDeleteLeadId && !list.some(function(l) { return l.id === armedDeleteLeadId; })) {
+      armedDeleteLeadId = null;
+    }
+
+    var box = document.getElementById("leadsList");
+    if (!list.length) {
+      box.innerHTML = '<div class="notice">Заявок пока нет (или не подходят под фильтр). Заполните чек-лист опроса слева во время созвона и нажмите «Сохранить заявку».</div>';
+      return;
+    }
+    var activeId = state.curLead ? state.curLead.id : "";
+    box.innerHTML = list.map(function(l) {
+      normalizeLead(l);
+      var st = LEAD_STATUS_META[l.status] || LEAD_STATUS_META.new;
+      var prg = computeLeadProgress(l);
+      var fLbl = LEAD_FURNITURE_LABELS[l.furnitureType] || "Мебель";
+      var telHref = l.phone ? ("tel:" + String(l.phone).replace(/[^+0-9]/g, "")) : "";
+      var isArmed = (armedDeleteLeadId === l.id);
+      var delHtml = isArmed
+        ? '<span class="oui-del-confirm-pill" role="group"><button class="oui-del-confirm-btn" data-l-del-ok="' + esc(l.id) + '" type="button">Удалить?</button><button class="oui-del-cancel-btn" data-l-del-no="' + esc(l.id) + '" type="button">Нет</button></span>'
+        : '<button class="btn btn-sm btn-danger" data-l-del="' + esc(l.id) + '" type="button">Удалить</button>';
+      var sub = [];
+      if (telHref) sub.push('<a href="' + esc(telHref) + '">' + esc(l.phone) + '</a>');
+      if (l.address) sub.push('<span>📍 ' + esc(l.address) + '</span>');
+      if (l.budget) sub.push('<span>💰 ' + esc(l.budget) + '</span>');
+      if (l.measureDate) sub.push('<span>📅 замер ' + esc(l.measureDate) + '</span>');
+      sub.push('<span>' + esc(LEAD_SOURCE_LABELS[l.source] || "") + '</span>');
+      sub.push('<span>обн. ' + formatShortTime(l.updatedAt) + '</span>');
+
+      var calcBtnLabel = l.furnitureType === "kitchen" ? "В расчёт кухни" : "В расчёт шкафа";
+      return '<div class="lead-card' + (activeId === l.id ? ' active-edit' : '') + (isArmed ? ' oui-armed' : '') + '">' +
+        '<div class="lead-card-head">' +
+          '<div>' +
+            '<div class="lead-card-title">' + esc(l.clientName || "Без имени") + ' <span class="pill ' + (l.furnitureType === "kitchen" ? "blue" : "ok") + '">' + esc(fLbl) + '</span></div>' +
+            '<div class="lead-card-sub">' + sub.join(" · ") + '</div>' +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">' +
+            '<span class="lead-status ' + st.cls + '">' + esc(st.label) + '</span>' +
+            (Number(l.estimatedSum) > 0 ? ('<strong style="font-size:13px;color:var(--text);">' + fmt(l.estimatedSum) + '</strong>') : ('<span class="mod-meta">чек-лист ' + prg.pct + '%</span>')) +
+          '</div>' +
+        '</div>' +
+        '<div class="lead-card-specs">' + esc(summarizeLeadSpecs(l)) +
+          (l.notes ? ('<div style="margin-top:4px;color:#0f172a;">💬 ' + esc(l.notes) + '</div>') : '') +
+        '</div>' +
+        '<div class="lead-card-actions">' +
+          '<button class="btn btn-sm btn-primary" data-l-calc="' + esc(l.id) + '" type="button">' + calcBtnLabel + '</button>' +
+          '<button class="btn btn-sm" data-l-edit="' + esc(l.id) + '" type="button">Чек-лист</button>' +
+          '<button class="btn btn-sm" data-l-copy="' + esc(l.id) + '" type="button">Бриф</button>' +
+          delHtml +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function renderLeadsTab() {
+    if (!state.curLead) fillLeadForm(defaultLead());
+    else updateLeadFormVisibility();
+    renderLeadsList();
+  }
+
+  // События формы чек-листа и списка заявок
+  ["lClientName", "lClientPhone", "lAddress", "lStatus", "lSource", "lBudget", "lDeadline", "lFloorLift",
+   "lMeasureDate", "lFurnitureType", "lStyleColor", "lNotes",
+   "lkLayout", "lkWallA", "lkWallB", "lkCeiling", "lkStretch", "lkWallBSide", "lkCornerOwner", "lkCornerSize",
+   "lkUpperMode", "lkFridge", "lkFridgeW", "lkFridgeH", "lkOvenPlace", "lkCooktopW", "lkDw", "lkBottle",
+   "lkSinkPos", "lkPenalStorage", "lkHasBoiler", "lkHasBox", "lkFacade", "lkCounterType", "lkHardwareBrand",
+   "lkBacklight", "lkWallPanel", "lkGola", "lkGolaUpper", "lkFalsh",
+   "lwWidth", "lwHeight", "lwDepth", "lwDoorKind", "lwBuild", "lwStretch", "lwAntresol", "lwAntresolH",
+   "lwSameColor", "lwHdf", "lwBodyMat", "lwFacadeMat", "lwSections", "lwDoors", "lwRods", "lwShelves",
+   "lwDrawersBall", "lwDrawersFirmax"].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("input", updateLeadFormVisibility);
+    el.addEventListener("change", updateLeadFormVisibility);
+  });
+
+  document.getElementById("lNewBtn").addEventListener("click", function() {
+    fillLeadForm(defaultLead());
+    renderLeadsList();
+    document.getElementById("lClientName").focus();
+    toast("Новый чек-лист заявки");
+  });
+  document.getElementById("lSaveBtn").addEventListener("click", function() { saveCurrentLead(false); });
+  document.getElementById("lSaveOnlyBtn").addEventListener("click", function() { saveCurrentLead(false); });
+  document.getElementById("lSaveAndCalcBtn").addEventListener("click", function() {
+    var saved = saveCurrentLead(true);
+    if (saved) applyLeadToCalculator(saved);
+  });
+  document.getElementById("lCopyBriefBtn").addEventListener("click", function() {
+    var txt = formatLeadBriefText(readLeadFormToObj());
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function() { toast("Бриф заявки скопирован"); });
+    else toast("Скопируйте бриф вручную");
+  });
+  document.getElementById("lSyncBtn").addEventListener("click", function() { runCloudSync(true); });
+
+  ["All", "Kitchen", "Wardrobe", "Other"].forEach(function(k) {
+    document.getElementById("lFilter" + k).addEventListener("click", function() {
+      state.leadFilter = k.toLowerCase();
+      renderLeadsList();
+    });
+  });
+  document.getElementById("lSearchInput").addEventListener("input", renderLeadsList);
+  document.getElementById("lStatusFilter").addEventListener("change", renderLeadsList);
+
+  document.getElementById("leadsList").addEventListener("click", function(e) {
+    var calcId = e.target.getAttribute("data-l-calc");
+    if (calcId) {
+      var l1 = getLeadById(calcId);
+      if (l1) applyLeadToCalculator(l1);
+      return;
+    }
+    var editId = e.target.getAttribute("data-l-edit");
+    if (editId) {
+      var l2 = getLeadById(editId);
+      if (l2) {
+        fillLeadForm(l2);
+        renderLeadsList();
+        document.getElementById("lFormTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      return;
+    }
+    var copyId = e.target.getAttribute("data-l-copy");
+    if (copyId) {
+      var l3 = getLeadById(copyId);
+      if (l3 && navigator.clipboard) {
+        navigator.clipboard.writeText(formatLeadBriefText(l3)).then(function() { toast("Бриф заявки скопирован"); });
+      }
+      return;
+    }
+    var delId = e.target.getAttribute("data-l-del");
+    if (delId) { armedDeleteLeadId = delId; renderLeadsList(); return; }
+    var delNo = e.target.getAttribute("data-l-del-no");
+    if (delNo) { armedDeleteLeadId = null; renderLeadsList(); return; }
+    var delOk = e.target.getAttribute("data-l-del-ok");
+    if (delOk) {
+      armedDeleteLeadId = null;
+      state.projects = state.projects.filter(function(p) { return p.id !== delOk; });
+      if (!state.deleted) state.deleted = {};
+      state.deleted[delOk] = Date.now();
+      if (state.curLead && state.curLead.id === delOk) fillLeadForm(defaultLead());
+      persist({ dirty: true, autoSync: true, debounceMs: 300 });
+      refreshCalcLeadSelectors();
+      renderLeadsList();
+      toast("Заявка удалена");
+    }
+  });
+
+  // Кнопки подтягивания заявки внутри «Расчёта» (Кухня и Шкаф)
+  document.getElementById("kLoadLeadBtn").addEventListener("click", function() {
+    var id = document.getElementById("kLeadSelect").value;
+    if (!id) { toast("Выберите заявку из списка"); return; }
+    applyLeadToCalculator(getLeadById(id), "kitchen");
+  });
+  document.getElementById("wLoadLeadBtn").addEventListener("click", function() {
+    var id = document.getElementById("wLeadSelect").value;
+    if (!id) { toast("Выберите заявку из списка"); return; }
+    applyLeadToCalculator(getLeadById(id), "wardrobe");
+  });
+  document.getElementById("kOpenLeadsBtn").addEventListener("click", function() { setTab("leads"); });
+  document.getElementById("wOpenLeadsBtn").addEventListener("click", function() { setTab("leads"); });
+
+  ["kLeadBrief", "wLeadBrief"].forEach(function(boxId) {
+    document.getElementById(boxId).addEventListener("click", function(e) {
+      var ws = e.target.getAttribute("data-lead-write-sum");
+      if (ws) {
+        var obj = ws === "kitchen" ? state.curK : state.curW;
+        var sumV = ws === "kitchen" ? calcKitchen(obj).rounded : calcWardrobe(obj).rounded;
+        syncEstimateToLinkedLead(obj, sumV, true);
+        toast("Сумма " + fmt(sumV) + " записана в заявку (статус: КП отправлено)");
+        return;
+      }
+      var ed = e.target.getAttribute("data-lead-edit-from-calc");
+      if (ed) {
+        var ld = getLeadById(ed);
+        if (ld) { fillLeadForm(ld); setTab("leads"); }
+        return;
+      }
+      var unl = e.target.getAttribute("data-lead-unlink");
+      if (unl) {
+        if (unl === "kitchen" && state.curK) delete state.curK.leadId;
+        if (unl === "wardrobe" && state.curW) delete state.curW.leadId;
+        refreshCalcLeadSelectors();
+        saveDraftDebounced();
+        toast("Заявка отвязана от расчёта");
+      }
+    });
+  });
+
   fillSelects();
+  fillLeadForm(defaultLead());
+  updateLeadsTabBadge();
+  refreshCalcLeadSelectors();
   fillSyncForm();
   refreshDynamicPriceLabels();
   setMode(state.mode || "kitchen");
