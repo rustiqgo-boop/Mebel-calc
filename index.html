@@ -931,6 +931,16 @@
             </div>
 
             <div id="kCornerCfg" style="border-top:1px solid var(--border);padding-top:8px;margin-top:8px;">
+              <datalist id="kCornerSizeList">
+                <option value="850"></option><option value="900"></option><option value="950"></option>
+                <option value="1000"></option><option value="1050"></option><option value="1100"></option>
+                <option value="1150"></option><option value="1200"></option><option value="1250"></option><option value="1300"></option>
+              </datalist>
+              <datalist id="kUpperCornerSizeList">
+                <option value="600"></option><option value="650"></option><option value="700"></option>
+                <option value="750"></option><option value="800"></option><option value="840"></option>
+                <option value="860"></option><option value="900"></option><option value="940"></option><option value="1000"></option>
+              </datalist>
               <div class="row">
                 <div class="field">
                   <label id="kWallBSideLbl">Стена Б расположена</label>
@@ -947,13 +957,12 @@
                   </select>
                 </div>
                 <div class="field xs">
-                  <label>Угл 1 (мм)</label>
-                  <select id="kCornerSize">
-                    <option value="900">900</option>
-                    <option value="1000">1000</option>
-                    <option value="1100">1100</option>
-                    <option value="1200">1200</option>
-                  </select>
+                  <label title="Ширина нижнего углового модуля А–Б (глухая часть 600 мм)">Низ угл 1</label>
+                  <input type="number" inputmode="numeric" id="kCornerSize" list="kCornerSizeList" min="750" max="1600" step="10" value="1000">
+                </div>
+                <div class="field xs">
+                  <label title="Ширина верхнего углового модуля А–Б (глухая часть 340 мм; пусто = авто)">Верх угл 1</label>
+                  <input type="number" inputmode="numeric" id="kUpperCornerSize" list="kUpperCornerSizeList" min="500" max="1400" step="10" placeholder="Авто">
                 </div>
               </div>
               <div class="row" id="kCorner2Row" style="display:none;margin-bottom:0;">
@@ -965,13 +974,12 @@
                   </select>
                 </div>
                 <div class="field xs">
-                  <label>Угл 2 (мм)</label>
-                  <select id="kCornerSizeC">
-                    <option value="900">900</option>
-                    <option value="1000" selected>1000</option>
-                    <option value="1100">1100</option>
-                    <option value="1200">1200</option>
-                  </select>
+                  <label title="Ширина нижнего углового модуля А–В (глухая часть 600 мм)">Низ угл 2</label>
+                  <input type="number" inputmode="numeric" id="kCornerSizeC" list="kCornerSizeList" min="750" max="1600" step="10" value="1000">
+                </div>
+                <div class="field xs">
+                  <label title="Ширина верхнего углового модуля А–В (глухая часть 340 мм; пусто = авто)">Верх угл 2</label>
+                  <input type="number" inputmode="numeric" id="kUpperCornerSizeC" list="kUpperCornerSizeList" min="500" max="1400" step="10" placeholder="Авто">
                 </div>
               </div>
             </div>
@@ -2267,12 +2275,7 @@
             </div>
             <div class="field xs">
               <label>Угл (мм)</label>
-              <select id="lkCornerSize">
-                <option value="900">900</option>
-                <option value="1000" selected>1000</option>
-                <option value="1100">1100</option>
-                <option value="1200">1200</option>
-              </select>
+              <input type="number" inputmode="numeric" id="lkCornerSize" list="kCornerSizeList" min="750" max="1600" step="10" value="1000">
             </div>
             <div class="field">
               <label>Верхние шкафы</label>
@@ -3440,7 +3443,14 @@
     if (["straight", "L", "U"].indexOf(k.layout) < 0) k.layout = "L";
     if (!isFinite(Number(k.wallC)) || Number(k.wallC) < 600) k.wallC = 2000;
     if (k.cornerOwnerC !== "A" && k.cornerOwnerC !== "C") k.cornerOwnerC = "C";
-    if (!isFinite(Number(k.cornerSizeC)) || Number(k.cornerSizeC) < 900) k.cornerSizeC = 1000;
+    if (!isFinite(Number(k.cornerSize)) || Number(k.cornerSize) < 750) k.cornerSize = 1000;
+    else k.cornerSize = Math.min(1600, Math.round(Number(k.cornerSize)));
+    if (!isFinite(Number(k.cornerSizeC)) || Number(k.cornerSizeC) < 750) k.cornerSizeC = 1000;
+    else k.cornerSizeC = Math.min(1600, Math.round(Number(k.cornerSizeC)));
+    var nUcs = Number(k.upperCornerSize);
+    k.upperCornerSize = (isFinite(nUcs) && nUcs >= 500) ? Math.min(1400, Math.round(nUcs)) : 0;
+    var nUcsC = Number(k.upperCornerSizeC);
+    k.upperCornerSizeC = (isFinite(nUcsC) && nUcsC >= 500) ? Math.min(1400, Math.round(nUcsC)) : 0;
     if (!Array.isArray(k.modsC)) k.modsC = [];
     if (!Array.isArray(k.uppersC)) k.uppersC = [];
     if (!Array.isArray(k.upperGaps)) k.upperGaps = [];
@@ -4328,8 +4338,14 @@
 
         // Если этот участок начинается от угла t=0 на стене-владельце верхнего угла — ставим ВЕРХНИЙ УГЛОВОЙ ШКАФ!
         if (isUpCornerOwner && gs === 0) {
+          var reqUpCs = (wallKey === "C") ? (Number(opts.upperCornerSizeC) || 0) : (Number(opts.upperCornerSize) || 0);
           var upCs;
-          if (gLen <= 1000) {
+          if (reqUpCs >= 500) {
+            upCs = Math.min(gLen, Math.min(1400, Math.round(reqUpCs)));
+            if (reqUpCs > gLen) {
+              warnings.push({ level: "warn", text: "Верхний угловой шкаф на стене " + wallLabelRu(wallKey) + " ограничен свободным участком " + gLen + " мм (задано " + reqUpCs + " мм)." });
+            }
+          } else if (gLen <= 1000) {
             upCs = gLen;
           } else {
             var candidates = lowerSeams.filter(function(sm) { return sm >= 640 && sm <= 1000 && (ge - sm) >= 200; });
@@ -4355,8 +4371,14 @@
 
         // В П-образной кухне: если стена А владеет верхним углом со стороны стены В (t = len)
         if (isEndCornerOwnerA && ge === len && gLen > 0) {
+          var reqUpCs2 = Number(opts.upperCornerSizeC) || 0;
           var upCs2;
-          if (gLen <= 1000) {
+          if (reqUpCs2 >= 500) {
+            upCs2 = Math.min(gLen, Math.min(1400, Math.round(reqUpCs2)));
+            if (reqUpCs2 > gLen) {
+              warnings.push({ level: "warn", text: "Верхний угловой шкаф А–В ограничен свободным участком " + gLen + " мм (задано " + reqUpCs2 + " мм)." });
+            }
+          } else if (gLen <= 1000) {
             upCs2 = gLen;
           } else {
             var cand2 = lowerSeams.filter(function(sm) { var w2 = len - sm; return w2 >= 640 && w2 <= 1000 && (sm - gs) >= 200; });
@@ -4441,6 +4463,12 @@
     var resC = isU ? (lowerOwnerC === "C" ? csC : D_LOW) : 0;
     if (isU && resA + resA2 > wA) {
       warnings.push({ level: "err", text: "Стена А (" + wA + " мм) меньше суммы двух углов (" + (resA + resA2) + " мм) — увеличьте стену А или перенесите двери углов на Б и В." });
+    }
+    if (isL && (cs - D_LOW) < 250) {
+      warnings.push({ level: "warn", text: "Узкая дверца нижнего углового модуля А–Б (" + (cs - D_LOW) + " мм) при общей ширине " + cs + " мм (глухая часть 600 мм)." });
+    }
+    if (isU && (csC - D_LOW) < 250) {
+      warnings.push({ level: "warn", text: "Узкая дверца нижнего углового модуля А–В (" + (csC - D_LOW) + " мм) при общей ширине " + csC + " мм (глухая часть 600 мм)." });
     }
     var avail = {
       A: Math.max(0, wA - resA - resA2),
@@ -4758,9 +4786,11 @@
     var upFlags = resolveUpperFlags(k.layout, ap.upperMode);
     var effC = computeEffectiveUpperCorners(k, isL, isU, wA, wB, wC, upFlags);
     var udMode = ap.upperDryer || "auto";
-    var uOptsA = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsA, upperDryer: udMode };
-    var uOptsB = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsB, upperDryer: udMode };
-    var uOptsC = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsC, upperDryer: udMode };
+    var ucs1 = Number(k.upperCornerSize) || 0;
+    var ucs2 = Number(k.upperCornerSizeC) || 0;
+    var uOptsA = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsA, upperDryer: udMode, upperCornerSize: ucs1, upperCornerSizeC: ucs2 };
+    var uOptsB = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsB, upperDryer: udMode, upperCornerSize: ucs1, upperCornerSizeC: ucs2 };
+    var uOptsC = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsC, upperDryer: udMode, upperCornerSize: ucs1, upperCornerSizeC: ucs2 };
 
     k.uppersA = buildUppersForWall("A", wA, lowItemsA, isL, lowerOwner, upperCornerOwner, upFlags.A, upFlags.B, hi, warnings, uOptsA);
     k.uppersB = isL ? buildUppersForWall("B", wB, lowItemsB, true, lowerOwner, upperCornerOwner, upFlags.A, upFlags.B, hi, warnings, uOptsB) : [];
@@ -5000,9 +5030,11 @@
     var upFlags = resolveUpperFlags(k.layout, ap.upperMode);
     var effC = computeEffectiveUpperCorners(k, isL, isU, wA, wB, wC, upFlags);
     var udMode = ap.upperDryer || "auto";
-    var uOptsA = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsA, upperDryer: udMode };
-    var uOptsB = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsB, upperDryer: udMode };
-    var uOptsC = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsC, upperDryer: udMode };
+    var ucs1 = Number(k.upperCornerSize) || 0;
+    var ucs2 = Number(k.upperCornerSizeC) || 0;
+    var uOptsA = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsA, upperDryer: udMode, upperCornerSize: ucs1, upperCornerSizeC: ucs2 };
+    var uOptsB = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsB, upperDryer: udMode, upperCornerSize: ucs1, upperCornerSizeC: ucs2 };
+    var uOptsC = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsC, upperDryer: udMode, upperCornerSize: ucs1, upperCornerSizeC: ucs2 };
 
     k.uppersA = buildUppersForWall("A", wA, lowA, isL, lowerOwner, upperCornerOwner, upFlags.A, upFlags.B, hi, warnings, uOptsA);
     k.uppersB = isL ? buildUppersForWall("B", wB, lowB, true, lowerOwner, upperCornerOwner, upFlags.A, upFlags.B, hi, warnings, uOptsB) : [];
@@ -5074,10 +5106,18 @@
         var startT = isEndOnly
           ? ((bothUpAC && upperCornerOwnerC !== "C") ? D_UP : 0)
           : ((bothUp && upperCornerOwner !== wallKey) ? D_UP : 0);
+        var wallLenP = (wallKey === "B") ? wB : ((wallKey === "C") ? wC : wA);
         var cur = startT;
-        var sorted = (upList || []).slice().sort(function(a, b) {
-          var ca = (UPPER_TYPES[a.type] && UPPER_TYPES[a.type].isCorner && !a.atEnd) ? 0 : 1;
-          var cb = (UPPER_TYPES[b.type] && UPPER_TYPES[b.type].isCorner && !b.atEnd) ? 0 : 1;
+        var endCorners = [];
+        var regularList = [];
+        (upList || []).forEach(function(u) {
+          var meta0 = UPPER_TYPES[u.type] || UPPER_TYPES.B;
+          if (meta0.isCorner && u.atEnd) endCorners.push(u);
+          else regularList.push(u);
+        });
+        var sorted = regularList.sort(function(a, b) {
+          var ca = (UPPER_TYPES[a.type] && UPPER_TYPES[a.type].isCorner) ? 0 : 1;
+          var cb = (UPPER_TYPES[b.type] && UPPER_TYPES[b.type].isCorner) ? 0 : 1;
           return ca - cb;
         });
         sorted.forEach(function(u) {
@@ -5094,8 +5134,12 @@
             if (hit) cur = hit[1];
             else break;
           }
-          arr.push({ kind: meta.isCorner ? "upper_corner" : "upper", upper: u, t: cur, w: w, atEnd: !!u.atEnd });
+          arr.push({ kind: meta.isCorner ? "upper_corner" : "upper", upper: u, t: cur, w: w, atEnd: false });
           cur += w;
+        });
+        endCorners.forEach(function(u) {
+          var w = Number(u.width) || 840;
+          arr.push({ kind: "upper_corner", upper: u, t: Math.max(0, wallLenP - w), w: w, atEnd: true });
         });
       }
       arr.sort(function(a, b) { return a.t - b.t; });
@@ -10512,7 +10556,12 @@
 
     var html = "";
     if (wObj.reserve > 0) {
-      html += '<div class="mod-item reserve"><div><strong>' + (wObj.isLowerOwner ? "Угл-" + wObj.reserve + " (дв. " + (wObj.reserve - D_LOW) + ")" : "Стык угла " + wObj.reserve + " мм") + '</strong><div class="mod-meta">' + (wObj.isLowerOwner ? "На этой стене" : "Занято глухой стороной смежного угла") + '</div></div>' + (!wObj.isLowerOwner ? '<button class="btn btn-sm" data-move-corner="' + wallKey + '" type="button">Перенести угол сюда</button>' : '') + '</div>';
+      var cNum1 = (wallKey === "C") ? "2" : "1";
+      var cDoor1 = wObj.reserve - D_LOW;
+      var cCtrl1 = wObj.isLowerOwner
+        ? ('<div class="mod-controls"><span class="mod-meta">Ш:</span><input type="number" inputmode="numeric" class="mod-w-input" list="kCornerSizeList" min="750" max="1600" step="10" data-edit-corner="' + cNum1 + '" value="' + wObj.reserve + '" title="Ширина нижнего углового модуля (мм)"></div>')
+        : ('<button class="btn btn-sm" data-move-corner="' + wallKey + '" type="button">Перенести угол сюда</button>');
+      html += '<div class="mod-item reserve"><div><strong>' + (wObj.isLowerOwner ? "Угл-" + wObj.reserve + " (дв. " + cDoor1 + " мм)" : "Стык угла " + wObj.reserve + " мм") + '</strong><div class="mod-meta">' + (wObj.isLowerOwner ? "Нижний угловой модуль · глухая часть 600 мм" : "Занято глухой стороной смежного угла") + '</div></div>' + cCtrl1 + '</div>';
     }
     (mods || []).forEach(function(m, idx) {
       var lbl = MODULE_TYPES[m.type] ? MODULE_TYPES[m.type].label : m.type;
@@ -10612,7 +10661,11 @@
       html += '<div class="mod-item"><div><strong>' + lbl + '</strong>' + (m.note ? ' <span class="pill blue">' + m.note + '</span>' : '') + fOccExtra + '</div><div class="mod-controls">' + toBotBtn + '<input type="number" class="mod-w-input" data-edit-wall="' + wallKey + '" data-edit-idx="' + idx + '" data-edit-field="width" value="' + m.width + '">' + fh + drSel + xferBtns + '<button class="btn btn-sm" data-move-wall="' + wallKey + '" data-move-idx="' + idx + '" data-dir="-1" type="button" title="Ближе к углу">↑</button><button class="btn btn-sm" data-move-wall="' + wallKey + '" data-move-idx="' + idx + '" data-dir="1" type="button" title="Дальше от угла">↓</button><button class="btn btn-sm btn-danger" data-del-wall="' + wallKey + '" data-del-idx="' + idx + '" type="button">×</button></div></div>';
     });
     if (wObj.reserve2 > 0) {
-      html += '<div class="mod-item reserve"><div><strong>' + (wObj.isLowerOwner2 ? "Угл 2 (А–В): " + wObj.reserve2 + " (дв. " + (wObj.reserve2 - D_LOW) + ")" : "Стык угла А–В: " + wObj.reserve2 + " мм") + '</strong><div class="mod-meta">' + (wObj.isLowerOwner2 ? "На этой стене" : "Занято глухой стороной угла стены В") + '</div></div></div>';
+      var cDoor2 = wObj.reserve2 - D_LOW;
+      var cCtrl2 = wObj.isLowerOwner2
+        ? ('<div class="mod-controls"><span class="mod-meta">Ш:</span><input type="number" inputmode="numeric" class="mod-w-input" list="kCornerSizeList" min="750" max="1600" step="10" data-edit-corner="2" value="' + wObj.reserve2 + '" title="Ширина нижнего углового модуля А–В (мм)"></div>')
+        : ('<button class="btn btn-sm" data-move-corner="A2" type="button">Перенести угол сюда</button>');
+      html += '<div class="mod-item reserve"><div><strong>' + (wObj.isLowerOwner2 ? "Угл 2 (А–В): " + wObj.reserve2 + " (дв. " + cDoor2 + " мм)" : "Стык угла А–В: " + wObj.reserve2 + " мм") + '</strong><div class="mod-meta">' + (wObj.isLowerOwner2 ? "Нижний угловой модуль А–В · глухая часть 600 мм" : "Занято глухой стороной угла стены В") + '</div></div>' + cCtrl2 + '</div>';
     }
     document.getElementById("kList" + wallKey).innerHTML = html;
 
@@ -10650,7 +10703,9 @@
         : '';
       var mvBtns = '<button class="btn btn-sm" data-move-up-wall="' + wallKey + '" data-move-up-idx="' + idx + '" data-dir="-1" type="button" title="Ближе к углу">↑</button>' +
         '<button class="btn btn-sm" data-move-up-wall="' + wallKey + '" data-move-up-idx="' + idx + '" data-dir="1" type="button" title="Дальше от угла">↓</button>';
-      uHtml += '<div class="mod-item ' + (isGapRow ? 'gap-item' : 'upper-item') + '"><div>' + uSel + (!isGapRow && u.note ? ' <span class="pill' + (u.note === "сушка" ? ' blue' : '') + '">' + u.note + '</span>' : '') + '</div><div class="mod-controls">' + dryerBtn + extraCtrl + '<input type="number" class="mod-w-input" min="50" max="4000" step="10" data-edit-up-wall="' + wallKey + '" data-edit-up-idx="' + idx + '" value="' + u.width + '">' + mvBtns + '<button class="btn btn-sm btn-danger" data-del-up-wall="' + wallKey + '" data-del-up-idx="' + idx + '" type="button">×</button></div></div>';
+      var upCornerDoorMeta = uMetaRow.isCorner ? (' <span class="mod-meta">(дв. ' + Math.max(0, (Number(u.width) || 0) - D_UP) + ' мм)</span>') : '';
+      var upListAttr = uMetaRow.isCorner ? ' list="kUpperCornerSizeList"' : '';
+      uHtml += '<div class="mod-item ' + (isGapRow ? 'gap-item' : 'upper-item') + '"><div>' + uSel + (!isGapRow && u.note ? ' <span class="pill' + (u.note === "сушка" ? ' blue' : '') + '">' + u.note + '</span>' : '') + upCornerDoorMeta + '</div><div class="mod-controls">' + dryerBtn + extraCtrl + '<input type="number" inputmode="numeric" class="mod-w-input"' + upListAttr + ' min="' + (uMetaRow.isCorner ? '500' : '50') + '" max="4000" step="10" data-edit-up-wall="' + wallKey + '" data-edit-up-idx="' + idx + '" value="' + u.width + '">' + mvBtns + '<button class="btn btn-sm btn-danger" data-del-up-wall="' + wallKey + '" data-del-up-idx="' + idx + '" type="button">×</button></div></div>';
     });
     document.getElementById("kUpperList" + wallKey).innerHTML = uHtml;
   }
@@ -10833,9 +10888,11 @@
     document.getElementById("kWallBSide").value = k.wallBSide || "right";
     document.getElementById("kWallBSideLbl").textContent = isU ? "Стена Б (В — напротив)" : "Стена Б расположена";
     document.getElementById("kCornerOwner").value = k.cornerOwner || "B";
-    document.getElementById("kCornerSize").value = k.cornerSize || 1000;
+    setValIfIdle("kCornerSize", k.cornerSize || 1000);
+    setValIfIdle("kUpperCornerSize", k.upperCornerSize > 0 ? k.upperCornerSize : "");
     document.getElementById("kCornerOwnerC").value = k.cornerOwnerC || "C";
-    document.getElementById("kCornerSizeC").value = k.cornerSizeC || 1000;
+    setValIfIdle("kCornerSizeC", k.cornerSizeC || 1000);
+    setValIfIdle("kUpperCornerSizeC", k.upperCornerSizeC > 0 ? k.upperCornerSizeC : "");
 
     var islCfg = normalizeIsland(k.island);
     document.getElementById("kIslandEnabled").checked = !!islCfg.enabled;
@@ -11001,9 +11058,10 @@
     var hi = act.lay.hi;
 
     document.getElementById("kEffHeight").value = hi.effH + " мм";
+    var upC1Txt = act.lay.upCornerW > 0 ? (" " + act.lay.upCornerW + " мм (дв. " + Math.max(0, act.lay.upCornerW - D_UP) + ")") : " (гл. 340 мм)";
     var cornerTxt = isU
-      ? (" · Угол А–Б: низ " + wallLabelRu(act.lay.lowerOwner) + " → верх " + wallLabelRu(act.lay.upperCornerOwner) + "; угол А–В: низ " + wallLabelRu(act.lay.lowerOwnerC) + " → верх " + wallLabelRu(act.lay.upperCornerOwnerC) + ".")
-      : (isL ? (" · Нижний угол: " + wallLabelRu(act.lay.lowerOwner) + " (дв. " + (act.lay.cs - D_LOW) + " мм) → Верхний угол: " + wallLabelRu(act.lay.upperCornerOwner) + " (гл. 340 мм).") : " · Прямая кухня.");
+      ? (" · Угол А–Б: низ " + wallLabelRu(act.lay.lowerOwner) + " (" + act.lay.cs + ", дв. " + (act.lay.cs - D_LOW) + ") → верх " + wallLabelRu(act.lay.upperCornerOwner) + upC1Txt + "; угол А–В: низ " + wallLabelRu(act.lay.lowerOwnerC) + " (" + act.lay.csC + ", дв. " + (act.lay.csC - D_LOW) + ") → верх " + wallLabelRu(act.lay.upperCornerOwnerC) + ".")
+      : (isL ? (" · Нижний угол: " + wallLabelRu(act.lay.lowerOwner) + " (" + act.lay.cs + " мм, дв. " + (act.lay.cs - D_LOW) + ") → Верхний угол: " + wallLabelRu(act.lay.upperCornerOwner) + upC1Txt + ".") : " · Прямая кухня.");
     if (act.lay.island) {
       var ip = act.lay.island;
       document.getElementById("kIslandCabDepth").value = ip.cabDepth + " мм";
@@ -12125,8 +12183,8 @@
     var ap = k.appliances || (k.appliances = defaultAppliances());
     var prevGeomSnap = (rebuildAuto && !forceRebuild && k._manualEdited) ? {
       layout: k.layout, prevLayout: k._prevLayout, wallA: k.wallA, wallB: k.wallB, wallC: k.wallC,
-      wallBSide: k.wallBSide, cornerOwner: k.cornerOwner, cornerSize: k.cornerSize,
-      cornerOwnerC: k.cornerOwnerC, cornerSizeC: k.cornerSizeC,
+      wallBSide: k.wallBSide, cornerOwner: k.cornerOwner, cornerSize: k.cornerSize, upperCornerSize: k.upperCornerSize,
+      cornerOwnerC: k.cornerOwnerC, cornerSizeC: k.cornerSizeC, upperCornerSizeC: k.upperCornerSizeC,
       ap: clone(ap)
     } : null;
     k.name = document.getElementById("kName").value;
@@ -12142,9 +12200,17 @@
     k.stretch = document.getElementById("kStretch").checked;
     k.wallBSide = document.getElementById("kWallBSide").value;
     k.cornerOwner = document.getElementById("kCornerOwner").value;
-    k.cornerSize = Number(document.getElementById("kCornerSize").value) || 1000;
+    var nCs = parseOptNum(document.getElementById("kCornerSize"));
+    if (nCs !== null && nCs >= 750) k.cornerSize = Math.min(1600, Math.round(nCs));
+    var nUcs = parseOptNum(document.getElementById("kUpperCornerSize"));
+    if (nUcs === null || nUcs <= 0) k.upperCornerSize = 0;
+    else if (nUcs >= 500) k.upperCornerSize = Math.min(1400, Math.round(nUcs));
     k.cornerOwnerC = document.getElementById("kCornerOwnerC").value || "C";
-    k.cornerSizeC = Number(document.getElementById("kCornerSizeC").value) || 1000;
+    var nCsC = parseOptNum(document.getElementById("kCornerSizeC"));
+    if (nCsC !== null && nCsC >= 750) k.cornerSizeC = Math.min(1600, Math.round(nCsC));
+    var nUcsC = parseOptNum(document.getElementById("kUpperCornerSizeC"));
+    if (nUcsC === null || nUcsC <= 0) k.upperCornerSizeC = 0;
+    else if (nUcsC >= 500) k.upperCornerSizeC = Math.min(1400, Math.round(nUcsC));
 
     var islCur = normalizeIsland(k.island);
     islCur.enabled = document.getElementById("kIslandEnabled").checked;
@@ -12269,8 +12335,10 @@
             k.wallBSide = prevGeomSnap.wallBSide;
             k.cornerOwner = prevGeomSnap.cornerOwner;
             k.cornerSize = prevGeomSnap.cornerSize;
+            k.upperCornerSize = prevGeomSnap.upperCornerSize;
             k.cornerOwnerC = prevGeomSnap.cornerOwnerC;
             k.cornerSizeC = prevGeomSnap.cornerSizeC;
+            k.upperCornerSizeC = prevGeomSnap.upperCornerSizeC;
             k.appliances = prevGeomSnap.ap;
           }
           updateUpperTiersInPlace(k);
@@ -12291,6 +12359,8 @@
     kWallB:       { prop: "wallB",       def: 1800, min: 600,  max: 10000, isInt: true },
     kWallC:       { prop: "wallC",       def: 2000, min: 600,  max: 10000, isInt: true },
     kCeiling:     { prop: "ceiling",     def: 2600, min: 1800, max: 3500,  isInt: true },
+    kCornerSize:  { prop: "cornerSize",  def: 1000, min: 750,  max: 1600,  isInt: true },
+    kCornerSizeC: { prop: "cornerSizeC", def: 1000, min: 750,  max: 1600,  isInt: true },
     kAventosQty:  { prop: "aventosQty",  def: 0,    min: 0,    max: 20,    isInt: true },
     kDrawers:     { prop: "drawers",     def: 0,    min: 0,    max: 20,    isInt: true },
     kFalshH:      { prop: "falshHeight", def: 100,  min: 20,   max: 300,   isInt: true },
@@ -12505,6 +12575,41 @@
     syncKitchen(true, true);
     toast("Кухня пересчитана и расставлена");
   });
+  [
+    { id: "kUpperCornerSize", prop: "upperCornerSize", label: "Верхний угол 1" },
+    { id: "kUpperCornerSizeC", prop: "upperCornerSizeC", label: "Верхний угол 2" }
+  ].forEach(function(cfg) {
+    var el = document.getElementById(cfg.id);
+    if (!el) return;
+    function applyUpCornerSize(normalizeField) {
+      var k = normalizeKitchen(state.curK);
+      var raw = String(el.value == null ? "" : el.value).trim();
+      var prev = Number(k[cfg.prop]) || 0;
+      if (!raw) {
+        k[cfg.prop] = 0;
+      } else {
+        var n = parseOptNum(el);
+        if (n === null || n <= 0) {
+          k[cfg.prop] = 0;
+          if (normalizeField) el.value = "";
+        } else {
+          var v = Math.max(500, Math.min(1400, Math.round(n)));
+          k[cfg.prop] = v;
+          if (normalizeField) el.value = v;
+        }
+      }
+      if (k[cfg.prop] !== prev || normalizeField) {
+        rebuildUppersOnly(k);
+        renderKitchen();
+        if (!normalizeField) {
+          toast(cfg.label + ": " + (k[cfg.prop] > 0 ? (k[cfg.prop] + " мм (дв. " + (k[cfg.prop] - D_UP) + " мм)") : "авто"));
+        }
+      }
+    }
+    el.addEventListener("change", function() { applyUpCornerSize(false); });
+    el.addEventListener("blur", function() { applyUpCornerSize(true); });
+  });
+
   document.getElementById("apUpperDryer").addEventListener("change", function() {
     var k = normalizeKitchen(state.curK);
     var ap = k.appliances || (k.appliances = defaultAppliances());
@@ -12690,12 +12795,34 @@
         renderKitchen();
       }
     }
+    var ecNum = e.target.getAttribute("data-edit-corner");
+    if (ecNum) {
+      var kC = normalizeKitchen(state.curK);
+      var nCw = parseOptNum(e.target);
+      var cwVal = (nCw === null) ? 1000 : Math.max(750, Math.min(1600, Math.round(nCw)));
+      if (ecNum === "2") kC.cornerSizeC = cwVal;
+      else kC.cornerSize = cwVal;
+      e.target.value = cwVal;
+      kC._manualEdited = true;
+      renderKitchen();
+      toast("Нижний угол " + ecNum + ": " + cwVal + " мм (дв. " + (cwVal - D_LOW) + " мм)");
+      return;
+    }
     var euw = e.target.getAttribute("data-edit-up-wall");
     if (euw) {
       var ul = getUppersByWall(state.curK, euw);
       var ui = ul[Number(e.target.getAttribute("data-edit-up-idx"))];
       if (ui) {
-        ui.width = Number(e.target.value) || 150; state.curK._manualEdited = true;
+        var uMetaE = UPPER_TYPES[ui.type] || UPPER_TYPES.B;
+        var rawUw = Number(e.target.value) || (uMetaE.isCorner ? 840 : 150);
+        if (uMetaE.isCorner) {
+          rawUw = Math.max(500, Math.min(1400, Math.round(rawUw)));
+          e.target.value = rawUw;
+          if (euw === "C" || ui.atEnd) state.curK.upperCornerSizeC = rawUw;
+          else state.curK.upperCornerSize = rawUw;
+        }
+        ui.width = rawUw;
+        state.curK._manualEdited = true;
         // Сбрасываем сохранённые t при ручном редактировании ширины, чтобы шкафы перераспределились без наложения
         ul.forEach(function(x) { delete x.t; });
         renderKitchen();
@@ -12818,7 +12945,13 @@
       }
     }
     var mc = e.target.getAttribute("data-move-corner");
-    if (mc) { if (mc === "C") state.curK.cornerOwnerC = "C"; else state.curK.cornerOwner = mc; autoBuildKitchen(state.curK); renderKitchen(); toast("Нижний угол перенесён на стену " + wallLabelRu(mc)); }
+    if (mc) {
+      if (mc === "C") state.curK.cornerOwnerC = "C";
+      else if (mc === "A2") state.curK.cornerOwnerC = "A";
+      else state.curK.cornerOwner = mc;
+      autoBuildKitchen(state.curK); renderKitchen();
+      toast("Нижний угол перенесён на стену " + wallLabelRu(mc === "A2" ? "A" : mc));
+    }
     var dbw = e.target.getAttribute("data-dobor-bottle-wall");
     if (dbw) {
       var dbList = getModsByWall(state.curK, dbw);
@@ -12924,7 +13057,7 @@
       glassType: "plain", glassUpperAll: false, glassUpperLed: "none", glassAntAll: false, glassAntLed: "none", glassPenalOvenTop: false, glassPenalOvenLed: "none",
       deliveryCity: "", deliveryCustom: 0,
       customExtras: [], discountType: "none", discountVal: 0, mountMode: "separate_10", mountFix: 15000,
-      wallC: 2000, wallBSide: "right", cornerOwner: "B", cornerSize: 1000, cornerOwnerC: "C", cornerSizeC: 1000,
+      wallC: 2000, wallBSide: "right", cornerOwner: "B", cornerSize: 1000, upperCornerSize: 0, cornerOwnerC: "C", cornerSizeC: 1000, upperCornerSizeC: 0,
       colors3d: defaultColors3D(),
       island: defaultIsland(),
       appliances: defaultAppliances(), upperGaps: [], lowerDryers: [], modsA: [], modsB: [], modsC: [], uppersA: [], uppersB: [], uppersC: [], autoWarnings: []
