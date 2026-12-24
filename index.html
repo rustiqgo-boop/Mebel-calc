@@ -1127,6 +1127,25 @@
                     </select>
                   </div>
                 </div>
+                <div class="row" id="apPenalTopWrap" style="margin-bottom:6px;display:none;">
+                  <div class="field">
+                    <label>Фасад над духовкой в пенале</label>
+                    <select id="apPenalTopGlass">
+                      <option value="solid_mw">СВЧ + глухой фасад сверху</option>
+                      <option value="glass_mw">СВЧ + стеклянный фасад сверху</option>
+                      <option value="glass_only">Стеклянный фасад над ДХ (без СВЧ)</option>
+                      <option value="solid_only">Глухой фасад над ДХ (без СВЧ)</option>
+                    </select>
+                  </div>
+                  <div class="field sm" id="apPenalTopLedWrap" style="display:none;min-width:108px;">
+                    <label>Подсветка</label>
+                    <select id="apPenalTopLed">
+                      <option value="none">Нет</option>
+                      <option value="vertical">Вертикальная</option>
+                      <option value="shelves">Под полками</option>
+                    </select>
+                  </div>
+                </div>
                 <div class="row" style="margin-bottom:5px;align-items:center;">
                   <label class="check-label" style="flex:1;"><input type="checkbox" id="apPenalStorage"> Пенал 600 (глухой / стекло)</label>
                   <select id="apPenalStorageWall" style="width:86px;padding:4px 6px;font-size:12px;">
@@ -1389,15 +1408,19 @@
               <div class="sub-acc-body">
                 <div class="row" style="margin-bottom:6px;">
                   <div class="field"><label>Нижние фасады (+ остров)</label><select id="c3dLower"></select></div>
-                  <div class="field"><label>Верхние фасады (+ над ХЛ)</label><select id="c3dUpper"></select></div>
+                  <div class="field"><label>Верхние фасады</label><select id="c3dUpper"></select></div>
                 </div>
                 <div class="row" style="margin-bottom:6px;">
+                  <div class="field"><label>Шкаф над холодильником</label><select id="c3dFridgeUp"></select></div>
                   <div class="field"><label>Антресоли</label><select id="c3dAntresol"></select></div>
-                  <div class="field"><label>Пеналы</label><select id="c3dPenal"></select></div>
                 </div>
                 <div class="row" style="margin-bottom:6px;">
+                  <div class="field"><label>Пеналы</label><select id="c3dPenal"></select></div>
                   <div class="field"><label>Фальш-панели (планка, бок., добор)</label><select id="c3dFalsh"></select></div>
+                </div>
+                <div class="row" style="margin-bottom:6px;">
                   <div class="field"><label>Цоколь</label><select id="c3dPlinth"></select></div>
+                  <div class="field"></div>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -2810,7 +2833,7 @@
 
   // Полосы фасада и горизонтальных профилей Gola для пенала П+ДХ+СВ (600)
   // penalLower: "door" (полный фасад) | "1drawer" (1 ящик = ½ фасада, ДХ ниже) | "2drawers" (2 ящика = полный фасад)
-  function buildPenalBands(pH, hi, penalLower) {
+  function buildPenalBands(pH, hi, penalLower, hasMw) {
     var lowerMode = penalLower || "1drawer";
     var bands = [];
     var zLowTop = hi.hLow;
@@ -2856,8 +2879,9 @@
       zOvenTop = zOvenBot;
     }
 
+    var showMw = (hasMw !== false);
     var mwAvail = pH - zOvenTop;
-    var mwH = mwAvail >= 300 ? Math.min(380, mwAvail - 100) : (mwAvail >= 220 ? 220 : 0);
+    var mwH = showMw ? (mwAvail >= 300 ? Math.min(380, mwAvail - 100) : (mwAvail >= 220 ? 220 : 0)) : 0;
     var zMwTop = zOvenTop + mwH;
     if (mwH > 0) {
       bands.push({ kind: "mw", z0: zOvenTop, z1: zMwTop });
@@ -3316,7 +3340,7 @@
   ];
 
   function defaultColors3D() {
-    return { lower: "white", upper: "white", antresol: "auto", penal: "auto", falsh: "auto", plinth: "auto" };
+    return { lower: "white", upper: "white", fridgeUp: "auto", antresol: "auto", penal: "auto", falsh: "auto", plinth: "auto" };
   }
 
   function normalizeColors3D(c) {
@@ -3325,7 +3349,7 @@
     var out = {};
     out.lower = KITCHEN_3D_COLORS[c.lower] ? c.lower : "white";
     out.upper = KITCHEN_3D_COLORS[c.upper] ? c.upper : "white";
-    ["antresol", "penal", "falsh", "plinth"].forEach(function(zk) {
+    ["fridgeUp", "antresol", "penal", "falsh", "plinth"].forEach(function(zk) {
       out[zk] = (c[zk] === "auto" || KITCHEN_3D_COLORS[c[zk]]) ? c[zk] : "auto";
     });
     return out;
@@ -3335,6 +3359,7 @@
     var c = normalizeColors3D(k && k.colors3d);
     if (zone === "lower") return c.lower;
     if (zone === "upper") return c.upper;
+    if (zone === "fridgeUp") return c.fridgeUp === "auto" ? c.upper : c.fridgeUp;
     if (zone === "antresol") return c.antresol === "auto" ? c.upper : c.antresol;
     if (zone === "penal") return c.penal === "auto" ? c.lower : c.penal;
     if (zone === "plinth") return c.plinth === "auto" ? c.lower : c.plinth;
@@ -3676,6 +3701,12 @@
     return !!(k && k.glassPenalOvenTop);
   }
 
+  function isPenalOvenHasMw(m, k) {
+    if (m && typeof m.hasMw === "boolean") return m.hasMw;
+    if (k && k.appliances && typeof k.appliances.penalHasMw === "boolean") return k.appliances.penalHasMw;
+    return true;
+  }
+
   function isPenalStorageGlass(m, k) {
     if (m && m.penalGlass === "glass") return true;
     if (m && m.penalGlass === "solid") return false;
@@ -3868,7 +3899,7 @@
     return {
       fridge: "freestanding", fridgeW: 600, fridgeH: 2000, fridgeWall: "auto",
       fridgeSides: "none", fridgeUpper: true, xlOpening: "handles",
-      penalOven: false, penalWall: "auto", penalLower: "1drawer",
+      penalOven: false, penalWall: "auto", penalLower: "1drawer", penalHasMw: true,
       penalStorage: false, penalStorageWall: "auto", penalStorageGlass: "solid", penalStorageLed: "none",
       penalGlassSide: false, penalGlassSideWall: "auto", penalGlassSideDepth: 300,
       penalGlassSideOrient: "side", penalGlassSideLed: "vertical", penalGlassSideShelves: 5,
@@ -4411,135 +4442,22 @@
     if (isU && resA + resA2 > wA) {
       warnings.push({ level: "err", text: "Стена А (" + wA + " мм) меньше суммы двух углов (" + (resA + resA2) + " мм) — увеличьте стену А или перенесите двери углов на Б и В." });
     }
-    var availA = Math.max(0, wA - resA - resA2);
-    var availB = isL ? Math.max(0, wB - resB) : 0;
-    var availC = isU ? Math.max(0, wC - resC) : 0;
-
+    var avail = {
+      A: Math.max(0, wA - resA - resA2),
+      B: isL ? Math.max(0, wB - resB) : 0,
+      C: isU ? Math.max(0, wC - resC) : 0
+    };
     var activeWalls = isU ? ["A", "B", "C"] : (isL ? ["A", "B"] : ["A"]);
-    var rem = { A: availA, B: availB, C: availC };
-    var talls = { A: [], B: [], C: [] };
+    var rem = { A: avail.A, B: avail.B, C: avail.C };
+    var placedByWall = { A: [], B: [], C: [] };
+    var lastMoved = k._lastMovedAp || "";
 
-    function pickTallWall(pref, width, label) {
-      var wKey;
-      if (activeWalls.indexOf(pref) >= 0) wKey = pref;
-      else if (!isL) wKey = "A";
-      else if (isU) {
-        // В П-образной кухне высокие шкафы в первую очередь ставим на боковые крылья Б или В (у открытого края)
-        var wings = ["B", "C"].sort(function(x, y) { return rem[y] - rem[x]; });
-        wKey = (rem[wings[0]] >= width) ? wings[0] : (rem.A >= width ? "A" : wings[0]);
-      } else {
-        wKey = (rem.A >= rem.B) ? "A" : "B";
-      }
-      if (rem[wKey] >= width) {
-        rem[wKey] -= width;
-        return wKey;
-      }
-      var others = activeWalls.filter(function(x) { return x !== wKey; }).sort(function(x, y) { return rem[y] - rem[x]; });
-      for (var oi = 0; oi < others.length; oi++) {
-        var ot = others[oi];
-        if (rem[ot] >= width) {
-          warnings.push({ level: "warn", text: label + " (" + width + " мм) не поместился на стене " + wallLabelRu(wKey) + " — перенесён на стену " + wallLabelRu(ot) + "." });
-          rem[ot] -= width;
-          return ot;
-        }
-      }
-      warnings.push({ level: "err", text: "Не хватает длины стен для модуля «" + label + "» (" + width + " мм)." });
-      return null;
-    }
-
-    // 1. Высокие шкафы (всегда у внешнего края стены)
-    if (ap.fridge === "builtin") {
-      var fw1 = pickTallWall(ap.fridgeWall, 600, "Встроенный хол-к XL");
-      if (fw1) talls[fw1].push({ id: uid(), type: "xl", width: 600, xlOpening: ap.xlOpening || "handles" });
-    } else if (ap.fridge === "freestanding") {
-      var fwMm = Math.max(450, Number(ap.fridgeW) || 600);
-      var fhMm = Math.max(1200, Number(ap.fridgeH) || 2000);
-      var fSidesSpec = ap.fridgeSides || "none";
-      var fSideT = getFridgeSideThickness(k);
-      var fOccW = fwMm + countFridgeSides(fSidesSpec) * fSideT;
-      var fw2 = pickTallWall(ap.fridgeWall, fOccW, "Холодильник" + (fOccW > fwMm ? (" + бок. " + fOccW) : ""));
-      if (fw2) talls[fw2].push({ id: uid(), type: "fridge", width: fwMm, height: fhMm, fridgeSides: fSidesSpec, hasUpper: ap.fridgeUpper !== false });
-    }
-
-    if (ap.penalOven) {
-      var pw = pickTallWall(ap.penalWall, 600, "Пенал ДХ+СВ");
-      if (pw) talls[pw].push({ id: uid(), type: "penal", width: 600, penalLower: ap.penalLower || "1drawer" });
-    }
-
-    if (ap.penalStorage) {
-      var psw = pickTallWall(ap.penalStorageWall, 600, ap.penalStorageGlass === "glass" ? "Стеклянный пенал 600" : "Пенал 600");
-      if (psw) talls[psw].push({
-        id: uid(), type: "penalG", width: 600,
-        penalGlass: ap.penalStorageGlass || "solid",
-        glassLed: ap.penalStorageLed || "none",
-        shelves: 5
-      });
-    }
-
-    // Боковой стеклянный пенал (витрина 200–400 мм) — всегда самый крайний у открытого торца!
-    if (ap.penalGlassSide) {
-      var sgD = Math.max(200, Math.min(400, Number(ap.penalGlassSideDepth) || 300));
-      var sgOr = (ap.penalGlassSideOrient === "front") ? "front" : "side";
-      var sgOcc = (sgOr === "front") ? Math.max(300, sgD) : sgD;
-      var sgPref = ap.penalGlassSideWall || "auto";
-      if (sgPref === "auto" && isL) {
-        for (var twi = 0; twi < activeWalls.length; twi++) {
-          var wk = activeWalls[twi];
-          if (talls[wk].length && rem[wk] >= sgOcc) { sgPref = wk; break; }
-        }
-      }
-      var sgw = pickTallWall(sgPref, sgOcc, "Боковой стекл. пенал (" + sgD + " мм)");
-      if (sgw) talls[sgw].push({
-        id: uid(), type: "penalGlassSide", width: sgOcc, depth: sgD, orient: sgOr,
-        glassLed: ap.penalGlassSideLed || "vertical",
-        shelves: Math.max(1, Math.min(10, Number(ap.penalGlassSideShelves) || 5))
-      });
-    }
-
-    // 2. Ориентир раковины
+    // Ориентир раковины (угловая мойка не отнимает доп. длину от rem)
     var sinkInCorner1 = isL && ap.sinkPos === "corner";
     var sinkInCorner2 = isU && ap.sinkPos === "cornerC";
     var sinkInCorner = sinkInCorner1 || sinkInCorner2;
     var sinkWall = sinkInCorner1 ? lowerOwner : (sinkInCorner2 ? lowerOwnerC : (activeWalls.indexOf(ap.sinkPos) >= 0 ? ap.sinkPos : "A"));
-    var sinkBase = { A: null, B: null, C: null };
-    if (!sinkInCorner) {
-      if (rem[sinkWall] >= 600) {
-        sinkBase[sinkWall] = { id: uid(), type: "base", width: 600, note: "мойка" };
-        rem[sinkWall] -= 600;
-      } else if (rem[sinkWall] >= 450) {
-        sinkBase[sinkWall] = { id: uid(), type: "base", width: rem[sinkWall], note: "мойка" };
-        rem[sinkWall] = 0;
-      } else if (isL) {
-        sinkInCorner1 = true;
-        sinkInCorner = true;
-        sinkWall = lowerOwner;
-        warnings.push({ level: "warn", text: "На выбранной стене мало места под отдельную базу мойки — мойка привязана к угловому модулю А–Б." });
-      }
-    }
 
-    // 3. Посудомойка (ПММ) — на выбранной стене (А / Б / В) или автоматически рядом с мойкой
-    var dwW = Number(ap.dw) || 0;
-    var dwMod = { A: null, B: null, C: null };
-    if (dwW > 0) {
-      var dwExplicit = (activeWalls.indexOf(ap.dwWall) >= 0);
-      var dwTarget = dwExplicit ? ap.dwWall : sinkWall;
-      if (rem[dwTarget] >= dwW) {
-        dwMod[dwTarget] = { id: uid(), type: "dw", width: dwW };
-        rem[dwTarget] -= dwW;
-      } else {
-        var dwCandidates = activeWalls.filter(function(x) { return x !== dwTarget && rem[x] >= dwW; }).sort(function(x, y) { return rem[y] - rem[x]; });
-        if (dwCandidates.length) {
-          var dwOther = dwCandidates[0];
-          dwMod[dwOther] = { id: uid(), type: "dw", width: dwW };
-          rem[dwOther] -= dwW;
-          warnings.push({ level: "warn", text: "ПММ " + dwW + " мм перенесена на стену " + wallLabelRu(dwOther) + " (на стене " + wallLabelRu(dwTarget) + " не хватило места)." });
-        } else {
-          warnings.push({ level: "err", text: "Не поместилась ПММ " + dwW + " мм — увеличьте длину стен или уберите часть пеналов." });
-        }
-      }
-    }
-
-    // 4. Варочная панель (+ духовка, если нет пенала П+ДХ+СВ) и бутылочницы
     var bottleSpec = ap.bottle || "none";
     var bottleList = [];
     if (bottleSpec === "150") bottleList = [150];
@@ -4549,54 +4467,250 @@
     else if (bottleSpec === "2x200") bottleList = [200, 200];
     else if (bottleSpec === "2x300") bottleList = [300, 300];
 
-    var cookGroup = { A: [], B: [], C: [] };
+    // 1. Формируем единый список обязательных модулей (приоритет: только что перемещённый -> явно закреплённые -> авто!)
+    var reqs = [];
+    if (ap.fridge === "builtin") {
+      reqs.push({
+        key: "fridge", cat: "tall", width: 600, minW: 600, label: "Встроенный хол-к XL",
+        pref: ap.fridgeWall || "auto", wallProp: "fridgeWall",
+        makeMod: function() { return { id: uid(), type: "xl", width: 600, xlOpening: ap.xlOpening || "handles" }; }
+      });
+    } else if (ap.fridge === "freestanding") {
+      var fwMm = Math.max(450, Number(ap.fridgeW) || 600);
+      var fhMm = Math.max(1200, Number(ap.fridgeH) || 2000);
+      var fSidesSpec = ap.fridgeSides || "none";
+      var fSideT = getFridgeSideThickness(k);
+      var fOccW = fwMm + countFridgeSides(fSidesSpec) * fSideT;
+      reqs.push({
+        key: "fridge", cat: "tall", width: fOccW, minW: fOccW,
+        label: "Холодильник" + (fOccW > fwMm ? (" + бок. " + fOccW) : ""),
+        pref: ap.fridgeWall || "auto", wallProp: "fridgeWall",
+        makeMod: function() { return { id: uid(), type: "fridge", width: fwMm, height: fhMm, fridgeSides: fSidesSpec, hasUpper: ap.fridgeUpper !== false }; }
+      });
+    }
+    if (ap.penalOven) {
+      reqs.push({
+        key: "penalOven", cat: "tall", width: 600, minW: 600,
+        label: (ap.penalHasMw !== false) ? "Пенал ДХ+СВ" : "Пенал с духовкой",
+        pref: ap.penalWall || "auto", wallProp: "penalWall",
+        makeMod: function() { return { id: uid(), type: "penal", width: 600, penalLower: ap.penalLower || "1drawer", hasMw: ap.penalHasMw !== false }; }
+      });
+    }
+    if (ap.penalStorage) {
+      reqs.push({
+        key: "penalStorage", cat: "tall", width: 600, minW: 600,
+        label: ap.penalStorageGlass === "glass" ? "Стеклянный пенал 600" : "Пенал 600",
+        pref: ap.penalStorageWall || "auto", wallProp: "penalStorageWall",
+        makeMod: function() { return { id: uid(), type: "penalG", width: 600, penalGlass: ap.penalStorageGlass || "solid", glassLed: ap.penalStorageLed || "none", shelves: 5 }; }
+      });
+    }
+    if (ap.penalGlassSide) {
+      var sgD = Math.max(200, Math.min(400, Number(ap.penalGlassSideDepth) || 300));
+      var sgOr = (ap.penalGlassSideOrient === "front") ? "front" : "side";
+      var sgOcc = (sgOr === "front") ? Math.max(300, sgD) : sgD;
+      reqs.push({
+        key: "penalGlassSide", cat: "tall_end", width: sgOcc, minW: sgOcc,
+        label: "Боковой стекл. пенал (" + sgD + " мм)",
+        pref: ap.penalGlassSideWall || "auto", wallProp: "penalGlassSideWall",
+        makeMod: function() { return { id: uid(), type: "penalGlassSide", width: sgOcc, depth: sgD, orient: sgOr, glassLed: ap.penalGlassSideLed || "vertical", shelves: Math.max(1, Math.min(10, Number(ap.penalGlassSideShelves) || 5)) }; }
+      });
+    }
+    if (!sinkInCorner) {
+      reqs.push({
+        key: "sink", cat: "sink", width: 600, minW: 450, label: "База мойки",
+        pref: sinkWall, wallProp: "sinkPos",
+        makeMod: function(actualW) { return { id: uid(), type: "base", width: actualW || 600, note: "мойка" }; }
+      });
+    }
+    var dwW = Number(ap.dw) || 0;
+    if (dwW > 0) {
+      reqs.push({
+        key: "dw", cat: "dw", width: dwW, minW: dwW, label: "ПММ " + dwW,
+        pref: ap.dwWall || "auto", wallProp: "dwWall",
+        makeMod: function() { return { id: uid(), type: "dw", width: dwW }; }
+      });
+    }
     if (ap.cooktop) {
       var cW = Number(ap.cooktopW) || 600;
       var cType = ap.penalOven ? "cooktop" : "oven";
-      var cWall;
-      if (activeWalls.indexOf(ap.cooktopWall) >= 0) {
-        cWall = ap.cooktopWall;
-      } else if (!isL) {
-        cWall = "A";
-      } else {
+      reqs.push({
+        key: "cooktop", cat: "cook", width: cW, minW: cW, label: "Варочная " + cW,
+        pref: ap.cooktopWall || "auto", wallProp: "cooktopWall",
+        makeMod: function() {
+          var cm = { id: uid(), type: cType, width: cW };
+          if (cType === "oven") cm.ovenDrawer = ap.ovenDrawer || "bottom";
+          return cm;
+        }
+      });
+    }
+
+    reqs.forEach(function(r, idx) {
+      r.order = idx;
+      r.isExplicit = (activeWalls.indexOf(r.pref) >= 0);
+      r.priority = (r.key === lastMoved && r.isExplicit) ? 0 : (r.isExplicit ? 1 : 2);
+    });
+    reqs.sort(function(a, b) {
+      if (a.priority !== b.priority) return a.priority - b.priority;
+      return a.order - b.order;
+    });
+
+    function chooseAutoWall(req) {
+      if (!isL) return "A";
+      if (req.cat === "dw") {
+        if (rem[sinkWall] >= req.width) return sinkWall;
+      } else if (req.cat === "cook") {
         var nonSinks = activeWalls.filter(function(x) { return x !== sinkWall; }).sort(function(x, y) { return rem[y] - rem[x]; });
-        cWall = (nonSinks.length && rem[nonSinks[0]] >= cW) ? nonSinks[0] : activeWalls.slice().sort(function(x, y) { return rem[y] - rem[x]; })[0];
+        if (nonSinks.length && rem[nonSinks[0]] >= req.width) return nonSinks[0];
+      } else if (req.cat === "tall_end") {
+        for (var ti = 0; ti < activeWalls.length; ti++) {
+          var twk = activeWalls[ti];
+          if (placedByWall[twk].some(function(p) { return p.cat === "tall"; }) && rem[twk] >= req.width) return twk;
+        }
+      } else if (req.cat === "tall" && isU) {
+        var wings = ["B", "C"].sort(function(x, y) { return rem[y] - rem[x]; });
+        if (rem[wings[0]] >= req.width) return wings[0];
       }
-      if (rem[cWall] < cW && isL) {
-        var cAlts = activeWalls.filter(function(x) { return x !== cWall && rem[x] >= cW; }).sort(function(x, y) { return rem[y] - rem[x]; });
-        if (cAlts.length) {
-          warnings.push({ level: "warn", text: "Варочная перенесена на стену " + wallLabelRu(cAlts[0]) + " (не хватило места)." });
-          cWall = cAlts[0];
+      var byRem = activeWalls.slice().sort(function(x, y) { return rem[y] - rem[x]; });
+      return byRem[0];
+    }
+
+    // Попытка вытеснить ранее размещённые модули с целевой стены на другую свободную стену, если пользователь явно выбрал эту стену!
+    function tryDisplaceOnWall(targetWall, needExtra, incomingReq) {
+      var candList = placedByWall[targetWall].filter(function(p) {
+        return p.key !== lastMoved && p.key !== incomingReq.key;
+      });
+      candList.sort(function(a, b) {
+        if (a.isExplicit !== b.isExplicit) return a.isExplicit ? 1 : -1;
+        return b.usedW - a.usedW;
+      });
+      var simRem = { A: rem.A, B: rem.B, C: rem.C };
+      var moves = [];
+      var freed = 0;
+      for (var ci = 0; ci < candList.length && freed < needExtra; ci++) {
+        var item = candList[ci];
+        var dests = activeWalls.filter(function(x) { return x !== targetWall && simRem[x] >= item.usedW; })
+          .sort(function(x, y) { return simRem[y] - simRem[x]; });
+        if (!dests.length) continue;
+        var dest = dests[0];
+        simRem[dest] -= item.usedW;
+        simRem[targetWall] += item.usedW;
+        freed += item.usedW;
+        moves.push({ item: item, dest: dest });
+      }
+      if (freed < needExtra) return false;
+      moves.forEach(function(mv) {
+        var idxOld = placedByWall[targetWall].indexOf(mv.item);
+        if (idxOld >= 0) placedByWall[targetWall].splice(idxOld, 1);
+        rem[targetWall] += mv.item.usedW;
+        mv.item.wall = mv.dest;
+        placedByWall[mv.dest].push(mv.item);
+        rem[mv.dest] -= mv.item.usedW;
+        if (mv.item.isExplicit && mv.item.wallProp && ap[mv.item.wallProp] !== undefined) {
+          ap[mv.item.wallProp] = mv.dest;
+        }
+        warnings.push({ level: "warn", text: mv.item.label + " автоматически перенесён(а) на стену " + wallLabelRu(mv.dest) + " — освобождено место для «" + incomingReq.label + "» на стене " + wallLabelRu(targetWall) + "." });
+      });
+      return true;
+    }
+
+    function placeReq(req) {
+      var target = req.isExplicit ? req.pref : chooseAutoWall(req);
+      var fitW = req.width;
+
+      if (rem[target] < fitW && req.minW < req.width && rem[target] >= req.minW) {
+        fitW = rem[target];
+      }
+      if (rem[target] >= fitW) {
+        req.wall = target;
+        req.usedW = fitW;
+        placedByWall[target].push(req);
+        rem[target] -= fitW;
+        return;
+      }
+
+      if (req.isExplicit && avail[target] >= req.minW) {
+        var need = req.width - rem[target];
+        if (tryDisplaceOnWall(target, need, req)) {
+          fitW = Math.min(req.width, rem[target]);
+          req.wall = target;
+          req.usedW = fitW;
+          placedByWall[target].push(req);
+          rem[target] -= fitW;
+          return;
         }
       }
-      if (rem[cWall] >= cW) {
-        rem[cWall] -= cW;
-        var placedB = [];
-        bottleList.forEach(function(bw) {
-          if (rem[cWall] >= bw) { rem[cWall] -= bw; placedB.push({ id: uid(), type: "bottle", width: bw }); }
-          else warnings.push({ level: "warn", text: "Бутылочница " + bw + " мм не поместилась рядом с варочной." });
-        });
-        var cookMod = { id: uid(), type: cType, width: cW };
-        if (cType === "oven") cookMod.ovenDrawer = ap.ovenDrawer || "bottom";
-        if (placedB.length === 1) {
-          if (talls[cWall].length) cookGroup[cWall] = [cookMod, placedB[0]];
-          else cookGroup[cWall] = [placedB[0], cookMod];
-        } else if (placedB.length === 2) {
-          cookGroup[cWall] = [placedB[0], cookMod, placedB[1]];
-        } else {
-          cookGroup[cWall] = [cookMod];
+
+      var others = activeWalls.filter(function(x) { return x !== target; }).sort(function(x, y) { return rem[y] - rem[x]; });
+      for (var oi = 0; oi < others.length; oi++) {
+        var ot = others[oi];
+        if (rem[ot] >= req.minW) {
+          fitW = Math.min(req.width, rem[ot]);
+          req.wall = ot;
+          req.usedW = fitW;
+          placedByWall[ot].push(req);
+          rem[ot] -= fitW;
+          if (req.isExplicit) {
+            if (avail[target] < req.minW) {
+              warnings.push({ level: "warn", text: req.label + " (" + req.width + " мм) не помещается на стене " + wallLabelRu(target) + " (свободно " + avail[target] + " мм с учётом угла) — перенесён на стену " + wallLabelRu(ot) + "." });
+            } else {
+              warnings.push({ level: "warn", text: req.label + " (" + req.width + " мм) перенесён на стену " + wallLabelRu(ot) + " — на стене " + wallLabelRu(target) + " нет свободного места." });
+            }
+          }
+          return;
         }
+      }
+
+      if (req.cat === "sink" && isL) {
+        sinkInCorner1 = true;
+        sinkInCorner = true;
+        sinkWall = lowerOwner;
+        warnings.push({ level: "warn", text: "На выбранной стене мало места под отдельную базу мойки — мойка привязана к угловому модулю А–Б." });
       } else {
-        warnings.push({ level: "err", text: "Не хватает места под варочную панель (" + cW + " мм)!" });
+        warnings.push({ level: "err", text: "Не хватает длины стен для модуля «" + req.label + "» (" + req.width + " мм)." });
       }
-    } else if (bottleList.length) {
+    }
+
+    reqs.forEach(placeReq);
+
+    var talls = { A: [], B: [], C: [] };
+    var tallEnds = { A: [], B: [], C: [] };
+    var sinkBase = { A: null, B: null, C: null };
+    var dwMod = { A: null, B: null, C: null };
+    var cookGroup = { A: [], B: [], C: [] };
+
+    activeWalls.forEach(function(wk) {
+      placedByWall[wk].forEach(function(r) {
+        var mod = r.makeMod(r.usedW);
+        if (r.cat === "tall") talls[wk].push(mod);
+        else if (r.cat === "tall_end") tallEnds[wk].push(mod);
+        else if (r.cat === "sink") { sinkBase[wk] = mod; sinkWall = wk; }
+        else if (r.cat === "dw") dwMod[wk] = mod;
+        else if (r.cat === "cook") {
+          var placedB = [];
+          bottleList.forEach(function(bw) {
+            if (rem[wk] >= bw) { rem[wk] -= bw; placedB.push({ id: uid(), type: "bottle", width: bw }); }
+            else warnings.push({ level: "warn", text: "Бутылочница " + bw + " мм не поместилась рядом с варочной." });
+          });
+          if (placedB.length === 1) {
+            if (talls[wk].length || tallEnds[wk].length) cookGroup[wk] = [mod, placedB[0]];
+            else cookGroup[wk] = [placedB[0], mod];
+          } else if (placedB.length === 2) {
+            cookGroup[wk] = [placedB[0], mod, placedB[1]];
+          } else {
+            cookGroup[wk] = [mod];
+          }
+        }
+      });
+      tallEnds[wk].forEach(function(te) { talls[wk].push(te); });
+    });
+
+    if (!ap.cooktop && bottleList.length) {
       var bWall = activeWalls.slice().sort(function(x, y) { return rem[y] - rem[x]; })[0];
       bottleList.forEach(function(bw) {
         if (rem[bWall] >= bw) { rem[bWall] -= bw; cookGroup[bWall].push({ id: uid(), type: "bottle", width: bw }); }
       });
     }
 
-    // 5. Собираем нижний ряд каждой стены: от угла (t = res) → к краю (t = len)
     function assembleWall(wKey) {
       var seq = [];
       if (sinkBase[wKey]) seq.push(sinkBase[wKey]);
@@ -4679,6 +4793,159 @@
     });
 
     k.autoWarnings = warnings;
+  }
+
+  // Умный перенос модуля между стенами (А ↔ Б ↔ В) в ручной корректировке:
+  // если на целевой стене всё занято, автоматически освобождает место за счёт доборов/баз или меняет местами с модулем на целевой стене!
+  function moveModToWall(k, fromWall, idx, toWall) {
+    normalizeKitchen(k);
+    if (fromWall === toWall) return false;
+    var lay = computeLayout(k);
+    var wFrom = fromWall === "B" ? lay.wallB : (fromWall === "C" ? lay.wallC : lay.wallA);
+    var wTo = toWall === "B" ? lay.wallB : (toWall === "C" ? lay.wallC : lay.wallA);
+    if (!wFrom || !wTo) return false;
+
+    var modsFrom = getModsByWall(k, fromWall);
+    var modsTo = getModsByWall(k, toWall);
+    if (idx < 0 || idx >= modsFrom.length) return false;
+
+    var frSideT = getFridgeSideThickness(k);
+    var availFrom = Math.max(0, wFrom.len - wFrom.reserve - (wFrom.reserve2 || 0));
+    var availTo = Math.max(0, wTo.len - wTo.reserve - (wTo.reserve2 || 0));
+    var mod = modsFrom[idx];
+    var wM = getModWallWidth(mod, frSideT);
+    var modLbl = (MODULE_TYPES[mod.type] ? MODULE_TYPES[mod.type].short : mod.type) + " " + wM;
+
+    if (wM > availTo) {
+      toast(modLbl + " мм не помещается на стену " + wallLabelRu(toWall) + " (свободно " + availTo + " мм — проверьте угол)");
+      return false;
+    }
+
+    function sumW(list) {
+      return list.reduce(function(s, it) { return s + getModWallWidth(it, frSideT); }, 0);
+    }
+
+    function freeFromFillers(list, needMm) {
+      var need = needMm;
+      if (need > 0) {
+        var exactIdx = list.findIndex(function(m) {
+          return (m.type === "dobor" || (m.type === "base" && m.note !== "мойка")) && getModWallWidth(m, frSideT) === need;
+        });
+        if (exactIdx >= 0) {
+          list.splice(exactIdx, 1);
+          return 0;
+        }
+      }
+      for (var i = list.length - 1; i >= 0 && need > 0; i--) {
+        if (list[i].type === "dobor") {
+          var dw = Number(list[i].width) || 0;
+          if (dw <= need) { need -= dw; list.splice(i, 1); }
+          else { list[i].width = dw - need; need = 0; }
+        }
+      }
+      [0, 1].forEach(function(pass) {
+        for (var j = list.length - 1; j >= 0 && need > 0; j--) {
+          var m = list[j];
+          if (m.type !== "base" || m.note === "мойка") continue;
+          var hasDr = Number(m.drawers) > 0;
+          if (pass === 0 && hasDr) continue;
+          var bw = Number(m.width) || 0;
+          if (bw - need >= 200) {
+            m.width = bw - need;
+            need = 0;
+          } else {
+            need -= bw;
+            list.splice(j, 1);
+          }
+        }
+      });
+      return Math.max(0, need);
+    }
+
+    function rebalanceWall(list, availMm) {
+      var remMm = availMm - sumW(list);
+      if (remMm <= 0) return;
+      var expandBase = list.find(function(m) {
+        return m.type === "base" && m.note !== "мойка" && (Number(m.width) || 0) + remMm <= 800;
+      });
+      if (expandBase) {
+        expandBase.width = (Number(expandBase.width) || 0) + remMm;
+        return;
+      }
+      var chunks = splitSpan(remMm, 200, 800);
+      var firstTallIdx = list.findIndex(function(m) { return MODULE_TYPES[m.type] && MODULE_TYPES[m.type].isTall; });
+      var insertPos = firstTallIdx >= 0 ? firstTallIdx : list.length;
+      chunks.forEach(function(cw) {
+        list.splice(insertPos++, 0, { id: uid(), type: cw < 200 ? "dobor" : "base", width: cw, drawers: 0 });
+      });
+    }
+
+    modsFrom.splice(idx, 1);
+    var needTo = Math.max(0, wM - (availTo - sumW(modsTo)));
+    var swappedNames = [];
+
+    if (needTo > 0) {
+      needTo = freeFromFillers(modsTo, needTo);
+    }
+
+    if (needTo > 0) {
+      var swapPriority = { base: 1, bottle: 2, dw: 3, cooktop: 4, oven: 4, penalG: 5, penal: 5, penalGlassSide: 5, fridge: 6, xl: 6 };
+      var guard = 0;
+      while (needTo > 0 && guard++ < 10) {
+        var freeFromNow = availFrom - sumW(modsFrom);
+        var cands = modsTo.map(function(m, mi) { return { m: m, mi: mi, w: getModWallWidth(m, frSideT) }; })
+          .sort(function(a, b) {
+            var pa = swapPriority[a.m.type] || 9;
+            var pb = swapPriority[b.m.type] || 9;
+            if (pa !== pb) return pa - pb;
+            return Math.abs(a.w - needTo) - Math.abs(b.w - needTo);
+          });
+        var chosen = cands.find(function(c) { return c.w <= freeFromNow; });
+        if (!chosen && cands.length) {
+          var smallest = cands[0];
+          if (smallest.w <= availFrom) {
+            var needOnFrom = Math.max(0, smallest.w - freeFromNow);
+            var remFromNeed = freeFromFillers(modsFrom, needOnFrom);
+            if (remFromNeed === 0 && (availFrom - sumW(modsFrom)) >= smallest.w) {
+              chosen = smallest;
+            }
+          }
+        }
+        if (!chosen) break;
+        modsTo.splice(chosen.mi, 1);
+        var isTallSw = MODULE_TYPES[chosen.m.type] && MODULE_TYPES[chosen.m.type].isTall;
+        if (isTallSw) {
+          modsFrom.push(chosen.m);
+        } else {
+          var ftFrom = modsFrom.findIndex(function(m) { return MODULE_TYPES[m.type] && MODULE_TYPES[m.type].isTall; });
+          modsFrom.splice(ftFrom >= 0 ? ftFrom : modsFrom.length, 0, chosen.m);
+        }
+        swappedNames.push((MODULE_TYPES[chosen.m.type] ? MODULE_TYPES[chosen.m.type].short : chosen.m.type) + " " + chosen.w);
+        needTo = Math.max(0, wM - (availTo - sumW(modsTo)));
+      }
+    }
+
+    var isTallMod = MODULE_TYPES[mod.type] && MODULE_TYPES[mod.type].isTall;
+    if (isTallMod) {
+      modsTo.push(mod);
+    } else {
+      var ftTo = modsTo.findIndex(function(m) { return MODULE_TYPES[m.type] && MODULE_TYPES[m.type].isTall; });
+      if (mod.type === "dw") modsTo.unshift(mod);
+      else modsTo.splice(ftTo >= 0 ? ftTo : modsTo.length, 0, mod);
+    }
+
+    rebalanceWall(modsTo, availTo);
+    rebalanceWall(modsFrom, availFrom);
+
+    k.drawers = sumModuleDrawers(k);
+    k._manualEdited = true;
+    rebuildUppersOnly(k);
+    renderKitchen();
+
+    var msg = modLbl + " → стена " + wallLabelRu(toWall);
+    if (swappedNames.length) msg += " (обмен: " + swappedNames.join(", ") + " → стена " + wallLabelRu(fromWall) + ")";
+    toast(msg);
+    return true;
   }
 
   function buildLowItems(mods, len, isL, reserve, isOwner, sinkHere, fridgeSideThick, hasEndCorner, reserve2, isOwner2, sinkHere2) {
@@ -5040,14 +5307,15 @@
           var plMode = m.penalLower || (k.appliances && k.appliances.penalLower) || "1drawer";
           var plTxt = plMode === "2drawers" ? ", 2 ящ. = фасад" : (plMode === "1drawer" ? ", 1 ящ. ½ фасада" : ", дверь");
           var pH1 = (hi.hasAnt && hi.effH > 2700) ? (hi.zTopUsable - hi.antH) : hi.zTopUsable;
-          var pBands = buildPenalBands(pH1, hi, plMode);
+          var pHasMw = isPenalOvenHasMw(m, k);
+          var pBands = buildPenalBands(pH1, hi, plMode, pHasMw);
           var topIsGl = isPenalOvenTopGlass(m, k);
           var pFacH = pBands.reduce(function(s, bd) {
             if (bd.kind === "upper_door" && topIsGl) return s;
             return s + ((bd.kind === "door" || bd.kind === "drawer" || bd.kind === "upper_door") ? (bd.z1 - bd.z0) : 0);
           }, 0);
           var resP1 = applyMatPrice(hi.effH > 2400 ? pPen.P_DX_27 : pPen.P_DX_24, (w * pFacH) / 1e6, mPenal);
-          add("Пенал П+ДХ+СВ 600 (" + wLbl + plTxt + (topIsGl ? ", верх стекло" : "") + resP1.tag + ")", "1 шт", resP1.sum);
+          add((pHasMw ? "Пенал П+ДХ+СВ 600 (" : "Пенал с духовкой 600 (") + wLbl + plTxt + (topIsGl ? (pHasMw ? ", верх стекло" : ", стекло над ДХ") : "") + resP1.tag + ")", "1 шт", resP1.sum);
           var pLowDoorB = pBands.find(function(bd) { return bd.kind === "door"; });
           if (pLowDoorB) regSolidDoors(w, pLowDoorB.z1 - pLowDoorB.z0, 0);
           var upBand = pBands.find(function(bd) { return bd.kind === "upper_door"; });
@@ -5304,7 +5572,7 @@
             cGolaLen += cCnt * (Number(it.w) || 0);
           } else if (it.mod.type === "penal") {
             var pH = (hi.hasAnt && hi.effH > 2700) ? (hi.zTopUsable - hi.antH) : hi.zTopUsable;
-            var pGolaCnt = buildPenalBands(pH, hi, it.mod.penalLower || (k.appliances && k.appliances.penalLower)).filter(function(bd) { return bd.kind === "gola_L" || bd.kind === "gola_C"; }).length;
+            var pGolaCnt = buildPenalBands(pH, hi, it.mod.penalLower || (k.appliances && k.appliances.penalLower), isPenalOvenHasMw(it.mod, k)).filter(function(bd) { return bd.kind === "gola_L" || bd.kind === "gola_C"; }).length;
             penalGolaLen += pGolaCnt * (Number(it.w) || 0);
           }
         });
@@ -6156,7 +6424,8 @@
           if (m.type === "penal") {
             var pLower = m.penalLower || "1drawer";
             p.push('<rect x="' + x.toFixed(1) + '" y="' + (floorY - hPlinthPx).toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + hPlinthPx.toFixed(1) + '" fill="#94a3b8"/>');
-            buildPenalBands(pH, hi, pLower).forEach(function(bd) {
+            var pHasMw2D = isPenalOvenHasMw(m, kObj);
+            buildPenalBands(pH, hi, pLower, pHasMw2D).forEach(function(bd) {
               var bTop = floorY - zToPx(bd.z1);
               var bH = Math.max(bd.kind === "gola_L" || bd.kind === "gola_C" ? 2.8 : 3, zToPx(bd.z1 - bd.z0));
               if (bd.kind === "gola_L" || bd.kind === "gola_C") {
@@ -6194,7 +6463,7 @@
               }
             });
             if (rw >= 38) {
-              var pSub = pLower === "2drawers" ? "П+ДХ (2я=ф)" : (pLower === "1drawer" ? "П+ДХ (1я½)" : "П+ДХ+СВ");
+              var pSub = isPenalOvenTopGlass(m, kObj) ? (pHasMw2D ? "ДХ+СВ+стекло" : "ДХ+стекло") : (pLower === "2drawers" ? "П+ДХ (2я=ф)" : (pLower === "1drawer" ? "П+ДХ (1я½)" : (pHasMw2D ? "П+ДХ+СВ" : "Пенал ДХ")));
               p.push('<text x="' + (x + rw / 2).toFixed(1) + '" y="' + (floorY + 10.5).toFixed(1) + '" font-size="6.6" font-weight="700" text-anchor="middle" fill="#2563eb">' + it.w + '×' + pH + '</text>');
               p.push('<text x="' + (x + rw / 2).toFixed(1) + '" y="' + (floorY + 18.5).toFixed(1) + '" font-size="5.9" text-anchor="middle" fill="#475569">' + pSub + '</text>');
             } else if (rw >= 18) {
@@ -6610,6 +6879,7 @@
     var c3dRaw = normalizeColors3D(kObj && kObj.colors3d);
     var pLow3 = pal3D(resolveColor3DKey(kObj, "lower"));
     var pUp3 = pal3D(resolveColor3DKey(kObj, "upper"));
+    var pFridgeUp3 = pal3D(resolveColor3DKey(kObj, "fridgeUp"));
     var pAnt3 = pal3D(resolveColor3DKey(kObj, "antresol"));
     var pPen3 = pal3D(resolveColor3DKey(kObj, "penal"));
     var pFalshTop3 = pal3D(resolveColor3DKey(kObj, "falsh", hi.hasAnt ? "antresol" : "upper"));
@@ -6695,7 +6965,7 @@
           var hasFUpA = isFridgeHasUpper(m, kObj);
           var cabH = hasFUpA ? (hi.zTopUsable - fh - FRIDGE_GAP) : 0;
           if (hasFUpA && cabH >= 150) {
-            pushBox(xIn, 0, fh + FRIDGE_GAP, wIn, D_FRIDGE_UP, cabH, "A", "fridge_up", pUp3, String(cabH), tVis0, tVis1, tVis0, tVis1);
+            pushBox(xIn, 0, fh + FRIDGE_GAP, wIn, D_FRIDGE_UP, cabH, "A", "fridge_up", pFridgeUp3, String(cabH), tVis0, tVis1, tVis0, tVis1);
           }
           if (hi.hasFalsh && hasFUpA) {
             falshSegs3.A.push({ t0: tVis0, t1: tVis1, depth: D_FRIDGE_UP });
@@ -6711,6 +6981,7 @@
           var bxPA = boxes[boxes.length - 1];
           bxPA.isPenalOven = (m.type === "penal");
           bxPA.penalLower = m.penalLower || "1drawer";
+          bxPA.penalHasMw = isPenalOvenHasMw(m, kObj);
           bxPA.topGlass = isPenalOvenTopGlass(m, kObj);
           bxPA.topDoors = resolveKitchenDoors(m.topDoors, it.w);
           bxPA.doors = resolveKitchenDoors(m.doors, (isSG3A && sgOr3A === "side") ? D_LOW : it.w);
@@ -6816,7 +7087,7 @@
             var hasFUpB = isFridgeHasUpper(m, kObj);
             var cabH = hasFUpB ? (hi.zTopUsable - fh - FRIDGE_GAP) : 0;
             if (hasFUpB && cabH >= 150) {
-              pushBox(mapBX(D_FRIDGE_UP), yIn, fh + FRIDGE_GAP, D_FRIDGE_UP, hIn, cabH, "B", "fridge_up", pUp3, String(cabH), yIn, yIn + hIn, yIn, yIn + hIn);
+              pushBox(mapBX(D_FRIDGE_UP), yIn, fh + FRIDGE_GAP, D_FRIDGE_UP, hIn, cabH, "B", "fridge_up", pFridgeUp3, String(cabH), yIn, yIn + hIn, yIn, yIn + hIn);
             }
             if (hi.hasFalsh && hasFUpB) {
               falshSegs3.B.push({ t0: yIn, t1: yIn + hIn, depth: D_FRIDGE_UP });
@@ -6833,6 +7104,7 @@
             var bxPB = boxes[boxes.length - 1];
             bxPB.isPenalOven = (m.type === "penal");
             bxPB.penalLower = m.penalLower || "1drawer";
+            bxPB.penalHasMw = isPenalOvenHasMw(m, kObj);
             bxPB.topGlass = isPenalOvenTopGlass(m, kObj);
             bxPB.topDoors = resolveKitchenDoors(m.topDoors, it.w);
             bxPB.doors = resolveKitchenDoors(m.doors, (isSG3B && sgOr3B === "side") ? D_LOW : it.w);
@@ -6928,7 +7200,7 @@
             var hasFUpC = isFridgeHasUpper(m, kObj);
             var cabHC = hasFUpC ? (hi.zTopUsable - fh - FRIDGE_GAP) : 0;
             if (hasFUpC && cabHC >= 150) {
-              pushBox(mapCX(D_FRIDGE_UP), it.t, fh + FRIDGE_GAP, D_FRIDGE_UP, it.w, cabHC, "C", "fridge_up", pUp3, "", it.t, it.t + it.w, it.t, it.t + it.w);
+              pushBox(mapCX(D_FRIDGE_UP), it.t, fh + FRIDGE_GAP, D_FRIDGE_UP, it.w, cabHC, "C", "fridge_up", pFridgeUp3, "", it.t, it.t + it.w, it.t, it.t + it.w);
             }
             if (hi.hasFalsh && hasFUpC) {
               falshSegs3.C.push({ t0: it.t, t1: it.t + it.w, depth: D_FRIDGE_UP });
@@ -7442,7 +7714,7 @@
       // Пенал П+ДХ+СВ (600): нижняя секция (дверь / 1 ящ. / 2 ящ.), духовка, СВЧ, верхний фасад и Gola
       if (bx.isPenalOven) {
         var pFill3 = bx.wall === "A" ? bx.frontC : bx.sideC;
-        buildPenalBands(bxTopZ, hi, bx.penalLower).forEach(function(bd) {
+        buildPenalBands(bxTopZ, hi, bx.penalLower, bx.penalHasMw).forEach(function(bd) {
           var qp = doorBandPoly(bd.z0, bd.z1);
           if (bd.kind === "gola_L" || bd.kind === "gola_C") {
             out.push('<polygon points="' + polyStr(qp) + '" fill="' + golaFill + '" stroke="' + golaStroke + '" stroke-width="0.35"/>');
@@ -10265,11 +10537,15 @@
       } else if (m.type === "penal") {
         var plVal = m.penalLower || "1drawer";
         var ptGl = m.topGlass || "auto";
-        fh = '<select class="mod-d-input" style="width:98px !important;" data-edit-mod-opt="penalLower" data-edit-wall="' + wallKey + '" data-edit-idx="' + idx + '" title="Наполнение под духовкой в пенале">' +
+        var pMwOn = isPenalOvenHasMw(m, state.curK);
+        fh = '<select class="mod-d-input" style="width:88px !important;" data-edit-mod-opt="penalLower" data-edit-wall="' + wallKey + '" data-edit-idx="' + idx + '" title="Наполнение под духовкой в пенале">' +
           '<option value="1drawer"' + (plVal === "1drawer" ? ' selected' : '') + '>1 ящик</option>' +
           '<option value="2drawers"' + (plVal === "2drawers" ? ' selected' : '') + '>2 ящика</option>' +
           '<option value="door"' + (plVal === "door" ? ' selected' : '') + '>Дверь</option></select>' +
-          '<select class="mod-d-input" style="width:96px !important;" data-edit-mod-opt="topGlass" data-edit-wall="' + wallKey + '" data-edit-idx="' + idx + '" title="Фасад над СВЧ в пенале">' +
+          '<select class="mod-d-input" style="width:80px !important;" data-edit-mod-bool="hasMw" data-edit-wall="' + wallKey + '" data-edit-idx="' + idx + '" title="Встроенная СВЧ над духовкой">' +
+          '<option value="1"' + (pMwOn ? ' selected' : '') + '>С СВЧ</option>' +
+          '<option value="0"' + (!pMwOn ? ' selected' : '') + '>Без СВЧ</option></select>' +
+          '<select class="mod-d-input" style="width:96px !important;" data-edit-mod-opt="topGlass" data-edit-wall="' + wallKey + '" data-edit-idx="' + idx + '" title="Фасад над духовкой/СВЧ в пенале">' +
           '<option value="auto"' + (ptGl === "auto" ? ' selected' : '') + '>Верх: общ.</option>' +
           '<option value="glass"' + (ptGl === "glass" ? ' selected' : '') + '>Верх: стекло</option>' +
           '<option value="solid"' + (ptGl === "solid" ? ' selected' : '') + '>Верх: глухой</option></select>' +
@@ -10326,7 +10602,14 @@
         : '';
       var fOccExtra = (m.type === "fridge" && countFridgeSides(m.fridgeSides || "none") > 0)
         ? (' <span class="pill">ниша ' + getModWallWidth(m, frSideT) + ' мм</span>') : '';
-      html += '<div class="mod-item"><div><strong>' + lbl + '</strong>' + (m.note ? ' <span class="pill blue">' + m.note + '</span>' : '') + fOccExtra + '</div><div class="mod-controls">' + toBotBtn + '<input type="number" class="mod-w-input" data-edit-wall="' + wallKey + '" data-edit-idx="' + idx + '" data-edit-field="width" value="' + m.width + '">' + fh + drSel + '<button class="btn btn-sm" data-move-wall="' + wallKey + '" data-move-idx="' + idx + '" data-dir="-1" type="button" title="Ближе к углу">↑</button><button class="btn btn-sm" data-move-wall="' + wallKey + '" data-move-idx="' + idx + '" data-dir="1" type="button" title="Дальше от угла">↓</button><button class="btn btn-sm btn-danger" data-del-wall="' + wallKey + '" data-del-idx="' + idx + '" type="button">×</button></div></div>';
+      var xferBtns = "";
+      if (isLayoutLOrU(state.curK)) {
+        var otherWalls = (isLayoutU(state.curK) ? ["A", "B", "C"] : ["A", "B"]).filter(function(wk) { return wk !== wallKey; });
+        xferBtns = otherWalls.map(function(tw) {
+          return '<button class="btn btn-sm" data-xfer-from="' + wallKey + '" data-xfer-idx="' + idx + '" data-xfer-to="' + tw + '" type="button" title="Перенести на стену ' + wallLabelRu(tw) + ' (с авто-освобождением места)">→' + wallLabelRu(tw) + '</button>';
+        }).join("");
+      }
+      html += '<div class="mod-item"><div><strong>' + lbl + '</strong>' + (m.note ? ' <span class="pill blue">' + m.note + '</span>' : '') + fOccExtra + '</div><div class="mod-controls">' + toBotBtn + '<input type="number" class="mod-w-input" data-edit-wall="' + wallKey + '" data-edit-idx="' + idx + '" data-edit-field="width" value="' + m.width + '">' + fh + drSel + xferBtns + '<button class="btn btn-sm" data-move-wall="' + wallKey + '" data-move-idx="' + idx + '" data-dir="-1" type="button" title="Ближе к углу">↑</button><button class="btn btn-sm" data-move-wall="' + wallKey + '" data-move-idx="' + idx + '" data-dir="1" type="button" title="Дальше от угла">↓</button><button class="btn btn-sm btn-danger" data-del-wall="' + wallKey + '" data-del-idx="' + idx + '" type="button">×</button></div></div>';
     });
     if (wObj.reserve2 > 0) {
       html += '<div class="mod-item reserve"><div><strong>' + (wObj.isLowerOwner2 ? "Угл 2 (А–В): " + wObj.reserve2 + " (дв. " + (wObj.reserve2 - D_LOW) + ")" : "Стык угла А–В: " + wObj.reserve2 + " мм") + '</strong><div class="mod-meta">' + (wObj.isLowerOwner2 ? "На этой стене" : "Занято глухой стороной угла стены В") + '</div></div></div>';
@@ -10447,6 +10730,7 @@
       if (el) el.innerHTML = baseOpts;
     });
     var autoMap = {
+      c3dFridgeUp: "Как верх (авто)",
       c3dAntresol: "Как верх (авто)",
       c3dPenal: "Как низ (авто)",
       c3dFalsh: "В цвет зоны (авто)",
@@ -10461,7 +10745,7 @@
   function renderKitchen3DColorsUI(k) {
     var c = normalizeColors3D(k && k.colors3d);
     var mapIds = {
-      c3dLower: c.lower, c3dUpper: c.upper, c3dAntresol: c.antresol,
+      c3dLower: c.lower, c3dUpper: c.upper, c3dFridgeUp: c.fridgeUp, c3dAntresol: c.antresol,
       c3dPenal: c.penal, c3dFalsh: c.falsh, c3dPlinth: c.plinth
     };
     Object.keys(mapIds).forEach(function(id) {
@@ -10474,17 +10758,20 @@
     if (badge) {
       var lKey = resolveColor3DKey(k, "lower");
       var uKey = resolveColor3DKey(k, "upper");
+      var fuKey = c.fridgeUp !== "auto" ? c.fridgeUp : null;
       var fKey = c.falsh !== "auto" ? c.falsh : null;
       var dotKeys = [lKey];
       if (uKey !== lKey) dotKeys.push(uKey);
+      if (fuKey && dotKeys.indexOf(fuKey) < 0) dotKeys.push(fuKey);
       if (fKey && dotKeys.indexOf(fKey) < 0) dotKeys.push(fKey);
       var dotsHtml = '<span class="k3d-badge-dots">' + dotKeys.map(function(dk) {
         return '<i class="k3d-dot" style="background:' + KITCHEN_3D_COLORS[dk].swatch + ';"></i>';
       }).join("") + '</span> ';
       var txtParts = [KITCHEN_3D_COLORS[lKey].name];
       if (uKey !== lKey) txtParts.push(KITCHEN_3D_COLORS[uKey].name);
+      if (fuKey && fuKey !== uKey) txtParts.push("над ХЛ: " + KITCHEN_3D_COLORS[fuKey].name);
       if (fKey && fKey !== uKey && fKey !== lKey) txtParts.push("фальш: " + KITCHEN_3D_COLORS[fKey].name);
-      var isCustom = (lKey !== "white" || uKey !== "white" || c.antresol !== "auto" || c.penal !== "auto" || c.falsh !== "auto" || c.plinth !== "auto");
+      var isCustom = (lKey !== "white" || uKey !== "white" || c.fridgeUp !== "auto" || c.antresol !== "auto" || c.penal !== "auto" || c.falsh !== "auto" || c.plinth !== "auto");
       badge.innerHTML = dotsHtml + esc(txtParts.join(" / "));
       badge.className = "acc-badge" + (isCustom ? " on" : "");
     }
@@ -10498,6 +10785,7 @@
       { key: "all",      label: "Вся кухня",     dotKey: resolveColor3DKey(k, "lower") },
       { key: "lower",    label: "Низ",           dotKey: resolveColor3DKey(k, "lower") },
       { key: "upper",    label: "Верх",          dotKey: resolveColor3DKey(k, "upper") },
+      { key: "fridgeUp", label: "Над ХЛ",        dotKey: resolveColor3DKey(k, "fridgeUp") },
       { key: "antresol", label: "Антресоль",     dotKey: resolveColor3DKey(k, "antresol") },
       { key: "penal",    label: "Пеналы",        dotKey: resolveColor3DKey(k, "penal") },
       { key: "falsh",    label: "Фальш-панели",  dotKey: resolveColor3DKey(k, "falsh", "upper") },
@@ -10511,12 +10799,12 @@
 
     var curZoneVal;
     if (active3DColorZone === "all") {
-      curZoneVal = (c.lower === c.upper && c.antresol === "auto" && c.penal === "auto" && c.falsh === "auto" && c.plinth === "auto") ? c.lower : "";
+      curZoneVal = (c.lower === c.upper && c.fridgeUp === "auto" && c.antresol === "auto" && c.penal === "auto" && c.falsh === "auto" && c.plinth === "auto") ? c.lower : "";
     } else {
       curZoneVal = c[active3DColorZone] || "auto";
     }
     var swHtml = "";
-    if (["antresol", "penal", "falsh", "plinth"].indexOf(active3DColorZone) >= 0) {
+    if (["fridgeUp", "antresol", "penal", "falsh", "plinth"].indexOf(active3DColorZone) >= 0) {
       swHtml += '<button class="k3d-swatch-btn' + (curZoneVal === "auto" ? " active" : "") + '" type="button" data-c3d-val="auto">Авто</button>';
     }
     swHtml += KITCHEN_3D_COLOR_KEYS.map(function(ck) {
@@ -10577,6 +10865,12 @@
     document.getElementById("apPenalOven").checked = !!ap.penalOven;
     document.getElementById("apPenalWall").value = ap.penalWall;
     document.getElementById("apPenalLower").value = ap.penalLower || "1drawer";
+    var pHasMwUI = (ap.penalHasMw !== false);
+    var pTopGlUI = !!k.glassPenalOvenTop;
+    var apPTG = document.getElementById("apPenalTopGlass");
+    if (apPTG) apPTG.value = pTopGlUI ? (pHasMwUI ? "glass_mw" : "glass_only") : (pHasMwUI ? "solid_mw" : "solid_only");
+    var apPTL = document.getElementById("apPenalTopLed");
+    if (apPTL) apPTL.value = k.glassPenalOvenLed || "none";
     document.getElementById("apPenalStorage").checked = !!ap.penalStorage;
     document.getElementById("apPenalStorageWall").value = ap.penalStorageWall;
     document.getElementById("apPenalStorageGlass").value = ap.penalStorageGlass || "solid";
@@ -10672,6 +10966,10 @@
     if (apDwWrap) apDwWrap.style.display = (isL && Number(ap.dw) > 0) ? "flex" : "none";
     document.getElementById("apPenalWall").style.display = (isL && ap.penalOven) ? "block" : "none";
     document.getElementById("apPenalLowerWrap").style.display = ap.penalOven ? "flex" : "none";
+    var apPTWrap = document.getElementById("apPenalTopWrap");
+    if (apPTWrap) apPTWrap.style.display = ap.penalOven ? "flex" : "none";
+    var apPTLedW = document.getElementById("apPenalTopLedWrap");
+    if (apPTLedW) apPTLedW.style.display = (ap.penalOven && !!k.glassPenalOvenTop) ? "flex" : "none";
     document.getElementById("apPenalStorageWall").style.display = (isL && ap.penalStorage) ? "block" : "none";
     document.getElementById("apPenalStorageGlassWrap").style.display = ap.penalStorage ? "flex" : "none";
     document.getElementById("apPenalStorageLedWrap").style.display = (ap.penalStorage && ap.penalStorageGlass === "glass") ? "flex" : "none";
@@ -12144,6 +12442,23 @@
     syncModPropsInPlace("penalLower", "penal", this.value, true);
     renderKitchen();
   });
+  document.getElementById("apPenalTopGlass").addEventListener("change", function() {
+    var v = this.value || "solid_mw";
+    var k = normalizeKitchen(state.curK);
+    var hasMw = (v === "solid_mw" || v === "glass_mw");
+    var isGl = (v === "glass_mw" || v === "glass_only");
+    k.appliances.penalHasMw = hasMw;
+    k.glassPenalOvenTop = isGl;
+    syncModPropsInPlace("hasMw", "penal", hasMw, false);
+    syncModPropsInPlace("topGlass", "penal", "auto", false);
+    renderKitchen();
+  });
+  document.getElementById("apPenalTopLed").addEventListener("change", function() {
+    var k = normalizeKitchen(state.curK);
+    k.glassPenalOvenLed = this.value || "none";
+    syncModPropsInPlace("topGlassLed", "penal", "auto", false);
+    renderKitchen();
+  });
   document.getElementById("apFridgeUpper").addEventListener("change", function() {
     state.curK.appliances.fridgeUpper = this.checked;
     syncModPropsInPlace("hasUpper", "fridge", this.checked, false);
@@ -12172,11 +12487,18 @@
   });
 
   // Размеры стен, геометрия угла и техника — при смене перестраивают кухню (с защитой ручных правок!)
+  var AP_WALL_KEY_MAP = {
+    apFridgeWall: "fridge", apPenalWall: "penalOven", apPenalStorageWall: "penalStorage",
+    apPenalGlassSideWall: "penalGlassSide", apDwWall: "dw", apCooktopWall: "cooktop", apSinkPos: "sink"
+  };
   ["kLayout", "kWallA", "kWallB", "kWallC", "kWallBSide", "kCornerOwner", "kCornerSize", "kCornerOwnerC", "kCornerSizeC",
    "apFridge", "apFridgeWall", "apFridgeW", "apFridgeH", "apCooktop", "apCooktopW", "apCooktopWall",
    "apPenalOven", "apPenalWall", "apPenalStorage", "apPenalStorageWall", "apPenalGlassSide", "apPenalGlassSideWall", "apPenalGlassSideDepth", "apPenalGlassSideOrient", "apDw", "apDwWall", "apBottle", "apSinkPos", "apUpperMode"].forEach(function(id) {
     var el = document.getElementById(id);
-    el.addEventListener("change", function() { syncKitchen(true, false); });
+    el.addEventListener("change", function() {
+      if (state.curK) state.curK._lastMovedAp = AP_WALL_KEY_MAP[id] || "";
+      syncKitchen(true, false);
+    });
   });
 
   document.getElementById("kAutoBuildBtn").addEventListener("click", function() {
@@ -12243,7 +12565,7 @@
     var m = { id: uid(), type: t, width: Number(w) || 600, drawers: 0 };
     if (t === "fridge") { m.height = ap.fridgeH || 2000; m.fridgeSides = ap.fridgeSides || "none"; m.hasUpper = ap.fridgeUpper !== false; }
     if (t === "oven") m.ovenDrawer = ap.ovenDrawer || "bottom";
-    if (t === "penal") m.penalLower = ap.penalLower || "1drawer";
+    if (t === "penal") { m.penalLower = ap.penalLower || "1drawer"; m.hasMw = (ap.penalHasMw !== false); }
     if (t === "penalG") { m.penalGlass = ap.penalStorageGlass || "solid"; m.glassLed = ap.penalStorageLed || "none"; m.shelves = 5; }
     if (t === "penalGlassSide") {
       var d = Math.max(200, Math.min(400, Number(w) || ap.penalGlassSideDepth || 300));
@@ -12322,6 +12644,7 @@
       if (bItem) {
         bItem[modBool] = (e.target.value === "1");
         if (modBool === "hasUpper" && state.curK.appliances) state.curK.appliances.fridgeUpper = bItem[modBool];
+        if (modBool === "hasMw" && state.curK.appliances) state.curK.appliances.penalHasMw = bItem[modBool];
         renderKitchen();
       }
       return;
@@ -12476,6 +12799,13 @@
         state.curK._manualEdited = true;
         renderKitchen();
       }
+    }
+    var xfFrom = e.target.getAttribute("data-xfer-from");
+    if (xfFrom) {
+      var xfIdx = Number(e.target.getAttribute("data-xfer-idx"));
+      var xfTo = e.target.getAttribute("data-xfer-to");
+      moveModToWall(state.curK, xfFrom, xfIdx, xfTo);
+      return;
     }
     var mw = e.target.getAttribute("data-move-wall");
     if (mw) {
@@ -12635,7 +12965,7 @@
   // Цвета фасадов и фальш-панелей в 3D-аксонометрии (шаг 3 + быстрая панель над 3D)
   populate3DColorSelects();
   [
-    ["c3dLower", "lower"], ["c3dUpper", "upper"], ["c3dAntresol", "antresol"],
+    ["c3dLower", "lower"], ["c3dUpper", "upper"], ["c3dFridgeUp", "fridgeUp"], ["c3dAntresol", "antresol"],
     ["c3dPenal", "penal"], ["c3dFalsh", "falsh"], ["c3dPlinth", "plinth"]
   ].forEach(function(pair) {
     var el = document.getElementById(pair[0]);
@@ -12651,7 +12981,7 @@
     c3dApplyAllBtn.addEventListener("click", function() {
       var k = normalizeKitchen(state.curK);
       var col = k.colors3d.lower || "white";
-      k.colors3d = { lower: col, upper: col, antresol: "auto", penal: "auto", falsh: "auto", plinth: "auto" };
+      k.colors3d = { lower: col, upper: col, fridgeUp: "auto", antresol: "auto", penal: "auto", falsh: "auto", plinth: "auto" };
       renderKitchen();
       toast("Вся кухня в 3D: " + (KITCHEN_3D_COLORS[col] ? KITCHEN_3D_COLORS[col].name : col));
     });
@@ -12692,7 +13022,7 @@
       var k = normalizeKitchen(state.curK);
       if (active3DColorZone === "all") {
         if (KITCHEN_3D_COLORS[val]) {
-          k.colors3d = { lower: val, upper: val, antresol: "auto", penal: "auto", falsh: "auto", plinth: "auto" };
+          k.colors3d = { lower: val, upper: val, fridgeUp: "auto", antresol: "auto", penal: "auto", falsh: "auto", plinth: "auto" };
         }
       } else {
         k.colors3d[active3DColorZone] = val;
