@@ -921,7 +921,7 @@
                   <div class="field sm"><label>Гл. корпусов</label><input type="text" id="kIslandCabDepth" readonly></div>
                 </div>
                 <div class="check-row" style="margin:2px 0 4px;">
-                  <label class="check-label"><input type="checkbox" id="kIslandSides" checked> Видные боковины (2 шт)</label>
+                  <label class="check-label"><input type="checkbox" id="kIslandSides" checked> Видные боковины (2 шт, гл. как столешн.)</label>
                   <label class="check-label"><input type="checkbox" id="kIslandBackPanel" checked> Задняя панель под свесом</label>
                 </div>
                 <div class="mod-meta" id="kIslandSummary"></div>
@@ -1138,7 +1138,7 @@
                     </select>
                   </div>
                 </div>
-                <div class="row" style="margin-bottom:0;">
+                <div class="row" style="margin-bottom:6px;">
                   <div class="field">
                     <label>Ориентир раковины (для ПММ и сушки)</label>
                     <select id="apSinkPos">
@@ -1147,6 +1147,20 @@
                       <option value="A">На стене А</option>
                       <option value="B">На стене Б</option>
                       <option value="C">На стене В</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row" style="margin-bottom:0;">
+                  <div class="field">
+                    <label>Сушка в верхний модуль (ровный размер)</label>
+                    <select id="apUpperDryer">
+                      <option value="auto">Авто (ровный 500–900 над мойкой)</option>
+                      <option value="500">500 мм (2 500 ₽)</option>
+                      <option value="600">600 мм (3 000 ₽)</option>
+                      <option value="700">700 мм (3 500 ₽)</option>
+                      <option value="800">800 мм (4 000 ₽)</option>
+                      <option value="900">900 мм (5 000 ₽)</option>
+                      <option value="none">Без верхней сушки</option>
                     </select>
                   </div>
                 </div>
@@ -1370,6 +1384,40 @@
               <div class="sub-acc-body">
                 <div class="mod-meta" id="kDrawersSyncInfo" style="margin-bottom:4px;"></div>
                 <div class="drawer-grid" id="kModuleDrawersBox"></div>
+              </div>
+            </details>
+
+            <details class="sub-acc" id="kDryersAcc">
+              <summary>
+                <span>Сушки для посуды (верх и нижние ящики)</span>
+                <span class="acc-right"><span class="acc-badge" id="kDryersBadge">Авто</span><span class="acc-chev">▾</span></span>
+              </summary>
+              <div class="sub-acc-body">
+                <div class="mod-meta" id="kUpperDryerInfo" style="margin-bottom:8px;"></div>
+                <div class="row" style="margin-bottom:4px;">
+                  <div class="field sm" style="min-width:138px;">
+                    <label>Сушка в нижний ящик</label>
+                    <select id="kLowerDryerSize">
+                      <option value="500">500 мм — 10 000 ₽</option>
+                      <option value="600" selected>600 мм — 12 000 ₽</option>
+                      <option value="700">700 мм — 13 000 ₽</option>
+                      <option value="800">800 мм — 14 000 ₽</option>
+                      <option value="900">900 мм — 15 000 ₽</option>
+                    </select>
+                  </div>
+                  <div class="field" style="min-width:130px;">
+                    <label>Привязка к базе (опц.)</label>
+                    <select id="kLowerDryerMod">
+                      <option value="">Любой нижний ящик</option>
+                    </select>
+                  </div>
+                  <div class="field xs" style="flex:0 0 auto;">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-sm btn-primary" id="kAddLowerDryerBtn" type="button">+ Добавить</button>
+                  </div>
+                </div>
+                <div class="mod-meta" id="kDryerRatesHint">Верх: 500 (2 500), 600 (3 000), 700 (3 500), 800 (4 000), 900 (5 000 ₽) · Нижние ящики: 500 (10 000) — 900 (15 000 ₽).</div>
+                <div class="extra-list" id="kLowerDryersList"></div>
               </div>
             </details>
 
@@ -3036,7 +3084,9 @@
           compact3000: 30000, compact1500: 15000, compact4200: 42000,
           stonePerM: 25000,
           panel3000: 8000, panel1500: 4000, panel4200: 15000,
-          glassPlainM2: 6000, glassRibM2: 10000, glassProfilePerM: 2500, glassHingeBlack: 500, glassLedPerM: 2500, penalGlassSideBase: 14000
+          glassPlainM2: 6000, glassRibM2: 10000, glassProfilePerM: 2500, glassHingeBlack: 500, glassLedPerM: 2500, penalGlassSideBase: 14000,
+          dryerUp500: 2500, dryerUp600: 3000, dryerUp700: 3500, dryerUp800: 4000, dryerUp900: 5000,
+          dryerLow500: 10000, dryerLow600: 12000, dryerLow700: 13000, dryerLow800: 14000, dryerLow900: 15000
         }
       },
       wardrobe: {
@@ -3122,6 +3172,37 @@
     none:      { label: "Без столешницы", short: "без столешницы", thick: 0 }
   };
 
+  var DRYER_SIZES = [500, 600, 700, 800, 900];
+  var DEF_DRYER_UP = { 500: 2500, 600: 3000, 700: 3500, 800: 4000, 900: 5000 };
+  var DEF_DRYER_LOW = { 500: 10000, 600: 12000, 700: 13000, 800: 14000, 900: 15000 };
+
+  function isStandardDryerSize(w) {
+    return DRYER_SIZES.indexOf(Math.round(Number(w) || 0)) >= 0;
+  }
+
+  function snapDryerSize(w) {
+    var v = Math.round(Number(w) || 600);
+    if (DRYER_SIZES.indexOf(v) >= 0) return v;
+    for (var i = DRYER_SIZES.length - 1; i >= 0; i--) {
+      if (DRYER_SIZES[i] <= v) return DRYER_SIZES[i];
+    }
+    return 500;
+  }
+
+  function getUpperDryerPrice(size, ex) {
+    var sz = snapDryerSize(size);
+    var key = "dryerUp" + sz;
+    if (ex && ex[key] != null && isFinite(Number(ex[key]))) return Number(ex[key]);
+    return DEF_DRYER_UP[sz] || 3000;
+  }
+
+  function getLowerDryerPrice(size, ex) {
+    var sz = snapDryerSize(size);
+    var key = "dryerLow" + sz;
+    if (ex && ex[key] != null && isFinite(Number(ex[key]))) return Number(ex[key]);
+    return DEF_DRYER_LOW[sz] || 12000;
+  }
+
   function normalizeKitchen(k) {
     if (!k) return k;
     if (!KITCHEN_MATERIALS[k.facade]) k.facade = "egger";
@@ -3169,6 +3250,15 @@
       var width = Math.max(100, Math.min(6000, Math.round(Number(g.width) || 1000)));
       return { id: g.id || uid(), wall: wKey, kind: kind, from: from, width: width };
     });
+    if (!Array.isArray(k.lowerDryers)) k.lowerDryers = [];
+    k.lowerDryers = k.lowerDryers.filter(function(ld) { return ld && typeof ld === "object"; }).map(function(ld) {
+      return { id: ld.id || uid(), size: snapDryerSize(ld.size || 600), modId: ld.modId ? String(ld.modId) : "" };
+    });
+    if (k.appliances && typeof k.appliances === "object") {
+      var udv = String(k.appliances.upperDryer || "auto");
+      if (["auto", "none", "500", "600", "700", "800", "900"].indexOf(udv) < 0) udv = "auto";
+      k.appliances.upperDryer = udv;
+    }
     k.island = normalizeIsland(k.island);
     return k;
   }
@@ -3606,6 +3696,7 @@
       dw: 600,
       bottle: "none",
       sinkPos: "corner",
+      upperDryer: "auto",
       upperMode: "both"
     };
   }
@@ -3919,9 +4010,80 @@
       }
     });
 
-    function overlapsSink(a, b) {
-      var mid = (a + b) / 2;
-      return sinkZones.some(function(z) { return mid >= z[0] - 40 && mid <= z[1] + 40; });
+    var dryerSpec = String(opts.upperDryer || "auto");
+    var wantDryer = (dryerSpec !== "none") && sinkZones.length > 0;
+    var dryerPlaced = false;
+
+    function fillStraightSpan(gs, ge) {
+      if (ge - gs <= 0) return;
+      var innerSeams = lowerSeams.filter(function(sm) { return sm > gs + 190 && sm < ge - 190; });
+      innerSeams = innerSeams.filter(function(v, i, arr) { return i === 0 || v !== arr[i - 1]; }).sort(function(a, b) { return a - b; });
+
+      var pts = [gs].concat(innerSeams, [ge]);
+      var cleanPts = [pts[0]];
+      for (var i = 1; i < pts.length; i++) {
+        if (pts[i] - cleanPts[cleanPts.length - 1] >= 200 || i === pts.length - 1) {
+          cleanPts.push(pts[i]);
+        }
+      }
+      if (cleanPts.length >= 3 && cleanPts[cleanPts.length - 1] - cleanPts[cleanPts.length - 2] < 200) {
+        cleanPts.splice(cleanPts.length - 2, 1);
+      }
+
+      for (var j = 0; j < cleanPts.length - 1; j++) {
+        var segStart = cleanPts[j];
+        var segLen = cleanPts[j + 1] - segStart;
+        var widths = splitSpan(segLen, 200, 800);
+        var sx = segStart;
+        widths.forEach(function(sw) {
+          result.push({ id: uid(), type: upTier, width: sw, t: sx, note: "" });
+          sx += sw;
+        });
+      }
+    }
+
+    function pickDryerPlacement(gs, ge, sinkZ) {
+      var gLen = ge - gs;
+      if (gLen < 500) return null;
+      var prefOrder;
+      var reqNum = Number(dryerSpec);
+      if (isStandardDryerSize(reqNum)) {
+        prefOrder = [reqNum].concat(DRYER_SIZES.filter(function(s) { return s !== reqNum; }).sort(function(a, b) { return Math.abs(a - reqNum) - Math.abs(b - reqNum); }));
+      } else {
+        var sinkW = Math.round(sinkZ[1] - sinkZ[0]);
+        prefOrder = [600, 700, 800, 500, 900];
+        if (isStandardDryerSize(sinkW)) {
+          prefOrder = [sinkW].concat(prefOrder.filter(function(s) { return s !== sinkW; }));
+        }
+      }
+      var fitting = prefOrder.filter(function(s) { return s <= gLen; });
+      if (!fitting.length) return null;
+
+      var sinkMid = (sinkZ[0] + sinkZ[1]) / 2;
+      var bestFallback = null;
+      for (var ci = 0; ci < fitting.length; ci++) {
+        var dw = fitting[ci];
+        var dStart;
+        // Если мойка совпадает с началом пролёта (напр. угол 600..1000 при gs=340 или база мойки) — прижимаем ровно к шву или к gs
+        if (Math.abs(sinkZ[0] - gs) <= 280) {
+          dStart = gs;
+        } else if (sinkZ[0] >= gs && sinkZ[0] + dw <= ge) {
+          dStart = sinkZ[0];
+        } else {
+          dStart = Math.round((sinkMid - dw / 2) / 10) * 10;
+        }
+        dStart = Math.max(gs, Math.min(ge - dw, dStart));
+        if (dStart - gs > 0 && dStart - gs < 220) dStart = gs;
+        if (ge - (dStart + dw) > 0 && ge - (dStart + dw) < 220) dStart = ge - dw;
+        var lRem = dStart - gs;
+        var rRem = ge - (dStart + dw);
+        var cleanL = (lRem === 0 || lRem >= 220);
+        var cleanR = (rRem === 0 || rRem >= 220);
+        var cand = { w: dw, t: dStart };
+        if (!bestFallback) bestFallback = cand;
+        if (cleanL && cleanR) return cand;
+      }
+      return bestFallback;
     }
 
     var result = [];
@@ -3959,13 +4121,11 @@
           if (gLen <= 1000) {
             upCs = gLen;
           } else {
-            // Ищем удобный нижний шов в диапазоне [640..1000] ближе к 840–900 мм (дверь 500–560 + глухая 340)
             var candidates = lowerSeams.filter(function(sm) { return sm >= 640 && sm <= 1000 && (ge - sm) >= 200; });
             if (candidates.length) {
               candidates.sort(function(a, b) { return Math.abs(a - 860) - Math.abs(b - 860); });
               upCs = candidates[0];
             } else {
-              // Иначе выбираем так, чтобы остаток делился красиво (>=300)
               if (gLen >= 1140 && gLen - 840 >= 300) upCs = 840;
               else if (gLen >= 1100 && gLen - 800 >= 300) upCs = 800;
               else upCs = Math.min(900, Math.max(640, gLen - 300));
@@ -3973,9 +4133,10 @@
           }
           var doorW = upCs - D_UP;
           if (doorW < 280) {
-            warnings.push({ level: "warn", text: "Узкая дверца верхнего углового шкафа (" + doorW + " мм) на стене " + (wallKey === "A" ? "А" : "Б") + " при общей ширине " + upCs + " мм (глухая часть 340 мм)." });
+            warnings.push({ level: "warn", text: "Узкая дверца верхнего углового шкафа (" + doorW + " мм) на стене " + wallLabelRu(wallKey) + " при общей ширине " + upCs + " мм (глухая часть 340 мм)." });
           }
-          result.push({ id: uid(), type: upCornerType, width: upCs, t: 0, note: overlapsSink(D_UP, upCs) ? "сушка" : "угол" });
+          // Сушка ставится только в прямой модуль ровного размера (500–900), а угловой остаётся «угол»
+          result.push({ id: uid(), type: upCornerType, width: upCs, t: 0, note: "угол" });
           gs = upCs;
           gLen = ge - gs;
           if (gLen <= 0) return;
@@ -4001,40 +4162,34 @@
           if (doorW2 < 280) {
             warnings.push({ level: "warn", text: "Узкая дверца верхнего углового шкафа А–В (" + doorW2 + " мм) при общей ширине " + upCs2 + " мм." });
           }
-          result.push({ id: uid(), type: upCornerType, width: upCs2, t: len - upCs2, atEnd: true, note: overlapsSink(len - upCs2, len - D_UP) ? "сушка" : "угол" });
+          result.push({ id: uid(), type: upCornerType, width: upCs2, t: len - upCs2, atEnd: true, note: "угол" });
           ge = len - upCs2;
           gLen = ge - gs;
           if (gLen <= 0) return;
         }
 
-        // Остаток интервала выравниваем по нижним швам (если сегменты адекватные: 200..800), иначе делим равномерно
-        var innerSeams = lowerSeams.filter(function(sm) { return sm > gs + 190 && sm < ge - 190; });
-        innerSeams = innerSeams.filter(function(v, i, arr) { return i === 0 || v !== arr[i - 1]; }).sort(function(a, b) { return a - b; });
-
-        var pts = [gs].concat(innerSeams, [ge]);
-        // Убираем слишком короткие стыки (<200)
-        var cleanPts = [pts[0]];
-        for (var i = 1; i < pts.length; i++) {
-          if (pts[i] - cleanPts[cleanPts.length - 1] >= 200 || i === pts.length - 1) {
-            cleanPts.push(pts[i]);
+        // Проверяем, нужно ли поставить на этом прямом участке верхний модуль с сушкой РОВНОГО размера (500/600/700/800/900)
+        if (wantDryer && !dryerPlaced && gLen >= 500) {
+          var hitSink = sinkZones.find(function(z) { return z[0] <= ge + 300 && z[1] >= gs - 300; });
+          if (hitSink) {
+            var dp = pickDryerPlacement(gs, ge, hitSink);
+            if (dp) {
+              if (dp.t > gs) fillStraightSpan(gs, dp.t);
+              result.push({ id: uid(), type: upTier, width: dp.w, t: dp.t, note: "сушка" });
+              if (dp.t + dp.w < ge) fillStraightSpan(dp.t + dp.w, ge);
+              dryerPlaced = true;
+              return;
+            }
           }
         }
-        if (cleanPts.length >= 3 && cleanPts[cleanPts.length - 1] - cleanPts[cleanPts.length - 2] < 200) {
-          cleanPts.splice(cleanPts.length - 2, 1);
-        }
 
-        for (var j = 0; j < cleanPts.length - 1; j++) {
-          var segStart = cleanPts[j];
-          var segLen = cleanPts[j + 1] - segStart;
-          var widths = splitSpan(segLen, 200, 800);
-          var sx = segStart;
-          widths.forEach(function(sw) {
-            result.push({ id: uid(), type: upTier, width: sw, t: sx, note: overlapsSink(sx, sx + sw) ? "сушка" : "" });
-            sx += sw;
-          });
-        }
+        fillStraightSpan(gs, ge);
       });
     });
+
+    if (wantDryer && !dryerPlaced) {
+      warnings.push({ level: "warn", text: "Стена " + wallLabelRu(wallKey) + ": рядом с мойкой нет прямого верхнего участка ≥ 500 мм под стандартную сушку (500–900 мм) — можно добавить сушку в нижний ящик." });
+    }
 
     wallGaps.forEach(function(g) {
       if (g.kind !== "window") return;
@@ -4306,9 +4461,10 @@
 
     var upFlags = resolveUpperFlags(k.layout, ap.upperMode);
     var effC = computeEffectiveUpperCorners(k, isL, isU, wA, wB, wC, upFlags);
-    var uOptsA = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsA };
-    var uOptsB = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsB };
-    var uOptsC = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsC };
+    var udMode = ap.upperDryer || "auto";
+    var uOptsA = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsA, upperDryer: udMode };
+    var uOptsB = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsB, upperDryer: udMode };
+    var uOptsC = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsC, upperDryer: udMode };
 
     k.uppersA = buildUppersForWall("A", wA, lowItemsA, isL, lowerOwner, upperCornerOwner, upFlags.A, upFlags.B, hi, warnings, uOptsA);
     k.uppersB = isL ? buildUppersForWall("B", wB, lowItemsB, true, lowerOwner, upperCornerOwner, upFlags.A, upFlags.B, hi, warnings, uOptsB) : [];
@@ -4394,9 +4550,10 @@
 
     var upFlags = resolveUpperFlags(k.layout, ap.upperMode);
     var effC = computeEffectiveUpperCorners(k, isL, isU, wA, wB, wC, upFlags);
-    var uOptsA = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsA };
-    var uOptsB = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsB };
-    var uOptsC = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsC };
+    var udMode = ap.upperDryer || "auto";
+    var uOptsA = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsA, upperDryer: udMode };
+    var uOptsB = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsB, upperDryer: udMode };
+    var uOptsC = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsC, upperDryer: udMode };
 
     k.uppersA = buildUppersForWall("A", wA, lowA, isL, lowerOwner, upperCornerOwner, upFlags.A, upFlags.B, hi, warnings, uOptsA);
     k.uppersB = isL ? buildUppersForWall("B", wB, lowB, true, lowerOwner, upperCornerOwner, upFlags.A, upFlags.B, hi, warnings, uOptsB) : [];
@@ -5097,13 +5254,14 @@
         });
         add("Остров: профиль Gola низ", (islGolaMm / 1000).toFixed(2) + " м", Math.round((islGolaMm / 1000) * ex.golaPerM));
       }
-      // 5. Видные боковины и задняя декоративная панель острова
+      // 5. Видные боковины (глубиной как столешница!) и задняя декоративная панель острова
       var islPanInfo = getMatInfo(mSideLow), islPanRate = getPanelRateM2(mSideLow);
       var islCarcM = hi.hCarcass / 1000;
+      var islSideHM = Math.max(0.2, (hi.hLow - (hi.hCounter || 0)) / 1000);
       if (isl.sidePanels) {
-        var islSideArea = 2 * (isl.cabDepth / 1000) * islCarcM;
+        var islSideArea = 2 * (isl.topDepth / 1000) * islSideHM;
         add(
-          "Остров: видные боковины (" + islPanInfo.short + " " + islPanInfo.thickness + " мм, 2×" + (isl.cabDepth / 1000).toFixed(2) + "×" + islCarcM.toFixed(2) + " м)",
+          "Остров: видные боковины в гл. столешницы (" + islPanInfo.short + " " + islPanInfo.thickness + " мм, 2×" + (isl.topDepth / 1000).toFixed(2) + "×" + islSideHM.toFixed(2) + " м)",
           islSideArea.toFixed(2) + " м²",
           Math.round(islSideArea * islPanRate)
         );
@@ -5117,6 +5275,48 @@
         );
       }
     }
+
+    // Сушки в верхние модули (500–900 мм) и в нижние ящики (500–900 мм)
+    var dryerInfo = { upperList: [], lowerList: [], warnings: [] };
+    walls.forEach(function(wObj) {
+      var wLblD = wallLabelRu(wObj.key);
+      wObj.upItems.forEach(function(it) {
+        if (!it.upper || it.upper.note !== "сушка") return;
+        var uMetaD = UPPER_TYPES[it.upper.type] || UPPER_TYPES.B;
+        if (uMetaD.isGap) return;
+        var rawW = Math.round(Number(it.w) || 600);
+        var stdOk = isStandardDryerSize(rawW) && !uMetaD.isCorner;
+        var dSz = snapDryerSize(uMetaD.isCorner ? Math.max(500, rawW - D_UP) : rawW);
+        var dPrice = getUpperDryerPrice(dSz, ex);
+        dryerInfo.upperList.push({ wall: wObj.key, wallLbl: wLblD, size: dSz, rawW: rawW, stdOk: stdOk, price: dPrice });
+        add(
+          "Сушка в верхний модуль " + dSz + " мм (" + wLblD + (stdOk ? "" : (", шкаф " + rawW + " мм!")) + ")",
+          "1 шт",
+          dPrice
+        );
+        if (!stdOk) {
+          dryerInfo.warnings.push({ level: "warn", text: "Стена " + wLblD + ": верхний шкаф с сушкой имеет размер " + rawW + " мм — стандартные сушки бывают только 500, 600, 700, 800 и 900 мм." });
+        }
+      });
+    });
+
+    var modLookup = {};
+    [["A", k.modsA], ["B", isLayoutLOrU(k) ? k.modsB : []], ["C", isLayoutU(k) ? k.modsC : []]].forEach(function(pair) {
+      (pair[1] || []).forEach(function(m) {
+        if (m && m.id) modLookup[m.id] = { m: m, wLbl: wallLabelRu(pair[0]) };
+      });
+    });
+    (k.lowerDryers || []).forEach(function(ld) {
+      var szL = snapDryerSize(ld.size || 600);
+      var lPrice = getLowerDryerPrice(szL, ex);
+      var ref = ld.modId ? modLookup[ld.modId] : null;
+      var refTag = ref ? (" · " + (ref.m.type === "cooktop" ? "Варка " : "База ") + ref.m.width + " (" + ref.wLbl + ")") : "";
+      dryerInfo.lowerList.push({ id: ld.id, size: szL, modId: ld.modId || "", price: lPrice, refTag: refTag });
+      add("Сушка в нижний ящик " + szL + " мм" + refTag, "1 шт", lPrice);
+      if (ref && Math.round(Number(ref.m.width) || 0) !== szL) {
+        dryerInfo.warnings.push({ level: "warn", text: "Сушка в нижний ящик " + szL + " мм привязана к базе " + ref.m.width + " мм (" + ref.wLbl + ") — проверьте соответствие ширины." });
+      }
+    });
 
     var avQty = Number(k.aventosQty) || 0;
     if (avQty > 0) {
@@ -5150,7 +5350,7 @@
 
     return {
       lines: lines, exact: total, rounded: round1000(total), lay: lay, hasPenal: hasPenal,
-      falshLenMm: totalFalshLenMm, falshArea: totalFalshArea, isCombo: isCombo, glassAcc: glassAcc, solidHingeAcc: solidHingeAcc,
+      falshLenMm: totalFalshLenMm, falshArea: totalFalshArea, isCombo: isCombo, glassAcc: glassAcc, solidHingeAcc: solidHingeAcc, dryerInfo: dryerInfo,
       mountSum: adj.mountSum, mountNote: adj.mountNote, discountSum: adj.discountSum, deliverySum: adj.deliverySum, deliveryNote: adj.deliveryNote
     };
   }
@@ -5477,6 +5677,12 @@
           p.push('<text x="' + (mx + mw / 2).toFixed(1) + '" y="' + (iy + iCabH / 2 + 8).toFixed(1) + '" font-size="6.2" text-anchor="middle" fill="#475569">' + (im.kind === "drawer" ? (im.drawers + ' ящ.') : 'расп.') + '</text>');
         }
       });
+      // Боковины острова на всю глубину столешницы (вид сверху)
+      if (isl.sidePanels) {
+        var iSidePx = Math.max(2.6, sideT * scale);
+        p.push('<rect x="' + ix.toFixed(1) + '" y="' + iy.toFixed(1) + '" width="' + iSidePx.toFixed(1) + '" height="' + iTopH.toFixed(1) + '" fill="#64748b" stroke="#0f172a" stroke-width="0.6"/>');
+        p.push('<rect x="' + (ix + iw - iSidePx).toFixed(1) + '" y="' + iy.toFixed(1) + '" width="' + iSidePx.toFixed(1) + '" height="' + iTopH.toFixed(1) + '" fill="#64748b" stroke="#0f172a" stroke-width="0.6"/>');
+      }
       p.push('<text x="' + (ix + iw + 5).toFixed(1) + '" y="' + (iy + iTopH / 2 + 3).toFixed(1) + '" font-size="7.2" font-weight="700" fill="#047857">' + isl.topDepth + '</text>');
     }
 
@@ -6129,22 +6335,38 @@
         }
       });
 
-      // Боковой разрез острова (корпус + свес для ног) справа от фасада
+      if (isl.sidePanels) {
+        var iSpPx = Math.max(2.4, sideT * scale);
+        p.push('<rect x="' + pad + '" y="' + (iy0 + iCtPx).toFixed(1) + '" width="' + iSpPx.toFixed(1) + '" height="' + (iLowPx - iCtPx).toFixed(1) + '" fill="#94a3b8" stroke="#334155" stroke-width="0.7"/>');
+        p.push('<rect x="' + (pad + iWpx - iSpPx).toFixed(1) + '" y="' + (iy0 + iCtPx).toFixed(1) + '" width="' + iSpPx.toFixed(1) + '" height="' + (iLowPx - iCtPx).toFixed(1) + '" fill="#94a3b8" stroke="#334155" stroke-width="0.7"/>');
+      }
+
+      // Боковой разрез острова (корпус + свес для ног + боковина в глубину столешницы) справа от фасада
       var sx0 = pad + iWpx + 34;
       var sCabW = isl.cabDepth * scale;
       var sTopW = isl.topDepth * scale;
       var sLegW = isl.legroom * scale;
       p.push('<line x1="' + (sx0 - 4).toFixed(1) + '" y1="' + iFloorY.toFixed(1) + '" x2="' + (sx0 + sTopW + 6).toFixed(1) + '" y2="' + iFloorY.toFixed(1) + '" stroke="#334155" stroke-width="1.5"/>');
-      p.push('<rect x="' + sx0.toFixed(1) + '" y="' + (iy0 + iCtPx).toFixed(1) + '" width="' + sCabW.toFixed(1) + '" height="' + (iLowPx - iPlPx - iCtPx).toFixed(1) + '" fill="#f8fafc" stroke="#334155" stroke-width="1"/>');
-      p.push('<rect x="' + sx0.toFixed(1) + '" y="' + (iFloorY - iPlPx).toFixed(1) + '" width="' + sCabW.toFixed(1) + '" height="' + iPlPx.toFixed(1) + '" fill="#94a3b8"/>');
-      p.push('<rect x="' + sx0.toFixed(1) + '" y="' + iy0.toFixed(1) + '" width="' + sTopW.toFixed(1) + '" height="' + iCtPx.toFixed(1) + '" fill="#047857"/>');
-      if (isl.legroom > 0) {
-        p.push('<rect x="' + (sx0 + sCabW).toFixed(1) + '" y="' + (iy0 + iCtPx).toFixed(1) + '" width="' + sLegW.toFixed(1) + '" height="' + (iLowPx - iCtPx).toFixed(1) + '" fill="#d1fae5" fill-opacity="0.45" stroke="#059669" stroke-width="0.8" stroke-dasharray="3,2"/>');
-        p.push('<text x="' + (sx0 + sCabW + sLegW / 2).toFixed(1) + '" y="' + (iy0 + iLowPx / 2 + 2).toFixed(1) + '" font-size="6.4" font-weight="700" text-anchor="middle" fill="#065f46">ноги</text>');
-        p.push('<text x="' + (sx0 + sCabW + sLegW / 2).toFixed(1) + '" y="' + (iy0 + iLowPx / 2 + 10).toFixed(1) + '" font-size="6.2" text-anchor="middle" fill="#065f46">' + isl.legroom + '</text>');
+      if (isl.sidePanels) {
+        // Боковина глубиной как столешница (до пола)
+        p.push('<rect x="' + sx0.toFixed(1) + '" y="' + (iy0 + iCtPx).toFixed(1) + '" width="' + sTopW.toFixed(1) + '" height="' + (iLowPx - iCtPx).toFixed(1) + '" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/>');
+        p.push('<line x1="' + (sx0 + sCabW).toFixed(1) + '" y1="' + (iy0 + iCtPx).toFixed(1) + '" x2="' + (sx0 + sCabW).toFixed(1) + '" y2="' + iFloorY.toFixed(1) + '" stroke="#475569" stroke-width="0.8" stroke-dasharray="3,2"/>');
+        if (isl.legroom > 0) {
+          p.push('<text x="' + (sx0 + sCabW + sLegW / 2).toFixed(1) + '" y="' + (iy0 + iLowPx / 2 + 2).toFixed(1) + '" font-size="6.2" font-weight="700" text-anchor="middle" fill="#065f46">бок. ' + isl.topDepth + '</text>');
+          p.push('<text x="' + (sx0 + sCabW + sLegW / 2).toFixed(1) + '" y="' + (iy0 + iLowPx / 2 + 10).toFixed(1) + '" font-size="6.0" text-anchor="middle" fill="#475569">свес ' + isl.legroom + '</text>');
+        }
+      } else {
+        p.push('<rect x="' + sx0.toFixed(1) + '" y="' + (iy0 + iCtPx).toFixed(1) + '" width="' + sCabW.toFixed(1) + '" height="' + (iLowPx - iPlPx - iCtPx).toFixed(1) + '" fill="#f8fafc" stroke="#334155" stroke-width="1"/>');
+        p.push('<rect x="' + sx0.toFixed(1) + '" y="' + (iFloorY - iPlPx).toFixed(1) + '" width="' + sCabW.toFixed(1) + '" height="' + iPlPx.toFixed(1) + '" fill="#94a3b8"/>');
+        if (isl.legroom > 0) {
+          p.push('<rect x="' + (sx0 + sCabW).toFixed(1) + '" y="' + (iy0 + iCtPx).toFixed(1) + '" width="' + sLegW.toFixed(1) + '" height="' + (iLowPx - iCtPx).toFixed(1) + '" fill="#d1fae5" fill-opacity="0.45" stroke="#059669" stroke-width="0.8" stroke-dasharray="3,2"/>');
+          p.push('<text x="' + (sx0 + sCabW + sLegW / 2).toFixed(1) + '" y="' + (iy0 + iLowPx / 2 + 2).toFixed(1) + '" font-size="6.4" font-weight="700" text-anchor="middle" fill="#065f46">ноги</text>');
+          p.push('<text x="' + (sx0 + sCabW + sLegW / 2).toFixed(1) + '" y="' + (iy0 + iLowPx / 2 + 10).toFixed(1) + '" font-size="6.2" text-anchor="middle" fill="#065f46">' + isl.legroom + '</text>');
+        }
       }
+      p.push('<rect x="' + sx0.toFixed(1) + '" y="' + iy0.toFixed(1) + '" width="' + sTopW.toFixed(1) + '" height="' + iCtPx.toFixed(1) + '" fill="#047857"/>');
       p.push('<text x="' + (sx0 + sCabW / 2).toFixed(1) + '" y="' + (iFloorY + 11).toFixed(1) + '" font-size="6.4" font-weight="700" text-anchor="middle" fill="#334155">' + isl.cabDepth + '</text>');
-      p.push('<text x="' + (sx0 + sTopW / 2).toFixed(1) + '" y="' + (iy0 - 4).toFixed(1) + '" font-size="6.8" font-weight="700" text-anchor="middle" fill="#047857">разрез: ' + isl.topDepth + '</text>');
+      p.push('<text x="' + (sx0 + sTopW / 2).toFixed(1) + '" y="' + (iy0 - 4).toFixed(1) + '" font-size="6.8" font-weight="700" text-anchor="middle" fill="#047857">вид сбоку: ' + isl.topDepth + '</text>');
       drawVDim(sx0 + sTopW + 8, iy0, iFloorY, String(hi.hLow), "#065f46", true);
     }
 
@@ -6188,6 +6410,8 @@
     function mapCOutX(off) { return bRight ? off : (wA - off); }
     function mapAOutX(dist) { return bRight ? -dist : (wA + dist); }
 
+    var hCounter3 = (hi.hCounter > 0) ? hi.hCounter : 0;
+    var hLowBody3 = Math.max(H_PLINTH + 100, hi.hLow - hCounter3);
     var boxes = [];
     function pushBox(x, y, z, dx, dy, dz, wall, kind, topC, frontC, sideC, label, visT0, visT1, totalT0, totalT1) {
       boxes.push({
@@ -6199,7 +6423,28 @@
       });
     }
 
-    // Стена А — низ (гл. 600)
+    // Сбор непрерывных полос для единого цоколя, единой столешницы и единой фальш-планки
+    var plinthSegs = { A: [], B: [], C: [] };
+    var ctSegs = { A: [], B: [], C: [] };
+    var falshSegs3 = { A: [], B: [], C: [] };
+    var wallHobs3 = { A: [], B: [], C: [] };
+    var wallSinks3 = { A: [], B: [], C: [] };
+
+    function mergeWallRuns(segs) {
+      var arr = (segs || []).slice().sort(function(a, b) { return a.t0 - b.t0; });
+      var outM = [];
+      arr.forEach(function(sg) {
+        if (sg.t1 <= sg.t0 + 1) return;
+        if (outM.length && Math.abs(sg.t0 - outM[outM.length - 1].t1) <= 2 && Math.abs(sg.depth - outM[outM.length - 1].depth) <= 2) {
+          outM[outM.length - 1].t1 = Math.max(outM[outM.length - 1].t1, sg.t1);
+        } else {
+          outM.push({ t0: sg.t0, t1: sg.t1, depth: sg.depth });
+        }
+      });
+      return outM;
+    }
+
+    // Стена А — низ (корпуса от z = H_PLINTH до hLowBody3; цоколь и столешница собираются единым листом!)
     lay.wallA.lowItems.forEach(function(it, lowIdx) {
       if (it.kind === "corner" && !it.isOwner) return;
       var x = mapAX(it.t, it.w);
@@ -6207,9 +6452,15 @@
       if (it.kind === "corner") {
         var cVis0A = it.atEnd ? it.t : (it.t + D_LOW);
         var cVis1A = it.atEnd ? (it.t + it.w - D_LOW) : (it.t + it.w);
-        pushBox(x, 0, 0, it.w, D_LOW, hi.hLow, "A", "corner", "#e2e8f0", "#f1f5f9", "#cbd5e1", "Угл " + it.w + (it.sinkHere ? " · мойка" : ""), cVis0A, cVis1A, it.t, it.t + it.w);
-        boxes[boxes.length - 1].sinkSpan = it.sinkHere ? getSinkSpan(it) : null;
+        pushBox(x, 0, H_PLINTH, it.w, D_LOW, hLowBody3 - H_PLINTH, "A", "corner", "#e2e8f0", "#f1f5f9", "#cbd5e1", "Угл " + it.w + (it.sinkHere ? " · мойка" : ""), cVis0A, cVis1A, it.t, it.t + it.w);
+        boxes[boxes.length - 1].isLowBase = true;
         boxes[boxes.length - 1].atEnd = !!it.atEnd;
+        plinthSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
+        ctSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
+        if (it.sinkHere) {
+          var spCA = getSinkSpan(it);
+          if (spCA) wallSinks3.A.push(spCA);
+        }
       } else {
         var m = it.mod;
         var meta = MODULE_TYPES[m.type] || MODULE_TYPES.base;
@@ -6231,7 +6482,7 @@
             pushBox(xIn, 0, fh + FRIDGE_GAP, wIn, D_FRIDGE_UP, cabH, "A", "fridge_up", "#f8fafc", "#ffffff", "#e2e8f0", String(cabH), tVis0, tVis1, tVis0, tVis1);
           }
           if (hi.hasFalsh && hasFUpA) {
-            pushBox(xIn, 0, hi.zTopUsable, wIn, D_FRIDGE_UP, hi.falshH, "A", "falsh", "#cbd5e1", "#cbd5e1", "#94a3b8", "", 0, 0, tVis0, tVis1);
+            falshSegs3.A.push({ t0: tVis0, t1: tVis1, depth: D_FRIDGE_UP });
           }
         } else if (meta.isPenal) {
           var pH = (hi.hasAnt && hi.effH > 2700) ? (hi.zTopUsable - hi.antH) : hi.zTopUsable;
@@ -6240,7 +6491,7 @@
           var pDepthA = (isSG3A && sgOr3A === "front") ? getSideGlassDepth(m, kObj) : D_LOW;
           var isPGGl3A = (m.type === "penalG" && isPenalStorageGlass(m, kObj));
           var hidePenalLbl = (m.type === "penal" || m.type === "xl" || isSG3A || isPGGl3A);
-          pushBox(x, 0, 0, it.w, pDepthA, pH, "A", m.type, "#e2e8f0", isSG3A && sgOr3A === "side" ? "#ffffff" : "#f1f5f9", "#cbd5e1", hidePenalLbl ? "" : meta.short, it.t, it.t + it.w, it.t, it.t + it.w);
+          pushBox(x, 0, H_PLINTH, it.w, pDepthA, Math.max(100, pH - H_PLINTH), "A", m.type, "#e2e8f0", isSG3A && sgOr3A === "side" ? "#ffffff" : "#f1f5f9", "#cbd5e1", hidePenalLbl ? "" : meta.short, it.t, it.t + it.w, it.t, it.t + it.w);
           var bxPA = boxes[boxes.length - 1];
           bxPA.isPenalOven = (m.type === "penal");
           bxPA.penalLower = m.penalLower || "1drawer";
@@ -6256,6 +6507,7 @@
           bxPA.xlOpening = m.xlOpening || "handles";
           bxPA.xlInnerOnLeft = (x + it.w / 2) > (wA / 2);
           bxPA.sideExposed = isExposedA;
+          plinthSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: pDepthA });
           if (hi.hasAnt && hi.effH > 2700 && !isSG3A) {
             pushBox(x, 0, pH, it.w, pDepthA, hi.antH, "A", "ant", "#e2e8f0", "#f8fafc", "#e2e8f0", "Г9", it.t, it.t + it.w, it.t, it.t + it.w);
             boxes[boxes.length - 1].isGlass = !!(kObj && kObj.glassAntAll);
@@ -6263,25 +6515,32 @@
             boxes[boxes.length - 1].glassShelves = 1;
           }
           if (hi.hasFalsh) {
-            pushBox(x, 0, hi.zTopUsable, it.w, pDepthA, hi.falshH, "A", "falsh", "#cbd5e1", "#cbd5e1", "#94a3b8", "", 0, 0, it.t, it.t + it.w);
+            falshSegs3.A.push({ t0: it.t, t1: it.t + it.w, depth: pDepthA });
           }
         } else {
           var dcA = canHaveDrawers(m.type) ? Math.max(0, Math.min(4, Math.floor(Number(m.drawers) || 0))) : 0;
           var bBandsA = m.type === "bottle"
-            ? buildBottleBands(lay.wallA.lowItems, lowIdx, H_PLINTH, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER), hi.useGola)
-            : (m.type === "oven" ? buildOvenBaseBands(H_PLINTH, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER), m.ovenDrawer || "bottom", hi.useGola) : null);
+            ? buildBottleBands(lay.wallA.lowItems, lowIdx, H_PLINTH, hLowBody3, hi.useGola)
+            : (m.type === "oven" ? buildOvenBaseBands(H_PLINTH, hLowBody3, m.ovenDrawer || "bottom", hi.useGola) : null);
           var lLbl = (dcA > 0 || m.type === "oven") ? "" : (meta.hood ? meta.short : (m.type === "dw" ? "ПММ" : (m.type === "bottle" ? "Бут" : (m.note === "мойка" ? "мойка" : (m.type === "dobor" ? "доб." : "")))));
-          pushBox(x, 0, 0, it.w, D_LOW, hi.hLow, "A", m.type, "#e2e8f0", m.type === "dobor" ? "#f1f5f9" : "#ffffff", "#cbd5e1", lLbl, it.t, it.t + it.w, it.t, it.t + it.w);
+          pushBox(x, 0, H_PLINTH, it.w, D_LOW, hLowBody3 - H_PLINTH, "A", m.type, "#e2e8f0", m.type === "dobor" ? "#f1f5f9" : "#ffffff", "#cbd5e1", lLbl, it.t, it.t + it.w, it.t, it.t + it.w);
+          boxes[boxes.length - 1].isLowBase = true;
           boxes[boxes.length - 1].drawers = dcA;
           boxes[boxes.length - 1].doors = (canHaveDrawers(m.type) && dcA === 0) ? resolveKitchenDoors(m.doors, it.w) : 1;
           boxes[boxes.length - 1].customBands = bBandsA;
           boxes[boxes.length - 1].sideExposed = isExposedA;
-          boxes[boxes.length - 1].sinkSpan = (m.note === "мойка") ? getSinkSpan(it) : null;
+          plinthSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
+          ctSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
+          if (m.type === "cooktop" || m.type === "oven") wallHobs3.A.push({ t0: it.t, t1: it.t + it.w });
+          if (m.note === "мойка") {
+            var spMA = getSinkSpan(it);
+            if (spMA) wallSinks3.A.push(spMA);
+          }
         }
       }
     });
 
-    // Стена А — верх (гл. 340) + антресоль + фальш-планка
+    // Стена А — верх (гл. 340) + антресоль
     lay.wallA.upItems.forEach(function(it) {
       var x = mapAX(it.t, it.w);
       var isC = it.kind === "upper_corner";
@@ -6305,7 +6564,7 @@
         boxes[boxes.length - 1].glassShelves = 1;
       }
       if (hi.hasFalsh) {
-        pushBox(x, 0, hi.zTopUsable, it.w, D_UP, hi.falshH, "A", "falsh", "#cbd5e1", "#cbd5e1", "#94a3b8", "", 0, 0, it.t, it.t + it.w);
+        falshSegs3.A.push({ t0: it.t, t1: it.t + it.w, depth: D_UP });
       }
     });
 
@@ -6316,8 +6575,14 @@
         var x = mapBX(D_LOW);
         var isExposedB = (it.t + it.w >= lay.wallB.len - 2) || (lowIdx === lay.wallB.lowItems.length - 1);
         if (it.kind === "corner") {
-          pushBox(x, it.t, 0, D_LOW, it.w, hi.hLow, "B", "corner", "#e2e8f0", "#cbd5e1", "#f1f5f9", "Угл " + it.w + (it.sinkHere ? " · мойка" : ""), D_LOW, it.w, it.t, it.t + it.w);
-          boxes[boxes.length - 1].sinkSpan = it.sinkHere ? getSinkSpan(it) : null;
+          pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "B", "corner", "#e2e8f0", "#cbd5e1", "#f1f5f9", "Угл " + it.w + (it.sinkHere ? " · мойка" : ""), D_LOW, it.w, it.t, it.t + it.w);
+          boxes[boxes.length - 1].isLowBase = true;
+          plinthSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
+          ctSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
+          if (it.sinkHere) {
+            var spCB = getSinkSpan(it);
+            if (spCB) wallSinks3.B.push(spCB);
+          }
         } else {
           var m = it.mod;
           var meta = MODULE_TYPES[m.type] || MODULE_TYPES.base;
@@ -6337,7 +6602,7 @@
               pushBox(mapBX(D_FRIDGE_UP), yIn, fh + FRIDGE_GAP, D_FRIDGE_UP, hIn, cabH, "B", "fridge_up", "#f8fafc", "#e2e8f0", "#ffffff", String(cabH), yIn, yIn + hIn, yIn, yIn + hIn);
             }
             if (hi.hasFalsh && hasFUpB) {
-              pushBox(mapBX(D_FRIDGE_UP), yIn, hi.zTopUsable, D_FRIDGE_UP, hIn, hi.falshH, "B", "falsh", "#cbd5e1", "#94a3b8", "#cbd5e1", "", 0, 0, yIn, yIn + hIn);
+              falshSegs3.B.push({ t0: yIn, t1: yIn + hIn, depth: D_FRIDGE_UP });
             }
           } else if (meta.isPenal) {
             var pH = (hi.hasAnt && hi.effH > 2700) ? (hi.zTopUsable - hi.antH) : hi.zTopUsable;
@@ -6347,7 +6612,7 @@
             var pxB = mapBX(pDepthB);
             var isPGGl3B = (m.type === "penalG" && isPenalStorageGlass(m, kObj));
             var hidePenalLblB = (m.type === "penal" || m.type === "xl" || isSG3B || isPGGl3B);
-            pushBox(pxB, it.t, 0, pDepthB, it.w, pH, "B", m.type, "#e2e8f0", "#cbd5e1", isSG3B && sgOr3B === "side" ? "#ffffff" : "#f1f5f9", hidePenalLblB ? "" : meta.short, it.t, it.t + it.w, it.t, it.t + it.w);
+            pushBox(pxB, it.t, H_PLINTH, pDepthB, it.w, Math.max(100, pH - H_PLINTH), "B", m.type, "#e2e8f0", "#cbd5e1", isSG3B && sgOr3B === "side" ? "#ffffff" : "#f1f5f9", hidePenalLblB ? "" : meta.short, it.t, it.t + it.w, it.t, it.t + it.w);
             var bxPB = boxes[boxes.length - 1];
             bxPB.isPenalOven = (m.type === "penal");
             bxPB.penalLower = m.penalLower || "1drawer";
@@ -6361,8 +6626,9 @@
             bxPB.glassShelves = isSG3B ? getSideGlassShelves(m, kObj) : (Number(m.shelves) || 5);
             bxPB.isXl = (m.type === "xl");
             bxPB.xlOpening = m.xlOpening || "handles";
-            bxPB.xlInnerOnLeft = true; // на стене Б угол/рабочая зона со стороны y0 (меньшего t)
+            bxPB.xlInnerOnLeft = true;
             bxPB.sideExposed = isExposedB;
+            plinthSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: pDepthB });
             if (hi.hasAnt && hi.effH > 2700 && !isSG3B) {
               pushBox(pxB, it.t, pH, pDepthB, it.w, hi.antH, "B", "ant", "#e2e8f0", "#e2e8f0", "#f8fafc", "Г9", it.t, it.t + it.w, it.t, it.t + it.w);
               boxes[boxes.length - 1].isGlass = !!(kObj && kObj.glassAntAll);
@@ -6370,20 +6636,27 @@
               boxes[boxes.length - 1].glassShelves = 1;
             }
             if (hi.hasFalsh) {
-              pushBox(pxB, it.t, hi.zTopUsable, pDepthB, it.w, hi.falshH, "B", "falsh", "#cbd5e1", "#94a3b8", "#cbd5e1", "", 0, 0, it.t, it.t + it.w);
+              falshSegs3.B.push({ t0: it.t, t1: it.t + it.w, depth: pDepthB });
             }
           } else {
             var dcB = canHaveDrawers(m.type) ? Math.max(0, Math.min(4, Math.floor(Number(m.drawers) || 0))) : 0;
             var bBandsB = m.type === "bottle"
-              ? buildBottleBands(lay.wallB.lowItems, lowIdx, H_PLINTH, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER), hi.useGola)
-              : (m.type === "oven" ? buildOvenBaseBands(H_PLINTH, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER), m.ovenDrawer || "bottom", hi.useGola) : null);
+              ? buildBottleBands(lay.wallB.lowItems, lowIdx, H_PLINTH, hLowBody3, hi.useGola)
+              : (m.type === "oven" ? buildOvenBaseBands(H_PLINTH, hLowBody3, m.ovenDrawer || "bottom", hi.useGola) : null);
             var lLblB = (dcB > 0 || m.type === "oven") ? "" : (meta.hood ? meta.short : (m.type === "dw" ? "ПММ" : (m.type === "bottle" ? "Бут" : (m.note === "мойка" ? "мойка" : (m.type === "dobor" ? "доб." : "")))));
-            pushBox(x, it.t, 0, D_LOW, it.w, hi.hLow, "B", m.type, "#e2e8f0", "#cbd5e1", m.type === "dobor" ? "#f1f5f9" : "#ffffff", lLblB, it.t, it.t + it.w, it.t, it.t + it.w);
+            pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "B", m.type, "#e2e8f0", "#cbd5e1", m.type === "dobor" ? "#f1f5f9" : "#ffffff", lLblB, it.t, it.t + it.w, it.t, it.t + it.w);
+            boxes[boxes.length - 1].isLowBase = true;
             boxes[boxes.length - 1].drawers = dcB;
             boxes[boxes.length - 1].doors = (canHaveDrawers(m.type) && dcB === 0) ? resolveKitchenDoors(m.doors, it.w) : 1;
             boxes[boxes.length - 1].customBands = bBandsB;
             boxes[boxes.length - 1].sideExposed = isExposedB;
-            boxes[boxes.length - 1].sinkSpan = (m.note === "мойка") ? getSinkSpan(it) : null;
+            plinthSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
+            ctSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
+            if (m.type === "cooktop" || m.type === "oven") wallHobs3.B.push({ t0: it.t, t1: it.t + it.w });
+            if (m.note === "мойка") {
+              var spMB = getSinkSpan(it);
+              if (spMB) wallSinks3.B.push(spMB);
+            }
           }
         }
       });
@@ -6408,7 +6681,7 @@
           boxes[boxes.length - 1].glassShelves = 1;
         }
         if (hi.hasFalsh) {
-          pushBox(x, it.t, hi.zTopUsable, D_UP, it.w, hi.falshH, "B", "falsh", "#cbd5e1", "#94a3b8", "#cbd5e1", "", 0, 0, it.t, it.t + it.w);
+          falshSegs3.B.push({ t0: it.t, t1: it.t + it.w, depth: D_UP });
         }
       });
     }
@@ -6420,8 +6693,14 @@
         var x = mapCX(D_LOW);
         var isExposedC = (it.t + it.w >= lay.wallC.len - 2) || (lowIdx === lay.wallC.lowItems.length - 1);
         if (it.kind === "corner") {
-          pushBox(x, it.t, 0, D_LOW, it.w, hi.hLow, "C", "corner", "#e2e8f0", "#cbd5e1", "#e2e8f0", "", D_LOW, it.w, it.t, it.t + it.w);
-          boxes[boxes.length - 1].sinkSpan = it.sinkHere ? getSinkSpan(it) : null;
+          pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "C", "corner", "#e2e8f0", "#cbd5e1", "#e2e8f0", "", D_LOW, it.w, it.t, it.t + it.w);
+          boxes[boxes.length - 1].isLowBase = true;
+          plinthSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
+          ctSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
+          if (it.sinkHere) {
+            var spCC = getSinkSpan(it);
+            if (spCC) wallSinks3.C.push(spCC);
+          }
         } else {
           var m = it.mod;
           var meta = MODULE_TYPES[m.type] || MODULE_TYPES.base;
@@ -6434,7 +6713,7 @@
               pushBox(mapCX(D_FRIDGE_UP), it.t, fh + FRIDGE_GAP, D_FRIDGE_UP, it.w, cabHC, "C", "fridge_up", "#f8fafc", "#e2e8f0", "#f1f5f9", "", it.t, it.t + it.w, it.t, it.t + it.w);
             }
             if (hi.hasFalsh && hasFUpC) {
-              pushBox(mapCX(D_FRIDGE_UP), it.t, hi.zTopUsable, D_FRIDGE_UP, it.w, hi.falshH, "C", "falsh", "#cbd5e1", "#94a3b8", "#cbd5e1", "", 0, 0, it.t, it.t + it.w);
+              falshSegs3.C.push({ t0: it.t, t1: it.t + it.w, depth: D_FRIDGE_UP });
             }
           } else if (meta.isPenal) {
             var pHC = (hi.hasAnt && hi.effH > 2700) ? (hi.zTopUsable - hi.antH) : hi.zTopUsable;
@@ -6442,22 +6721,30 @@
             var sgOr3C = isSG3C ? getSideGlassOrient(m, kObj) : "side";
             var pDepthC = (isSG3C && sgOr3C === "front") ? getSideGlassDepth(m, kObj) : D_LOW;
             var pxC = mapCX(pDepthC);
-            pushBox(pxC, it.t, 0, pDepthC, it.w, pHC, "C", m.type, "#e2e8f0", "#cbd5e1", "#e2e8f0", "", it.t, it.t + it.w, it.t, it.t + it.w);
+            pushBox(pxC, it.t, H_PLINTH, pDepthC, it.w, Math.max(100, pHC - H_PLINTH), "C", m.type, "#e2e8f0", "#cbd5e1", "#e2e8f0", "", it.t, it.t + it.w, it.t, it.t + it.w);
             var bxPC = boxes[boxes.length - 1];
             bxPC.isGlassPenalSide = (isSG3C && sgOr3C === "side");
             bxPC.glassLed = isSG3C ? getSideGlassLed(m, kObj) : "none";
             bxPC.glassShelves = isSG3C ? getSideGlassShelves(m, kObj) : 5;
             bxPC.sideExposed = isExposedC;
+            plinthSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: pDepthC });
             if (hi.hasAnt && hi.effH > 2700 && !isSG3C) {
               pushBox(pxC, it.t, pHC, pDepthC, it.w, hi.antH, "C", "ant", "#e2e8f0", "#e2e8f0", "#f1f5f9", "", it.t, it.t + it.w, it.t, it.t + it.w);
             }
             if (hi.hasFalsh) {
-              pushBox(pxC, it.t, hi.zTopUsable, pDepthC, it.w, hi.falshH, "C", "falsh", "#cbd5e1", "#94a3b8", "#cbd5e1", "", 0, 0, it.t, it.t + it.w);
+              falshSegs3.C.push({ t0: it.t, t1: it.t + it.w, depth: pDepthC });
             }
           } else {
-            pushBox(x, it.t, 0, D_LOW, it.w, hi.hLow, "C", m.type, "#e2e8f0", "#cbd5e1", "#e2e8f0", "", it.t, it.t + it.w, it.t, it.t + it.w);
+            pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "C", m.type, "#e2e8f0", "#cbd5e1", "#e2e8f0", "", it.t, it.t + it.w, it.t, it.t + it.w);
+            boxes[boxes.length - 1].isLowBase = true;
             boxes[boxes.length - 1].sideExposed = isExposedC;
-            boxes[boxes.length - 1].sinkSpan = (m.note === "мойка") ? getSinkSpan(it) : null;
+            plinthSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
+            ctSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
+            if (m.type === "cooktop" || m.type === "oven") wallHobs3.C.push({ t0: it.t, t1: it.t + it.w });
+            if (m.note === "мойка") {
+              var spMC = getSinkSpan(it);
+              if (spMC) wallSinks3.C.push(spMC);
+            }
           }
         }
       });
@@ -6470,31 +6757,113 @@
           pushBox(x, it.t, hi.zUpBot + hi.upH, D_UP, it.w, hi.antH, "C", "ant", "#f1f5f9", "#e2e8f0", "#f1f5f9", "", it.t, it.t + it.w, it.t, it.t + it.w);
         }
         if (hi.hasFalsh) {
-          pushBox(x, it.t, hi.zTopUsable, D_UP, it.w, hi.falshH, "C", "falsh", "#cbd5e1", "#94a3b8", "#cbd5e1", "", 0, 0, it.t, it.t + it.w);
+          falshSegs3.C.push({ t0: it.t, t1: it.t + it.w, depth: D_UP });
         }
       });
     }
 
-    // Кухонный остров (3D: корпуса снизу + выступающая столешница сверху, чётко виден свес для ног!)
+    // Добавляем единый цоколь, единую столешницу и единую фальш-планку по каждой стене!
+    function pushWallSheetBoxes(wKey, segList, z0, dz, kindName, topC, frontC, sideC, attachDecor) {
+      var runs = mergeWallRuns(segList);
+      runs.forEach(function(r) {
+        var lenR = r.t1 - r.t0;
+        var bxObj;
+        if (wKey === "A") {
+          pushBox(mapAX(r.t0, lenR), 0, z0, lenR, r.depth, dz, "A", kindName, topC, frontC, sideC, "", 0, 0, r.t0, r.t1);
+        } else if (wKey === "B") {
+          pushBox(mapBX(r.depth), r.t0, z0, r.depth, lenR, dz, "B", kindName, topC, sideC, frontC, "", 0, 0, r.t0, r.t1);
+        } else {
+          pushBox(mapCX(r.depth), r.t0, z0, r.depth, lenR, dz, "C", kindName, topC, sideC, frontC, "", 0, 0, r.t0, r.t1);
+        }
+        bxObj = boxes[boxes.length - 1];
+        bxObj.isUnifiedSheet = true;
+        bxObj.sheetKind = kindName;
+        bxObj.sheetDepth = r.depth;
+        if (attachDecor) {
+          bxObj.hobs = (wallHobs3[wKey] || []).filter(function(h) { return h.t0 >= r.t0 - 2 && h.t1 <= r.t1 + 2; });
+          bxObj.sinks = (wallSinks3[wKey] || []).filter(function(sp) { return sp[0] >= r.t0 - 20 && sp[1] <= r.t1 + 20; });
+        }
+      });
+    }
+
+    ["A", "B", "C"].forEach(function(wk) {
+      if (wk === "B" && !lay.isL) return;
+      if (wk === "C" && !lay.isU) return;
+      pushWallSheetBoxes(wk, plinthSegs[wk], 0, H_PLINTH, "plinth_sheet", "#cbd5e1", "#e2e8f0", "#cbd5e1", false);
+      if (hCounter3 > 0) {
+        pushWallSheetBoxes(wk, ctSegs[wk], hLowBody3, hCounter3, "counter_sheet", "#e2e8f0", "#cbd5e1", "#94a3b8", true);
+      }
+      if (hi.hasFalsh) {
+        pushWallSheetBoxes(wk, falshSegs3[wk], hi.zTopUsable, hi.falshH, "falsh_sheet", "#cbd5e1", "#cbd5e1", "#94a3b8", false);
+      }
+    });
+
+    // Отмечаем бесшовные стыки единых листов в углах Г/П-образной кухни (с обеих сторон стыка!)
+    boxes.forEach(function(b1) {
+      if (!b1.isUnifiedSheet) return;
+      boxes.forEach(function(b2) {
+        if (b1 === b2 || !b2.isUnifiedSheet || b1.sheetKind !== b2.sheetKind) return;
+        if (Math.abs(b1.z - b2.z) > 1 || Math.abs(b1.dz - b2.dz) > 1) return;
+        if (b1.wall === "A" && (b2.wall === "B" || b2.wall === "C")) {
+          if (Math.abs(b1.x - (b2.x + b2.dx)) <= 2 && b2.y <= b1.y + b1.dy + 2 && b2.y + b2.dy >= b1.y - 2) b1.joinMinX = true;
+          if (Math.abs((b1.x + b1.dx) - b2.x) <= 2 && b2.y <= b1.y + b1.dy + 2 && b2.y + b2.dy >= b1.y - 2) b1.joinMaxX = true;
+          if (Math.abs((b1.y + b1.dy) - b2.y) <= 2) {
+            if (!b1.joinMaxYSpans) b1.joinMaxYSpans = [];
+            b1.joinMaxYSpans.push([Math.max(b1.x, b2.x), Math.min(b1.x + b1.dx, b2.x + b2.dx)]);
+          }
+        }
+        if ((b1.wall === "B" || b1.wall === "C") && b2.wall === "A") {
+          if (Math.abs(b1.y - (b2.y + b2.dy)) <= 2 && b2.x <= b1.x + b1.dx + 2 && b2.x + b2.dx >= b1.x - 2) b1.joinMinY = true;
+          if (Math.abs(b1.x - (b2.x + b2.dx)) <= 2 && b1.y <= b2.y + b2.dy) {
+            b1.joinMinXStartY = Math.max(b1.joinMinXStartY || b1.y, Math.min(b1.y + b1.dy, b2.y + b2.dy));
+          }
+          if (Math.abs((b1.x + b1.dx) - b2.x) <= 2 && b1.y <= b2.y + b2.dy) {
+            b1.joinMaxXStartY = Math.max(b1.joinMaxXStartY || b1.y, Math.min(b1.y + b1.dy, b2.y + b2.dy));
+          }
+        }
+      });
+    });
+
+    // Кухонный остров (3D: единый цоколь + боковины в глубину столешницы + корпуса + единая столешница)
     var isl3X0 = 0, isl3Y0 = 0;
     if (isl && isl.enabled) {
       isl3X0 = Math.round((wA - isl.length) / 2);
       isl3Y0 = D_LOW + 1050;
       var iCtH = (hi.hCounter > 0) ? hi.hCounter : 38;
       var iBodyH = Math.max(200, hi.hLow - iCtH);
+      var iSideT = isl.sidePanels ? (sideT || 16) : 0;
+      var iInnerX0 = isl3X0 + iSideT;
+      var iInnerLen = Math.max(200, isl.length - 2 * iSideT);
+
+      // Единый цоколь острова
+      pushBox(iInnerX0, isl3Y0, 0, iInnerLen, isl.cabDepth, H_PLINTH, "I", "plinth_sheet", "#cbd5e1", "#e2e8f0", "#cbd5e1", "", 0, 0, 0, iInnerLen);
+      boxes[boxes.length - 1].isUnifiedSheet = true;
+      boxes[boxes.length - 1].sheetKind = "plinth_sheet";
+
+      // Корпуса острова (от цоколя до столешницы)
       if (isl.mods.length > 0) {
-        isl.mods.forEach(function(im) {
-          var mx = isl3X0 + im.t;
-          pushBox(mx, isl3Y0, 0, im.width, isl.cabDepth, iBodyH, "I", "island_mod", "#e2e8f0", "#f8fafc", "#cbd5e1", "", 0, 0, im.t, im.t + im.width);
+        var modScaleI = iInnerLen / Math.max(1, isl.length);
+        var curIx = iInnerX0;
+        isl.mods.forEach(function(im, idxI) {
+          var mwI = (idxI === isl.mods.length - 1) ? (iInnerX0 + iInnerLen - curIx) : Math.round(im.width * modScaleI);
+          pushBox(curIx, isl3Y0, H_PLINTH, mwI, isl.cabDepth, iBodyH - H_PLINTH, "I", "island_mod", "#e2e8f0", "#f8fafc", "#cbd5e1", "", 0, 0, im.t, im.t + im.width);
           boxes[boxes.length - 1].isIslandBody = true;
           boxes[boxes.length - 1].islandKind = im.kind;
           boxes[boxes.length - 1].islandDrawers = im.drawers;
+          curIx += mwI;
         });
       } else {
-        pushBox(isl3X0, isl3Y0, 0, isl.length, isl.cabDepth, iBodyH, "I", "island_mod", "#e2e8f0", "#f8fafc", "#cbd5e1", "", 0, 0, 0, isl.length);
+        pushBox(iInnerX0, isl3Y0, H_PLINTH, iInnerLen, isl.cabDepth, iBodyH - H_PLINTH, "I", "island_mod", "#e2e8f0", "#f8fafc", "#cbd5e1", "", 0, 0, 0, iInnerLen);
         boxes[boxes.length - 1].isIslandBody = true;
       }
-      // Столешница острова (свисает на legroom в сторону +Y!)
+
+      // Боковины острова глубиной как столешница (до пола, закрывают свес для ног с торцов!)
+      if (isl.sidePanels) {
+        pushBox(isl3X0, isl3Y0, 0, iSideT, isl.topDepth, iBodyH, "I", "island_side", "#cbd5e1", "#94a3b8", "#cbd5e1", "", 0, 0, 0, iSideT);
+        pushBox(isl3X0 + isl.length - iSideT, isl3Y0, 0, iSideT, isl.topDepth, iBodyH, "I", "island_side", "#cbd5e1", "#94a3b8", "#cbd5e1", "", 0, 0, 0, iSideT);
+      }
+
+      // Единая столешница острова (свисает на legroom в сторону +Y!)
       pushBox(isl3X0, isl3Y0, iBodyH, isl.length, isl.topDepth, iCtH, "I", "island_top", "#ecfdf5", "#a7f3d0", "#6ee7b7", "", 0, 0, 0, isl.length);
       boxes[boxes.length - 1].isIslandTop = true;
     }
@@ -6542,7 +6911,6 @@
         if (!used[c] && indeg[c] === 0 && pBoxes[c].d < bestD) { bestD = pBoxes[c].d; pick = c; }
       }
       if (pick === -1) {
-        // Цикл (возможен лишь при ручном переполнении стены): берём минимальный dot
         for (var c2 = 0; c2 < nB; c2++) {
           if (!used[c2] && pBoxes[c2].d < bestD) { bestD = pBoxes[c2].d; pick = c2; }
         }
@@ -6638,7 +7006,7 @@
     if (lay.isL && lay.wallB) (lay.wallB.gaps || []).forEach(function(g) { drawWindow3D("B", g); });
     if (lay.isU && lay.wallC) (lay.wallC.gaps || []).forEach(function(g) { drawWindow3D("C", g); });
 
-    // 2. Отрисовка всех модулей в точном порядке глубины
+    // 2. Отрисовка всех модулей и единых листов в точном порядке глубины
     sortedIdx.forEach(function(bi) {
       var item = pBoxes[bi], bx = item.bx, p = item.p;
       p.forEach(regPt);
@@ -6646,9 +7014,99 @@
       var sidePoly = bRight ? [p[0], p[3], p[7], p[4]] : [p[1], p[2], p[6], p[5]]; // -X (bRight) / +X (!bRight)
       var topPoly = [p[4], p[5], p[6], p[7]]; // +Z
 
+      if (bx.isUnifiedSheet) {
+        // Единый лист (столешница / планка над кухней / цоколь): без швов между модулями и без линии стыка в углу!
+        var shStroke = bx.sheetKind === "plinth_sheet" ? "0.6" : "0.75";
+        out.push('<polygon points="' + polyStr(topPoly) + '" fill="' + bx.topC + '" stroke="' + bx.topC + '" stroke-width="0.6" stroke-linejoin="round"/>');
+        // Контурные линии верхней грани — только по внешним (не стыкующимся в углу) кромкам
+        var zTopSh = bx.z + bx.dz;
+        if (!bx.joinMinY) out.push('<line x1="' + p[4][0].toFixed(1) + '" y1="' + p[4][1].toFixed(1) + '" x2="' + p[5][0].toFixed(1) + '" y2="' + p[5][1].toFixed(1) + '" stroke="#0f172a" stroke-width="' + shStroke + '"/>');
+        if (bx.joinMaxYSpans && bx.joinMaxYSpans.length) {
+          var jSp = bx.joinMaxYSpans.slice().sort(function(a, b) { return a[0] - b[0]; });
+          var curXSh = bx.x;
+          jSp.forEach(function(spX) {
+            if (spX[0] > curXSh + 1) {
+              var lp1 = proj(curXSh, bx.y + bx.dy, zTopSh), lp2 = proj(spX[0], bx.y + bx.dy, zTopSh);
+              out.push('<line x1="' + lp1[0].toFixed(1) + '" y1="' + lp1[1].toFixed(1) + '" x2="' + lp2[0].toFixed(1) + '" y2="' + lp2[1].toFixed(1) + '" stroke="#0f172a" stroke-width="' + shStroke + '"/>');
+            }
+            curXSh = Math.max(curXSh, spX[1]);
+          });
+          if (curXSh < bx.x + bx.dx - 1) {
+            var lp3 = proj(curXSh, bx.y + bx.dy, zTopSh), lp4 = proj(bx.x + bx.dx, bx.y + bx.dy, zTopSh);
+            out.push('<line x1="' + lp3[0].toFixed(1) + '" y1="' + lp3[1].toFixed(1) + '" x2="' + lp4[0].toFixed(1) + '" y2="' + lp4[1].toFixed(1) + '" stroke="#0f172a" stroke-width="' + shStroke + '"/>');
+          }
+        } else {
+          out.push('<line x1="' + p[7][0].toFixed(1) + '" y1="' + p[7][1].toFixed(1) + '" x2="' + p[6][0].toFixed(1) + '" y2="' + p[6][1].toFixed(1) + '" stroke="#0f172a" stroke-width="' + shStroke + '"/>');
+        }
+        if (!bx.joinMinX) {
+          var y0MinX = bx.joinMinXStartY ? Math.max(bx.y, bx.joinMinXStartY) : bx.y;
+          if (y0MinX < bx.y + bx.dy - 1) {
+            var mp1 = proj(bx.x, y0MinX, zTopSh), mp2 = proj(bx.x, bx.y + bx.dy, zTopSh);
+            out.push('<line x1="' + mp1[0].toFixed(1) + '" y1="' + mp1[1].toFixed(1) + '" x2="' + mp2[0].toFixed(1) + '" y2="' + mp2[1].toFixed(1) + '" stroke="#0f172a" stroke-width="' + shStroke + '"/>');
+          }
+        }
+        if (!bx.joinMaxX) {
+          var y0MaxX = bx.joinMaxXStartY ? Math.max(bx.y, bx.joinMaxXStartY) : bx.y;
+          if (y0MaxX < bx.y + bx.dy - 1) {
+            var mp3 = proj(bx.x + bx.dx, y0MaxX, zTopSh), mp4 = proj(bx.x + bx.dx, bx.y + bx.dy, zTopSh);
+            out.push('<line x1="' + mp3[0].toFixed(1) + '" y1="' + mp3[1].toFixed(1) + '" x2="' + mp4[0].toFixed(1) + '" y2="' + mp4[1].toFixed(1) + '" stroke="#0f172a" stroke-width="' + shStroke + '"/>');
+          }
+        }
+        out.push('<polygon points="' + polyStr(frontPoly) + '" fill="' + bx.frontC + '" stroke="#0f172a" stroke-width="' + shStroke + '" stroke-linejoin="round"/>');
+        out.push('<polygon points="' + polyStr(sidePoly) + '" fill="' + bx.sideC + '" stroke="#0f172a" stroke-width="' + shStroke + '" stroke-linejoin="round"/>');
+
+        // Варочные панели и мойки поверх единого листа столешницы!
+        if (bx.sheetKind === "counter_sheet") {
+          var zTopCt = bx.z + bx.dz;
+          (bx.hobs || []).forEach(function(hb) {
+            var padHob = 55;
+            var hbPoly;
+            if (bx.wall === "A") {
+              var hx0 = mapAX(hb.t1, 0), hx1 = mapAX(hb.t0, 0);
+              if (hx0 > hx1) { var th = hx0; hx0 = hx1; hx1 = th; }
+              hbPoly = [proj(hx0 + padHob, padHob, zTopCt), proj(hx1 - padHob, padHob, zTopCt), proj(hx1 - padHob, D_LOW - padHob, zTopCt), proj(hx0 + padHob, D_LOW - padHob, zTopCt)];
+            } else {
+              var hbx = bx.x;
+              hbPoly = [proj(hbx + padHob, hb.t0 + padHob, zTopCt), proj(hbx + D_LOW - padHob, hb.t0 + padHob, zTopCt), proj(hbx + D_LOW - padHob, hb.t1 - padHob, zTopCt), proj(hbx + padHob, hb.t1 - padHob, zTopCt)];
+            }
+            out.push('<polygon points="' + polyStr(hbPoly) + '" fill="#475569" fill-opacity="0.22" stroke="#0f172a" stroke-width="0.7"/>');
+          });
+          (bx.sinks || []).forEach(function(sp) {
+            var ss0 = sp[0], ss1 = sp[1], sMid = (ss0 + ss1) / 2;
+            var skOuter, skInner, drPt, f0, f1, f2, f3;
+            if (bx.wall === "A") {
+              var sxA = mapAX(ss1, 0), sxB = mapAX(ss0, 0), sxM = mapAX(sMid, 0);
+              if (sxA > sxB) { var tsx = sxA; sxA = sxB; sxB = tsx; }
+              skOuter = [proj(sxA, 130, zTopCt), proj(sxB, 130, zTopCt), proj(sxB, 510, zTopCt), proj(sxA, 510, zTopCt)];
+              skInner = [proj(sxA + 30, 160, zTopCt), proj(sxB - 30, 160, zTopCt), proj(sxB - 30, 480, zTopCt), proj(sxA + 30, 480, zTopCt)];
+              drPt = proj(sxM, 320, zTopCt);
+              f0 = proj(sxM, 85, zTopCt); f1 = proj(sxM, 85, zTopCt + 220);
+              f2 = proj(sxM, 225, zTopCt + 220); f3 = proj(sxM, 225, zTopCt + 190);
+            } else {
+              var outFn = (bx.wall === "C") ? mapCOutX : mapBOutX;
+              var dx0 = outFn(510), dx1 = outFn(130);
+              if (dx0 > dx1) { var td = dx0; dx0 = dx1; dx1 = td; }
+              skOuter = [proj(dx0, ss0, zTopCt), proj(dx1, ss0, zTopCt), proj(dx1, ss1, zTopCt), proj(dx0, ss1, zTopCt)];
+              skInner = [proj(dx0 + 30, ss0 + 30, zTopCt), proj(dx1 - 30, ss0 + 30, zTopCt), proj(dx1 - 30, ss1 - 30, zTopCt), proj(dx0 + 30, ss1 - 30, zTopCt)];
+              drPt = proj((dx0 + dx1) / 2, sMid, zTopCt);
+              var fBaseX = outFn(85), fTipX = outFn(225);
+              f0 = proj(fBaseX, sMid, zTopCt); f1 = proj(fBaseX, sMid, zTopCt + 220);
+              f2 = proj(fTipX, sMid, zTopCt + 220); f3 = proj(fTipX, sMid, zTopCt + 190);
+            }
+            out.push('<polygon points="' + polyStr(skOuter) + '" fill="#ffffff" stroke="#0f172a" stroke-width="0.9"/>');
+            out.push('<polygon points="' + polyStr(skInner) + '" fill="#cbd5e1" fill-opacity="0.55" stroke="#334155" stroke-width="0.7"/>');
+            out.push('<circle cx="' + drPt[0].toFixed(1) + '" cy="' + drPt[1].toFixed(1) + '" r="1.4" fill="#334155"/>');
+            out.push('<polyline points="' + polyStr([f0, f1, f2, f3]) + '" fill="none" stroke="#0f172a" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>');
+          });
+        }
+        return;
+      }
+
       out.push('<polygon points="' + polyStr(topPoly) + '" fill="' + bx.topC + '" stroke="#0f172a" stroke-width="0.85" stroke-linejoin="round"/>');
       out.push('<polygon points="' + polyStr(frontPoly) + '" fill="' + bx.frontC + '" stroke="#0f172a" stroke-width="0.85" stroke-linejoin="round"/>');
       out.push('<polygon points="' + polyStr(sidePoly) + '" fill="' + bx.sideC + '" stroke="#0f172a" stroke-width="0.85" stroke-linejoin="round"/>');
+
+      var bxTopZ = bx.z + bx.dz;
 
       function doorBandPoly(z0, z1) {
         if (bx.wall === "A") {
@@ -6736,30 +7194,26 @@
         }
       }
 
-      // Стеклянный пенал (боковой торцевой вбок как на фото ИЛИ фронтальный 600)
+      // Стеклянный пенал (боковой торцевой вбок ИЛИ фронтальный 600)
       if (bx.isGlassPenalSide || bx.isGlassPenalFront) {
-        var plL_g = proj(bx.x, bx.y, H_PLINTH), plFL_g = proj(bx.x, bx.y + bx.dy, H_PLINTH), plFR_g = proj(bx.x + bx.dx, bx.y + bx.dy, H_PLINTH), plR_g = proj(bx.x + bx.dx, bx.y, H_PLINTH);
         var onSide3 = !!bx.isGlassPenalSide;
         var shTot3 = Math.max(2, Number(bx.glassShelves) || 5);
         var shL3 = Math.max(1, Math.round(shTot3 * 0.3));
         var shU3 = Math.max(2, shTot3 - shL3);
-        var zDiv3 = Math.min(bx.dz - 260, hi.hLow);
+        var zDiv3 = Math.min(bxTopZ - 260, hi.hLow);
         var pDoors3 = Math.max(1, Math.min(3, Math.floor(Number(bx.doors) || 1)));
         for (var pdi = 0; pdi < pDoors3; pdi++) {
           var pu0 = pdi / pDoors3 + (pdi > 0 ? 0.008 : 0);
           var pu1 = (pdi + 1) / pDoors3 - (pdi < pDoors3 - 1 ? 0.008 : 0);
           drawGlassFace3D(onSide3, pu0, pu1, H_PLINTH, zDiv3 - 8, bx.glassLed, shL3);
-          drawGlassFace3D(onSide3, pu0, pu1, zDiv3 + 8, bx.dz, bx.glassLed, shU3);
+          drawGlassFace3D(onSide3, pu0, pu1, zDiv3 + 8, bxTopZ, bx.glassLed, shU3);
         }
-        out.push('<polygon points="' + polyStr([p[3], p[2], plFR_g, plFL_g]) + '" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.5"/>');
-        out.push('<polygon points="' + polyStr(bRight ? [p[0], p[3], plFL_g, plL_g] : [p[1], p[2], plFR_g, plR_g]) + '" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.5"/>');
       }
 
-      // Пенал П+ДХ+СВ (600): цоколь, нижняя секция (дверь / 1 ящ. / 2 ящ.), духовка, СВЧ, верхний фасад и Gola
+      // Пенал П+ДХ+СВ (600): нижняя секция (дверь / 1 ящ. / 2 ящ.), духовка, СВЧ, верхний фасад и Gola
       if (bx.isPenalOven) {
-        var plL_p = proj(bx.x, bx.y, H_PLINTH), plFL_p = proj(bx.x, bx.y + bx.dy, H_PLINTH), plFR_p = proj(bx.x + bx.dx, bx.y + bx.dy, H_PLINTH), plR_p = proj(bx.x + bx.dx, bx.y, H_PLINTH);
         var pFill3 = bx.wall === "A" ? bx.frontC : bx.sideC;
-        buildPenalBands(bx.dz, hi, bx.penalLower).forEach(function(bd) {
+        buildPenalBands(bxTopZ, hi, bx.penalLower).forEach(function(bd) {
           var qp = doorBandPoly(bd.z0, bd.z1);
           if (bd.kind === "gola_L" || bd.kind === "gola_C") {
             out.push('<polygon points="' + polyStr(qp) + '" fill="#1e293b" stroke="#0f172a" stroke-width="0.35"/>');
@@ -6816,13 +7270,10 @@
             }
           }
         });
-        out.push('<polygon points="' + polyStr([p[3], p[2], plFR_p, plFL_p]) + '" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.5"/>');
-        out.push('<polygon points="' + polyStr(bRight ? [p[0], p[3], plFL_p, plL_p] : [p[1], p[2], plFR_p, plR_p]) + '" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.5"/>');
       }
 
       // Встроенный холодильник XL (600): створки + вертикальный профиль Gola или ручки
       if (bx.isXl) {
-        var plL_x = proj(bx.x, bx.y, H_PLINTH), plFL_x = proj(bx.x, bx.y + bx.dy, H_PLINTH), plFR_x = proj(bx.x + bx.dx, bx.y + bx.dy, H_PLINTH), plR_x = proj(bx.x + bx.dx, bx.y, H_PLINTH);
         var xFill3 = bx.wall === "A" ? bx.frontC : bx.sideC;
         var isVertGola = (bx.xlOpening === "gola_vert");
         var gvFrac = isVertGola ? (W_GOLA_VERT / Math.max(200, bx.wall === "A" ? bx.dx : bx.dy)) : 0;
@@ -6830,7 +7281,7 @@
         var uDoor1 = bx.xlInnerOnLeft ? 1 : (1 - gvFrac);
         var uDoorMid = (uDoor0 + uDoor1) / 2;
 
-        buildXlBands(bx.dz, hi).forEach(function(bd) {
+        buildXlBands(bxTopZ, hi).forEach(function(bd) {
           var qx = doorSubRectPoly(uDoor0, uDoor1, bd.z0, bd.z1);
           out.push('<polygon points="' + polyStr(qx) + '" fill="' + xFill3 + '" stroke="#0f172a" stroke-width="0.7"/>');
           if (!isVertGola && (bd.z1 - bd.z0) * sc >= 16) {
@@ -6847,33 +7298,22 @@
           }
         });
         if (isVertGola) {
-          var qg = bx.xlInnerOnLeft ? doorSubRectPoly(0, gvFrac, H_PLINTH, bx.dz) : doorSubRectPoly(1 - gvFrac, 1, H_PLINTH, bx.dz);
+          var qg = bx.xlInnerOnLeft ? doorSubRectPoly(0, gvFrac, H_PLINTH, bxTopZ) : doorSubRectPoly(1 - gvFrac, 1, H_PLINTH, bxTopZ);
           out.push('<polygon points="' + polyStr(qg) + '" fill="#1e293b" stroke="#0f172a" stroke-width="0.4"/>');
         }
-        out.push('<polygon points="' + polyStr([p[3], p[2], plFR_x, plFL_x]) + '" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.5"/>');
-        out.push('<polygon points="' + polyStr(bRight ? [p[0], p[3], plFL_x, plL_x] : [p[1], p[2], plFR_x, plR_x]) + '" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.5"/>');
       }
 
-      // Цоколь корпуса острова (3D)
-      if (bx.isIslandBody) {
-        var plL_i = proj(bx.x, bx.y, H_PLINTH), plFL_i = proj(bx.x, bx.y + bx.dy, H_PLINTH), plFR_i = proj(bx.x + bx.dx, bx.y + bx.dy, H_PLINTH), plR_i = proj(bx.x + bx.dx, bx.y, H_PLINTH);
-        out.push('<polygon points="' + polyStr([p[3], p[2], plFR_i, plFL_i]) + '" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.5"/>');
-        out.push('<polygon points="' + polyStr(bRight ? [p[0], p[3], plFL_i, plL_i] : [p[1], p[2], plFR_i, plR_i]) + '" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.5"/>');
-      }
       if (bx.isIslandTop && isl) {
-        var tMidI = proj(bx.x + bx.dx / 2, bx.y + bx.dy / 2, bx.z + bx.dz);
+        var tMidI = proj(bx.x + bx.dx / 2, bx.y + bx.dy / 2, bxTopZ);
         haloText(tMidI[0], tMidI[1] + 2, "Остров " + isl.length + "×" + isl.topDepth + (isl.legroom > 0 ? (" (свес " + isl.legroom + ")") : ""), 6.8, "#065f46", "800", "middle");
       }
 
-      // Линии цоколя (102 мм), столешницы (38 мм), ящиков и профиля Gola на нижних базах
-      var isLowBase = (bx.z === 0 && bx.dz === hi.hLow && bx.wall !== "I");
-      if (isLowBase) {
+      // Ящики, створки и профиль Gola на нижних базах (цоколь и столешница уже отрисованы единым листом!)
+      if (bx.isLowBase) {
         var isDobor = (bx.kind === "dobor");
-        var plL = proj(bx.x, bx.y, H_PLINTH), plFL = proj(bx.x, bx.y + bx.dy, H_PLINTH), plFR = proj(bx.x + bx.dx, bx.y + bx.dy, H_PLINTH), plR = proj(bx.x + bx.dx, bx.y, H_PLINTH);
-        var ctL = proj(bx.x, bx.y, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER)), ctFL = proj(bx.x, bx.y + bx.dy, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER)), ctFR = proj(bx.x + bx.dx, bx.y + bx.dy, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER)), ctR = proj(bx.x + bx.dx, bx.y, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER));
         if (!isDobor) {
           var dc3 = canHaveDrawers(bx.kind) ? (bx.drawers || 0) : 0;
-          var bands3 = (bx.wall === "C") ? [] : (bx.customBands || buildFrontBands(H_PLINTH, hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER), dc3, hi.useGola, !canHaveDrawers(bx.kind)));
+          var bands3 = (bx.wall === "C") ? [] : (bx.customBands || buildFrontBands(H_PLINTH, hLowBody3, dc3, hi.useGola, !canHaveDrawers(bx.kind)));
           var dFill3 = bx.wall === "A" ? bx.frontC : bx.sideC;
           var bestDoorMidZ = null, bestDoorH = -1;
           bands3.forEach(function(bd) {
@@ -6926,54 +7366,7 @@
             }
           });
           if (bestDoorMidZ !== null) bx.labelZ = bestDoorMidZ;
-          // Контур варочной панели на верхней плоскости столешницы
-          if (bx.kind === "cooktop" || bx.kind === "oven") {
-            var padHob = 55;
-            var hbPoly = [
-              proj(bx.x + padHob, bx.y + padHob, hi.hLow),
-              proj(bx.x + bx.dx - padHob, bx.y + padHob, hi.hLow),
-              proj(bx.x + bx.dx - padHob, bx.y + bx.dy - padHob, hi.hLow),
-              proj(bx.x + padHob, bx.y + bx.dy - padHob, hi.hLow)
-            ];
-            out.push('<polygon points="' + polyStr(hbPoly) + '" fill="#475569" fill-opacity="0.22" stroke="#0f172a" stroke-width="0.7"/>');
-          }
-          // Мойка + смеситель на столешнице (в угловом модуле — примерно над дверью)
-          if (bx.sinkSpan) {
-            var ss0 = bx.sinkSpan[0], ss1 = bx.sinkSpan[1], sMid = (ss0 + ss1) / 2;
-            var skOuter, skInner, drPt, f0, f1, f2, f3;
-            if (bx.wall === "A") {
-              var sxA = mapAX(ss1, 0), sxB = mapAX(ss0, 0), sxM = mapAX(sMid, 0);
-              if (sxA > sxB) { var tsx = sxA; sxA = sxB; sxB = tsx; }
-              skOuter = [proj(sxA, 130, hi.hLow), proj(sxB, 130, hi.hLow), proj(sxB, 510, hi.hLow), proj(sxA, 510, hi.hLow)];
-              skInner = [proj(sxA + 30, 160, hi.hLow), proj(sxB - 30, 160, hi.hLow), proj(sxB - 30, 480, hi.hLow), proj(sxA + 30, 480, hi.hLow)];
-              drPt = proj(sxM, 320, hi.hLow);
-              f0 = proj(sxM, 85, hi.hLow); f1 = proj(sxM, 85, hi.hLow + 220);
-              f2 = proj(sxM, 225, hi.hLow + 220); f3 = proj(sxM, 225, hi.hLow + 190);
-            } else {
-              var outFn = (bx.wall === "C") ? mapCOutX : mapBOutX;
-              var dx0 = outFn(510), dx1 = outFn(130);
-              if (dx0 > dx1) { var td = dx0; dx0 = dx1; dx1 = td; }
-              skOuter = [proj(dx0, ss0, hi.hLow), proj(dx1, ss0, hi.hLow), proj(dx1, ss1, hi.hLow), proj(dx0, ss1, hi.hLow)];
-              skInner = [proj(dx0 + 30, ss0 + 30, hi.hLow), proj(dx1 - 30, ss0 + 30, hi.hLow), proj(dx1 - 30, ss1 - 30, hi.hLow), proj(dx0 + 30, ss1 - 30, hi.hLow)];
-              drPt = proj((dx0 + dx1) / 2, sMid, hi.hLow);
-              var fBaseX = outFn(85), fTipX = outFn(225);
-              f0 = proj(fBaseX, sMid, hi.hLow); f1 = proj(fBaseX, sMid, hi.hLow + 220);
-              f2 = proj(fTipX, sMid, hi.hLow + 220); f3 = proj(fTipX, sMid, hi.hLow + 190);
-            }
-            out.push('<polygon points="' + polyStr(skOuter) + '" fill="#ffffff" stroke="#0f172a" stroke-width="0.9"/>');
-            out.push('<polygon points="' + polyStr(skInner) + '" fill="#cbd5e1" fill-opacity="0.55" stroke="#334155" stroke-width="0.7"/>');
-            out.push('<circle cx="' + drPt[0].toFixed(1) + '" cy="' + drPt[1].toFixed(1) + '" r="1.4" fill="#334155"/>');
-            out.push('<polyline points="' + polyStr([f0, f1, f2, f3]) + '" fill="none" stroke="#0f172a" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>');
-          }
-          var topCFront = [ctFL, ctFR, p[6], p[7]];
-          var topCSide = bRight ? [ctL, ctFL, p[7], p[4]] : [ctR, ctFR, p[6], p[5]];
-          out.push('<polygon points="' + polyStr(topCFront) + '" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>');
-          out.push('<polygon points="' + polyStr(topCSide) + '" fill="#94a3b8" stroke="#0f172a" stroke-width="0.6"/>');
         }
-        var plFront = [p[3], p[2], plFR, plFL];
-        var plSide = bRight ? [p[0], p[3], plFL, plL] : [p[1], p[2], plFR, plR];
-        out.push('<polygon points="' + polyStr(plFront) + '" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.5"/>');
-        out.push('<polygon points="' + polyStr(plSide) + '" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.5"/>');
       }
 
       // Стеклянные и глухие створки на верхних шкафах и антресолях (3D)
@@ -6996,12 +7389,12 @@
           for (var udi = 0; udi < uDoors3; udi++) {
             var ud0 = uStart3 + (uSpan3 * udi) / uDoors3 + (udi > 0 ? 0.008 : 0);
             var ud1 = uStart3 + (uSpan3 * (udi + 1)) / uDoors3 - (udi < uDoors3 - 1 ? 0.008 : 0);
-            drawGlassFace3D(false, ud0, ud1, gBaseZ0, bx.z + bx.dz, bx.glassLed, bx.glassShelves);
+            drawGlassFace3D(false, ud0, ud1, gBaseZ0, bxTopZ, bx.glassLed, bx.glassShelves);
           }
         } else if (uDoors3 > 1) {
           for (var sud = 1; sud < uDoors3; sud++) {
             var uSeam = uStart3 + ((uEnd3 - uStart3) * sud) / uDoors3;
-            var uSeg = doorSubRectPoly(uSeam, uSeam, gBaseZ0, bx.z + bx.dz);
+            var uSeg = doorSubRectPoly(uSeam, uSeam, gBaseZ0, bxTopZ);
             out.push('<line x1="' + uSeg[0][0].toFixed(1) + '" y1="' + uSeg[0][1].toFixed(1) + '" x2="' + uSeg[3][0].toFixed(1) + '" y2="' + uSeg[3][1].toFixed(1) + '" stroke="#475569" stroke-width="0.7"/>');
           }
         }
@@ -7019,12 +7412,12 @@
         var blind = bx.kind === "corner" ? D_LOW : D_UP;
         if (bx.wall === "A") {
           var sxSeam = mapAX(bx.atEnd ? (bx.totalT1 - blind) : (bx.totalT0 + blind), 0);
-          var s0 = proj(sxSeam, bx.y + bx.dy, bx.z), s1 = proj(sxSeam, bx.y + bx.dy, bx.z + bx.dz);
+          var s0 = proj(sxSeam, bx.y + bx.dy, bx.z), s1 = proj(sxSeam, bx.y + bx.dy, bxTopZ);
           out.push('<line x1="' + s0[0].toFixed(1) + '" y1="' + s0[1].toFixed(1) + '" x2="' + s1[0].toFixed(1) + '" y2="' + s1[1].toFixed(1) + '" stroke="#475569" stroke-width="0.7" stroke-dasharray="2,2"/>');
         } else {
           var sySeam = bx.totalT0 + blind;
           var xDoor = bRight ? bx.x : (bx.x + bx.dx);
-          var sb0 = proj(xDoor, sySeam, bx.z), sb1 = proj(xDoor, sySeam, bx.z + bx.dz);
+          var sb0 = proj(xDoor, sySeam, bx.z), sb1 = proj(xDoor, sySeam, bxTopZ);
           out.push('<line x1="' + sb0[0].toFixed(1) + '" y1="' + sb0[1].toFixed(1) + '" x2="' + sb1[0].toFixed(1) + '" y2="' + sb1[1].toFixed(1) + '" stroke="#475569" stroke-width="0.7" stroke-dasharray="2,2"/>');
         }
       }
@@ -7042,7 +7435,7 @@
         }
         var visPx = (bx.visT1 - bx.visT0) * cosA * sc;
         if (visPx >= 13) {
-          if (bx.kind === "corner" && bx.sinkSpan && visPx < 48) {
+          if (bx.kind === "corner" && bx.label.indexOf("мойка") >= 0 && visPx < 48) {
             haloText(lPt[0], lPt[1] - 2.0, "Угл " + (bx.totalT1 - bx.totalT0), 5.6, "#0f172a", "700", "middle");
             haloText(lPt[0], lPt[1] + 6.0, "мойка", 5.6, "#0369a1", "700", "middle");
           } else {
@@ -9127,6 +9520,16 @@
   }
 
   function refreshDynamicPriceLabels() {
+    var exD = state.prices && state.prices.kitchen && state.prices.kitchen.extras;
+    var apUdSel = document.getElementById("apUpperDryer");
+    if (apUdSel && exD) {
+      var curV = apUdSel.value || "auto";
+      apUdSel.innerHTML =
+        '<option value="auto">Авто (ровный 500–900 над мойкой)</option>' +
+        DRYER_SIZES.map(function(sz) { return '<option value="' + sz + '">' + sz + ' мм (' + fmt(getUpperDryerPrice(sz, exD)) + ')</option>'; }).join("") +
+        '<option value="none">Без верхней сушки</option>';
+      apUdSel.value = curV;
+    }
     var kp = state.prices.kitchen;
     var ex = kp.extras;
     var wp = state.prices.wardrobe;
@@ -9721,9 +10124,12 @@
           : '';
         extraCtrl = uGlSel + uDoorsSel + uAntGlSel + uAntDoorsSel;
       }
+      var dryerBtn = (!isGapRow && !uMetaRow.isCorner)
+        ? ('<button class="btn btn-sm' + (u.note === "сушка" ? ' btn-primary' : '') + '" data-toggle-up-dryer-wall="' + wallKey + '" data-toggle-up-dryer-idx="' + idx + '" type="button" title="Поставить/убрать сушку (ровный размер 500–900)">Сушка</button>')
+        : '';
       var mvBtns = '<button class="btn btn-sm" data-move-up-wall="' + wallKey + '" data-move-up-idx="' + idx + '" data-dir="-1" type="button" title="Ближе к углу">↑</button>' +
         '<button class="btn btn-sm" data-move-up-wall="' + wallKey + '" data-move-up-idx="' + idx + '" data-dir="1" type="button" title="Дальше от угла">↓</button>';
-      uHtml += '<div class="mod-item ' + (isGapRow ? 'gap-item' : 'upper-item') + '"><div>' + uSel + (!isGapRow && u.note ? ' <span class="pill">' + u.note + '</span>' : '') + '</div><div class="mod-controls">' + extraCtrl + '<input type="number" class="mod-w-input" min="50" max="4000" step="10" data-edit-up-wall="' + wallKey + '" data-edit-up-idx="' + idx + '" value="' + u.width + '">' + mvBtns + '<button class="btn btn-sm btn-danger" data-del-up-wall="' + wallKey + '" data-del-up-idx="' + idx + '" type="button">×</button></div></div>';
+      uHtml += '<div class="mod-item ' + (isGapRow ? 'gap-item' : 'upper-item') + '"><div>' + uSel + (!isGapRow && u.note ? ' <span class="pill' + (u.note === "сушка" ? ' blue' : '') + '">' + u.note + '</span>' : '') + '</div><div class="mod-controls">' + dryerBtn + extraCtrl + '<input type="number" class="mod-w-input" min="50" max="4000" step="10" data-edit-up-wall="' + wallKey + '" data-edit-up-idx="' + idx + '" value="' + u.width + '">' + mvBtns + '<button class="btn btn-sm btn-danger" data-del-up-wall="' + wallKey + '" data-del-up-idx="' + idx + '" type="button">×</button></div></div>';
     });
     document.getElementById("kUpperList" + wallKey).innerHTML = uHtml;
   }
@@ -9857,6 +10263,8 @@
     document.getElementById("apDw").value = ap.dw;
     document.getElementById("apBottle").value = ap.bottle;
     document.getElementById("apSinkPos").value = isL ? ap.sinkPos : "A";
+    var apUdEl = document.getElementById("apUpperDryer");
+    if (apUdEl) apUdEl.value = ap.upperDryer || "auto";
     document.getElementById("apUpperMode").value = isL ? ap.upperMode : (ap.upperMode === "none" ? "none" : "A");
     renderUpperGapsBox(k);
 
@@ -9973,7 +10381,7 @@
       document.getElementById("kIslandSummary").textContent =
         "Корпуса: гл. " + ip.cabDepth + " мм · " + ip.totalMods + " мод." + (ip.mods.length ? (" (" + ip.mods.map(function(m) { return m.width; }).join("+") + " мм)") : "") +
         " · расп. " + ip.doorMods + ", с ящ. " + ip.drawerMods + (ip.totalDrawers ? (" (" + ip.totalDrawers + " ящ.)") : "") +
-        (ip.legroom > 0 ? (" · свес " + ip.legroom + " мм (~" + ip.seats + " мест)") : " · без свеса для ног");
+        (ip.legroom > 0 ? (" · свес " + ip.legroom + " мм (~" + ip.seats + " мест)") : " · без свеса для ног") + (ip.sidePanels ? (" · бок. гл. " + ip.topDepth + " мм") : "");
       cornerTxt += " · Остров " + ip.length + "×" + ip.topDepth + " мм.";
     }
     var actGaps = (k.upperGaps || []).filter(function(g) { return g.wall === "A" || (g.wall === "B" && isL) || (g.wall === "C" && isU); });
@@ -10042,6 +10450,66 @@
     setAccBadge("kFalshSidesBadge", fsParts.length ? fsParts.join(" · ") : "Нет", fsParts.length > 0);
     var drTotB = Number(k.drawers) || 0;
     setAccBadge("kDrawersBadge", drTotB > 0 ? (drTotB + " шт") : "Нет", drTotB > 0);
+    var dInf = act.dryerInfo || { upperList: [], lowerList: [], warnings: [] };
+    var dBParts = [];
+    if (dInf.upperList.length) dBParts.push("Верх " + dInf.upperList.map(function(u) { return u.size; }).join("+"));
+    if (dInf.lowerList.length) dBParts.push("Низ: " + dInf.lowerList.length + " шт");
+    setAccBadge("kDryersBadge", dBParts.length ? dBParts.join(" · ") : "Нет", dBParts.length > 0);
+
+    var kpEx = state.prices.kitchen.extras;
+    var udInfEl = document.getElementById("kUpperDryerInfo");
+    if (udInfEl) {
+      if (dInf.upperList.length) {
+        udInfEl.innerHTML = "Верхняя сушка в проекте: <strong>" + dInf.upperList.map(function(u) {
+          return u.size + " мм (" + u.wallLbl + ", " + fmt(u.price) + ")";
+        }).join(", ") + "</strong> · размер задаётся в шаге 2 или в ручной корректировке.";
+      } else {
+        udInfEl.textContent = (ap.upperDryer === "none")
+          ? "Верхняя сушка отключена (можно включить в шаге 2 или добавить сушку в нижний ящик ниже)."
+          : "Верхний модуль с сушкой не установлен — выберите размер в шаге 2 или добавьте сушку в нижний ящик ниже.";
+      }
+    }
+    var ldSzEl = document.getElementById("kLowerDryerSize");
+    if (ldSzEl) {
+      var prevSz = ldSzEl.value || "600";
+      ldSzEl.innerHTML = DRYER_SIZES.map(function(sz) {
+        return '<option value="' + sz + '"' + (String(sz) === String(prevSz) ? ' selected' : '') + '>' + sz + ' мм — ' + fmt(getLowerDryerPrice(sz, kpEx)) + '</option>';
+      }).join("");
+    }
+    var ldModEl = document.getElementById("kLowerDryerMod");
+    if (ldModEl) {
+      var prevMod = ldModEl.value || "";
+      var modOptsH = '<option value="">Любой нижний ящик</option>';
+      [["A", k.modsA], ["B", isL ? k.modsB : []], ["C", isU ? k.modsC : []]].forEach(function(pair) {
+        var wl = wallLabelRu(pair[0]);
+        (pair[1] || []).forEach(function(m) {
+          if (m && canHaveDrawers(m.type)) {
+            var lblM = (m.type === "cooktop" ? "Варка " : "База ") + m.width + " мм (" + wl + (Number(m.drawers) > 0 ? (", " + m.drawers + " ящ.") : "") + ")";
+            modOptsH += '<option value="' + esc(m.id) + '" data-w="' + m.width + '"' + (prevMod === m.id ? ' selected' : '') + '>' + esc(lblM) + '</option>';
+          }
+        });
+      });
+      ldModEl.innerHTML = modOptsH;
+    }
+    var ldHintEl = document.getElementById("kDryerRatesHint");
+    if (ldHintEl) {
+      ldHintEl.textContent = "Верх: " + DRYER_SIZES.map(function(s) { return s + " (" + getUpperDryerPrice(s, kpEx) + ")"; }).join(", ") + " ₽ · Нижние ящики: " + DRYER_SIZES.map(function(s) { return s + " (" + getLowerDryerPrice(s, kpEx) + ")"; }).join(", ") + " ₽.";
+    }
+    var ldListEl = document.getElementById("kLowerDryersList");
+    if (ldListEl) {
+      var lds = k.lowerDryers || [];
+      if (!lds.length) {
+        ldListEl.innerHTML = "";
+      } else {
+        ldListEl.innerHTML = lds.map(function(ld, idx) {
+          var lItemInfo = dInf.lowerList[idx] || { size: ld.size, price: getLowerDryerPrice(ld.size, kpEx), refTag: "" };
+          var szOpts = DRYER_SIZES.map(function(sz) {
+            return '<option value="' + sz + '"' + (Number(ld.size) === sz ? ' selected' : '') + '>' + sz + ' мм</option>';
+          }).join("");
+          return '<div class="extra-item"><div><span class="extra-badge cost">Нижн. ящик</span><strong>Сушка ' + ld.size + ' мм</strong>' + esc(lItemInfo.refTag) + '</div><div style="display:flex;align-items:center;gap:6px;"><select style="width:82px;padding:3px 5px;font-size:12px;" data-ld-size-idx="' + idx + '">' + szOpts + '</select><strong>' + fmt(lItemInfo.price) + '</strong><button class="btn btn-sm btn-danger" type="button" data-ld-del-idx="' + idx + '">×</button></div></div>';
+        }).join("");
+      }
+    }
     var dBadgeParts = [];
     if (act.solidHingeAcc && act.solidHingeAcc.totalDoors > 0) dBadgeParts.push(act.solidHingeAcc.totalDoors + " глух.");
     if (gAccObj && gAccObj.doors > 0) dBadgeParts.push(gAccObj.doors + " стекл.");
@@ -10131,7 +10599,11 @@
         var opts = [0, 1, 2, 3, 4].map(function(v) {
           return '<option value="' + v + '"' + (dc === v ? ' selected' : '') + '>' + (v === 0 ? 'Дверца' : v + ' ящ.') + '</option>';
         }).join("");
-        return '<div class="drawer-card' + (dc > 0 ? ' active' : '') + '"><div class="d-info"><span class="d-name">' + esc(tName) + '</span><span class="d-sub' + (hi.useGola && dc === 3 ? ' gola-tag' : '') + '">' + esc(sub) + '</span></div><select class="mod-d-input" data-edit-drawers-wall="' + item.wall + '" data-edit-drawers-idx="' + item.idx + '">' + opts + '</select></div>';
+        var boundLD = (k.lowerDryers || []).find(function(ld) { return ld.modId === m.id; });
+        var ldQuickBtn = (dc > 0)
+          ? ('<button class="btn btn-sm' + (boundLD ? ' btn-primary' : '') + '" type="button" data-toggle-mod-ld="' + esc(m.id) + '" data-mod-w="' + m.width + '" title="Добавить или убрать сушку в нижний ящик для этого модуля">' + (boundLD ? ('Сушка ' + boundLD.size) : '+ Сушка') + '</button>')
+          : '';
+        return '<div class="drawer-card' + (dc > 0 ? ' active' : '') + '"><div class="d-info"><span class="d-name">' + esc(tName) + '</span><span class="d-sub' + (hi.useGola && dc === 3 ? ' gola-tag' : '') + '">' + esc(sub) + '</span></div><div style="display:flex;align-items:center;gap:4px;">' + ldQuickBtn + '<select class="mod-d-input" data-edit-drawers-wall="' + item.wall + '" data-edit-drawers-idx="' + item.idx + '">' + opts + '</select></div></div>';
       }).join("");
     }
 
@@ -10244,6 +10716,9 @@
     // Проверка соответствия тарифа верхних шкафов (B: 70–90 см, B9: 90–120 см) фактической высоте верха hi.upH
     if (act.lay.island && act.lay.island.warnings.length) {
       act.lay.island.warnings.forEach(function(iw) { extraWarns.push(iw); });
+    }
+    if (act.dryerInfo && act.dryerInfo.warnings.length) {
+      act.dryerInfo.warnings.forEach(function(dw) { extraWarns.push(dw); });
     }
     [["A", k.uppersA, "А"], ["B", isL ? k.uppersB : [], "Б"], ["C", isU ? k.uppersC : [], "В"]].forEach(function(pair) {
       var mismatchB = pair[1].some(function(u) {
@@ -10718,7 +11193,17 @@
       glassProfilePerM: "Металл. профиль витрин (₽/м периметра)",
       glassHingeBlack: "Чёрные петли для стекла (₽/шт)",
       glassLedPerM: "Подсветка в стекл. шкафах (₽/м)",
-      penalGlassSideBase: "Корпус бокового стекл. пенала 200–400 (₽)"
+      penalGlassSideBase: "Корпус бокового стекл. пенала 200–400 (₽)",
+      dryerUp500: "Сушка в верхний модуль 500 мм (₽)",
+      dryerUp600: "Сушка в верхний модуль 600 мм (₽)",
+      dryerUp700: "Сушка в верхний модуль 700 мм (₽)",
+      dryerUp800: "Сушка в верхний модуль 800 мм (₽)",
+      dryerUp900: "Сушка в верхний модуль 900 мм (₽)",
+      dryerLow500: "Сушка в нижний ящик 500 мм (₽)",
+      dryerLow600: "Сушка в нижний ящик 600 мм (₽)",
+      dryerLow700: "Сушка в нижний ящик 700 мм (₽)",
+      dryerLow800: "Сушка в нижний ящик 800 мм (₽)",
+      dryerLow900: "Сушка в нижний ящик 900 мм (₽)"
     };
     kHtml += '<div class="card" style="margin-bottom:0;"><h3>Эмаль, плёнка, допы и столешницы</h3><table><thead><tr><th>Позиция</th><th class="num">₽</th></tr></thead><tbody>';
     Object.keys(exLabels).forEach(function(key) {
@@ -11094,6 +11579,8 @@
     } else {
       ap.upperMode = document.getElementById("apUpperMode").value === "none" ? "none" : "A";
     }
+    var apUdS = document.getElementById("apUpperDryer");
+    if (apUdS) ap.upperDryer = apUdS.value || "auto";
     k._prevLayout = k.layout;
 
     k.counterType = document.getElementById("kCounterType").value || "skif38";
@@ -11361,6 +11848,50 @@
     syncKitchen(true, true);
     toast("Кухня пересчитана и расставлена");
   });
+  document.getElementById("apUpperDryer").addEventListener("change", function() {
+    var k = normalizeKitchen(state.curK);
+    var ap = k.appliances || (k.appliances = defaultAppliances());
+    ap.upperDryer = this.value || "auto";
+    rebuildUppersOnly(k);
+    renderKitchen();
+    toast(ap.upperDryer === "none" ? "Верхняя сушка отключена" : ("Верхняя сушка: " + (ap.upperDryer === "auto" ? "авто (ровный размер)" : (ap.upperDryer + " мм"))));
+  });
+
+  document.getElementById("kLowerDryerMod").addEventListener("change", function() {
+    var opt = this.options[this.selectedIndex];
+    var mw = opt ? Number(opt.getAttribute("data-w")) : 0;
+    if (mw > 0) {
+      document.getElementById("kLowerDryerSize").value = String(snapDryerSize(mw));
+    }
+  });
+
+  document.getElementById("kAddLowerDryerBtn").addEventListener("click", function() {
+    var k = normalizeKitchen(state.curK);
+    var sz = snapDryerSize(document.getElementById("kLowerDryerSize").value || 600);
+    var modId = document.getElementById("kLowerDryerMod").value || "";
+    k.lowerDryers.push({ id: uid(), size: sz, modId: modId });
+    renderKitchen();
+    toast("Добавлена сушка в нижний ящик " + sz + " мм (" + fmt(getLowerDryerPrice(sz, state.prices.kitchen.extras)) + ")");
+  });
+
+  document.getElementById("kLowerDryersList").addEventListener("change", function(e) {
+    var idxStr = e.target.getAttribute("data-ld-size-idx");
+    if (idxStr == null) return;
+    var k = normalizeKitchen(state.curK);
+    var ld = k.lowerDryers[Number(idxStr)];
+    if (!ld) return;
+    ld.size = snapDryerSize(e.target.value || 600);
+    renderKitchen();
+  });
+
+  document.getElementById("kLowerDryersList").addEventListener("click", function(e) {
+    var delStr = e.target.getAttribute("data-ld-del-idx");
+    if (delStr == null) return;
+    var k = normalizeKitchen(state.curK);
+    k.lowerDryers.splice(Number(delStr), 1);
+    renderKitchen();
+  });
+
   document.getElementById("kRebuildUppersBtn").addEventListener("click", function() {
     rebuildUppersOnly(state.curK);
     renderKitchen();
@@ -11573,6 +12104,32 @@
       ul.forEach(function(x) { delete x.t; });
       renderKitchen();
     }
+    var tudw = e.target.getAttribute("data-toggle-up-dryer-wall");
+    if (tudw) {
+      var uldT = getUppersByWall(state.curK, tudw);
+      var uItT = uldT[Number(e.target.getAttribute("data-toggle-up-dryer-idx"))];
+      if (uItT) {
+        uItT.note = (uItT.note === "сушка") ? "" : "сушка";
+        state.curK._manualEdited = true;
+        renderKitchen();
+      }
+      return;
+    }
+    var tmld = e.target.getAttribute("data-toggle-mod-ld");
+    if (tmld) {
+      var kLD = normalizeKitchen(state.curK);
+      var exIdx = kLD.lowerDryers.findIndex(function(ld) { return ld.modId === tmld; });
+      if (exIdx >= 0) {
+        kLD.lowerDryers.splice(exIdx, 1);
+        toast("Сушка из нижнего ящика убрана");
+      } else {
+        var mwLD = snapDryerSize(e.target.getAttribute("data-mod-w") || 600);
+        kLD.lowerDryers.push({ id: uid(), size: mwLD, modId: tmld });
+        toast("Добавлена сушка в нижний ящик " + mwLD + " мм");
+      }
+      renderKitchen();
+      return;
+    }
     var muw = e.target.getAttribute("data-move-up-wall");
     if (muw) {
       var ulm = getUppersByWall(state.curK, muw);
@@ -11704,7 +12261,7 @@
       customExtras: [], discountType: "none", discountVal: 0, mountMode: "separate_10", mountFix: 15000,
       wallC: 2000, wallBSide: "right", cornerOwner: "B", cornerSize: 1000, cornerOwnerC: "C", cornerSizeC: 1000,
       island: defaultIsland(),
-      appliances: defaultAppliances(), upperGaps: [], modsA: [], modsB: [], modsC: [], uppersA: [], uppersB: [], uppersC: [], autoWarnings: []
+      appliances: defaultAppliances(), upperGaps: [], lowerDryers: [], modsA: [], modsB: [], modsC: [], uppersA: [], uppersB: [], uppersC: [], autoWarnings: []
     };
     autoBuildKitchen(nk);
     state.curK = nk;
