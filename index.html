@@ -736,6 +736,91 @@
   details.mini-legend > summary:hover { color: var(--text); }
   details.mini-legend .legend { margin-top: 6px; padding: 7px 9px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 6px; }
 
+  /* v29: Палитра цветов фасадов и фальш-панелей для 3D-аксонометрии */
+  .k3d-color-bar {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+  .k3d-zone-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 7px;
+  }
+  .k3d-zone-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    padding: 3px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.12s, background-color 0.12s, color 0.12s;
+  }
+  .k3d-zone-btn:hover { border-color: #94a3b8; color: var(--text); }
+  .k3d-zone-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .k3d-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid rgba(15,23,42,0.35);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .k3d-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .k3d-swatch-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 3px 8px 3px 5px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.12s, background-color 0.12s, transform 0.12s;
+  }
+  .k3d-swatch-btn:hover { border-color: #64748b; background: #f8fafc; }
+  .k3d-swatch-btn:active { transform: scale(0.97); }
+  .k3d-swatch-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .k3d-sw {
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    border: 1px solid rgba(15,23,42,0.35);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .k3d-badge-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    vertical-align: middle;
+  }
+
   /* Sticky правая колонка на широком экране */
   @media (min-width: 981px) {
     #kRightCol, #wRightCol { position: sticky; top: 62px; }
@@ -1117,12 +1202,21 @@
               <div class="tech-box">
                 <div class="t-title"><span>ПММ, бутылочница, раковина</span></div>
                 <div class="row" style="margin-bottom:6px;">
-                  <div class="field">
+                  <div class="field sm" style="min-width:86px;">
                     <label>ПММ</label>
                     <select id="apDw">
                       <option value="0">Нет</option>
                       <option value="450">450 мм</option>
                       <option value="600">600 мм</option>
+                    </select>
+                  </div>
+                  <div class="field sm" id="apDwWallWrap" style="min-width:96px;">
+                    <label>Стена ПММ</label>
+                    <select id="apDwWall" title="На какой стене разместить посудомойку">
+                      <option value="auto">Авто (у мойки)</option>
+                      <option value="A">Стена А</option>
+                      <option value="B">Стена Б</option>
+                      <option value="C">Стена В</option>
                     </select>
                   </div>
                   <div class="field">
@@ -1286,6 +1380,34 @@
               <div class="field sm"><label id="kDrawersLbl">Ящики Firmax</label><input type="number" inputmode="numeric" id="kDrawers" min="0" max="20"></div>
               <div class="field xs" style="flex:0 0 auto;"><label>&nbsp;</label><button class="btn btn-sm" id="kAutoDrawersBtn" type="button" title="Автоматический расчёт ящиков по модулям">Авто ящ.</button></div>
             </div>
+
+            <details class="sub-acc" id="kColors3DAcc">
+              <summary>
+                <span>Цвета фасадов и фальш-панелей (3D)</span>
+                <span class="acc-right"><span class="acc-badge" id="kColors3DBadge">Белый</span><span class="acc-chev">▾</span></span>
+              </summary>
+              <div class="sub-acc-body">
+                <div class="row" style="margin-bottom:6px;">
+                  <div class="field"><label>Нижние фасады (+ остров)</label><select id="c3dLower"></select></div>
+                  <div class="field"><label>Верхние фасады (+ над ХЛ)</label><select id="c3dUpper"></select></div>
+                </div>
+                <div class="row" style="margin-bottom:6px;">
+                  <div class="field"><label>Антресоли</label><select id="c3dAntresol"></select></div>
+                  <div class="field"><label>Пеналы</label><select id="c3dPenal"></select></div>
+                </div>
+                <div class="row" style="margin-bottom:6px;">
+                  <div class="field"><label>Фальш-панели (планка, бок., добор)</label><select id="c3dFalsh"></select></div>
+                  <div class="field"><label>Цоколь</label><select id="c3dPlinth"></select></div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button class="btn btn-sm" id="c3dApplyAllBtn" type="button" title="Покрасить всю кухню в цвет нижних фасадов">Все в цвет низа</button>
+                    <button class="btn btn-sm" id="c3dResetBtn" type="button">Сбросить (белый)</button>
+                  </div>
+                  <button class="btn btn-sm btn-primary" id="c3dShow3DBtn" type="button">Открыть 3D →</button>
+                </div>
+              </div>
+            </details>
 
             <details class="sub-acc" id="kGlassAcc">
               <summary>
@@ -1605,6 +1727,10 @@
             </div>
             <div class="svg-box svg-pane-hidden" id="kSvgPlanBox" style="background:#ffffff;"></div>
             <div class="svg-box" id="kSvgElevBox"></div>
+            <div class="k3d-color-bar svg-pane-hidden no-print" id="k3DColorBar">
+              <div class="k3d-zone-tabs" id="k3DZoneTabs"></div>
+              <div class="k3d-swatches" id="k3DSwatches"></div>
+            </div>
             <div class="svg-box svg-pane-hidden" id="kSvg3DBox" style="background:#ffffff;"></div>
             <details class="mini-legend no-print">
               <summary>Условные обозначения ▾</summary>
@@ -3172,6 +3298,56 @@
     none:      { label: "Без столешницы", short: "без столешницы", thick: 0 }
   };
 
+  var KITCHEN_3D_COLORS = {
+    white:      { name: "Белый",          swatch: "#ffffff", top: "#f8fafc", front: "#ffffff", side: "#e2e8f0", stroke: "#0f172a", seam: "#475569", isDark: false, wood: null },
+    black:      { name: "Чёрный",         swatch: "#1f232a", top: "#343a44", front: "#22262e", side: "#15181e", stroke: "#64748b", seam: "#94a3b8", isDark: true,  wood: null },
+    gray:       { name: "Серый",          swatch: "#7b8491", top: "#9aa3b0", front: "#7b8491", side: "#5e6673", stroke: "#1e293b", seam: "#cbd5e1", isDark: true,  wood: null },
+    light_gray: { name: "Светло-серый",   swatch: "#cbd2da", top: "#dde2e8", front: "#cbd2da", side: "#aeb7c2", stroke: "#1e293b", seam: "#475569", isDark: false, wood: null },
+    taupe:      { name: "Тауп",           swatch: "#9c8d80", top: "#b4a69a", front: "#9c8d80", side: "#817265", stroke: "#29231f", seam: "#4a4038", isDark: false, wood: null },
+    cashmere:   { name: "Кашемир",        swatch: "#cfc5b9", top: "#dfd7cd", front: "#cfc5b9", side: "#b5aa9d", stroke: "#2e2924", seam: "#574f47", isDark: false, wood: null },
+    beige:      { name: "Бежевый",        swatch: "#e5d5bc", top: "#f0e4d0", front: "#e5d5bc", side: "#cdb99b", stroke: "#362d22", seam: "#6b5b47", isDark: false, wood: null },
+    eucalyptus: { name: "Эвкалипт",       swatch: "#8ca393", top: "#a4b8aa", front: "#8ca393", side: "#708777", stroke: "#1e2e24", seam: "#3d5244", isDark: false, wood: null },
+    blue:       { name: "Голубой",        swatch: "#8eb2cc", top: "#a9c7dc", front: "#8eb2cc", side: "#7195b0", stroke: "#1b2c3b", seam: "#3b576e", isDark: false, wood: null },
+    light_wood: { name: "Светлое дерево", swatch: "linear-gradient(135deg,#e5c89b,#b88e54)", top: "#e5c89b", front: "#d5b17e", side: "#ba925c", stroke: "#422c14", seam: "#6b4a26", isDark: false, wood: "light" },
+    dark_wood:  { name: "Тёмное дерево",  swatch: "linear-gradient(135deg,#775239,#462b1b)", top: "#775239", front: "#5e3d28", side: "#462b1b", stroke: "#24140b", seam: "#b89578", isDark: true,  wood: "dark" }
+  };
+  var KITCHEN_3D_COLOR_KEYS = [
+    "white", "black", "gray", "light_gray", "taupe", "cashmere", "beige", "eucalyptus", "blue", "light_wood", "dark_wood"
+  ];
+
+  function defaultColors3D() {
+    return { lower: "white", upper: "white", antresol: "auto", penal: "auto", falsh: "auto", plinth: "auto" };
+  }
+
+  function normalizeColors3D(c) {
+    var def = defaultColors3D();
+    if (!c || typeof c !== "object") return def;
+    var out = {};
+    out.lower = KITCHEN_3D_COLORS[c.lower] ? c.lower : "white";
+    out.upper = KITCHEN_3D_COLORS[c.upper] ? c.upper : "white";
+    ["antresol", "penal", "falsh", "plinth"].forEach(function(zk) {
+      out[zk] = (c[zk] === "auto" || KITCHEN_3D_COLORS[c[zk]]) ? c[zk] : "auto";
+    });
+    return out;
+  }
+
+  function resolveColor3DKey(k, zone, fallbackZone) {
+    var c = normalizeColors3D(k && k.colors3d);
+    if (zone === "lower") return c.lower;
+    if (zone === "upper") return c.upper;
+    if (zone === "antresol") return c.antresol === "auto" ? c.upper : c.antresol;
+    if (zone === "penal") return c.penal === "auto" ? c.lower : c.penal;
+    if (zone === "plinth") return c.plinth === "auto" ? c.lower : c.plinth;
+    if (zone === "falsh") {
+      if (c.falsh !== "auto") return c.falsh;
+      if (fallbackZone) return resolveColor3DKey(k, fallbackZone);
+      return c.upper;
+    }
+    return c.lower;
+  }
+
+  var active3DColorZone = "all";
+
   var DRYER_SIZES = [500, 600, 700, 800, 900];
   var DEF_DRYER_UP = { 500: 2500, 600: 3000, 700: 3500, 800: 4000, 900: 5000 };
   var DEF_DRYER_LOW = { 500: 10000, 600: 12000, 700: 13000, 800: 14000, 900: 15000 };
@@ -3258,7 +3434,11 @@
       var udv = String(k.appliances.upperDryer || "auto");
       if (["auto", "none", "500", "600", "700", "800", "900"].indexOf(udv) < 0) udv = "auto";
       k.appliances.upperDryer = udv;
+      var dwWVal = String(k.appliances.dwWall || "auto");
+      if (["auto", "A", "B", "C"].indexOf(dwWVal) < 0) dwWVal = "auto";
+      k.appliances.dwWall = dwWVal;
     }
+    k.colors3d = normalizeColors3D(k.colors3d);
     k.island = normalizeIsland(k.island);
     return k;
   }
@@ -3693,7 +3873,7 @@
       penalGlassSide: false, penalGlassSideWall: "auto", penalGlassSideDepth: 300,
       penalGlassSideOrient: "side", penalGlassSideLed: "vertical", penalGlassSideShelves: 5,
       cooktop: true, cooktopW: 600, cooktopWall: "auto", ovenDrawer: "bottom",
-      dw: 600,
+      dw: 600, dwWall: "auto",
       bottle: "none",
       sinkPos: "corner",
       upperDryer: "auto",
@@ -4337,20 +4517,22 @@
       }
     }
 
-    // 3. Посудомойка (ПММ) — строго рядом с мойкой!
+    // 3. Посудомойка (ПММ) — на выбранной стене (А / Б / В) или автоматически рядом с мойкой
     var dwW = Number(ap.dw) || 0;
     var dwMod = { A: null, B: null, C: null };
     if (dwW > 0) {
-      if (rem[sinkWall] >= dwW) {
-        dwMod[sinkWall] = { id: uid(), type: "dw", width: dwW };
-        rem[sinkWall] -= dwW;
+      var dwExplicit = (activeWalls.indexOf(ap.dwWall) >= 0);
+      var dwTarget = dwExplicit ? ap.dwWall : sinkWall;
+      if (rem[dwTarget] >= dwW) {
+        dwMod[dwTarget] = { id: uid(), type: "dw", width: dwW };
+        rem[dwTarget] -= dwW;
       } else {
-        var dwCandidates = activeWalls.filter(function(x) { return x !== sinkWall && rem[x] >= dwW; }).sort(function(x, y) { return rem[y] - rem[x]; });
+        var dwCandidates = activeWalls.filter(function(x) { return x !== dwTarget && rem[x] >= dwW; }).sort(function(x, y) { return rem[y] - rem[x]; });
         if (dwCandidates.length) {
           var dwOther = dwCandidates[0];
           dwMod[dwOther] = { id: uid(), type: "dw", width: dwW };
           rem[dwOther] -= dwW;
-          warnings.push({ level: "warn", text: "ПММ " + dwW + " мм перенесена к углу на стену " + wallLabelRu(dwOther) + " (на стене мойки не хватило места)." });
+          warnings.push({ level: "warn", text: "ПММ " + dwW + " мм перенесена на стену " + wallLabelRu(dwOther) + " (на стене " + wallLabelRu(dwTarget) + " не хватило места)." });
         } else {
           warnings.push({ level: "err", text: "Не поместилась ПММ " + dwW + " мм — увеличьте длину стен или уберите часть пеналов." });
         }
@@ -6412,12 +6594,46 @@
 
     var hCounter3 = (hi.hCounter > 0) ? hi.hCounter : 0;
     var hLowBody3 = Math.max(H_PLINTH + 100, hi.hLow - hCounter3);
+
+    // Палитры цветов фасадов и фальш-панелей для 3D-аксонометрии (11 цветов + текстура дерева)
+    function pal3D(colorKey) {
+      var key = KITCHEN_3D_COLORS[colorKey] ? colorKey : "white";
+      var c = KITCHEN_3D_COLORS[key];
+      if (c.wood === "light") {
+        return { key: key, top: "url(#k3dWoodLTop)", front: "url(#k3dWoodLFront)", side: "url(#k3dWoodLSide)", topFlat: c.top, stroke: c.stroke, seam: c.seam, isDark: false };
+      }
+      if (c.wood === "dark") {
+        return { key: key, top: "url(#k3dWoodDTop)", front: "url(#k3dWoodDFront)", side: "url(#k3dWoodDSide)", topFlat: c.top, stroke: c.stroke, seam: c.seam, isDark: true };
+      }
+      return { key: key, top: c.top, front: c.front, side: c.side, topFlat: c.top, stroke: c.stroke, seam: c.seam, isDark: !!c.isDark };
+    }
+    var c3dRaw = normalizeColors3D(kObj && kObj.colors3d);
+    var pLow3 = pal3D(resolveColor3DKey(kObj, "lower"));
+    var pUp3 = pal3D(resolveColor3DKey(kObj, "upper"));
+    var pAnt3 = pal3D(resolveColor3DKey(kObj, "antresol"));
+    var pPen3 = pal3D(resolveColor3DKey(kObj, "penal"));
+    var pFalshTop3 = pal3D(resolveColor3DKey(kObj, "falsh", hi.hasAnt ? "antresol" : "upper"));
+    var pFalshSide3 = pal3D(resolveColor3DKey(kObj, "falsh", "penal"));
+    var pFalshLow3 = pal3D(resolveColor3DKey(kObj, "falsh", "lower"));
+    var pPlinth3 = (c3dRaw.plinth === "auto" && c3dRaw.lower === "white")
+      ? { key: "plinth_def", top: "#cbd5e1", front: "#e2e8f0", side: "#cbd5e1", topFlat: "#cbd5e1", stroke: "#0f172a", seam: "#475569", isDark: false }
+      : pal3D(resolveColor3DKey(kObj, "plinth", "lower"));
+    var pCounter3 = { key: "counter_def", top: "#e2e8f0", front: "#cbd5e1", side: "#94a3b8", topFlat: "#e2e8f0", stroke: "#0f172a", seam: "#475569", isDark: false };
+    var pAppliance3 = { key: "app_def", top: "#e2e8f0", front: "#f1f5f9", side: "#cbd5e1", topFlat: "#e2e8f0", stroke: "#0f172a", seam: "#475569", isDark: false };
+
+    function faceColorsForWall(wallKey, pal) {
+      if (wallKey === "A" || wallKey === "I") return [pal.top, pal.front, pal.side];
+      return [pal.top, pal.side, pal.front];
+    }
+
     var boxes = [];
-    function pushBox(x, y, z, dx, dy, dz, wall, kind, topC, frontC, sideC, label, visT0, visT1, totalT0, totalT1) {
+    function pushBox(x, y, z, dx, dy, dz, wall, kind, pal, label, visT0, visT1, totalT0, totalT1) {
+      var fc = faceColorsForWall(wall, pal);
       boxes.push({
         x: x, y: y, z: z, dx: dx, dy: dy, dz: dz,
         wall: wall, kind: kind,
-        topC: topC, frontC: frontC, sideC: sideC,
+        topC: fc[0], frontC: fc[1], sideC: fc[2],
+        cPal: pal,
         label: label || "",
         visT0: visT0, visT1: visT1, totalT0: totalT0, totalT1: totalT1
       });
@@ -6452,7 +6668,7 @@
       if (it.kind === "corner") {
         var cVis0A = it.atEnd ? it.t : (it.t + D_LOW);
         var cVis1A = it.atEnd ? (it.t + it.w - D_LOW) : (it.t + it.w);
-        pushBox(x, 0, H_PLINTH, it.w, D_LOW, hLowBody3 - H_PLINTH, "A", "corner", "#e2e8f0", "#f1f5f9", "#cbd5e1", "Угл " + it.w + (it.sinkHere ? " · мойка" : ""), cVis0A, cVis1A, it.t, it.t + it.w);
+        pushBox(x, 0, H_PLINTH, it.w, D_LOW, hLowBody3 - H_PLINTH, "A", "corner", pLow3, "Угл " + it.w + (it.sinkHere ? " · мойка" : ""), cVis0A, cVis1A, it.t, it.t + it.w);
         boxes[boxes.length - 1].isLowBase = true;
         boxes[boxes.length - 1].atEnd = !!it.atEnd;
         plinthSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
@@ -6473,13 +6689,13 @@
           var wIn = Math.max(100, it.w - (hasFL ? sideT : 0) - (hasFR ? sideT : 0));
           var tVis0 = it.t + (bRight ? (hasFR ? sideT : 0) : (hasFL ? sideT : 0));
           var tVis1 = tVis0 + wIn;
-          if (hasFL) pushBox(x, 0, 0, sideT, D_LOW, hi.effH, "A", "fridge_side", "#94a3b8", "#94a3b8", "#64748b", "", 0, 0, it.t, it.t);
-          if (hasFR) pushBox(x + it.w - sideT, 0, 0, sideT, D_LOW, hi.effH, "A", "fridge_side", "#94a3b8", "#94a3b8", "#64748b", "", 0, 0, it.t, it.t);
-          pushBox(xIn, 0, 0, wIn, D_LOW, fh, "A", "fridge", "#e2e8f0", "#f1f5f9", "#cbd5e1", "ХЛ", tVis0, tVis1, tVis0, tVis1);
+          if (hasFL) pushBox(x, 0, 0, sideT, D_LOW, hi.effH, "A", "fridge_side", pFalshSide3, "", 0, 0, it.t, it.t);
+          if (hasFR) pushBox(x + it.w - sideT, 0, 0, sideT, D_LOW, hi.effH, "A", "fridge_side", pFalshSide3, "", 0, 0, it.t, it.t);
+          pushBox(xIn, 0, 0, wIn, D_LOW, fh, "A", "fridge", pAppliance3, "ХЛ", tVis0, tVis1, tVis0, tVis1);
           var hasFUpA = isFridgeHasUpper(m, kObj);
           var cabH = hasFUpA ? (hi.zTopUsable - fh - FRIDGE_GAP) : 0;
           if (hasFUpA && cabH >= 150) {
-            pushBox(xIn, 0, fh + FRIDGE_GAP, wIn, D_FRIDGE_UP, cabH, "A", "fridge_up", "#f8fafc", "#ffffff", "#e2e8f0", String(cabH), tVis0, tVis1, tVis0, tVis1);
+            pushBox(xIn, 0, fh + FRIDGE_GAP, wIn, D_FRIDGE_UP, cabH, "A", "fridge_up", pUp3, String(cabH), tVis0, tVis1, tVis0, tVis1);
           }
           if (hi.hasFalsh && hasFUpA) {
             falshSegs3.A.push({ t0: tVis0, t1: tVis1, depth: D_FRIDGE_UP });
@@ -6491,7 +6707,7 @@
           var pDepthA = (isSG3A && sgOr3A === "front") ? getSideGlassDepth(m, kObj) : D_LOW;
           var isPGGl3A = (m.type === "penalG" && isPenalStorageGlass(m, kObj));
           var hidePenalLbl = (m.type === "penal" || m.type === "xl" || isSG3A || isPGGl3A);
-          pushBox(x, 0, H_PLINTH, it.w, pDepthA, Math.max(100, pH - H_PLINTH), "A", m.type, "#e2e8f0", isSG3A && sgOr3A === "side" ? "#ffffff" : "#f1f5f9", "#cbd5e1", hidePenalLbl ? "" : meta.short, it.t, it.t + it.w, it.t, it.t + it.w);
+          pushBox(x, 0, H_PLINTH, it.w, pDepthA, Math.max(100, pH - H_PLINTH), "A", m.type, pPen3, hidePenalLbl ? "" : meta.short, it.t, it.t + it.w, it.t, it.t + it.w);
           var bxPA = boxes[boxes.length - 1];
           bxPA.isPenalOven = (m.type === "penal");
           bxPA.penalLower = m.penalLower || "1drawer";
@@ -6509,7 +6725,7 @@
           bxPA.sideExposed = isExposedA;
           plinthSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: pDepthA });
           if (hi.hasAnt && hi.effH > 2700 && !isSG3A) {
-            pushBox(x, 0, pH, it.w, pDepthA, hi.antH, "A", "ant", "#e2e8f0", "#f8fafc", "#e2e8f0", "Г9", it.t, it.t + it.w, it.t, it.t + it.w);
+            pushBox(x, 0, pH, it.w, pDepthA, hi.antH, "A", "ant", pAnt3, "Г9", it.t, it.t + it.w, it.t, it.t + it.w);
             boxes[boxes.length - 1].isGlass = !!(kObj && kObj.glassAntAll);
             boxes[boxes.length - 1].glassLed = (kObj && kObj.glassAntLed) || "none";
             boxes[boxes.length - 1].glassShelves = 1;
@@ -6523,7 +6739,8 @@
             ? buildBottleBands(lay.wallA.lowItems, lowIdx, H_PLINTH, hLowBody3, hi.useGola)
             : (m.type === "oven" ? buildOvenBaseBands(H_PLINTH, hLowBody3, m.ovenDrawer || "bottom", hi.useGola) : null);
           var lLbl = (dcA > 0 || m.type === "oven") ? "" : (meta.hood ? meta.short : (m.type === "dw" ? "ПММ" : (m.type === "bottle" ? "Бут" : (m.note === "мойка" ? "мойка" : (m.type === "dobor" ? "доб." : "")))));
-          pushBox(x, 0, H_PLINTH, it.w, D_LOW, hLowBody3 - H_PLINTH, "A", m.type, "#e2e8f0", m.type === "dobor" ? "#f1f5f9" : "#ffffff", "#cbd5e1", lLbl, it.t, it.t + it.w, it.t, it.t + it.w);
+          var lowPalA = (m.type === "dobor") ? pFalshLow3 : pLow3;
+          pushBox(x, 0, H_PLINTH, it.w, D_LOW, hLowBody3 - H_PLINTH, "A", m.type, lowPalA, lLbl, it.t, it.t + it.w, it.t, it.t + it.w);
           boxes[boxes.length - 1].isLowBase = true;
           boxes[boxes.length - 1].drawers = dcA;
           boxes[boxes.length - 1].doors = (canHaveDrawers(m.type) && dcA === 0) ? resolveKitchenDoors(m.doors, it.w) : 1;
@@ -6547,7 +6764,7 @@
       var vis0 = (isC && !it.atEnd) ? (it.t + D_UP) : it.t;
       var vis1 = (isC && it.atEnd) ? (it.t + it.w - D_UP) : (it.t + it.w);
       var lbl = isC ? "В.Угл" : (it.upper.note === "вытяжка" ? "выт." : (it.upper.note === "сушка" ? "сушка" : ""));
-      pushBox(x, 0, hi.zUpBot, it.w, D_UP, hi.upH, "A", isC ? "upper_corner" : "upper", "#f1f5f9", isC ? "#e2e8f0" : "#ffffff", "#d1d5db", lbl, vis0, vis1, it.t, it.t + it.w);
+      pushBox(x, 0, hi.zUpBot, it.w, D_UP, hi.upH, "A", isC ? "upper_corner" : "upper", pUp3, lbl, vis0, vis1, it.t, it.t + it.w);
       boxes[boxes.length - 1].atEnd = !!it.atEnd;
       var uFront3A = isC ? Math.max(0, it.w - D_UP) : it.w;
       boxes[boxes.length - 1].isGlass = isUpperGlass(it.upper, kObj);
@@ -6555,7 +6772,7 @@
       boxes[boxes.length - 1].glassLed = (kObj && kObj.glassUpperLed) || "none";
       boxes[boxes.length - 1].glassShelves = hi.upH >= 850 ? 3 : 2;
       if (hi.hasAnt) {
-        pushBox(x, 0, hi.zUpBot + hi.upH, it.w, D_UP, hi.antH, "A", "ant", "#f1f5f9", "#f8fafc", "#e2e8f0", "", vis0, vis1, it.t, it.t + it.w);
+        pushBox(x, 0, hi.zUpBot + hi.upH, it.w, D_UP, hi.antH, "A", "ant", pAnt3, "", vis0, vis1, it.t, it.t + it.w);
         boxes[boxes.length - 1].atEnd = !!it.atEnd;
         boxes[boxes.length - 1].isUpperCornerAnt = isC;
         boxes[boxes.length - 1].isGlass = isAntGlass(it.upper, kObj);
@@ -6575,7 +6792,7 @@
         var x = mapBX(D_LOW);
         var isExposedB = (it.t + it.w >= lay.wallB.len - 2) || (lowIdx === lay.wallB.lowItems.length - 1);
         if (it.kind === "corner") {
-          pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "B", "corner", "#e2e8f0", "#cbd5e1", "#f1f5f9", "Угл " + it.w + (it.sinkHere ? " · мойка" : ""), D_LOW, it.w, it.t, it.t + it.w);
+          pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "B", "corner", pLow3, "Угл " + it.w + (it.sinkHere ? " · мойка" : ""), D_LOW, it.w, it.t, it.t + it.w);
           boxes[boxes.length - 1].isLowBase = true;
           plinthSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
           ctSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
@@ -6593,13 +6810,13 @@
             var hasOuterEdge = (bRight && (fSidesB === "right" || fSidesB === "both")) || (!bRight && (fSidesB === "left" || fSidesB === "both"));
             var yIn = it.t + (hasNearCorner ? sideT : 0);
             var hIn = Math.max(100, it.w - (hasNearCorner ? sideT : 0) - (hasOuterEdge ? sideT : 0));
-            if (hasNearCorner) pushBox(x, it.t, 0, D_LOW, sideT, hi.effH, "B", "fridge_side", "#94a3b8", "#64748b", "#94a3b8", "", 0, 0, it.t, it.t);
-            if (hasOuterEdge) pushBox(x, it.t + it.w - sideT, 0, D_LOW, sideT, hi.effH, "B", "fridge_side", "#94a3b8", "#64748b", "#94a3b8", "", 0, 0, it.t, it.t);
-            pushBox(x, yIn, 0, D_LOW, hIn, fh, "B", "fridge", "#e2e8f0", "#cbd5e1", "#f1f5f9", "ХЛ", yIn, yIn + hIn, yIn, yIn + hIn);
+            if (hasNearCorner) pushBox(x, it.t, 0, D_LOW, sideT, hi.effH, "B", "fridge_side", pFalshSide3, "", 0, 0, it.t, it.t);
+            if (hasOuterEdge) pushBox(x, it.t + it.w - sideT, 0, D_LOW, sideT, hi.effH, "B", "fridge_side", pFalshSide3, "", 0, 0, it.t, it.t);
+            pushBox(x, yIn, 0, D_LOW, hIn, fh, "B", "fridge", pAppliance3, "ХЛ", yIn, yIn + hIn, yIn, yIn + hIn);
             var hasFUpB = isFridgeHasUpper(m, kObj);
             var cabH = hasFUpB ? (hi.zTopUsable - fh - FRIDGE_GAP) : 0;
             if (hasFUpB && cabH >= 150) {
-              pushBox(mapBX(D_FRIDGE_UP), yIn, fh + FRIDGE_GAP, D_FRIDGE_UP, hIn, cabH, "B", "fridge_up", "#f8fafc", "#e2e8f0", "#ffffff", String(cabH), yIn, yIn + hIn, yIn, yIn + hIn);
+              pushBox(mapBX(D_FRIDGE_UP), yIn, fh + FRIDGE_GAP, D_FRIDGE_UP, hIn, cabH, "B", "fridge_up", pUp3, String(cabH), yIn, yIn + hIn, yIn, yIn + hIn);
             }
             if (hi.hasFalsh && hasFUpB) {
               falshSegs3.B.push({ t0: yIn, t1: yIn + hIn, depth: D_FRIDGE_UP });
@@ -6612,7 +6829,7 @@
             var pxB = mapBX(pDepthB);
             var isPGGl3B = (m.type === "penalG" && isPenalStorageGlass(m, kObj));
             var hidePenalLblB = (m.type === "penal" || m.type === "xl" || isSG3B || isPGGl3B);
-            pushBox(pxB, it.t, H_PLINTH, pDepthB, it.w, Math.max(100, pH - H_PLINTH), "B", m.type, "#e2e8f0", "#cbd5e1", isSG3B && sgOr3B === "side" ? "#ffffff" : "#f1f5f9", hidePenalLblB ? "" : meta.short, it.t, it.t + it.w, it.t, it.t + it.w);
+            pushBox(pxB, it.t, H_PLINTH, pDepthB, it.w, Math.max(100, pH - H_PLINTH), "B", m.type, pPen3, hidePenalLblB ? "" : meta.short, it.t, it.t + it.w, it.t, it.t + it.w);
             var bxPB = boxes[boxes.length - 1];
             bxPB.isPenalOven = (m.type === "penal");
             bxPB.penalLower = m.penalLower || "1drawer";
@@ -6630,7 +6847,7 @@
             bxPB.sideExposed = isExposedB;
             plinthSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: pDepthB });
             if (hi.hasAnt && hi.effH > 2700 && !isSG3B) {
-              pushBox(pxB, it.t, pH, pDepthB, it.w, hi.antH, "B", "ant", "#e2e8f0", "#e2e8f0", "#f8fafc", "Г9", it.t, it.t + it.w, it.t, it.t + it.w);
+              pushBox(pxB, it.t, pH, pDepthB, it.w, hi.antH, "B", "ant", pAnt3, "Г9", it.t, it.t + it.w, it.t, it.t + it.w);
               boxes[boxes.length - 1].isGlass = !!(kObj && kObj.glassAntAll);
               boxes[boxes.length - 1].glassLed = (kObj && kObj.glassAntLed) || "none";
               boxes[boxes.length - 1].glassShelves = 1;
@@ -6644,7 +6861,8 @@
               ? buildBottleBands(lay.wallB.lowItems, lowIdx, H_PLINTH, hLowBody3, hi.useGola)
               : (m.type === "oven" ? buildOvenBaseBands(H_PLINTH, hLowBody3, m.ovenDrawer || "bottom", hi.useGola) : null);
             var lLblB = (dcB > 0 || m.type === "oven") ? "" : (meta.hood ? meta.short : (m.type === "dw" ? "ПММ" : (m.type === "bottle" ? "Бут" : (m.note === "мойка" ? "мойка" : (m.type === "dobor" ? "доб." : "")))));
-            pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "B", m.type, "#e2e8f0", "#cbd5e1", m.type === "dobor" ? "#f1f5f9" : "#ffffff", lLblB, it.t, it.t + it.w, it.t, it.t + it.w);
+            var lowPalB = (m.type === "dobor") ? pFalshLow3 : pLow3;
+            pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "B", m.type, lowPalB, lLblB, it.t, it.t + it.w, it.t, it.t + it.w);
             boxes[boxes.length - 1].isLowBase = true;
             boxes[boxes.length - 1].drawers = dcB;
             boxes[boxes.length - 1].doors = (canHaveDrawers(m.type) && dcB === 0) ? resolveKitchenDoors(m.doors, it.w) : 1;
@@ -6666,14 +6884,14 @@
         var isC = it.kind === "upper_corner";
         var vis0 = isC ? it.t + D_UP : it.t;
         var lbl = isC ? "В.Угл" : (it.upper.note === "вытяжка" ? "выт." : (it.upper.note === "сушка" ? "сушка" : ""));
-        pushBox(x, it.t, hi.zUpBot, D_UP, it.w, hi.upH, "B", isC ? "upper_corner" : "upper", "#f1f5f9", "#d1d5db", isC ? "#e2e8f0" : "#ffffff", lbl, vis0, it.t + it.w, it.t, it.t + it.w);
+        pushBox(x, it.t, hi.zUpBot, D_UP, it.w, hi.upH, "B", isC ? "upper_corner" : "upper", pUp3, lbl, vis0, it.t + it.w, it.t, it.t + it.w);
         var uFront3B = isC ? Math.max(0, it.w - D_UP) : it.w;
         boxes[boxes.length - 1].isGlass = isUpperGlass(it.upper, kObj);
         boxes[boxes.length - 1].doors = resolveKitchenDoors(it.upper.doors, uFront3B);
         boxes[boxes.length - 1].glassLed = (kObj && kObj.glassUpperLed) || "none";
         boxes[boxes.length - 1].glassShelves = hi.upH >= 850 ? 3 : 2;
         if (hi.hasAnt) {
-          pushBox(x, it.t, hi.zUpBot + hi.upH, D_UP, it.w, hi.antH, "B", "ant", "#f1f5f9", "#e2e8f0", "#f8fafc", "", vis0, it.t + it.w, it.t, it.t + it.w);
+          pushBox(x, it.t, hi.zUpBot + hi.upH, D_UP, it.w, hi.antH, "B", "ant", pAnt3, "", vis0, it.t + it.w, it.t, it.t + it.w);
           boxes[boxes.length - 1].isUpperCornerAnt = isC;
           boxes[boxes.length - 1].isGlass = isAntGlass(it.upper, kObj);
           boxes[boxes.length - 1].doors = resolveKitchenDoors(it.upper.antDoors, uFront3B);
@@ -6693,7 +6911,7 @@
         var x = mapCX(D_LOW);
         var isExposedC = (it.t + it.w >= lay.wallC.len - 2) || (lowIdx === lay.wallC.lowItems.length - 1);
         if (it.kind === "corner") {
-          pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "C", "corner", "#e2e8f0", "#cbd5e1", "#e2e8f0", "", D_LOW, it.w, it.t, it.t + it.w);
+          pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "C", "corner", pLow3, "", D_LOW, it.w, it.t, it.t + it.w);
           boxes[boxes.length - 1].isLowBase = true;
           plinthSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
           ctSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
@@ -6706,11 +6924,11 @@
           var meta = MODULE_TYPES[m.type] || MODULE_TYPES.base;
           if (m.type === "fridge") {
             var fh = Math.min(hi.zTopUsable, Number(m.height) || 2000);
-            pushBox(x, it.t, 0, D_LOW, it.w, fh, "C", "fridge", "#e2e8f0", "#cbd5e1", "#e2e8f0", "", it.t, it.t + it.w, it.t, it.t + it.w);
+            pushBox(x, it.t, 0, D_LOW, it.w, fh, "C", "fridge", pAppliance3, "", it.t, it.t + it.w, it.t, it.t + it.w);
             var hasFUpC = isFridgeHasUpper(m, kObj);
             var cabHC = hasFUpC ? (hi.zTopUsable - fh - FRIDGE_GAP) : 0;
             if (hasFUpC && cabHC >= 150) {
-              pushBox(mapCX(D_FRIDGE_UP), it.t, fh + FRIDGE_GAP, D_FRIDGE_UP, it.w, cabHC, "C", "fridge_up", "#f8fafc", "#e2e8f0", "#f1f5f9", "", it.t, it.t + it.w, it.t, it.t + it.w);
+              pushBox(mapCX(D_FRIDGE_UP), it.t, fh + FRIDGE_GAP, D_FRIDGE_UP, it.w, cabHC, "C", "fridge_up", pUp3, "", it.t, it.t + it.w, it.t, it.t + it.w);
             }
             if (hi.hasFalsh && hasFUpC) {
               falshSegs3.C.push({ t0: it.t, t1: it.t + it.w, depth: D_FRIDGE_UP });
@@ -6721,7 +6939,7 @@
             var sgOr3C = isSG3C ? getSideGlassOrient(m, kObj) : "side";
             var pDepthC = (isSG3C && sgOr3C === "front") ? getSideGlassDepth(m, kObj) : D_LOW;
             var pxC = mapCX(pDepthC);
-            pushBox(pxC, it.t, H_PLINTH, pDepthC, it.w, Math.max(100, pHC - H_PLINTH), "C", m.type, "#e2e8f0", "#cbd5e1", "#e2e8f0", "", it.t, it.t + it.w, it.t, it.t + it.w);
+            pushBox(pxC, it.t, H_PLINTH, pDepthC, it.w, Math.max(100, pHC - H_PLINTH), "C", m.type, pPen3, "", it.t, it.t + it.w, it.t, it.t + it.w);
             var bxPC = boxes[boxes.length - 1];
             bxPC.isGlassPenalSide = (isSG3C && sgOr3C === "side");
             bxPC.glassLed = isSG3C ? getSideGlassLed(m, kObj) : "none";
@@ -6729,13 +6947,14 @@
             bxPC.sideExposed = isExposedC;
             plinthSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: pDepthC });
             if (hi.hasAnt && hi.effH > 2700 && !isSG3C) {
-              pushBox(pxC, it.t, pHC, pDepthC, it.w, hi.antH, "C", "ant", "#e2e8f0", "#e2e8f0", "#f1f5f9", "", it.t, it.t + it.w, it.t, it.t + it.w);
+              pushBox(pxC, it.t, pHC, pDepthC, it.w, hi.antH, "C", "ant", pAnt3, "", it.t, it.t + it.w, it.t, it.t + it.w);
             }
             if (hi.hasFalsh) {
               falshSegs3.C.push({ t0: it.t, t1: it.t + it.w, depth: pDepthC });
             }
           } else {
-            pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "C", m.type, "#e2e8f0", "#cbd5e1", "#e2e8f0", "", it.t, it.t + it.w, it.t, it.t + it.w);
+            var lowPalC = (m.type === "dobor") ? pFalshLow3 : pLow3;
+            pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "C", m.type, lowPalC, "", it.t, it.t + it.w, it.t, it.t + it.w);
             boxes[boxes.length - 1].isLowBase = true;
             boxes[boxes.length - 1].sideExposed = isExposedC;
             plinthSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
@@ -6752,9 +6971,9 @@
       lay.wallC.upItems.forEach(function(it) {
         var x = mapCX(D_UP);
         var isC = it.kind === "upper_corner";
-        pushBox(x, it.t, hi.zUpBot, D_UP, it.w, hi.upH, "C", isC ? "upper_corner" : "upper", "#f1f5f9", "#d1d5db", "#e2e8f0", "", it.t, it.t + it.w, it.t, it.t + it.w);
+        pushBox(x, it.t, hi.zUpBot, D_UP, it.w, hi.upH, "C", isC ? "upper_corner" : "upper", pUp3, "", it.t, it.t + it.w, it.t, it.t + it.w);
         if (hi.hasAnt) {
-          pushBox(x, it.t, hi.zUpBot + hi.upH, D_UP, it.w, hi.antH, "C", "ant", "#f1f5f9", "#e2e8f0", "#f1f5f9", "", it.t, it.t + it.w, it.t, it.t + it.w);
+          pushBox(x, it.t, hi.zUpBot + hi.upH, D_UP, it.w, hi.antH, "C", "ant", pAnt3, "", it.t, it.t + it.w, it.t, it.t + it.w);
         }
         if (hi.hasFalsh) {
           falshSegs3.C.push({ t0: it.t, t1: it.t + it.w, depth: D_UP });
@@ -6763,17 +6982,17 @@
     }
 
     // Добавляем единый цоколь, единую столешницу и единую фальш-планку по каждой стене!
-    function pushWallSheetBoxes(wKey, segList, z0, dz, kindName, topC, frontC, sideC, attachDecor) {
+    function pushWallSheetBoxes(wKey, segList, z0, dz, kindName, pal, attachDecor) {
       var runs = mergeWallRuns(segList);
       runs.forEach(function(r) {
         var lenR = r.t1 - r.t0;
         var bxObj;
         if (wKey === "A") {
-          pushBox(mapAX(r.t0, lenR), 0, z0, lenR, r.depth, dz, "A", kindName, topC, frontC, sideC, "", 0, 0, r.t0, r.t1);
+          pushBox(mapAX(r.t0, lenR), 0, z0, lenR, r.depth, dz, "A", kindName, pal, "", 0, 0, r.t0, r.t1);
         } else if (wKey === "B") {
-          pushBox(mapBX(r.depth), r.t0, z0, r.depth, lenR, dz, "B", kindName, topC, sideC, frontC, "", 0, 0, r.t0, r.t1);
+          pushBox(mapBX(r.depth), r.t0, z0, r.depth, lenR, dz, "B", kindName, pal, "", 0, 0, r.t0, r.t1);
         } else {
-          pushBox(mapCX(r.depth), r.t0, z0, r.depth, lenR, dz, "C", kindName, topC, sideC, frontC, "", 0, 0, r.t0, r.t1);
+          pushBox(mapCX(r.depth), r.t0, z0, r.depth, lenR, dz, "C", kindName, pal, "", 0, 0, r.t0, r.t1);
         }
         bxObj = boxes[boxes.length - 1];
         bxObj.isUnifiedSheet = true;
@@ -6789,12 +7008,12 @@
     ["A", "B", "C"].forEach(function(wk) {
       if (wk === "B" && !lay.isL) return;
       if (wk === "C" && !lay.isU) return;
-      pushWallSheetBoxes(wk, plinthSegs[wk], 0, H_PLINTH, "plinth_sheet", "#cbd5e1", "#e2e8f0", "#cbd5e1", false);
+      pushWallSheetBoxes(wk, plinthSegs[wk], 0, H_PLINTH, "plinth_sheet", pPlinth3, false);
       if (hCounter3 > 0) {
-        pushWallSheetBoxes(wk, ctSegs[wk], hLowBody3, hCounter3, "counter_sheet", "#e2e8f0", "#cbd5e1", "#94a3b8", true);
+        pushWallSheetBoxes(wk, ctSegs[wk], hLowBody3, hCounter3, "counter_sheet", pCounter3, true);
       }
       if (hi.hasFalsh) {
-        pushWallSheetBoxes(wk, falshSegs3[wk], hi.zTopUsable, hi.falshH, "falsh_sheet", "#cbd5e1", "#cbd5e1", "#94a3b8", false);
+        pushWallSheetBoxes(wk, falshSegs3[wk], hi.zTopUsable, hi.falshH, "falsh_sheet", pFalshTop3, false);
       }
     });
 
@@ -6836,7 +7055,7 @@
       var iInnerLen = Math.max(200, isl.length - 2 * iSideT);
 
       // Единый цоколь острова
-      pushBox(iInnerX0, isl3Y0, 0, iInnerLen, isl.cabDepth, H_PLINTH, "I", "plinth_sheet", "#cbd5e1", "#e2e8f0", "#cbd5e1", "", 0, 0, 0, iInnerLen);
+      pushBox(iInnerX0, isl3Y0, 0, iInnerLen, isl.cabDepth, H_PLINTH, "I", "plinth_sheet", pPlinth3, "", 0, 0, 0, iInnerLen);
       boxes[boxes.length - 1].isUnifiedSheet = true;
       boxes[boxes.length - 1].sheetKind = "plinth_sheet";
 
@@ -6846,25 +7065,26 @@
         var curIx = iInnerX0;
         isl.mods.forEach(function(im, idxI) {
           var mwI = (idxI === isl.mods.length - 1) ? (iInnerX0 + iInnerLen - curIx) : Math.round(im.width * modScaleI);
-          pushBox(curIx, isl3Y0, H_PLINTH, mwI, isl.cabDepth, iBodyH - H_PLINTH, "I", "island_mod", "#e2e8f0", "#f8fafc", "#cbd5e1", "", 0, 0, im.t, im.t + im.width);
+          pushBox(curIx, isl3Y0, H_PLINTH, mwI, isl.cabDepth, iBodyH - H_PLINTH, "I", "island_mod", pLow3, "", 0, 0, im.t, im.t + im.width);
           boxes[boxes.length - 1].isIslandBody = true;
           boxes[boxes.length - 1].islandKind = im.kind;
           boxes[boxes.length - 1].islandDrawers = im.drawers;
           curIx += mwI;
         });
       } else {
-        pushBox(iInnerX0, isl3Y0, H_PLINTH, iInnerLen, isl.cabDepth, iBodyH - H_PLINTH, "I", "island_mod", "#e2e8f0", "#f8fafc", "#cbd5e1", "", 0, 0, 0, iInnerLen);
+        pushBox(iInnerX0, isl3Y0, H_PLINTH, iInnerLen, isl.cabDepth, iBodyH - H_PLINTH, "I", "island_mod", pLow3, "", 0, 0, 0, iInnerLen);
         boxes[boxes.length - 1].isIslandBody = true;
       }
 
       // Боковины острова глубиной как столешница (до пола, закрывают свес для ног с торцов!)
       if (isl.sidePanels) {
-        pushBox(isl3X0, isl3Y0, 0, iSideT, isl.topDepth, iBodyH, "I", "island_side", "#cbd5e1", "#94a3b8", "#cbd5e1", "", 0, 0, 0, iSideT);
-        pushBox(isl3X0 + isl.length - iSideT, isl3Y0, 0, iSideT, isl.topDepth, iBodyH, "I", "island_side", "#cbd5e1", "#94a3b8", "#cbd5e1", "", 0, 0, 0, iSideT);
+        pushBox(isl3X0, isl3Y0, 0, iSideT, isl.topDepth, iBodyH, "I", "island_side", pFalshLow3, "", 0, 0, 0, iSideT);
+        pushBox(isl3X0 + isl.length - iSideT, isl3Y0, 0, iSideT, isl.topDepth, iBodyH, "I", "island_side", pFalshLow3, "", 0, 0, 0, iSideT);
       }
 
       // Единая столешница острова (свисает на legroom в сторону +Y!)
-      pushBox(isl3X0, isl3Y0, iBodyH, isl.length, isl.topDepth, iCtH, "I", "island_top", "#ecfdf5", "#a7f3d0", "#6ee7b7", "", 0, 0, 0, isl.length);
+      var pIslTop3 = { key: "isl_top", top: "#ecfdf5", front: "#a7f3d0", side: "#6ee7b7", topFlat: "#ecfdf5", stroke: "#0f172a", seam: "#065f46", isDark: false };
+      pushBox(isl3X0, isl3Y0, iBodyH, isl.length, isl.topDepth, iCtH, "I", "island_top", pIslTop3, "", 0, 0, 0, isl.length);
       boxes[boxes.length - 1].isIslandTop = true;
     }
 
@@ -6932,11 +7152,12 @@
     }
 
     function polyStr(arr) { return arr.map(function(q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" "); }
-    function haloText(x, y, txt, fs, fill, weight, anchor, transform) {
+    function haloText(x, y, txt, fs, fill, weight, anchor, transform, haloCol) {
       var anc = anchor || "middle";
       var fw = weight || "700";
+      var hc = haloCol || "#ffffff";
       var tr = transform ? ' transform="' + transform + '"' : '';
-      out.push('<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + fs + '" font-weight="' + fw + '" text-anchor="' + anc + '" fill="' + (fill || "#0f172a") + '" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round" style="paint-order:stroke;"' + tr + '>' + esc(txt) + '</text>');
+      out.push('<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + fs + '" font-weight="' + fw + '" text-anchor="' + anc + '" fill="' + (fill || "#0f172a") + '" stroke="' + hc + '" stroke-width="2.3" stroke-linejoin="round" style="paint-order:stroke;"' + tr + '>' + esc(txt) + '</text>');
       if (!transform) regTextBounds(x, y, txt, fs, anc);
     }
 
@@ -7013,47 +7234,55 @@
       var frontPoly = [p[3], p[2], p[6], p[7]]; // +Y
       var sidePoly = bRight ? [p[0], p[3], p[7], p[4]] : [p[1], p[2], p[6], p[5]]; // -X (bRight) / +X (!bRight)
       var topPoly = [p[4], p[5], p[6], p[7]]; // +Z
+      var pal = bx.cPal || pLow3;
+      var stCol = pal.stroke || "#0f172a";
+      var seamCol = pal.seam || "#475569";
+      var isDarkBox = !!pal.isDark;
+      var handleCol = isDarkBox ? "#cbd5e1" : "#334155";
+      var golaFill = (pal.key === "black") ? "#090b0f" : "#1e293b";
+      var golaStroke = (pal.key === "black") ? "#475569" : "#0f172a";
+      var lblCol = isDarkBox ? "#f8fafc" : "#0f172a";
+      var lblHalo = isDarkBox ? "#0f172a" : "#ffffff";
 
       if (bx.isUnifiedSheet) {
         // Единый лист (столешница / планка над кухней / цоколь): без швов между модулями и без линии стыка в углу!
         var shStroke = bx.sheetKind === "plinth_sheet" ? "0.6" : "0.75";
-        out.push('<polygon points="' + polyStr(topPoly) + '" fill="' + bx.topC + '" stroke="' + bx.topC + '" stroke-width="0.6" stroke-linejoin="round"/>');
-        // Контурные линии верхней грани — только по внешним (не стыкующимся в углу) кромкам
+        out.push('<polygon points="' + polyStr(topPoly) + '" fill="' + bx.topC + '" stroke="' + (pal.topFlat || "#cbd5e1") + '" stroke-width="0.6" stroke-linejoin="round"/>');
         var zTopSh = bx.z + bx.dz;
-        if (!bx.joinMinY) out.push('<line x1="' + p[4][0].toFixed(1) + '" y1="' + p[4][1].toFixed(1) + '" x2="' + p[5][0].toFixed(1) + '" y2="' + p[5][1].toFixed(1) + '" stroke="#0f172a" stroke-width="' + shStroke + '"/>');
+        if (!bx.joinMinY) out.push('<line x1="' + p[4][0].toFixed(1) + '" y1="' + p[4][1].toFixed(1) + '" x2="' + p[5][0].toFixed(1) + '" y2="' + p[5][1].toFixed(1) + '" stroke="' + stCol + '" stroke-width="' + shStroke + '"/>');
         if (bx.joinMaxYSpans && bx.joinMaxYSpans.length) {
           var jSp = bx.joinMaxYSpans.slice().sort(function(a, b) { return a[0] - b[0]; });
           var curXSh = bx.x;
           jSp.forEach(function(spX) {
             if (spX[0] > curXSh + 1) {
               var lp1 = proj(curXSh, bx.y + bx.dy, zTopSh), lp2 = proj(spX[0], bx.y + bx.dy, zTopSh);
-              out.push('<line x1="' + lp1[0].toFixed(1) + '" y1="' + lp1[1].toFixed(1) + '" x2="' + lp2[0].toFixed(1) + '" y2="' + lp2[1].toFixed(1) + '" stroke="#0f172a" stroke-width="' + shStroke + '"/>');
+              out.push('<line x1="' + lp1[0].toFixed(1) + '" y1="' + lp1[1].toFixed(1) + '" x2="' + lp2[0].toFixed(1) + '" y2="' + lp2[1].toFixed(1) + '" stroke="' + stCol + '" stroke-width="' + shStroke + '"/>');
             }
             curXSh = Math.max(curXSh, spX[1]);
           });
           if (curXSh < bx.x + bx.dx - 1) {
             var lp3 = proj(curXSh, bx.y + bx.dy, zTopSh), lp4 = proj(bx.x + bx.dx, bx.y + bx.dy, zTopSh);
-            out.push('<line x1="' + lp3[0].toFixed(1) + '" y1="' + lp3[1].toFixed(1) + '" x2="' + lp4[0].toFixed(1) + '" y2="' + lp4[1].toFixed(1) + '" stroke="#0f172a" stroke-width="' + shStroke + '"/>');
+            out.push('<line x1="' + lp3[0].toFixed(1) + '" y1="' + lp3[1].toFixed(1) + '" x2="' + lp4[0].toFixed(1) + '" y2="' + lp4[1].toFixed(1) + '" stroke="' + stCol + '" stroke-width="' + shStroke + '"/>');
           }
         } else {
-          out.push('<line x1="' + p[7][0].toFixed(1) + '" y1="' + p[7][1].toFixed(1) + '" x2="' + p[6][0].toFixed(1) + '" y2="' + p[6][1].toFixed(1) + '" stroke="#0f172a" stroke-width="' + shStroke + '"/>');
+          out.push('<line x1="' + p[7][0].toFixed(1) + '" y1="' + p[7][1].toFixed(1) + '" x2="' + p[6][0].toFixed(1) + '" y2="' + p[6][1].toFixed(1) + '" stroke="' + stCol + '" stroke-width="' + shStroke + '"/>');
         }
         if (!bx.joinMinX) {
           var y0MinX = bx.joinMinXStartY ? Math.max(bx.y, bx.joinMinXStartY) : bx.y;
           if (y0MinX < bx.y + bx.dy - 1) {
             var mp1 = proj(bx.x, y0MinX, zTopSh), mp2 = proj(bx.x, bx.y + bx.dy, zTopSh);
-            out.push('<line x1="' + mp1[0].toFixed(1) + '" y1="' + mp1[1].toFixed(1) + '" x2="' + mp2[0].toFixed(1) + '" y2="' + mp2[1].toFixed(1) + '" stroke="#0f172a" stroke-width="' + shStroke + '"/>');
+            out.push('<line x1="' + mp1[0].toFixed(1) + '" y1="' + mp1[1].toFixed(1) + '" x2="' + mp2[0].toFixed(1) + '" y2="' + mp2[1].toFixed(1) + '" stroke="' + stCol + '" stroke-width="' + shStroke + '"/>');
           }
         }
         if (!bx.joinMaxX) {
           var y0MaxX = bx.joinMaxXStartY ? Math.max(bx.y, bx.joinMaxXStartY) : bx.y;
           if (y0MaxX < bx.y + bx.dy - 1) {
             var mp3 = proj(bx.x + bx.dx, y0MaxX, zTopSh), mp4 = proj(bx.x + bx.dx, bx.y + bx.dy, zTopSh);
-            out.push('<line x1="' + mp3[0].toFixed(1) + '" y1="' + mp3[1].toFixed(1) + '" x2="' + mp4[0].toFixed(1) + '" y2="' + mp4[1].toFixed(1) + '" stroke="#0f172a" stroke-width="' + shStroke + '"/>');
+            out.push('<line x1="' + mp3[0].toFixed(1) + '" y1="' + mp3[1].toFixed(1) + '" x2="' + mp4[0].toFixed(1) + '" y2="' + mp4[1].toFixed(1) + '" stroke="' + stCol + '" stroke-width="' + shStroke + '"/>');
           }
         }
-        out.push('<polygon points="' + polyStr(frontPoly) + '" fill="' + bx.frontC + '" stroke="#0f172a" stroke-width="' + shStroke + '" stroke-linejoin="round"/>');
-        out.push('<polygon points="' + polyStr(sidePoly) + '" fill="' + bx.sideC + '" stroke="#0f172a" stroke-width="' + shStroke + '" stroke-linejoin="round"/>');
+        out.push('<polygon points="' + polyStr(frontPoly) + '" fill="' + bx.frontC + '" stroke="' + stCol + '" stroke-width="' + shStroke + '" stroke-linejoin="round"/>');
+        out.push('<polygon points="' + polyStr(sidePoly) + '" fill="' + bx.sideC + '" stroke="' + stCol + '" stroke-width="' + shStroke + '" stroke-linejoin="round"/>');
 
         // Варочные панели и мойки поверх единого листа столешницы!
         if (bx.sheetKind === "counter_sheet") {
@@ -7069,7 +7298,7 @@
               var hbx = bx.x;
               hbPoly = [proj(hbx + padHob, hb.t0 + padHob, zTopCt), proj(hbx + D_LOW - padHob, hb.t0 + padHob, zTopCt), proj(hbx + D_LOW - padHob, hb.t1 - padHob, zTopCt), proj(hbx + padHob, hb.t1 - padHob, zTopCt)];
             }
-            out.push('<polygon points="' + polyStr(hbPoly) + '" fill="#475569" fill-opacity="0.22" stroke="#0f172a" stroke-width="0.7"/>');
+            out.push('<polygon points="' + polyStr(hbPoly) + '" fill="#475569" fill-opacity="0.26" stroke="#0f172a" stroke-width="0.7"/>');
           });
           (bx.sinks || []).forEach(function(sp) {
             var ss0 = sp[0], ss1 = sp[1], sMid = (ss0 + ss1) / 2;
@@ -7102,9 +7331,9 @@
         return;
       }
 
-      out.push('<polygon points="' + polyStr(topPoly) + '" fill="' + bx.topC + '" stroke="#0f172a" stroke-width="0.85" stroke-linejoin="round"/>');
-      out.push('<polygon points="' + polyStr(frontPoly) + '" fill="' + bx.frontC + '" stroke="#0f172a" stroke-width="0.85" stroke-linejoin="round"/>');
-      out.push('<polygon points="' + polyStr(sidePoly) + '" fill="' + bx.sideC + '" stroke="#0f172a" stroke-width="0.85" stroke-linejoin="round"/>');
+      out.push('<polygon points="' + polyStr(topPoly) + '" fill="' + bx.topC + '" stroke="' + stCol + '" stroke-width="0.85" stroke-linejoin="round"/>');
+      out.push('<polygon points="' + polyStr(frontPoly) + '" fill="' + bx.frontC + '" stroke="' + stCol + '" stroke-width="0.85" stroke-linejoin="round"/>');
+      out.push('<polygon points="' + polyStr(sidePoly) + '" fill="' + bx.sideC + '" stroke="' + stCol + '" stroke-width="0.85" stroke-linejoin="round"/>');
 
       var bxTopZ = bx.z + bx.dz;
 
@@ -7137,13 +7366,13 @@
         if (bx.wall === "A") {
           var sxN = bRight ? bx.x : (bx.x + bx.dx);
           var nPA = [proj(sxN, bx.y + bx.dy - 36, z0), proj(sxN, bx.y + bx.dy, z0), proj(sxN, bx.y + bx.dy, z1), proj(sxN, bx.y + bx.dy - 36, z1)];
-          out.push('<polygon points="' + polyStr(nPA) + '" fill="#1e293b" stroke="#0f172a" stroke-width="0.35"/>');
+          out.push('<polygon points="' + polyStr(nPA) + '" fill="' + golaFill + '" stroke="' + golaStroke + '" stroke-width="0.35"/>');
         } else {
           var syN = bx.y + bx.dy;
           var x0N = bRight ? bx.x : (bx.x + bx.dx - 36);
           var x1N = bRight ? (bx.x + 36) : (bx.x + bx.dx);
           var nPB = [proj(x0N, syN, z0), proj(x1N, syN, z0), proj(x1N, syN, z1), proj(x0N, syN, z1)];
-          out.push('<polygon points="' + polyStr(nPB) + '" fill="#1e293b" stroke="#0f172a" stroke-width="0.35"/>');
+          out.push('<polygon points="' + polyStr(nPB) + '" fill="' + golaFill + '" stroke="' + golaStroke + '" stroke-width="0.35"/>');
         }
       }
 
@@ -7216,20 +7445,20 @@
         buildPenalBands(bxTopZ, hi, bx.penalLower).forEach(function(bd) {
           var qp = doorBandPoly(bd.z0, bd.z1);
           if (bd.kind === "gola_L" || bd.kind === "gola_C") {
-            out.push('<polygon points="' + polyStr(qp) + '" fill="#1e293b" stroke="#0f172a" stroke-width="0.35"/>');
+            out.push('<polygon points="' + polyStr(qp) + '" fill="' + golaFill + '" stroke="' + golaStroke + '" stroke-width="0.35"/>');
             drawSideGolaNotch(bd.z0, bd.z1);
           } else if (bd.kind === "filler") {
-            out.push('<polygon points="' + polyStr(qp) + '" fill="#94a3b8" stroke="#0f172a" stroke-width="0.5"/>');
+            out.push('<polygon points="' + polyStr(qp) + '" fill="' + pFalshSide3.front + '" stroke="' + pFalshSide3.stroke + '" stroke-width="0.5"/>');
           } else if (bd.kind === "drawer") {
-            out.push('<polygon points="' + polyStr(qp) + '" fill="' + pFill3 + '" stroke="#0f172a" stroke-width="0.7"/>');
+            out.push('<polygon points="' + polyStr(qp) + '" fill="' + pFill3 + '" stroke="' + stCol + '" stroke-width="0.7"/>');
             if (!hi.useGola) {
               var zDh = bd.z1 - Math.min(60, (bd.z1 - bd.z0) * 0.25);
               var dha = doorSubRectPoly(0.32, 0.68, zDh, zDh + 2);
-              out.push('<line x1="' + dha[0][0].toFixed(1) + '" y1="' + dha[0][1].toFixed(1) + '" x2="' + dha[1][0].toFixed(1) + '" y2="' + dha[1][1].toFixed(1) + '" stroke="#334155" stroke-width="1.2" stroke-linecap="round"/>');
+              out.push('<line x1="' + dha[0][0].toFixed(1) + '" y1="' + dha[0][1].toFixed(1) + '" x2="' + dha[1][0].toFixed(1) + '" y2="' + dha[1][1].toFixed(1) + '" stroke="' + handleCol + '" stroke-width="1.2" stroke-linecap="round"/>');
             }
             if ((bd.z1 - bd.z0) * sc >= 9) {
               var mpD = bandMidPt(bd.z0, bd.z1);
-              haloText(mpD[0], mpD[1] + 2.0, "ящ." + bd.num, 5.4, "#475569", "700", "middle");
+              haloText(mpD[0], mpD[1] + 2.0, "ящ." + bd.num, 5.4, isDarkBox ? "#e2e8f0" : "#475569", "700", "middle", "", lblHalo);
             }
           } else if (bd.kind === "oven") {
             out.push('<polygon points="' + polyStr(qp) + '" fill="#f8fafc" stroke="#0f172a" stroke-width="0.8"/>');
@@ -7254,11 +7483,11 @@
               drawGlassFace3D(false, ptu0, ptu1, bd.z0, bd.z1, bx.topGlassLed, Math.max(1, Math.round((bd.z1 - bd.z0) / 320)));
             }
           } else {
-            out.push('<polygon points="' + polyStr(qp) + '" fill="' + pFill3 + '" stroke="#0f172a" stroke-width="0.7"/>');
+            out.push('<polygon points="' + polyStr(qp) + '" fill="' + pFill3 + '" stroke="' + stCol + '" stroke-width="0.7"/>');
             if (bd.kind === "upper_door" && (bx.topDoors || 1) > 1) {
               for (var spt = 1; spt < bx.topDoors; spt++) {
                 var sptSeg = doorSubRectPoly(spt / bx.topDoors, spt / bx.topDoors, bd.z0, bd.z1);
-                out.push('<line x1="' + sptSeg[0][0].toFixed(1) + '" y1="' + sptSeg[0][1].toFixed(1) + '" x2="' + sptSeg[3][0].toFixed(1) + '" y2="' + sptSeg[3][1].toFixed(1) + '" stroke="#475569" stroke-width="0.7"/>');
+                out.push('<line x1="' + sptSeg[0][0].toFixed(1) + '" y1="' + sptSeg[0][1].toFixed(1) + '" x2="' + sptSeg[3][0].toFixed(1) + '" y2="' + sptSeg[3][1].toFixed(1) + '" stroke="' + seamCol + '" stroke-width="0.7"/>');
               }
             }
             if (!hi.useGola && (bd.z1 - bd.z0) * sc >= 14) {
@@ -7266,7 +7495,7 @@
               var uPh = (bx.wall === "A") ? (bRight ? 0.86 : 0.14) : 0.14;
               var ph1 = bandMidPt(zPh - 45, zPh - 45, uPh);
               var ph2 = bandMidPt(zPh + 45, zPh + 45, uPh);
-              out.push('<line x1="' + ph1[0].toFixed(1) + '" y1="' + ph1[1].toFixed(1) + '" x2="' + ph2[0].toFixed(1) + '" y2="' + ph2[1].toFixed(1) + '" stroke="#334155" stroke-width="1.2" stroke-linecap="round"/>');
+              out.push('<line x1="' + ph1[0].toFixed(1) + '" y1="' + ph1[1].toFixed(1) + '" x2="' + ph2[0].toFixed(1) + '" y2="' + ph2[1].toFixed(1) + '" stroke="' + handleCol + '" stroke-width="1.2" stroke-linecap="round"/>');
             }
           }
         });
@@ -7283,23 +7512,23 @@
 
         buildXlBands(bxTopZ, hi).forEach(function(bd) {
           var qx = doorSubRectPoly(uDoor0, uDoor1, bd.z0, bd.z1);
-          out.push('<polygon points="' + polyStr(qx) + '" fill="' + xFill3 + '" stroke="#0f172a" stroke-width="0.7"/>');
+          out.push('<polygon points="' + polyStr(qx) + '" fill="' + xFill3 + '" stroke="' + stCol + '" stroke-width="0.7"/>');
           if (!isVertGola && (bd.z1 - bd.z0) * sc >= 16) {
             var uH = bx.xlInnerOnLeft ? 0.14 : 0.86;
             var zH = bd.kind === "xl_freezer" ? (bd.z1 - 120) : (bd.kind === "xl_fridge" ? (bd.z0 + 150) : (bd.z0 + 100));
             var xh1 = bandMidPt(zH - 55, zH - 55, uH);
             var xh2 = bandMidPt(zH + 55, zH + 55, uH);
-            out.push('<line x1="' + xh1[0].toFixed(1) + '" y1="' + xh1[1].toFixed(1) + '" x2="' + xh2[0].toFixed(1) + '" y2="' + xh2[1].toFixed(1) + '" stroke="#0f172a" stroke-width="1.35" stroke-linecap="round"/>');
+            out.push('<line x1="' + xh1[0].toFixed(1) + '" y1="' + xh1[1].toFixed(1) + '" x2="' + xh2[0].toFixed(1) + '" y2="' + xh2[1].toFixed(1) + '" stroke="' + handleCol + '" stroke-width="1.35" stroke-linecap="round"/>');
           }
           if (bd.kind === "xl_fridge") {
             var mpX = bandMidPt(bd.z0, bd.z1, uDoorMid);
-            haloText(mpX[0], mpX[1] - 1.5, "ХЛ встр", 6.0, "#0f172a", "700", "middle");
-            haloText(mpX[0], mpX[1] + 6.5, isVertGola ? "Gola↕" : "ручки", 5.2, "#475569", "700", "middle");
+            haloText(mpX[0], mpX[1] - 1.5, "ХЛ встр", 6.0, lblCol, "700", "middle", "", lblHalo);
+            haloText(mpX[0], mpX[1] + 6.5, isVertGola ? "Gola↕" : "ручки", 5.2, isDarkBox ? "#cbd5e1" : "#475569", "700", "middle", "", lblHalo);
           }
         });
         if (isVertGola) {
           var qg = bx.xlInnerOnLeft ? doorSubRectPoly(0, gvFrac, H_PLINTH, bxTopZ) : doorSubRectPoly(1 - gvFrac, 1, H_PLINTH, bxTopZ);
-          out.push('<polygon points="' + polyStr(qg) + '" fill="#1e293b" stroke="#0f172a" stroke-width="0.4"/>');
+          out.push('<polygon points="' + polyStr(qg) + '" fill="' + golaFill + '" stroke="' + golaStroke + '" stroke-width="0.4"/>');
         }
       }
 
@@ -7319,7 +7548,7 @@
           bands3.forEach(function(bd) {
             var qp = doorBandPoly(bd.z0, bd.z1);
             if (bd.kind === "gola_L" || bd.kind === "gola_C") {
-              out.push('<polygon points="' + polyStr(qp) + '" fill="#1e293b" stroke="#0f172a" stroke-width="0.35"/>');
+              out.push('<polygon points="' + polyStr(qp) + '" fill="' + golaFill + '" stroke="' + golaStroke + '" stroke-width="0.35"/>');
               drawSideGolaNotch(bd.z0, bd.z1);
             } else if (bd.kind === "oven") {
               out.push('<polygon points="' + polyStr(qp) + '" fill="#f8fafc" stroke="#0f172a" stroke-width="0.8"/>');
@@ -7332,12 +7561,12 @@
               if ((bd.z1 - bd.z0) * sc >= 14) haloText(mpOL[0], mpOL[1] + 2.0, "ДХ", 6.2, "#0f172a", "700", "middle");
             } else if (bd.kind === "door") {
               if (bx.customBands) {
-                out.push('<polygon points="' + polyStr(qp) + '" fill="' + dFill3 + '" stroke="#0f172a" stroke-width="0.7"/>');
+                out.push('<polygon points="' + polyStr(qp) + '" fill="' + dFill3 + '" stroke="' + stCol + '" stroke-width="0.7"/>');
               }
               if ((bx.doors || 1) > 1) {
                 for (var sld = 1; sld < bx.doors; sld++) {
                   var sldSeg = doorSubRectPoly(sld / bx.doors, sld / bx.doors, bd.z0, bd.z1);
-                  out.push('<line x1="' + sldSeg[0][0].toFixed(1) + '" y1="' + sldSeg[0][1].toFixed(1) + '" x2="' + sldSeg[3][0].toFixed(1) + '" y2="' + sldSeg[3][1].toFixed(1) + '" stroke="#475569" stroke-width="0.7"/>');
+                  out.push('<line x1="' + sldSeg[0][0].toFixed(1) + '" y1="' + sldSeg[0][1].toFixed(1) + '" x2="' + sldSeg[3][0].toFixed(1) + '" y2="' + sldSeg[3][1].toFixed(1) + '" stroke="' + seamCol + '" stroke-width="0.7"/>');
                 }
               }
               if ((bd.z1 - bd.z0) > bestDoorH) {
@@ -7345,7 +7574,7 @@
                 bestDoorMidZ = (bd.z0 + bd.z1) / 2;
               }
             } else if (bd.kind === "drawer") {
-              out.push('<polygon points="' + polyStr(qp) + '" fill="' + dFill3 + '" stroke="#0f172a" stroke-width="0.7"/>');
+              out.push('<polygon points="' + polyStr(qp) + '" fill="' + dFill3 + '" stroke="' + stCol + '" stroke-width="0.7"/>');
               if (!hi.useGola) {
                 var zmH = bd.z1 - Math.min(60, (bd.z1 - bd.z0) * 0.28);
                 var ha, hb;
@@ -7357,11 +7586,11 @@
                   ha = proj(xxh, bx.y + bx.dy * 0.34, zmH);
                   hb = proj(xxh, bx.y + bx.dy * 0.66, zmH);
                 }
-                out.push('<line x1="' + ha[0].toFixed(1) + '" y1="' + ha[1].toFixed(1) + '" x2="' + hb[0].toFixed(1) + '" y2="' + hb[1].toFixed(1) + '" stroke="#334155" stroke-width="1.2" stroke-linecap="round"/>');
+                out.push('<line x1="' + ha[0].toFixed(1) + '" y1="' + ha[1].toFixed(1) + '" x2="' + hb[0].toFixed(1) + '" y2="' + hb[1].toFixed(1) + '" stroke="' + handleCol + '" stroke-width="1.2" stroke-linecap="round"/>');
               }
               if ((bd.z1 - bd.z0) * sc >= 9) {
                 var mp = bandMidPt(bd.z0, bd.z1);
-                haloText(mp[0], mp[1] + 2.0, String(bd.num), 5.6, "#475569", "700", "middle");
+                haloText(mp[0], mp[1] + 2.0, String(bd.num), 5.6, isDarkBox ? "#e2e8f0" : "#475569", "700", "middle", "", lblHalo);
               }
             }
           });
@@ -7395,7 +7624,7 @@
           for (var sud = 1; sud < uDoors3; sud++) {
             var uSeam = uStart3 + ((uEnd3 - uStart3) * sud) / uDoors3;
             var uSeg = doorSubRectPoly(uSeam, uSeam, gBaseZ0, bxTopZ);
-            out.push('<line x1="' + uSeg[0][0].toFixed(1) + '" y1="' + uSeg[0][1].toFixed(1) + '" x2="' + uSeg[3][0].toFixed(1) + '" y2="' + uSeg[3][1].toFixed(1) + '" stroke="#475569" stroke-width="0.7"/>');
+            out.push('<line x1="' + uSeg[0][0].toFixed(1) + '" y1="' + uSeg[0][1].toFixed(1) + '" x2="' + uSeg[3][0].toFixed(1) + '" y2="' + uSeg[3][1].toFixed(1) + '" stroke="' + seamCol + '" stroke-width="0.7"/>');
           }
         }
       }
@@ -7404,7 +7633,7 @@
       if (hi.useGolaUpper && bx.wall !== "C" && (bx.kind === "upper" || bx.kind === "upper_corner")) {
         var gUpH3 = Math.min(H_GOLA_UP, bx.dz * 0.14);
         var qUpG = doorBandPoly(bx.z, bx.z + gUpH3);
-        out.push('<polygon points="' + polyStr(qUpG) + '" fill="#1e293b" stroke="#0f172a" stroke-width="0.35"/>');
+        out.push('<polygon points="' + polyStr(qUpG) + '" fill="' + golaFill + '" stroke="' + golaStroke + '" stroke-width="0.35"/>');
       }
 
       // Линия разделения глухой части и двери на угловых модулях
@@ -7413,12 +7642,12 @@
         if (bx.wall === "A") {
           var sxSeam = mapAX(bx.atEnd ? (bx.totalT1 - blind) : (bx.totalT0 + blind), 0);
           var s0 = proj(sxSeam, bx.y + bx.dy, bx.z), s1 = proj(sxSeam, bx.y + bx.dy, bxTopZ);
-          out.push('<line x1="' + s0[0].toFixed(1) + '" y1="' + s0[1].toFixed(1) + '" x2="' + s1[0].toFixed(1) + '" y2="' + s1[1].toFixed(1) + '" stroke="#475569" stroke-width="0.7" stroke-dasharray="2,2"/>');
+          out.push('<line x1="' + s0[0].toFixed(1) + '" y1="' + s0[1].toFixed(1) + '" x2="' + s1[0].toFixed(1) + '" y2="' + s1[1].toFixed(1) + '" stroke="' + seamCol + '" stroke-width="0.7" stroke-dasharray="2,2"/>');
         } else {
           var sySeam = bx.totalT0 + blind;
           var xDoor = bRight ? bx.x : (bx.x + bx.dx);
           var sb0 = proj(xDoor, sySeam, bx.z), sb1 = proj(xDoor, sySeam, bxTopZ);
-          out.push('<line x1="' + sb0[0].toFixed(1) + '" y1="' + sb0[1].toFixed(1) + '" x2="' + sb1[0].toFixed(1) + '" y2="' + sb1[1].toFixed(1) + '" stroke="#475569" stroke-width="0.7" stroke-dasharray="2,2"/>');
+          out.push('<line x1="' + sb0[0].toFixed(1) + '" y1="' + sb0[1].toFixed(1) + '" x2="' + sb1[0].toFixed(1) + '" y2="' + sb1[1].toFixed(1) + '" stroke="' + seamCol + '" stroke-width="0.7" stroke-dasharray="2,2"/>');
         }
       }
 
@@ -7436,10 +7665,10 @@
         var visPx = (bx.visT1 - bx.visT0) * cosA * sc;
         if (visPx >= 13) {
           if (bx.kind === "corner" && bx.label.indexOf("мойка") >= 0 && visPx < 48) {
-            haloText(lPt[0], lPt[1] - 2.0, "Угл " + (bx.totalT1 - bx.totalT0), 5.6, "#0f172a", "700", "middle");
-            haloText(lPt[0], lPt[1] + 6.0, "мойка", 5.6, "#0369a1", "700", "middle");
+            haloText(lPt[0], lPt[1] - 2.0, "Угл " + (bx.totalT1 - bx.totalT0), 5.6, lblCol, "700", "middle", "", lblHalo);
+            haloText(lPt[0], lPt[1] + 6.0, "мойка", 5.6, isDarkBox ? "#7dd3fc" : "#0369a1", "700", "middle", "", lblHalo);
           } else {
-            haloText(lPt[0], lPt[1] + 2.3, bx.label, visPx >= 26 ? 6.8 : 5.8, "#0f172a", "700", "middle");
+            haloText(lPt[0], lPt[1] + 2.3, bx.label, visPx >= 26 ? 6.8 : 5.8, lblCol, "700", "middle", "", lblHalo);
           }
         }
       }
@@ -7703,8 +7932,17 @@
     var vbX = minX - padX, vbY = minY - padTop;
     var vbW = (maxX - minX) + padX * 2, vbH = (maxY - minY) + padTop + padBot;
     var dispW = Math.min(720, Math.round(vbW * 1.45));
+    var woodDefs3D =
+      '<defs>' +
+      '<pattern id="k3dWoodLTop" width="18" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="18" height="10" fill="#e5c89b"/><path d="M0 2.5 Q9 1.6 18 2.5 M0 6.5 Q9 7.4 18 6.5 M0 9.2 L18 9.2" stroke="#b98e54" stroke-width="0.65" stroke-opacity="0.35" fill="none"/></pattern>' +
+      '<pattern id="k3dWoodLFront" width="10" height="22" patternUnits="userSpaceOnUse"><rect width="10" height="22" fill="#d5b17e"/><path d="M2 0 Q1.3 11 2 22 M5.8 0 Q6.5 11 5.8 22 M8.8 0 L8.8 22" stroke="#9e723b" stroke-width="0.65" stroke-opacity="0.34" fill="none"/></pattern>' +
+      '<pattern id="k3dWoodLSide" width="10" height="22" patternUnits="userSpaceOnUse"><rect width="10" height="22" fill="#ba925c"/><path d="M2 0 Q1.3 11 2 22 M6 0 Q6.7 11 6 22 M9 0 L9 22" stroke="#7d5626" stroke-width="0.65" stroke-opacity="0.36" fill="none"/></pattern>' +
+      '<pattern id="k3dWoodDTop" width="18" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="18" height="10" fill="#775239"/><path d="M0 2.5 Q9 1.6 18 2.5 M0 6.5 Q9 7.4 18 6.5 M0 9.2 L18 9.2" stroke="#3c2314" stroke-width="0.7" stroke-opacity="0.44" fill="none"/></pattern>' +
+      '<pattern id="k3dWoodDFront" width="10" height="22" patternUnits="userSpaceOnUse"><rect width="10" height="22" fill="#5e3d28"/><path d="M2 0 Q1.3 11 2 22 M5.8 0 Q6.5 11 5.8 22 M8.8 0 L8.8 22" stroke="#311c0f" stroke-width="0.7" stroke-opacity="0.46" fill="none"/></pattern>' +
+      '<pattern id="k3dWoodDSide" width="10" height="22" patternUnits="userSpaceOnUse"><rect width="10" height="22" fill="#462b1b"/><path d="M2 0 Q1.3 11 2 22 M6 0 Q6.7 11 6 22 M9 0 L9 22" stroke="#221208" stroke-width="0.7" stroke-opacity="0.48" fill="none"/></pattern>' +
+      '</defs>';
     document.getElementById("kSvg3DBox").innerHTML =
-      '<svg viewBox="' + vbX.toFixed(1) + ' ' + vbY.toFixed(1) + ' ' + vbW.toFixed(1) + ' ' + vbH.toFixed(1) + '" width="' + dispW + '" xmlns="http://www.w3.org/2000/svg">' +
+      '<svg viewBox="' + vbX.toFixed(1) + ' ' + vbY.toFixed(1) + ' ' + vbW.toFixed(1) + ' ' + vbH.toFixed(1) + '" width="' + dispW + '" xmlns="http://www.w3.org/2000/svg">' + woodDefs3D +
       '<text x="' + (vbX + 4).toFixed(1) + '" y="' + (vbY + 12).toFixed(1) + '" font-size="9.5" font-weight="700" fill="#0f172a">3D-схема в аксонометрии (ч/б · низ ' + hi.hLow + ' мм' + (hi.isGolaDw ? ' [Gola+ПММ]' : (hi.useGola ? ' [Gola низ]' : '')) + (hi.useGolaUpper ? ' [Gola верх]' : '') + ' · фартук ' + H_APRON + ' мм · столешница ' + (hi.hCounter > 0 ? (hi.hCounter + ' мм') : 'нет') + ')</text>' +
       out.join("") + '</svg>';
   }
@@ -10200,6 +10438,95 @@
     }).join("");
   }
 
+  function populate3DColorSelects() {
+    var baseOpts = KITCHEN_3D_COLOR_KEYS.map(function(ck) {
+      return '<option value="' + ck + '">' + esc(KITCHEN_3D_COLORS[ck].name) + '</option>';
+    }).join("");
+    ["c3dLower", "c3dUpper"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.innerHTML = baseOpts;
+    });
+    var autoMap = {
+      c3dAntresol: "Как верх (авто)",
+      c3dPenal: "Как низ (авто)",
+      c3dFalsh: "В цвет зоны (авто)",
+      c3dPlinth: "В цвет низа (авто)"
+    };
+    Object.keys(autoMap).forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.innerHTML = '<option value="auto">' + autoMap[id] + '</option>' + baseOpts;
+    });
+  }
+
+  function renderKitchen3DColorsUI(k) {
+    var c = normalizeColors3D(k && k.colors3d);
+    var mapIds = {
+      c3dLower: c.lower, c3dUpper: c.upper, c3dAntresol: c.antresol,
+      c3dPenal: c.penal, c3dFalsh: c.falsh, c3dPlinth: c.plinth
+    };
+    Object.keys(mapIds).forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.value = mapIds[id];
+    });
+
+    // Бейдж аккордеона в шаге 3
+    var badge = document.getElementById("kColors3DBadge");
+    if (badge) {
+      var lKey = resolveColor3DKey(k, "lower");
+      var uKey = resolveColor3DKey(k, "upper");
+      var fKey = c.falsh !== "auto" ? c.falsh : null;
+      var dotKeys = [lKey];
+      if (uKey !== lKey) dotKeys.push(uKey);
+      if (fKey && dotKeys.indexOf(fKey) < 0) dotKeys.push(fKey);
+      var dotsHtml = '<span class="k3d-badge-dots">' + dotKeys.map(function(dk) {
+        return '<i class="k3d-dot" style="background:' + KITCHEN_3D_COLORS[dk].swatch + ';"></i>';
+      }).join("") + '</span> ';
+      var txtParts = [KITCHEN_3D_COLORS[lKey].name];
+      if (uKey !== lKey) txtParts.push(KITCHEN_3D_COLORS[uKey].name);
+      if (fKey && fKey !== uKey && fKey !== lKey) txtParts.push("фальш: " + KITCHEN_3D_COLORS[fKey].name);
+      var isCustom = (lKey !== "white" || uKey !== "white" || c.antresol !== "auto" || c.penal !== "auto" || c.falsh !== "auto" || c.plinth !== "auto");
+      badge.innerHTML = dotsHtml + esc(txtParts.join(" / "));
+      badge.className = "acc-badge" + (isCustom ? " on" : "");
+    }
+
+    // Быстрая панель выбора цвета прямо над 3D-аксонометрией
+    var zBox = document.getElementById("k3DZoneTabs");
+    var sBox = document.getElementById("k3DSwatches");
+    if (!zBox || !sBox) return;
+
+    var zones = [
+      { key: "all",      label: "Вся кухня",     dotKey: resolveColor3DKey(k, "lower") },
+      { key: "lower",    label: "Низ",           dotKey: resolveColor3DKey(k, "lower") },
+      { key: "upper",    label: "Верх",          dotKey: resolveColor3DKey(k, "upper") },
+      { key: "antresol", label: "Антресоль",     dotKey: resolveColor3DKey(k, "antresol") },
+      { key: "penal",    label: "Пеналы",        dotKey: resolveColor3DKey(k, "penal") },
+      { key: "falsh",    label: "Фальш-панели",  dotKey: resolveColor3DKey(k, "falsh", "upper") },
+      { key: "plinth",   label: "Цоколь",        dotKey: resolveColor3DKey(k, "plinth", "lower") }
+    ];
+    zBox.innerHTML = zones.map(function(z) {
+      var col = KITCHEN_3D_COLORS[z.dotKey] || KITCHEN_3D_COLORS.white;
+      var actCls = (active3DColorZone === z.key) ? " active" : "";
+      return '<button class="k3d-zone-btn' + actCls + '" type="button" data-c3d-zone="' + z.key + '"><i class="k3d-dot" style="background:' + col.swatch + ';"></i>' + z.label + '</button>';
+    }).join("");
+
+    var curZoneVal;
+    if (active3DColorZone === "all") {
+      curZoneVal = (c.lower === c.upper && c.antresol === "auto" && c.penal === "auto" && c.falsh === "auto" && c.plinth === "auto") ? c.lower : "";
+    } else {
+      curZoneVal = c[active3DColorZone] || "auto";
+    }
+    var swHtml = "";
+    if (["antresol", "penal", "falsh", "plinth"].indexOf(active3DColorZone) >= 0) {
+      swHtml += '<button class="k3d-swatch-btn' + (curZoneVal === "auto" ? " active" : "") + '" type="button" data-c3d-val="auto">Авто</button>';
+    }
+    swHtml += KITCHEN_3D_COLOR_KEYS.map(function(ck) {
+      var ci = KITCHEN_3D_COLORS[ck];
+      var isAct = (curZoneVal === ck);
+      return '<button class="k3d-swatch-btn' + (isAct ? " active" : "") + '" type="button" data-c3d-val="' + ck + '"><i class="k3d-sw" style="background:' + ci.swatch + ';"></i>' + esc(ci.name) + '</button>';
+    }).join("");
+    sBox.innerHTML = swHtml;
+  }
+
   function renderKitchen() {
     var k = normalizeKitchen(state.curK);
     var ap = k.appliances || (k.appliances = defaultAppliances());
@@ -10261,6 +10588,8 @@
     document.getElementById("apPenalGlassSideLed").value = ap.penalGlassSideLed || "vertical";
     setValIfIdle("apPenalGlassSideShelves", ap.penalGlassSideShelves || 5);
     document.getElementById("apDw").value = ap.dw;
+    var apDwWEl = document.getElementById("apDwWall");
+    if (apDwWEl) apDwWEl.value = ap.dwWall || "auto";
     document.getElementById("apBottle").value = ap.bottle;
     document.getElementById("apSinkPos").value = isL ? ap.sinkPos : "A";
     var apUdEl = document.getElementById("apUpperDryer");
@@ -10327,7 +10656,7 @@
     document.getElementById("kCorner2Row").style.display = isU ? "flex" : "none";
     document.getElementById("kEditorBWrap").style.display = isL ? "block" : "none";
     document.getElementById("kEditorCWrap").style.display = isU ? "block" : "none";
-    ["apFridgeWall", "apCooktopWall", "apPenalWall", "apPenalStorageWall", "apPenalGlassSideWall"].forEach(function(id) {
+    ["apFridgeWall", "apCooktopWall", "apPenalWall", "apPenalStorageWall", "apPenalGlassSideWall", "apDwWall"].forEach(function(id) {
       var sEl = document.getElementById(id);
       if (sEl && sEl.options.length >= 4) sEl.options[3].disabled = !isU;
     });
@@ -10339,6 +10668,8 @@
     document.getElementById("apCooktopOpts").style.display = ap.cooktop ? "flex" : "none";
     document.getElementById("apOvenDrawerWrap").style.display = (ap.cooktop && !ap.penalOven) ? "flex" : "none";
     document.getElementById("apCooktopWallWrap").style.display = isL ? "flex" : "none";
+    var apDwWrap = document.getElementById("apDwWallWrap");
+    if (apDwWrap) apDwWrap.style.display = (isL && Number(ap.dw) > 0) ? "flex" : "none";
     document.getElementById("apPenalWall").style.display = (isL && ap.penalOven) ? "block" : "none";
     document.getElementById("apPenalLowerWrap").style.display = ap.penalOven ? "flex" : "none";
     document.getElementById("apPenalStorageWall").style.display = (isL && ap.penalStorage) ? "block" : "none";
@@ -10750,6 +11081,7 @@
     var frSideT = getMatInfo(getZoneMat(k, "fridgeSides")).thickness;
     renderPlanSvg(act.lay, frSideT, k);
     renderElevationsSvg(act.lay, !!k.wallPanel, frSideT, k);
+    renderKitchen3DColorsUI(k);
     render3DSvg(act.lay, !!k.wallPanel, frSideT, k);
     renderKitchenPrintHeader(k, act);
     if (state.mode === "kitchen") {
@@ -11562,6 +11894,9 @@
     var nSgSh = parseOptNum(document.getElementById("apPenalGlassSideShelves"));
     if (nSgSh !== null) ap.penalGlassSideShelves = Math.max(1, Math.min(10, Math.floor(nSgSh)));
     ap.dw = Number(document.getElementById("apDw").value) || 0;
+    var apDwWElS = document.getElementById("apDwWall");
+    if (apDwWElS) ap.dwWall = apDwWElS.value || "auto";
+    if (k.layout === "L" && ap.dwWall === "C") ap.dwWall = "auto";
     ap.bottle = document.getElementById("apBottle").value;
     var switchedFromStraight = ((k.layout === "L" || k.layout === "U") && k._prevLayout === "straight");
     if (k.layout === "L" || k.layout === "U") {
@@ -11839,7 +12174,7 @@
   // Размеры стен, геометрия угла и техника — при смене перестраивают кухню (с защитой ручных правок!)
   ["kLayout", "kWallA", "kWallB", "kWallC", "kWallBSide", "kCornerOwner", "kCornerSize", "kCornerOwnerC", "kCornerSizeC",
    "apFridge", "apFridgeWall", "apFridgeW", "apFridgeH", "apCooktop", "apCooktopW", "apCooktopWall",
-   "apPenalOven", "apPenalWall", "apPenalStorage", "apPenalStorageWall", "apPenalGlassSide", "apPenalGlassSideWall", "apPenalGlassSideDepth", "apPenalGlassSideOrient", "apDw", "apBottle", "apSinkPos", "apUpperMode"].forEach(function(id) {
+   "apPenalOven", "apPenalWall", "apPenalStorage", "apPenalStorageWall", "apPenalGlassSide", "apPenalGlassSideWall", "apPenalGlassSideDepth", "apPenalGlassSideOrient", "apDw", "apDwWall", "apBottle", "apSinkPos", "apUpperMode"].forEach(function(id) {
     var el = document.getElementById(id);
     el.addEventListener("change", function() { syncKitchen(true, false); });
   });
@@ -12260,6 +12595,7 @@
       deliveryCity: "", deliveryCustom: 0,
       customExtras: [], discountType: "none", discountVal: 0, mountMode: "separate_10", mountFix: 15000,
       wallC: 2000, wallBSide: "right", cornerOwner: "B", cornerSize: 1000, cornerOwnerC: "C", cornerSizeC: 1000,
+      colors3d: defaultColors3D(),
       island: defaultIsland(),
       appliances: defaultAppliances(), upperGaps: [], lowerDryers: [], modsA: [], modsB: [], modsC: [], uppersA: [], uppersB: [], uppersC: [], autoWarnings: []
     };
@@ -12289,10 +12625,82 @@
         b.classList.toggle("active", b === btn);
       });
       document.getElementById("kSvgElevBox").classList.toggle("svg-pane-hidden", mode !== "elev" && mode !== "all");
-      document.getElementById("kSvg3DBox").classList.toggle("svg-pane-hidden", mode !== "3d" && mode !== "all");
+      var hide3d = (mode !== "3d" && mode !== "all");
+      document.getElementById("kSvg3DBox").classList.toggle("svg-pane-hidden", hide3d);
+      var bar3d = document.getElementById("k3DColorBar");
+      if (bar3d) bar3d.classList.toggle("svg-pane-hidden", hide3d);
       document.getElementById("kSvgPlanBox").classList.toggle("svg-pane-hidden", mode !== "plan" && mode !== "all");
     });
   }
+  // Цвета фасадов и фальш-панелей в 3D-аксонометрии (шаг 3 + быстрая панель над 3D)
+  populate3DColorSelects();
+  [
+    ["c3dLower", "lower"], ["c3dUpper", "upper"], ["c3dAntresol", "antresol"],
+    ["c3dPenal", "penal"], ["c3dFalsh", "falsh"], ["c3dPlinth", "plinth"]
+  ].forEach(function(pair) {
+    var el = document.getElementById(pair[0]);
+    if (!el) return;
+    el.addEventListener("change", function() {
+      var k = normalizeKitchen(state.curK);
+      k.colors3d[pair[1]] = this.value;
+      renderKitchen();
+    });
+  });
+  var c3dApplyAllBtn = document.getElementById("c3dApplyAllBtn");
+  if (c3dApplyAllBtn) {
+    c3dApplyAllBtn.addEventListener("click", function() {
+      var k = normalizeKitchen(state.curK);
+      var col = k.colors3d.lower || "white";
+      k.colors3d = { lower: col, upper: col, antresol: "auto", penal: "auto", falsh: "auto", plinth: "auto" };
+      renderKitchen();
+      toast("Вся кухня в 3D: " + (KITCHEN_3D_COLORS[col] ? KITCHEN_3D_COLORS[col].name : col));
+    });
+  }
+  var c3dResetBtn = document.getElementById("c3dResetBtn");
+  if (c3dResetBtn) {
+    c3dResetBtn.addEventListener("click", function() {
+      var k = normalizeKitchen(state.curK);
+      k.colors3d = defaultColors3D();
+      renderKitchen();
+      toast("Цвета 3D сброшены (белый)");
+    });
+  }
+  var c3dShow3DBtn = document.getElementById("c3dShow3DBtn");
+  if (c3dShow3DBtn) {
+    c3dShow3DBtn.addEventListener("click", function() {
+      var btn3d = document.querySelector('#kSchemeTabs [data-k-scheme="3d"]');
+      if (btn3d) btn3d.click();
+      var box3d = document.getElementById("k3DColorBar");
+      if (box3d && box3d.scrollIntoView) box3d.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  }
+  var k3DZoneTabs = document.getElementById("k3DZoneTabs");
+  if (k3DZoneTabs) {
+    k3DZoneTabs.addEventListener("click", function(e) {
+      var btn = e.target.closest("[data-c3d-zone]");
+      if (!btn) return;
+      active3DColorZone = btn.getAttribute("data-c3d-zone") || "all";
+      renderKitchen3DColorsUI(state.curK);
+    });
+  }
+  var k3DSwatches = document.getElementById("k3DSwatches");
+  if (k3DSwatches) {
+    k3DSwatches.addEventListener("click", function(e) {
+      var btn = e.target.closest("[data-c3d-val]");
+      if (!btn) return;
+      var val = btn.getAttribute("data-c3d-val");
+      var k = normalizeKitchen(state.curK);
+      if (active3DColorZone === "all") {
+        if (KITCHEN_3D_COLORS[val]) {
+          k.colors3d = { lower: val, upper: val, antresol: "auto", penal: "auto", falsh: "auto", plinth: "auto" };
+        }
+      } else {
+        k.colors3d[active3DColorZone] = val;
+      }
+      renderKitchen();
+    });
+  }
+
   var wSchemeTabs = document.getElementById("wSchemeTabs");
   if (wSchemeTabs) {
     wSchemeTabs.addEventListener("click", function(e) {
@@ -13746,7 +14154,7 @@
           cooktopW: Number(kc.cooktopW) || 600,
           cooktopWall: "auto",
           ovenDrawer: kc.ovenPlace === "cooktop_only" ? "none" : "bottom",
-          dw: Number(kc.dw) || 0,
+          dw: Number(kc.dw) || 0, dwWall: "auto",
           bottle: kc.bottle || "none",
           sinkPos: kc.sinkPos || "corner",
           upperMode: kc.upperMode || "both"
