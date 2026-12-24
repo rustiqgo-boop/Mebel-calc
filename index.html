@@ -8091,21 +8091,21 @@
       g.secPlan.forEach(function(sp) {
         // Полки (цельные и разделённые стойками — включая полки под ящиками)
         if (sp.zones.solidBoardsCount > 0) {
-          pushPart(bodyParts, "Полка цельная" "", "Пол." "", Math.round(sp.clearW), shelfDepth, sp.zones.solidBoardsCount, "shelf", "вдоль ширины");
+          pushPart(bodyParts, "Полка цельная", "Пол.", Math.round(sp.clearW), shelfDepth, sp.zones.solidBoardsCount, "shelf", "вдоль ширины");
         }
         if (sp.zones.splitBoardPiecesCount > 0) {
           var fracLbl = sp.shelfSplitCols === 3 ? "⅓" : "½";
-          pushPart(bodyParts, "Полка " + fracLbl "", "Пол" + fracLbl "", Math.round(sp.halfShelfW), shelfDepth, sp.zones.splitBoardPiecesCount, "shelf", "вдоль ширины");
+          pushPart(bodyParts, "Полка " + fracLbl, "Пол" + fracLbl, Math.round(sp.halfShelfW), shelfDepth, sp.zones.splitBoardPiecesCount, "shelf", "вдоль ширины");
         }
         if (sp.zones.stiles.length > 0) {
           sp.zones.stiles.forEach(function(st) {
             var divH = Math.max(60, Math.round(st.z1 - st.z0));
-            pushPart(bodyParts, "Стойка деления полок" "", "Ст." "", divH, shelfDepth, Math.max(1, st.cols - 1), "divider", "вдоль высоты");
+            pushPart(bodyParts, "Стойка деления полок", "Ст.", divH, shelfDepth, Math.max(1, st.cols - 1), "divider", "вдоль высоты");
           });
         }
         // Полка-разделитель между двойными штангами
         if (sp.rods >= 2 && sp.zones.rodSepZ != null) {
-          pushPart(bodyParts, "Полка межд. штанг" "", "П.шт." "", Math.round(sp.clearW), shelfDepth, 1, "shelf", "вдоль ширины");
+          pushPart(bodyParts, "Полка межд. штанг", "П.шт.", Math.round(sp.clearW), shelfDepth, 1, "shelf", "вдоль ширины");
         }
         // Ящики (с учётом нескольких ящиков в ряду и разделительных стоек между колонками)
         if (sp.drCount > 0) {
@@ -8115,14 +8115,14 @@
           var slideGap = sp.drType === "firmax" ? 42 : 26;
           var boxW = Math.max(110, drColW - slideGap);
           var boxH = 160;
-          pushPart(bodyParts, "Крышка блока ящиков" "", "Кр.ящ." "", dwFull, shelfDepth, 1, "drawer", "вдоль ширины");
+          pushPart(bodyParts, "Крышка блока ящиков", "Кр.ящ.", dwFull, shelfDepth, 1, "drawer", "вдоль ширины");
           if (sp.drCols > 1) {
             var drDivH = Math.max(100, Math.round(sp.zones.drH - W_THICK));
-            pushPart(bodyParts, "Стойка между ящиками" "", "Ст.ящ." "", drDivH, shelfDepth, sp.drCols - 1, "divider", "вдоль высоты");
+            pushPart(bodyParts, "Стойка между ящиками", "Ст.ящ.", drDivH, shelfDepth, sp.drCols - 1, "divider", "вдоль высоты");
           }
-          pushPart(bodyParts, "Боковина ящика" "", "Б.ящ." "", boxD, boxH, sp.drCount * 2, "drawer", "вдоль глубины");
-          pushPart(bodyParts, "Перед./задн. стенка ящ." "", "С.ящ." "", Math.max(90, boxW - 32), boxH, sp.drCount * 2, "drawer", "вдоль ширины");
-          pushPart(bodyParts, "Фасад ящика внутр." "", "Ф.ящ." "", Math.max(120, drColW - 4), 180, sp.drCount, "drawer", "вдоль ширины");
+          pushPart(bodyParts, "Боковина ящика", "Б.ящ.", boxD, boxH, sp.drCount * 2, "drawer", "вдоль глубины");
+          pushPart(bodyParts, "Перед./задн. стенка ящ.", "С.ящ.", Math.max(90, boxW - 32), boxH, sp.drCount * 2, "drawer", "вдоль ширины");
+          pushPart(bodyParts, "Фасад ящика внутр.", "Ф.ящ.", Math.max(120, drColW - 4), 180, sp.drCount, "drawer", "вдоль ширины");
         }
       });
 
