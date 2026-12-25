@@ -1512,3 +1512,13 @@
     .panel { display: none !important; }
     .panel.active { display: block !important; }
   }
+
+  /* v36-2: Пресеты комплектации кухни в 1 клик и переключатель глубины антресолей */
+  .k-preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 9px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt); }
+  .k-preset-bar .kp-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-right: 2px; }
+  .k-preset-btn { border: 1px solid var(--border); background: #fff; color: var(--text); padding: 4px 10px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; transition: border-color 0.14s, background-color 0.14s, color 0.14s; }
+  .k-preset-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .k-preset-btn.active { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .k-ant-depth-row { display: none; align-items: center; gap: 8px; margin: 6px 0 0; padding: 6px 9px; border: 1px dashed #bfdbfe; border-radius: 8px; background: var(--accent-soft); flex-wrap: wrap; }
+  .k-ant-depth-row.visible { display: flex; }
+  .k-ant-depth-row .kad-lbl { font-size: 11.5px; font-weight: 700; color: #1e40af; }
