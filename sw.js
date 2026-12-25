@@ -1,4 +1,4 @@
-const CACHE_NAME = "mebel-calc-pwa-v34-1";
+const CACHE_NAME = "mebel-calc-pwa-v35-1";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -36,30 +36,38 @@ self.addEventListener("fetch", (event) => {
     (event.request.headers.get("accept") || "").includes("text/html");
 
   if (isHtml) {
-    event.respondWith(
-      fetch(event.request)
-        .then((resp) => {
-          if (resp && resp.status === 200) {
-            const copy = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
-          }
-          return resp;
-        })
-        .catch(() => caches.match("./index.html").then((r) => r || caches.match("./")))
-    );
+    event.respondWith((async () => {
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 2500) : null;
+      try {
+        const resp = await fetch(event.request, controller ? { signal: controller.signal } : undefined);
+        if (timer) clearTimeout(timer);
+        if (resp && resp.status === 200) {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+        }
+        return resp;
+      } catch (e) {
+        if (timer) clearTimeout(timer);
+        const cached = await caches.match("./index.html");
+        return cached || (await caches.match("./")) || Response.error();
+      }
+    })());
     return;
   }
 
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
-      return fetch(event.request).then((resp) => {
-        if (resp && resp.status === 200) {
-          const copy = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return resp;
-      });
+      return fetch(event.request)
+        .then((resp) => {
+          if (resp && resp.status === 200) {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return resp;
+        })
+        .catch(() => caches.match(event.request).then((r) => r || Response.error()));
     })
   );
 });

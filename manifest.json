@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "Калькулятор мебели 2026 — Кухни и Шкафы",
   "short_name": "МебельПро",
   "description": "Расчёт стоимости, 2D/3D-схемы кухонь и шкафов, карты раскроя ЛДСП. Работает офлайн.",
@@ -13,6 +14,47 @@
     "business",
     "productivity",
     "utilities"
+  ],
+  "shortcuts": [
+    {
+      "name": "Расчёт кухни",
+      "short_name": "Кухня",
+      "description": "Открыть калькулятор кухонь",
+      "url": "./index.html?mode=kitchen&tab=calc",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Расчёт шкафа",
+      "short_name": "Шкаф",
+      "description": "Открыть калькулятор шкафов и раскроя",
+      "url": "./index.html?mode=wardrobe&tab=calc",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Новая заявка",
+      "short_name": "Заявка",
+      "description": "Открыть чек-лист опроса клиента",
+      "url": "./index.html?tab=leads",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ],
   "icons": [
     {
