@@ -2059,7 +2059,11 @@
                 </div>
                 <div class="row" style="margin-bottom:6px;">
                   <div class="field"><label>Пеналы</label><select id="c3dPenal"></select></div>
-                  <div class="field"><label>Фальш-панели (планка, бок., добор)</label><select id="c3dFalsh"></select></div>
+                  <div class="field"><label>Фальш-панели (верх, бок., добор)</label><select id="c3dFalsh"></select></div>
+                </div>
+                <div class="row" style="margin-bottom:6px;">
+                  <div class="field"><label>Планка над холодильником</label><select id="c3dFalshFridge"></select></div>
+                  <div class="field"><label>Планка над пеналом</label><select id="c3dFalshPenal"></select></div>
                 </div>
                 <div class="row" style="margin-bottom:6px;">
                   <div class="field"><label>Цоколь</label><select id="c3dPlinth"></select></div>
@@ -2417,7 +2421,7 @@
               <span><i class="swatch" style="background:#f8fafc;"></i>Низ (гл. 600)</span>
               <span><i class="swatch" style="background:#eff6ff;border-color:#2563eb;"></i>Верх (гл. 340)</span>
               <span><i class="swatch" style="background:#dbeafe;border-color:#1d4ed8;"></i>Угловой верх / низ</span>
-              <span><i class="swatch" style="background:#e2e8f0;border-color:#475569;"></i>Холодильник / пенал (над ХЛ гл. 580)</span>
+              <span><i class="swatch" style="background:#e2e8f0;border-color:#475569;"></i>Холодильник / пенал (гл. 600)</span>
               <span><i class="swatch" style="background:#f1f5f9;border-color:#94a3b8;border-style:dashed;"></i>Фартук 600 мм</span>
               <span><i class="swatch" style="background:#fef3c7;border-color:#d97706;"></i>Варочная / вытяжка</span>
               <span><i class="swatch" style="background:#1e293b;border-color:#0f172a;height:6px;"></i>Профиль Gola (L / C)</span>
@@ -3373,7 +3377,7 @@
      ===================================================================== */
   var D_LOW = 600;         // Глубина нижних баз, пеналов и стыка угла
   var D_UP = 340;          // Глубина верхних шкафчиков вместе с фасадом
-  var D_FRIDGE_UP = 580;   // Глубина шкафчика над холодильником вместе с фасадом
+  var D_FRIDGE_UP = 600;   // Глубина шкафчика над холодильником (вровень с пеналом и ХЛ 600 мм)
   var FRIDGE_GAP = 20;     // Зазор над отдельностоящим холодильником
   var H_LOW_STD = 860;     // Стандарт: цоколь 102 + корпус 720 + столешница 38
   var H_LOW_GOLA_DW = 920; // Gola + ПММ: цоколь 102 + корпус 780 + столешница 38
@@ -4097,7 +4101,7 @@
   var KITCHEN_3D_APRON_KEYS = ["auto", "match_counter", "white_marble", "black_marble", "white_tile", "beige_stone", "concrete_gray", "light_wood", "dark_wood", "cashmere", "eucalyptus", "black"];
 
   function defaultColors3D() {
-    return { lower: "white", upper: "white", fridgeUp: "auto", antresol: "auto", penal: "auto", falsh: "auto", plinth: "auto", counter: "auto", apron: "auto" };
+    return { lower: "white", upper: "white", fridgeUp: "auto", antresol: "auto", penal: "auto", falsh: "auto", falshFridge: "auto", falshPenal: "auto", plinth: "auto", counter: "auto", apron: "auto" };
   }
 
   function normalizeColors3D(c) {
@@ -4106,7 +4110,7 @@
     var out = {};
     out.lower = KITCHEN_3D_COLORS[c.lower] ? c.lower : "white";
     out.upper = KITCHEN_3D_COLORS[c.upper] ? c.upper : "white";
-    ["fridgeUp", "antresol", "penal", "falsh", "plinth"].forEach(function(zk) {
+    ["fridgeUp", "antresol", "penal", "falsh", "falshFridge", "falshPenal", "plinth"].forEach(function(zk) {
       out[zk] = (c[zk] === "auto" || KITCHEN_3D_COLORS[c[zk]]) ? c[zk] : "auto";
     });
     out.counter = KITCHEN_3D_COUNTER_COLORS[c.counter] ? c.counter : "auto";
@@ -4124,6 +4128,16 @@
     if (zone === "plinth") return c.plinth === "auto" ? c.lower : c.plinth;
     if (zone === "counter") return c.counter;
     if (zone === "apron") return c.apron;
+    if (zone === "falshFridge") {
+      if (c.falshFridge !== "auto") return c.falshFridge;
+      if (c.falsh !== "auto") return c.falsh;
+      return resolveColor3DKey(k, "fridgeUp");
+    }
+    if (zone === "falshPenal") {
+      if (c.falshPenal !== "auto") return c.falshPenal;
+      if (c.falsh !== "auto") return c.falsh;
+      return resolveColor3DKey(k, "penal");
+    }
     if (zone === "falsh") {
       if (c.falsh !== "auto") return c.falsh;
       if (fallbackZone) return resolveColor3DKey(k, fallbackZone);
@@ -6222,7 +6236,7 @@
             var pFUp = pSet(mUp);
             var fcp = lookupPrice(cabH > 420 ? pFUp.G9 : pFUp.G, w);
             var resFUp = applyMatPrice(fcp.price, (w * cabH) / 1e6, mUp);
-            add("Шкаф над хол-ком " + w + "×" + cabH + " (гл. 580, зазор 20" + resFUp.tag + ")", "1 шт", resFUp.sum);
+            add("Шкаф над хол-ком " + w + "×" + cabH + " (гл. " + D_FRIDGE_UP + ", зазор 20" + resFUp.tag + ")", "1 шт", resFUp.sum);
             falshSegs.push({
               lenMm: w,
               matKey: mFalshPref !== "auto" ? mFalshPref : (hi.hasAnt ? mAnt : mUp)
@@ -6789,14 +6803,14 @@
       });
     }
 
-    // Шкафчик над холодильником (гл. 580) и боковины холодильника
+    // Шкафчик над холодильником (гл. 600) и боковины холодильника
     var psT = Math.max(2.6, sideT * scale);
     lay.wallA.lowItems.forEach(function(it) {
       if (it.kind === "mod" && it.mod.type === "fridge") {
         var rx = mapAX(it.t, it.w), rw = it.w * scale;
         if (isFridgeHasUpper(it.mod, kObj)) {
           p.push('<rect x="' + rx.toFixed(1) + '" y="' + yWall + '" width="' + rw.toFixed(1) + '" height="' + (D_FRIDGE_UP * scale).toFixed(1) + '" fill="none" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="3,2"/>');
-          p.push('<text x="' + (rx + rw / 2).toFixed(1) + '" y="' + (yWall + D_FRIDGE_UP * scale / 2 + 3).toFixed(1) + '" font-size="7" font-weight="700" text-anchor="middle" fill="#1e3a8a">ХЛ 580</text>');
+          p.push('<text x="' + (rx + rw / 2).toFixed(1) + '" y="' + (yWall + D_FRIDGE_UP * scale / 2 + 3).toFixed(1) + '" font-size="7" font-weight="700" text-anchor="middle" fill="#1e3a8a">ХЛ 600</text>');
         } else {
           p.push('<text x="' + (rx + rw / 2).toFixed(1) + '" y="' + (yWall + D_LOW * scale / 2 + 3).toFixed(1) + '" font-size="7" font-weight="700" text-anchor="middle" fill="#475569">ХЛ</text>');
         }
@@ -6815,7 +6829,7 @@
           var rx = mapBX(D_FRIDGE_UP), ry = yWall + it.t * scale, rh = it.w * scale;
           if (isFridgeHasUpper(it.mod, kObj)) {
             p.push('<rect x="' + rx.toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + (D_FRIDGE_UP * scale).toFixed(1) + '" height="' + rh.toFixed(1) + '" fill="none" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="3,2"/>');
-            p.push('<text x="' + (rx + D_FRIDGE_UP * scale / 2).toFixed(1) + '" y="' + (ry + rh / 2 + 3).toFixed(1) + '" font-size="7" font-weight="700" text-anchor="middle" fill="#1e3a8a">ХЛ 580</text>');
+            p.push('<text x="' + (rx + D_FRIDGE_UP * scale / 2).toFixed(1) + '" y="' + (ry + rh / 2 + 3).toFixed(1) + '" font-size="7" font-weight="700" text-anchor="middle" fill="#1e3a8a">ХЛ 600</text>');
           } else {
             p.push('<text x="' + (mapBX(D_LOW) + D_LOW * scale / 2).toFixed(1) + '" y="' + (ry + rh / 2 + 3).toFixed(1) + '" font-size="7" font-weight="700" text-anchor="middle" fill="#475569">ХЛ</text>');
           }
@@ -6883,7 +6897,7 @@
           var fxC = mapCX(D_FRIDGE_UP);
           if (isFridgeHasUpper(it.mod, kObj)) {
             p.push('<rect x="' + fxC.toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + (D_FRIDGE_UP * scale).toFixed(1) + '" height="' + rh.toFixed(1) + '" fill="none" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="3,2"/>');
-            p.push('<text x="' + (fxC + D_FRIDGE_UP * scale / 2).toFixed(1) + '" y="' + (ry + rh / 2 + 3).toFixed(1) + '" font-size="7" font-weight="700" text-anchor="middle" fill="#1e3a8a">ХЛ 580</text>');
+            p.push('<text x="' + (fxC + D_FRIDGE_UP * scale / 2).toFixed(1) + '" y="' + (ry + rh / 2 + 3).toFixed(1) + '" font-size="7" font-weight="700" text-anchor="middle" fill="#1e3a8a">ХЛ 600</text>');
           }
         }
       });
@@ -7717,6 +7731,8 @@
     var pAnt3 = pal3D(resolveColor3DKey(kObj, "antresol"));
     var pPen3 = pal3D(resolveColor3DKey(kObj, "penal"));
     var pFalshTop3 = pal3D(resolveColor3DKey(kObj, "falsh", hi.hasAnt ? "antresol" : "upper"));
+    var pFalshFridge3 = pal3D(resolveColor3DKey(kObj, "falshFridge"));
+    var pFalshPenal3 = pal3D(resolveColor3DKey(kObj, "falshPenal"));
     var pFalshSide3 = pal3D(resolveColor3DKey(kObj, "falsh", "penal"));
     var pFalshLow3 = pal3D(resolveColor3DKey(kObj, "falsh", "lower"));
     var pPlinth3 = (c3dRaw.plinth === "auto" && c3dRaw.lower === "white")
@@ -7755,10 +7771,13 @@
       var outM = [];
       arr.forEach(function(sg) {
         if (sg.t1 <= sg.t0 + 1) return;
-        if (outM.length && Math.abs(sg.t0 - outM[outM.length - 1].t1) <= 2 && Math.abs(sg.depth - outM[outM.length - 1].depth) <= 2) {
-          outM[outM.length - 1].t1 = Math.max(outM[outM.length - 1].t1, sg.t1);
+        var pKey = sg.pal ? sg.pal.key : "";
+        var prev = outM.length ? outM[outM.length - 1] : null;
+        var prevKey = (prev && prev.pal) ? prev.pal.key : "";
+        if (prev && Math.abs(sg.t0 - prev.t1) <= 2 && Math.abs(sg.depth - prev.depth) <= 2 && pKey === prevKey) {
+          prev.t1 = Math.max(prev.t1, sg.t1);
         } else {
-          outM.push({ t0: sg.t0, t1: sg.t1, depth: sg.depth });
+          outM.push({ t0: sg.t0, t1: sg.t1, depth: sg.depth, pal: sg.pal || null });
         }
       });
       return outM;
@@ -7802,7 +7821,7 @@
             pushBox(xIn, 0, fh + FRIDGE_GAP, wIn, D_FRIDGE_UP, cabH, "A", "fridge_up", pFridgeUp3, String(cabH), tVis0, tVis1, tVis0, tVis1);
           }
           if (hi.hasFalsh && hasFUpA) {
-            falshSegs3.A.push({ t0: tVis0, t1: tVis1, depth: D_FRIDGE_UP });
+            falshSegs3.A.push({ t0: tVis0, t1: tVis1, depth: D_FRIDGE_UP, pal: pFalshFridge3 });
           }
         } else if (meta.isPenal) {
           var pH = (hi.hasAnt && hi.effH > 2700) ? (hi.zTopUsable - hi.antH) : hi.zTopUsable;
@@ -7836,7 +7855,7 @@
             boxes[boxes.length - 1].glassShelves = 1;
           }
           if (hi.hasFalsh) {
-            falshSegs3.A.push({ t0: it.t, t1: it.t + it.w, depth: pDepthA });
+            falshSegs3.A.push({ t0: it.t, t1: it.t + it.w, depth: pDepthA, pal: pFalshPenal3 });
           }
         } else {
           var dcA = canHaveDrawers(m.type) ? Math.max(0, Math.min(4, Math.floor(Number(m.drawers) || 0))) : 0;
@@ -7886,7 +7905,7 @@
         boxes[boxes.length - 1].glassShelves = 1;
       }
       if (hi.hasFalsh) {
-        falshSegs3.A.push({ t0: it.t, t1: it.t + it.w, depth: D_UP });
+        falshSegs3.A.push({ t0: it.t, t1: it.t + it.w, depth: D_UP, pal: pFalshTop3 });
       }
     });
 
@@ -7924,7 +7943,7 @@
               pushBox(mapBX(D_FRIDGE_UP), yIn, fh + FRIDGE_GAP, D_FRIDGE_UP, hIn, cabH, "B", "fridge_up", pFridgeUp3, String(cabH), yIn, yIn + hIn, yIn, yIn + hIn);
             }
             if (hi.hasFalsh && hasFUpB) {
-              falshSegs3.B.push({ t0: yIn, t1: yIn + hIn, depth: D_FRIDGE_UP });
+              falshSegs3.B.push({ t0: yIn, t1: yIn + hIn, depth: D_FRIDGE_UP, pal: pFalshFridge3 });
             }
           } else if (meta.isPenal) {
             var pH = (hi.hasAnt && hi.effH > 2700) ? (hi.zTopUsable - hi.antH) : hi.zTopUsable;
@@ -7959,7 +7978,7 @@
               boxes[boxes.length - 1].glassShelves = 1;
             }
             if (hi.hasFalsh) {
-              falshSegs3.B.push({ t0: it.t, t1: it.t + it.w, depth: pDepthB });
+              falshSegs3.B.push({ t0: it.t, t1: it.t + it.w, depth: pDepthB, pal: pFalshPenal3 });
             }
           } else {
             var dcB = canHaveDrawers(m.type) ? Math.max(0, Math.min(4, Math.floor(Number(m.drawers) || 0))) : 0;
@@ -8005,7 +8024,7 @@
           boxes[boxes.length - 1].glassShelves = 1;
         }
         if (hi.hasFalsh) {
-          falshSegs3.B.push({ t0: it.t, t1: it.t + it.w, depth: D_UP });
+          falshSegs3.B.push({ t0: it.t, t1: it.t + it.w, depth: D_UP, pal: pFalshTop3 });
         }
       });
     }
@@ -8044,7 +8063,7 @@
               pushBox(mapCX(D_FRIDGE_UP), yInC, fh + FRIDGE_GAP, D_FRIDGE_UP, hInC, cabHC, "C", "fridge_up", pFridgeUp3, String(cabHC), yInC, yInC + hInC, yInC, yInC + hInC);
             }
             if (hi.hasFalsh && hasFUpC) {
-              falshSegs3.C.push({ t0: yInC, t1: yInC + hInC, depth: D_FRIDGE_UP });
+              falshSegs3.C.push({ t0: yInC, t1: yInC + hInC, depth: D_FRIDGE_UP, pal: pFalshFridge3 });
             }
           } else if (meta.isPenal) {
             var pHC = (hi.hasAnt && hi.effH > 2700) ? (hi.zTopUsable - hi.antH) : hi.zTopUsable;
@@ -8079,7 +8098,7 @@
               boxes[boxes.length - 1].glassShelves = 1;
             }
             if (hi.hasFalsh) {
-              falshSegs3.C.push({ t0: it.t, t1: it.t + it.w, depth: pDepthC });
+              falshSegs3.C.push({ t0: it.t, t1: it.t + it.w, depth: pDepthC, pal: pFalshPenal3 });
             }
           } else {
             var dcC = canHaveDrawers(m.type) ? Math.max(0, Math.min(4, Math.floor(Number(m.drawers) || 0))) : 0;
@@ -8125,7 +8144,7 @@
           boxes[boxes.length - 1].glassShelves = 1;
         }
         if (hi.hasFalsh) {
-          falshSegs3.C.push({ t0: it.t, t1: it.t + it.w, depth: D_UP });
+          falshSegs3.C.push({ t0: it.t, t1: it.t + it.w, depth: D_UP, pal: pFalshTop3 });
         }
       });
     }
@@ -8135,13 +8154,14 @@
       var runs = mergeWallRuns(segList);
       runs.forEach(function(r) {
         var lenR = r.t1 - r.t0;
+        var usePal = r.pal || pal;
         var bxObj;
         if (wKey === "A") {
-          pushBox(mapAX(r.t0, lenR), 0, z0, lenR, r.depth, dz, "A", kindName, pal, "", 0, 0, r.t0, r.t1);
+          pushBox(mapAX(r.t0, lenR), 0, z0, lenR, r.depth, dz, "A", kindName, usePal, "", 0, 0, r.t0, r.t1);
         } else if (wKey === "B") {
-          pushBox(mapBX(r.depth), r.t0, z0, r.depth, lenR, dz, "B", kindName, pal, "", 0, 0, r.t0, r.t1);
+          pushBox(mapBX(r.depth), r.t0, z0, r.depth, lenR, dz, "B", kindName, usePal, "", 0, 0, r.t0, r.t1);
         } else {
-          pushBox(mapCX(r.depth), r.t0, z0, r.depth, lenR, dz, "C", kindName, pal, "", 0, 0, r.t0, r.t1);
+          pushBox(mapCX(r.depth), r.t0, z0, r.depth, lenR, dz, "C", kindName, usePal, "", 0, 0, r.t0, r.t1);
         }
         bxObj = boxes[boxes.length - 1];
         bxObj.isUnifiedSheet = true;
@@ -8172,6 +8192,7 @@
       boxes.forEach(function(b2) {
         if (b1 === b2 || !b2.isUnifiedSheet || b1.sheetKind !== b2.sheetKind) return;
         if (Math.abs(b1.z - b2.z) > 1 || Math.abs(b1.dz - b2.dz) > 1) return;
+        if (b1.pal && b2.pal && b1.pal.key !== b2.pal.key) return;
         if (b1.wall === "A" && (b2.wall === "B" || b2.wall === "C")) {
           if (Math.abs(b1.x - (b2.x + b2.dx)) <= 2 && b2.y <= b1.y + b1.dy + 2 && b2.y + b2.dy >= b1.y - 2) b1.joinMinX = true;
           if (Math.abs((b1.x + b1.dx) - b2.x) <= 2 && b2.y <= b1.y + b1.dy + 2 && b2.y + b2.dy >= b1.y - 2) b1.joinMaxX = true;
@@ -9082,7 +9103,7 @@
       var fh = Math.min(hi.zTopUsable, Number(mod.height) || 2000);
       var cabH = hi.zTopUsable - fh - FRIDGE_GAP;
       var arr = [{ z0: 0, z1: fh, lbl: "ХЛ " + fh, col: "#334155", bold: false }];
-      if (cabH >= 150) arr.push({ z0: fh + FRIDGE_GAP, z1: hi.zTopUsable, lbl: cabH + " (гл.580)", col: "#1d4ed8", bold: false });
+      if (cabH >= 150) arr.push({ z0: fh + FRIDGE_GAP, z1: hi.zTopUsable, lbl: cabH + " (гл." + D_FRIDGE_UP + ")", col: "#1d4ed8", bold: false });
       if (hi.hasFalsh) arr.push({ z0: hi.zTopUsable, z1: hi.effH, lbl: "ф." + hi.falshH, col: "#475569", bold: true });
       return arr;
     }
@@ -11692,6 +11713,8 @@
       c3dAntresol: "Как верх (авто)",
       c3dPenal: "Как низ (авто)",
       c3dFalsh: "В цвет зоны (авто)",
+      c3dFalshFridge: "Как шкаф над ХЛ / фальш (авто)",
+      c3dFalshPenal: "Как пенал / фальш (авто)",
       c3dPlinth: "В цвет низа (авто)"
     };
     Object.keys(autoMap).forEach(function(id) {
@@ -11716,7 +11739,7 @@
     var c = normalizeColors3D(k && k.colors3d);
     var mapIds = {
       c3dLower: c.lower, c3dUpper: c.upper, c3dFridgeUp: c.fridgeUp, c3dAntresol: c.antresol,
-      c3dPenal: c.penal, c3dFalsh: c.falsh, c3dPlinth: c.plinth,
+      c3dPenal: c.penal, c3dFalsh: c.falsh, c3dFalshFridge: c.falshFridge, c3dFalshPenal: c.falshPenal, c3dPlinth: c.plinth,
       c3dCounter: c.counter, c3dApron: c.apron
     };
     Object.keys(mapIds).forEach(function(id) {
@@ -11751,7 +11774,7 @@
       if (fKey && fKey !== uKey && fKey !== lKey) txtParts.push("фальш: " + KITCHEN_3D_COLORS[fKey].name);
       if (c.counter !== "auto") txtParts.push("стол.: " + KITCHEN_3D_COUNTER_COLORS[c.counter].name);
       if (c.apron !== "auto") txtParts.push("фарт.: " + KITCHEN_3D_APRON_COLORS[c.apron].name);
-      var isCustom = (lKey !== "white" || uKey !== "white" || c.fridgeUp !== "auto" || c.antresol !== "auto" || c.penal !== "auto" || c.falsh !== "auto" || c.plinth !== "auto" || c.counter !== "auto" || c.apron !== "auto");
+      var isCustom = (lKey !== "white" || uKey !== "white" || c.fridgeUp !== "auto" || c.antresol !== "auto" || c.penal !== "auto" || c.falsh !== "auto" || c.falshFridge !== "auto" || c.falshPenal !== "auto" || c.plinth !== "auto" || c.counter !== "auto" || c.apron !== "auto");
       badge.innerHTML = dotsHtml + esc(txtParts.join(" / "));
       badge.className = "acc-badge" + (isCustom ? " on" : "");
     }
@@ -11770,8 +11793,10 @@
       { key: "fridgeUp", label: "Над ХЛ",        sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "fridgeUp")].swatch },
       { key: "antresol", label: "Антресоль",     sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "antresol")].swatch },
       { key: "penal",    label: "Пеналы",        sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "penal")].swatch },
-      { key: "falsh",    label: "Фальш-панели",  sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "falsh", "upper")].swatch },
-      { key: "plinth",   label: "Цоколь",        sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "plinth", "lower")].swatch },
+      { key: "falsh",       label: "Фальш-панели",  sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "falsh", "upper")].swatch },
+      { key: "falshFridge", label: "Планка над ХЛ", sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "falshFridge")].swatch },
+      { key: "falshPenal",  label: "Планка пенал",  sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "falshPenal")].swatch },
+      { key: "plinth",      label: "Цоколь",        sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "plinth", "lower")].swatch },
       { key: "counter",  label: "Столешница",    sw: ctSwatch },
       { key: "apron",    label: "Фартук",        sw: apSwatch }
     ];
@@ -11796,11 +11821,11 @@
     } else {
       var curZoneVal;
       if (active3DColorZone === "all") {
-        curZoneVal = (c.lower === c.upper && c.fridgeUp === "auto" && c.antresol === "auto" && c.penal === "auto" && c.falsh === "auto" && c.plinth === "auto") ? c.lower : "";
+        curZoneVal = (c.lower === c.upper && c.fridgeUp === "auto" && c.antresol === "auto" && c.penal === "auto" && c.falsh === "auto" && c.falshFridge === "auto" && c.falshPenal === "auto" && c.plinth === "auto") ? c.lower : "";
       } else {
         curZoneVal = c[active3DColorZone] || "auto";
       }
-      if (["fridgeUp", "antresol", "penal", "falsh", "plinth"].indexOf(active3DColorZone) >= 0) {
+      if (["fridgeUp", "antresol", "penal", "falsh", "falshFridge", "falshPenal", "plinth"].indexOf(active3DColorZone) >= 0) {
         swHtml += '<button class="k3d-swatch-btn' + (curZoneVal === "auto" ? " active" : "") + '" type="button" data-c3d-val="auto">Авто</button>';
       }
       swHtml += KITCHEN_3D_COLOR_KEYS.map(function(ck) {
@@ -14046,7 +14071,7 @@
   populate3DColorSelects();
   [
     ["c3dLower", "lower"], ["c3dUpper", "upper"], ["c3dFridgeUp", "fridgeUp"], ["c3dAntresol", "antresol"],
-    ["c3dPenal", "penal"], ["c3dFalsh", "falsh"], ["c3dPlinth", "plinth"], ["c3dCounter", "counter"], ["c3dApron", "apron"]
+    ["c3dPenal", "penal"], ["c3dFalsh", "falsh"], ["c3dFalshFridge", "falshFridge"], ["c3dFalshPenal", "falshPenal"], ["c3dPlinth", "plinth"], ["c3dCounter", "counter"], ["c3dApron", "apron"]
   ].forEach(function(pair) {
     var el = document.getElementById(pair[0]);
     if (!el) return;
@@ -14061,7 +14086,7 @@
     c3dApplyAllBtn.addEventListener("click", function() {
       var k = normalizeKitchen(state.curK);
       var col = k.colors3d.lower || "white";
-      k.colors3d = { lower: col, upper: col, fridgeUp: "auto", antresol: "auto", penal: "auto", falsh: "auto", plinth: "auto", counter: k.colors3d.counter || "auto", apron: k.colors3d.apron || "auto" };
+      k.colors3d = { lower: col, upper: col, fridgeUp: "auto", antresol: "auto", penal: "auto", falsh: "auto", falshFridge: "auto", falshPenal: "auto", plinth: "auto", counter: k.colors3d.counter || "auto", apron: k.colors3d.apron || "auto" };
       renderKitchen();
       toast("Вся кухня в 3D: " + (KITCHEN_3D_COLORS[col] ? KITCHEN_3D_COLORS[col].name : col));
     });
@@ -14102,7 +14127,7 @@
       var k = normalizeKitchen(state.curK);
       if (active3DColorZone === "all") {
         if (KITCHEN_3D_COLORS[val]) {
-          k.colors3d = { lower: val, upper: val, fridgeUp: "auto", antresol: "auto", penal: "auto", falsh: "auto", plinth: "auto", counter: k.colors3d.counter || "auto", apron: k.colors3d.apron || "auto" };
+          k.colors3d = { lower: val, upper: val, fridgeUp: "auto", antresol: "auto", penal: "auto", falsh: "auto", falshFridge: "auto", falshPenal: "auto", plinth: "auto", counter: k.colors3d.counter || "auto", apron: k.colors3d.apron || "auto" };
         }
       } else {
         k.colors3d[active3DColorZone] = val;
