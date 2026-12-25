@@ -12463,8 +12463,8 @@
 
     // Предупреждения эргономики, компоновки и переполнения второго угла П-образной кухни
     var warns = (k.autoWarnings || []).slice();
-    if (lay.isU && lay.wallA && lay.wallA.lowItems) {
-      var c2Item = lay.wallA.lowItems.find(function(it) { return it.kind === "corner" && it.atEnd && it.overflowMm > 0; });
+    if (act.lay && act.lay.isU && act.lay.wallA && act.lay.wallA.lowItems) {
+      var c2Item = act.lay.wallA.lowItems.find(function(it) { return it.kind === "corner" && it.atEnd && it.overflowMm > 0; });
       if (c2Item) {
         warns.unshift({ level: "err", text: "Стена А (П-образная): модули выходят за пределы второго угла А–В на " + c2Item.overflowMm + " мм — уменьшите ширину баз или увеличьте длину стены А." });
       }
@@ -13069,7 +13069,7 @@
     if (armedDeleteProjId && !list.some(function(p) { return p.id === armedDeleteProjId; })) {
       armedDeleteProjId = null;
     }
-    compareSelectedIds = compareSelectedIds.filter(function(cid) {
+    compareSelectedIds = (compareSelectedIds || []).filter(function(cid) {
       return state.projects.some(function(p) { return p.id === cid && p.kind !== "lead"; });
     });
     updateCompareButtonUI();
