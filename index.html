@@ -2024,13 +2024,13 @@
                   <div class="field">
                     <label>Сушка в верхний модуль (ровный размер)</label>
                     <select id="apUpperDryer">
+                      <option value="none" selected>Без верхней сушки (по умолч.)</option>
                       <option value="auto">Авто (ровный 500–900 над мойкой)</option>
                       <option value="500">500 мм (2 500 ₽)</option>
                       <option value="600">600 мм (3 000 ₽)</option>
                       <option value="700">700 мм (3 500 ₽)</option>
                       <option value="800">800 мм (4 000 ₽)</option>
                       <option value="900">900 мм (5 000 ₽)</option>
-                      <option value="none">Без верхней сушки</option>
                     </select>
                   </div>
                 </div>
@@ -2126,8 +2126,20 @@
               <div class="field">
                 <label>Столешница</label>
                 <select id="kCounterType">
-                  <option value="skif38">Влагостойкая «Скиф» 38 мм (1.5 / 3.0 / 4.2 м)</option>
-                  <option value="compact12">Компакт-плита 12 мм (Slotex / Form &amp; Style)</option>
+                  <optgroup label="Столешницы 38 мм (1.5 / 3.0 / 4.2 м)">
+                    <option value="skif38">«Скиф» 38 мм (влагостойкая)</option>
+                    <option value="slotex38_e0">Slotex 38 мм — серия E0</option>
+                    <option value="slotex38_e1">Slotex 38 мм — серия E1</option>
+                    <option value="slotex38_e2">Slotex 38 мм — серия E2</option>
+                    <option value="slotex38_e3">Slotex 38 мм — серия E3</option>
+                    <option value="formstyle38">Form &amp; Style 38 мм</option>
+                  </optgroup>
+                  <optgroup label="Компакт-плита 12 мм (Slotex / Form &amp; Style)">
+                    <option value="compact12_e1">Компакт 12 мм — Slotex E1</option>
+                    <option value="compact12_e2">Компакт 12 мм — Slotex E2</option>
+                    <option value="compact12_e3">Компакт 12 мм — Slotex E3</option>
+                    <option value="compact12_fs">Компакт 12 мм — Form &amp; Style</option>
+                  </optgroup>
                   <option value="stone">Искусственный камень / акрил (пог. м)</option>
                   <option value="none">Без столешницы</option>
                 </select>
@@ -3226,7 +3238,15 @@
               <label>Столешница</label>
               <select id="lkCounterType">
                 <option value="skif38">«Скиф» 38 мм влагостойкая</option>
-                <option value="compact12">Компакт-плита 12 мм</option>
+                <option value="slotex38_e0">Slotex 38 мм (E0)</option>
+                <option value="slotex38_e1">Slotex 38 мм (E1)</option>
+                <option value="slotex38_e2">Slotex 38 мм (E2)</option>
+                <option value="slotex38_e3">Slotex 38 мм (E3)</option>
+                <option value="formstyle38">Form &amp; Style 38 мм</option>
+                <option value="compact12_e1">Компакт 12 мм — Slotex E1</option>
+                <option value="compact12_e2">Компакт 12 мм — Slotex E2</option>
+                <option value="compact12_e3">Компакт 12 мм — Slotex E3</option>
+                <option value="compact12_fs">Компакт 12 мм — Form &amp; Style</option>
                 <option value="stone">Искусственный камень</option>
                 <option value="none">Без столешницы</option>
               </select>
@@ -4112,7 +4132,20 @@
           film_panel_m2: 5000, enamel_panel_m2: 10000,
           aventosOrig: 24000, aventosAnalog: 14000,
           top3000: 10000, top1500: 5000, top4200: 15000,
-          compact3000: 30000, compact1500: 15000, compact4200: 42000,
+          slotex38_e0_1500: 0, slotex38_e0_3000: 0, slotex38_e0_4200: 0,
+          slotex38_e1_1500: 0, slotex38_e1_3000: 0, slotex38_e1_4200: 0,
+          slotex38_e2_1500: 0, slotex38_e2_3000: 0, slotex38_e2_4200: 0,
+          slotex38_e3_1500: 0, slotex38_e3_3000: 0, slotex38_e3_4200: 0,
+          formstyle38_1500: 0, formstyle38_3000: 0, formstyle38_4200: 0,
+          c12_e1_3050x1320: 90000, c12_e1_3050x650: 54000, c12_e1_1520x1320: 60000, c12_e1_1520x650: 32000,
+          c12_e1_4200x1320: 125000, c12_e1_4200x650: 75000, c12_e1_2100x1320: 80000, c12_e1_2100x650: 44000,
+          c12_e2_3050x1320: 108000, c12_e2_3050x650: 64000, c12_e2_1520x1320: 66000, c12_e2_1520x650: 38000,
+          c12_e2_4200x1320: 148000, c12_e2_4200x650: 88000, c12_e2_2100x1320: 90000, c12_e2_2100x650: 52000,
+          c12_e3_3050x1320: 116000, c12_e3_3050x650: 70000, c12_e3_1520x1320: 74000, c12_e3_1520x650: 42000,
+          c12_e3_4200x1320: 160000, c12_e3_4200x650: 96000, c12_e3_2100x1320: 100000, c12_e3_2100x650: 56000,
+          c12_fs_3050x1320: 102000, c12_fs_3050x650: 56000, c12_fs_1520x1320: 56000, c12_fs_1520x650: 35000,
+          c12_fs_4200x1320: 142000, c12_fs_4200x650: 78000, c12_fs_2100x1320: 78000, c12_fs_2100x650: 48000,
+          compact3000: 54000, compact1500: 32000, compact4200: 75000,
           stonePerM: 25000,
           panel3000: 8000, panel1500: 4000, panel4200: 15000,
           glassPlainM2: 6000, glassRibM2: 10000, glassProfilePerM: 2500, glassHingeBlack: 500, glassLedPerM: 2500, penalGlassSideBase: 14000,
@@ -4197,11 +4230,101 @@
   }
 
   var COUNTERTOP_META = {
-    skif38:    { label: "Столешница «Скиф» 38 мм", short: "38мм влагостойкая «Скиф»", thick: 38 },
-    compact12: { label: "Компакт-плита 12 мм (Slotex / Form & Style)", short: "компакт-плита 12 мм (Slotex / Form & Style)", thick: 12 },
-    stone:     { label: "Столешница искусственный камень", short: "искусственный камень", thick: 38 },
-    none:      { label: "Без столешницы", short: "без столешницы", thick: 0 }
+    skif38:       { label: "Столешница «Скиф» 38 мм",          short: "38 мм «Скиф»",              thick: 38, kind: "38",  pfx: "top" },
+    slotex38_e0:  { label: "Столешница Slotex E0 (38 мм)",     short: "38 мм Slotex E0",           thick: 38, kind: "38",  pfx: "slotex38_e0_" },
+    slotex38_e1:  { label: "Столешница Slotex E1 (38 мм)",     short: "38 мм Slotex E1",           thick: 38, kind: "38",  pfx: "slotex38_e1_" },
+    slotex38_e2:  { label: "Столешница Slotex E2 (38 мм)",     short: "38 мм Slotex E2",           thick: 38, kind: "38",  pfx: "slotex38_e2_" },
+    slotex38_e3:  { label: "Столешница Slotex E3 (38 мм)",     short: "38 мм Slotex E3",           thick: 38, kind: "38",  pfx: "slotex38_e3_" },
+    formstyle38:  { label: "Столешница Form & Style (38 мм)",  short: "38 мм Form & Style",        thick: 38, kind: "38",  pfx: "formstyle38_" },
+    compact12_e1: { label: "Компакт-плита 12 мм — Slotex E1",  short: "компакт 12 мм Slotex E1",   thick: 12, kind: "c12", c12Series: "e1" },
+    compact12_e2: { label: "Компакт-плита 12 мм — Slotex E2",  short: "компакт 12 мм Slotex E2",   thick: 12, kind: "c12", c12Series: "e2" },
+    compact12_e3: { label: "Компакт-плита 12 мм — Slotex E3",  short: "компакт 12 мм Slotex E3",   thick: 12, kind: "c12", c12Series: "e3" },
+    compact12_fs: { label: "Компакт-плита 12 мм — Form & Style", short: "компакт 12 мм Form & Style", thick: 12, kind: "c12", c12Series: "fs" },
+    compact12:    { label: "Компакт-плита 12 мм — Slotex E1",  short: "компакт 12 мм Slotex E1",   thick: 12, kind: "c12", c12Series: "e1" },
+    stone:        { label: "Столешница искусственный камень",  short: "искусственный камень",      thick: 38, kind: "stone" },
+    none:         { label: "Без столешницы",                   short: "без столешницы",            thick: 0,  kind: "none" }
   };
+
+  // Оптимальный раскрой компакт-плиты 12 мм по реальному прайсу (1520/2100/3050/4200 × 650/1320)
+  function optimizeCompact12Cut(pieces, series, ex, wide) {
+    var s = series || "e1";
+    var wTag = wide ? "1320" : "650";
+    var p = function(lenMm) {
+      var k = "c12_" + s + "_" + lenMm + "x" + wTag;
+      return Number(ex[k]) || 0;
+    };
+    var sizes = [
+      { len: 1520, cost: p(1520), lbl: "1520×" + wTag },
+      { len: 2100, cost: p(2100), lbl: "2100×" + wTag },
+      { len: 3050, cost: p(3050), lbl: "3050×" + wTag },
+      { len: 4200, cost: p(4200), lbl: "4200×" + wTag }
+    ];
+    var expanded = [];
+    (pieces || []).forEach(function(pc) {
+      var rem = Math.round(pc.len || 0);
+      while (rem > 4200) {
+        expanded.push(3050);
+        rem -= 3050;
+      }
+      if (rem > 0) expanded.push(rem);
+    });
+    var n = expanded.length;
+    if (!n) return { cost: 0, desc: "0" };
+
+    var counts = { 1520: 0, 2100: 0, 3050: 0, 4200: 0 };
+    var totalCost = 0;
+
+    if (n <= 12) {
+      var N = 1 << n;
+      var ssum = new Array(N);
+      ssum[0] = 0;
+      for (var mask = 1; mask < N; mask++) {
+        var lsb = mask & -mask;
+        var bi = 0, tmp = lsb;
+        while (tmp > 1) { tmp >>= 1; bi++; }
+        ssum[mask] = ssum[mask ^ lsb] + expanded[bi];
+      }
+      var dp = new Array(N);
+      dp[0] = { cost: 0, cnt: 0, picks: [] };
+      for (var m = 1; m < N; m++) {
+        var firstBit = m & -m;
+        var best = null;
+        for (var sub = m; sub > 0; sub = (sub - 1) & m) {
+          if (!(sub & firstBit)) continue;
+          var sumLen = ssum[sub];
+          if (sumLen > 4200) continue;
+          var prev = dp[m ^ sub];
+          if (!prev) continue;
+          for (var si = 0; si < sizes.length; si++) {
+            var sz = sizes[si];
+            if (sumLen <= sz.len) {
+              var candCost = prev.cost + sz.cost;
+              var candCnt = prev.cnt + 1;
+              if (!best || candCost < best.cost || (candCost === best.cost && candCnt < best.cnt)) {
+                best = { cost: candCost, cnt: candCnt, picks: prev.picks.concat([sz.len]) };
+              }
+              break;
+            }
+          }
+        }
+        dp[m] = best;
+      }
+      var res = dp[N - 1];
+      totalCost = res.cost;
+      res.picks.forEach(function(lv) { counts[lv]++; });
+    } else {
+      expanded.slice().sort(function(a, b) { return b - a; }).forEach(function(l) {
+        var chosen = sizes.find(function(sz) { return l <= sz.len; }) || sizes[sizes.length - 1];
+        counts[chosen.len]++;
+        totalCost += chosen.cost;
+      });
+    }
+    var parts = [];
+    [4200, 3050, 2100, 1520].forEach(function(lv) {
+      if (counts[lv] > 0) parts.push((counts[lv] > 1 ? counts[lv] + "×" : "") + (lv / 1000).toFixed(2).replace(/0$/, "") + "×" + wTag);
+    });
+    return { cost: totalCost, counts: counts, desc: parts.join(" + ") + "×12 мм" };
+  }
 
   var KITCHEN_3D_COLORS = {
     white:      { name: "Белый",          swatch: "#ffffff", top: "#f8fafc", front: "#ffffff", side: "#e2e8f0", stroke: "#0f172a", seam: "#475569", isDark: false, wood: null },
@@ -4374,6 +4497,7 @@
     if (["none", "vertical", "shelves"].indexOf(k.glassAntLed) < 0) k.glassAntLed = "none";
     k.glassPenalOvenTop = !!k.glassPenalOvenTop;
     if (["none", "vertical", "shelves"].indexOf(k.glassPenalOvenLed) < 0) k.glassPenalOvenLed = "none";
+    if (k.counterType === "compact12") k.counterType = "compact12_e1";
     if (!COUNTERTOP_META[k.counterType]) k.counterType = "skif38";
     if (k.hardwareBrand !== "blum") k.hardwareBrand = "firmax";
     if (k.deliveryCity == null) k.deliveryCity = "";
@@ -4408,7 +4532,7 @@
       return { id: ld.id || uid(), size: snapDryerSize(ld.size || 600), modId: ld.modId ? String(ld.modId) : "" };
     });
     if (k.appliances && typeof k.appliances === "object") {
-      var udv = String(k.appliances.upperDryer || "auto");
+      var udv = String(k.appliances.upperDryer || "none");
       if (["auto", "none", "500", "600", "700", "800", "900"].indexOf(udv) < 0) udv = "auto";
       k.appliances.upperDryer = udv;
       var dwWVal = String(k.appliances.dwWall || "auto");
@@ -4859,7 +4983,7 @@
       dw: 600, dwWall: "auto",
       bottle: "none",
       sinkPos: "corner",
-      upperDryer: "auto",
+      upperDryer: "none",
       upperMode: "both"
     };
   }
@@ -5173,7 +5297,7 @@
       }
     });
 
-    var dryerSpec = String(opts.upperDryer || "auto");
+    var dryerSpec = String(opts.upperDryer || "none");
     var wantDryer = (dryerSpec !== "none") && sinkZones.length > 0;
     var dryerPlaced = false;
 
@@ -5728,7 +5852,7 @@
 
     var upFlags = resolveUpperFlags(k.layout, ap.upperMode);
     var effC = computeEffectiveUpperCorners(k, isL, isU, wA, wB, wC, upFlags);
-    var udMode = ap.upperDryer || "auto";
+    var udMode = ap.upperDryer || "none";
     var ucs1 = Number(k.upperCornerSize) || 0;
     var ucs2 = Number(k.upperCornerSizeC) || 0;
     var uOptsA = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsA, upperDryer: udMode, upperCornerSize: ucs1, upperCornerSizeC: ucs2 };
@@ -5974,7 +6098,7 @@
 
     var upFlags = resolveUpperFlags(k.layout, ap.upperMode);
     var effC = computeEffectiveUpperCorners(k, isL, isU, wA, wB, wC, upFlags);
-    var udMode = ap.upperDryer || "auto";
+    var udMode = ap.upperDryer || "none";
     var ucs1 = Number(k.upperCornerSize) || 0;
     var ucs2 = Number(k.upperCornerSizeC) || 0;
     var uOptsA = { isU: isU, hasUpC: upFlags.C, upperCornerOwnerC: upperCornerOwnerC, bothUpEff: effC.bothUp, bothUpACEff: effC.bothUpAC, wallGaps: effC.gapsA, upperDryer: udMode, upperCornerSize: ucs1, upperCornerSizeC: ucs2 };
@@ -6170,9 +6294,10 @@
       var tag = "";
       if (isCombo || info.surchargeKey) {
         tag = ", " + info.short;
-        if (sur > 0) tag += " +" + areaM2.toFixed(2) + " м²";
+        if (sur > 0) tag += " (" + areaM2.toFixed(2) + " м²)";
       }
-      return { sum: basePrice + sur, tag: tag, info: info, sur: sur };
+      // Доплата за эмаль/плёнку выводится отдельной строкой с реальной суммой ниже (без двойного счёта)
+      return { sum: basePrice, tag: tag, info: info, sur: sur };
     }
 
     function pSet(matKey) {
@@ -6499,14 +6624,15 @@
       var cType = k.counterType || "skif38";
       var cInfo = COUNTERTOP_META[cType] || COUNTERTOP_META.skif38;
 
-      if (cType === "skif38") {
-        var topOpt = optimizeLinearCut(counterPieces, ex.top1500, ex.top3000, ex.top4200, false);
+      if (cInfo.kind === "38") {
+        var pfx38 = cInfo.pfx || "top";
+        var topOpt = optimizeLinearCut(counterPieces, Number(ex[pfx38 + "1500"]) || 0, Number(ex[pfx38 + "3000"]) || 0, Number(ex[pfx38 + "4200"]) || 0, false);
         var topName = counterPieces.length > 1
           ? (cInfo.label + " (" + pcsLabel + " = " + totM + " м)")
           : (cInfo.label + " (" + totM + " м)");
         add(topName, topOpt.desc, topOpt.cost);
-      } else if (cType === "compact12") {
-        var compOpt = optimizeLinearCut(counterPieces, ex.compact1500 || 15000, ex.compact3000 || 30000, ex.compact4200 || 42000, true);
+      } else if (cInfo.kind === "c12") {
+        var compOpt = optimizeCompact12Cut(counterPieces, cInfo.c12Series || "e1", ex, false);
         var compName = counterPieces.length > 1
           ? (cInfo.label + " (" + pcsLabel + " = " + totM + " м)")
           : (cInfo.label + " (" + totM + " м)");
@@ -6668,14 +6794,15 @@
       var cInfoI = COUNTERTOP_META[cTypeI] || COUNTERTOP_META.skif38;
       var islLenM = (isl.length / 1000).toFixed(2);
       var islDimStr = isl.length + "×" + isl.topDepth + " мм" + (isl.legroom > 0 ? (", свес " + isl.legroom + " мм") : "");
-      if (cTypeI === "skif38") {
+      if (cInfoI.kind === "38") {
+        var pfx38I = cInfoI.pfx || "top";
         var multI = isl.topDepth > 650 ? 2 : 1;
-        var topOptI = optimizeLinearCut([{ len: isl.length }], ex.top1500, ex.top3000, ex.top4200, false);
+        var topOptI = optimizeLinearCut([{ len: isl.length }], Number(ex[pfx38I + "1500"]) || 0, Number(ex[pfx38I + "3000"]) || 0, Number(ex[pfx38I + "4200"]) || 0, false);
         add("Остров: " + cInfoI.label + " (" + islDimStr + (multI > 1 ? ", шир." : "") + ")", topOptI.desc + (multI > 1 ? " ×2 (шир.)" : ""), topOptI.cost * multI);
-      } else if (cTypeI === "compact12") {
-        var multCI = isl.topDepth > 650 ? 2 : 1;
-        var compOptI = optimizeLinearCut([{ len: isl.length }], ex.compact1500 || 15000, ex.compact3000 || 30000, ex.compact4200 || 42000, true);
-        add("Остров: " + cInfoI.label + " (" + islDimStr + (multCI > 1 ? ", шир." : "") + ")", compOptI.desc + (multCI > 1 ? " ×2 (шир.)" : ""), compOptI.cost * multCI);
+      } else if (cInfoI.kind === "c12") {
+        var wideI = isl.topDepth > 650;
+        var compOptI = optimizeCompact12Cut([{ len: isl.length }], cInfoI.c12Series || "e1", ex, wideI);
+        add("Остров: " + cInfoI.label + " (" + islDimStr + ")", compOptI.desc, compOptI.cost);
       } else if (cTypeI === "stone") {
         var stRateI = Number(ex.stonePerM) || 25000;
         var stMultI = isl.topDepth / 600;
@@ -6716,7 +6843,7 @@
       var st = facadeSurTotals[mk];
       var inf = getMatInfo(mk);
       var rate = getFacadeSurchargeM2(mk);
-      add("↳ В т.ч. квадратура фасадов (" + inf.name + ", " + fmt(rate) + "/м²)", st.area.toFixed(2) + " м² (" + fmt(st.cost) + ")", 0);
+      add("Фасады: " + inf.name + " (+к Эвоглосс, " + fmt(rate).replace(" ₽", "") + " ₽/м²)", st.area.toFixed(2) + " м²", st.cost);
     });
 
     // Сушки в верхние модули (500–900 мм) и в нижние ящики (500–900 мм)
@@ -12185,7 +12312,7 @@
     document.getElementById("apBottle").value = ap.bottle;
     document.getElementById("apSinkPos").value = isL ? ap.sinkPos : "A";
     var apUdEl = document.getElementById("apUpperDryer");
-    if (apUdEl) apUdEl.value = ap.upperDryer || "auto";
+    if (apUdEl) apUdEl.value = ap.upperDryer || "none";
     document.getElementById("apUpperMode").value = isL ? ap.upperMode : (ap.upperMode === "none" ? "none" : "A");
     renderUpperGapsBox(k);
 
@@ -13144,12 +13271,30 @@
       backlightPerM: "Подсветка (₽/м)",
       aventosOrig: "Авентос оригинал (₽)",
       aventosAnalog: "Авентос аналог (₽)",
-      top1500: "Столешница 38 мм 1.5 м (₽)",
-      top3000: "Столешница 38 мм 3.0 м (₽)",
-      top4200: "Столешница 38 мм 4.2 м (₽)",
-      compact1500: "Компакт-плита 12 мм 1.5 м (₽)",
-      compact3000: "Компакт-плита 12 мм 3.0 м (₽)",
-      compact4200: "Компакт-плита 12 мм 4.2 м (₽)",
+      top1500: "Столешница «Скиф» 38 мм 1.5 м (₽)",
+      top3000: "Столешница «Скиф» 38 мм 3.0 м (₽)",
+      top4200: "Столешница «Скиф» 38 мм 4.2 м (₽)",
+      slotex38_e0_1500: "Slotex E0 (38 мм) — 1.5 м (₽)", slotex38_e0_3000: "Slotex E0 (38 мм) — 3.0 м (₽)", slotex38_e0_4200: "Slotex E0 (38 мм) — 4.2 м (₽)",
+      slotex38_e1_1500: "Slotex E1 (38 мм) — 1.5 м (₽)", slotex38_e1_3000: "Slotex E1 (38 мм) — 3.0 м (₽)", slotex38_e1_4200: "Slotex E1 (38 мм) — 4.2 м (₽)",
+      slotex38_e2_1500: "Slotex E2 (38 мм) — 1.5 м (₽)", slotex38_e2_3000: "Slotex E2 (38 мм) — 3.0 м (₽)", slotex38_e2_4200: "Slotex E2 (38 мм) — 4.2 м (₽)",
+      slotex38_e3_1500: "Slotex E3 (38 мм) — 1.5 м (₽)", slotex38_e3_3000: "Slotex E3 (38 мм) — 3.0 м (₽)", slotex38_e3_4200: "Slotex E3 (38 мм) — 4.2 м (₽)",
+      formstyle38_1500: "Form & Style (38 мм) — 1.5 м (₽)", formstyle38_3000: "Form & Style (38 мм) — 3.0 м (₽)", formstyle38_4200: "Form & Style (38 мм) — 4.2 м (₽)",
+      c12_e1_3050x1320: "Компакт 12 Slotex E1 — 3050×1320 (лист)", c12_e1_3050x650: "Компакт 12 Slotex E1 — 3050×650",
+      c12_e1_1520x1320: "Компакт 12 Slotex E1 — 1520×1320", c12_e1_1520x650: "Компакт 12 Slotex E1 — 1520×650",
+      c12_e1_4200x1320: "Компакт 12 Slotex E1 — 4200×1320 (лист)", c12_e1_4200x650: "Компакт 12 Slotex E1 — 4200×650",
+      c12_e1_2100x1320: "Компакт 12 Slotex E1 — 2100×1320", c12_e1_2100x650: "Компакт 12 Slotex E1 — 2100×650",
+      c12_e2_3050x1320: "Компакт 12 Slotex E2 — 3050×1320 (лист)", c12_e2_3050x650: "Компакт 12 Slotex E2 — 3050×650",
+      c12_e2_1520x1320: "Компакт 12 Slotex E2 — 1520×1320", c12_e2_1520x650: "Компакт 12 Slotex E2 — 1520×650",
+      c12_e2_4200x1320: "Компакт 12 Slotex E2 — 4200×1320 (лист)", c12_e2_4200x650: "Компакт 12 Slotex E2 — 4200×650",
+      c12_e2_2100x1320: "Компакт 12 Slotex E2 — 2100×1320", c12_e2_2100x650: "Компакт 12 Slotex E2 — 2100×650",
+      c12_e3_3050x1320: "Компакт 12 Slotex E3 — 3050×1320 (лист)", c12_e3_3050x650: "Компакт 12 Slotex E3 — 3050×650",
+      c12_e3_1520x1320: "Компакт 12 Slotex E3 — 1520×1320", c12_e3_1520x650: "Компакт 12 Slotex E3 — 1520×650",
+      c12_e3_4200x1320: "Компакт 12 Slotex E3 — 4200×1320 (лист)", c12_e3_4200x650: "Компакт 12 Slotex E3 — 4200×650",
+      c12_e3_2100x1320: "Компакт 12 Slotex E3 — 2100×1320", c12_e3_2100x650: "Компакт 12 Slotex E3 — 2100×650",
+      c12_fs_3050x1320: "Компакт 12 Form & Style — 3050×1320 (лист)", c12_fs_3050x650: "Компакт 12 Form & Style — 3050×650",
+      c12_fs_1520x1320: "Компакт 12 Form & Style — 1520×1320", c12_fs_1520x650: "Компакт 12 Form & Style — 1520×650",
+      c12_fs_4200x1320: "Компакт 12 Form & Style — 4200×1320 (лист)", c12_fs_4200x650: "Компакт 12 Form & Style — 4200×650",
+      c12_fs_2100x1320: "Компакт 12 Form & Style — 2100×1320", c12_fs_2100x650: "Компакт 12 Form & Style — 2100×650",
       stonePerM: "Искусственный камень (₽/м)",
       panel1500: "Стеновая панель 1.5 м (₽)",
       panel3000: "Стеновая панель 3.0 м (₽)",
@@ -17613,9 +17758,9 @@
       // 8. Остров: квадратура фасадов попадает в сводку (для плёнки/эмали)
       var kIsl = normalizeKitchen({ layout: "straight", wallA: 1800, ceiling: 2500, facade: "film_plain", island: Object.assign(defaultIsland(), { enabled: true, length: 1200, doorMods: 2, drawerMods: 0 }), modsA: [{ id: "b1", type: "base", width: 600 }], uppersA: [] });
       var rIsl = calcKitchen(kIsl, "film_plain");
-      var surLine = rIsl.lines.find(function(l) { return l.name.indexOf("↳ В т.ч. квадратура фасадов") === 0; });
+      var surLine = rIsl.lines.find(function(l) { return l.name.indexOf("Фасады: Плёнка без фрезеровки") === 0; });
       var expectedArea = ((600 + 1200) * 720) / 1e6;
-      check("8. Остров: квадратура фасадов в сводке", !!(surLine && surLine.qty.indexOf(expectedArea.toFixed(2)) >= 0), surLine ? surLine.qty : "missing");
+      check("8. Остров: отдельная строка фасадов в смете и сумме", !!(surLine && surLine.sum > 0 && surLine.qty.indexOf(expectedArea.toFixed(2)) >= 0), surLine ? (surLine.qty + " = " + surLine.sum) : "missing");
 
       // 9. 1D-раскрой столешниц: 38 мм не объединяет 2 куска в 4.2 м, а компакт 12 мм объединяет
       var pcs = [{ len: 2000 }, { len: 1800 }];
