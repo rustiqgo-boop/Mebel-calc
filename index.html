@@ -125,6 +125,13 @@
             <div class="check-row">
               <label class="check-label"><input type="checkbox" id="kStretch"> Натяжной потолок не сделан (−100 мм)</label>
             </div>
+            <div class="k-ant-depth-row no-print" id="kAntresolDepthWrap">
+              <span class="kad-lbl">Глубина антресолей (визуал):</span>
+              <select id="kAntresolDepth" style="width:auto;min-width:210px;padding:4px 8px;font-size:12.5px;" title="Влияет только на 2D/3D-схемы; стоимость не меняется">
+                <option value="340">340 мм (вровень с верхом)</option>
+                <option value="600">600 мм (вровень с пеналами)</option>
+              </select>
+            </div>
             <div class="mob-quick-bar no-print" id="kDimSteppers">
               <div class="mq-row">
                 <span class="mq-lbl">Стена А:</span>
@@ -587,6 +594,12 @@
             <h2 data-mob-toggle="kStep3Card"><span style="display:inline-flex;align-items:center;"><i class="step-num">3</i>Материалы, опции и допы<i class="mob-sec-chev">▾</i></span></h2>
             <div class="mob-sec-summary" id="kStep3Sum"></div>
             <div class="mob-sec-body">
+            <div class="k-preset-bar no-print" id="kPresetBar" role="group" aria-label="Пресеты комплектации кухни">
+              <span class="kp-lbl">Комплектация:</span>
+              <button class="k-preset-btn" type="button" data-k-preset="standard" title="Эггер, Скиф 38 мм, Firmax, без Gola и подсветки">Стандарт</button>
+              <button class="k-preset-btn" type="button" data-k-preset="optimum" title="Эвоглосс, Скиф 38 мм, Firmax, Gola низ, подсветка">Оптимум</button>
+              <button class="k-preset-btn" type="button" data-k-preset="premium" title="Эвософт, компакт 12 мм, Blum, Gola низ+верх, подсветка">Премиум</button>
+            </div>
             <div style="border-bottom:1px solid var(--border);margin-bottom:10px;padding-bottom:8px;">
               <div class="check-row" style="margin-top:0;margin-bottom:4px;">
                 <label class="check-label" style="font-weight:700;"><input type="checkbox" id="kSplitMaterials"> Разные материалы по зонам (комбинированная кухня)</label>
@@ -1346,8 +1359,9 @@
                 <span class="ht-sub" id="wExactText"></span>
               </div>
               <div class="ht-actions">
-                <button class="btn btn-sm" id="wCopyBtn" type="button">Текст в WA/TG</button>
-                <button class="btn btn-sm" id="wShareBtn" type="button" title="Отправить картинку схемы шкафа и расчёт в WA/TG">Поделиться</button>
+                <button class="btn btn-sm" id="wCopyBtn" type="button" title="Короткий оффер для клиента в WA/TG (без листов ЛДСП и КИМ)">Оффер клиенту</button>
+                <button class="btn btn-sm" id="wCopyFullBtn" type="button" title="Подробная техническая смета с листами ЛДСП и КИМ">Полная смета</button>
+                <button class="btn btn-sm" id="wShareBtn" type="button" title="Отправить картинку схемы шкафа и оффер клиенту в WA/TG">Поделиться</button>
                 <button class="btn btn-sm btn-primary" id="wPrintBtn" type="button">КП (PDF)</button>
               </div>
             </div>
