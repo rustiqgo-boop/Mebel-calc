@@ -859,11 +859,542 @@
     #kRightCol, #wRightCol { position: sticky; top: 62px; }
   }
 
+  /* =====================================================================
+     v33: ПЕРЕКЛЮЧАТЕЛЬ ТЕЛЕФОН / ПК И ПОЛНОЦЕННЫЙ МОБИЛЬНЫЙ UX
+     ===================================================================== */
+  .ui-mode-switch {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .ui-mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 3px 7px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.25;
+    transition: background-color 0.14s, color 0.14s;
+    white-space: nowrap;
+  }
+  .ui-mode-btn:hover { color: var(--text); }
+  .ui-mode-btn.active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: 0 1px 2px rgba(15,23,42,0.1);
+  }
+
+  /* В принудительном ПК-режиме всегда показываем 2 колонки и скрываем мобильные панели */
+  body.ui-desktop .grid-2 {
+    grid-template-columns: minmax(365px, 0.92fr) minmax(410px, 1.08fr) !important;
+  }
+  body.ui-desktop .lead-grid {
+    grid-template-columns: minmax(340px, 1.05fr) minmax(340px, 0.95fr) !important;
+  }
+  body.ui-desktop #kRightCol,
+  body.ui-desktop #wRightCol { position: sticky !important; top: 62px !important; }
+  body.ui-desktop main { min-width: 820px; padding-bottom: 60px !important; }
+  body.ui-desktop .mobile-sticky-bar,
+  body.ui-desktop .mob-view-bar,
+  body.ui-desktop .mob-steps-bar,
+  body.ui-desktop .mob-sec-summary,
+  body.ui-desktop .mob-sec-chev,
+  body.ui-desktop .mob-quick-bar { display: none !important; }
+  body.ui-desktop .mob-sec-card .mob-sec-body { display: block !important; }
+
+  /* Мобильные элементы скрыты по умолчанию на ПК */
+  .mob-view-bar,
+  .mob-steps-bar,
+  .mob-sec-summary,
+  .mob-sec-chev,
+  .mob-quick-bar { display: none; }
+
+  /* Умная шапка — плавное скрытие при скролле вниз на телефоне */
+  header {
+    transition: transform 0.22s var(--oui-ease-out), box-shadow 0.16s ease;
+  }
+  body.ui-mobile header.mob-hidden {
+    transform: translateY(-108%);
+  }
+
+  /* ================= АКТИВНЫЙ МОБИЛЬНЫЙ РЕЖИМ (body.ui-mobile) ================= */
+  body.ui-mobile .grid-2 { grid-template-columns: 1fr !important; gap: 10px; }
+  body.ui-mobile .lead-grid { grid-template-columns: 1fr !important; gap: 10px; }
+  body.ui-mobile .tech-grid { grid-template-columns: 1fr !important; }
+  body.ui-mobile .zone-mat-grid { grid-template-columns: 1fr !important; }
+  body.ui-mobile .w-svg-duo { grid-template-columns: 1fr !important; }
+  body.ui-mobile #kRightCol,
+  body.ui-mobile #wRightCol { position: static !important; }
+
+  /* Компактная 2-строчная шапка на телефоне */
+  body.ui-mobile header {
+    padding: 6px 10px;
+    padding-top: calc(6px + env(safe-area-inset-top));
+    gap: 6px;
+  }
+  body.ui-mobile .brand {
+    font-size: 14px;
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  body.ui-mobile .brand-title-text { display: none; }
+  body.ui-mobile .mode-switch { flex: 0 0 auto; }
+  body.ui-mobile .mode-btn { padding: 6px 12px; font-size: 12.5px; }
+  body.ui-mobile .nav-tabs { flex: 1; display: flex; gap: 2px; min-width: 0; }
+  body.ui-mobile .tab-btn { flex: 1; text-align: center; padding: 6px 4px; font-size: 12px; }
+  body.ui-mobile main {
+    margin: 8px auto;
+    padding: 0 8px calc(92px + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Панель переключения экранов: Ввод / Схема / Смета */
+  body.ui-mobile .mob-view-bar {
+    display: flex;
+    position: sticky;
+    top: 6px;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 4px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+  }
+  .mob-view-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    min-height: 40px;
+    border-radius: 7px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.14s, color 0.14s;
+  }
+  .mob-view-btn.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.16);
+  }
+
+  /* Видимость колонок по выбранному экрану Ввод / Схема / Смета */
+  body.ui-mobile.mview-input #kRightCol,
+  body.ui-mobile.mview-input #wRightCol,
+  body.ui-mobile.mview-input #wCutCard { display: none !important; }
+
+  body.ui-mobile.mview-scheme #kLeftCol,
+  body.ui-mobile.mview-scheme #kEstimateCard,
+  body.ui-mobile.mview-scheme #wLeftCol,
+  body.ui-mobile.mview-scheme #wEstimateCard,
+  body.ui-mobile.mview-scheme #wCutCard { display: none !important; }
+
+  body.ui-mobile.mview-estimate #kLeftCol,
+  body.ui-mobile.mview-estimate #kSchemesCard,
+  body.ui-mobile.mview-estimate #wLeftCol,
+  body.ui-mobile.mview-estimate #wSchemesCard { display: none !important; }
+
+  /* На мобильном сетка из 8 карточек скрыта в пользу выезжающей шторки материалов */
+  body.ui-mobile #kPriceGrid { display: none !important; }
+  body.ui-mobile .hero-total-bar { padding: 8px 10px; margin-bottom: 8px; }
+  body.ui-mobile .hero-total-bar .ht-val { font-size: 20px; }
+
+  /* Крупные элементы управления под палец (44–48px) */
+  body.ui-mobile .card { padding: 12px; margin-bottom: 10px; border-radius: 12px; }
+  body.ui-mobile .card h2 { font-size: 15px; }
+  body.ui-mobile input:not([type="checkbox"]):not([type="radio"]),
+  body.ui-mobile select {
+    font-size: 16px;
+    min-height: 44px;
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+  body.ui-mobile .btn { min-height: 42px; padding: 8px 12px; font-size: 13.5px; border-radius: 8px; }
+  body.ui-mobile .btn-sm { min-height: 38px; padding: 6px 10px; font-size: 13px; }
+  body.ui-mobile .btn-lg { width: 100%; min-height: 48px; font-size: 15px; }
+  body.ui-mobile .field.sm { flex: 1 1 44%; min-width: 120px; }
+  body.ui-mobile .field.xs { flex: 1 1 30%; min-width: 86px; }
+
+  /* Плитки-тумблеры вместо мелких чекбоксов */
+  body.ui-mobile .check-row { gap: 7px; }
+  body.ui-mobile .check-label {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+    min-height: 44px;
+    font-size: 13.5px;
+    font-weight: 600;
+    gap: 10px;
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+  body.ui-mobile .check-label:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+  body.ui-mobile .check-label input[type="checkbox"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 38px;
+    height: 22px;
+    border-radius: 99px;
+    background: #cbd5e1;
+    position: relative;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color 0.16s ease;
+  }
+  body.ui-mobile .check-label input[type="checkbox"]::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+    transition: transform 0.16s ease;
+  }
+  body.ui-mobile .check-label input[type="checkbox"]:checked {
+    background: var(--accent);
+  }
+  body.ui-mobile .check-label input[type="checkbox"]:checked::after {
+    transform: translateX(16px);
+  }
+
+  /* В ручной корректировке модули и кнопки удобны под палец */
+  body.ui-mobile .mod-item { flex-direction: column; align-items: stretch; gap: 8px; padding: 9px 10px; }
+  body.ui-mobile .mod-controls { justify-content: flex-start; gap: 6px; }
+  body.ui-mobile .mod-w-input,
+  body.ui-mobile .mod-d-input {
+    min-height: 38px !important;
+    font-size: 15px !important;
+    padding: 5px 7px !important;
+  }
+  body.ui-mobile .mod-controls .btn-sm { min-height: 38px; min-width: 38px; }
+  body.ui-mobile details.sub-acc > summary { padding: 11px 12px; font-size: 13.5px; min-height: 46px; }
+  body.ui-mobile details.editor-wrap > summary { padding: 13px 14px; font-size: 14.5px; min-height: 48px; }
+
+  /* Сворачиваемые главные разделы (шаги 1, 2, 3) */
+  body.ui-mobile .mob-steps-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding: 0 2px;
+  }
+  body.ui-mobile .mob-sec-card > h2 {
+    cursor: pointer;
+    user-select: none;
+    margin-bottom: 6px;
+  }
+  body.ui-mobile .mob-sec-chev {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 12px;
+    margin-left: 6px;
+    transition: transform 0.16s ease;
+    flex-shrink: 0;
+  }
+  body.ui-mobile .mob-sec-card.mob-collapsed .mob-sec-chev {
+    transform: rotate(-90deg);
+  }
+  body.ui-mobile .mob-sec-summary {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 9px;
+    margin-bottom: 8px;
+    line-height: 1.35;
+  }
+  body.ui-mobile .mob-sec-card:not(.mob-collapsed) .mob-sec-summary {
+    display: none;
+  }
+  body.ui-mobile .mob-sec-card.mob-collapsed > h2 {
+    margin-bottom: 6px;
+  }
+  body.ui-mobile .mob-sec-card.mob-collapsed .mob-sec-body {
+    display: none;
+  }
+  body.ui-mobile .mob-sec-card.mob-collapsed .mob-sec-summary {
+    margin-bottom: 0;
+  }
+
+  /* Быстрые степперы − / + и чипы типовых размеров */
+  body.ui-mobile .mob-quick-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 9px;
+    margin: 6px 0 8px;
+  }
+  .mq-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .mq-row::-webkit-scrollbar { display: none; }
+  .mq-lbl {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    min-width: 58px;
+    flex-shrink: 0;
+  }
+  .mq-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    min-height: 34px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.12s, border-color 0.12s, transform 0.1s;
+  }
+  .mq-btn:active { transform: scale(0.95); background: var(--accent-soft); border-color: var(--accent); }
+  .mq-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* Горизонтальная лента цветов 3D на телефоне */
+  body.ui-mobile .k3d-color-bar { padding: 7px 8px; }
+  body.ui-mobile .k3d-bar-head { flex-wrap: nowrap; align-items: center; margin-bottom: 6px; }
+  body.ui-mobile .k3d-zone-tabs,
+  body.ui-mobile .k3d-swatches {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  body.ui-mobile .k3d-zone-tabs::-webkit-scrollbar,
+  body.ui-mobile .k3d-swatches::-webkit-scrollbar { display: none; }
+  body.ui-mobile .k3d-zone-btn { flex-shrink: 0; padding: 6px 10px; font-size: 12px; min-height: 34px; }
+  body.ui-mobile .k3d-swatch-btn { flex-shrink: 0; padding: 6px 10px 6px 7px; font-size: 12px; min-height: 36px; }
+  body.ui-mobile .k3d-rot-btn { flex-shrink: 0; min-height: 34px; padding: 5px 9px; font-size: 12px; }
+
+  /* Прокачанная нижняя фиксированная панель */
+  body.ui-mobile .mobile-sticky-bar.visible { display: flex; }
+  body.ui-mobile .toast { left: 10px; right: 10px; bottom: calc(76px + env(safe-area-inset-bottom)); text-align: center; }
+  .msb-price-btn {
+    border: none;
+    background: transparent;
+    padding: 2px 4px;
+    margin: 0;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    cursor: pointer;
+    border-radius: 7px;
+  }
+  .msb-price-btn:active { background: var(--accent-soft); }
+  .msb-price-btn .msb-sub { display: inline-flex; align-items: center; gap: 3px; color: var(--accent); font-weight: 700; }
+  body.ui-mobile .mobile-sticky-bar {
+    padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  body.ui-mobile .mobile-sticky-bar .msb-actions { gap: 5px; }
+  body.ui-mobile .mobile-sticky-bar .btn {
+    min-height: 40px;
+    padding: 6px 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  body.ui-mobile .mobile-sticky-bar .msb-icon-btn {
+    min-width: 38px;
+    padding: 6px 8px;
+    font-size: 15px;
+  }
+
+  /* Выезжающая шторка сравнения материалов (Bottom Sheet) */
+  .mat-sheet-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .mat-sheet-overlay.open { display: flex; }
+  .mat-sheet {
+    width: 100%;
+    max-width: 540px;
+    max-height: 82vh;
+    background: var(--surface);
+    border-radius: 16px 16px 0 0;
+    padding: 10px 14px calc(16px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: ouiSheetUp 220ms var(--oui-ease-out);
+  }
+  @keyframes ouiSheetUp {
+    from { transform: translateY(100%); opacity: 0.7; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+  .mat-sheet-handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 99px;
+    background: #cbd5e1;
+    margin: 0 auto 2px;
+  }
+  .mat-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .mat-sheet-head strong { font-size: 15px; color: var(--text); }
+  .mat-sheet-list {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-bottom: 4px;
+  }
+  .mat-sheet-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    border: 1.5px solid var(--border);
+    background: var(--surface-alt);
+    border-radius: 10px;
+    padding: 11px 13px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.14s, background-color 0.14s;
+  }
+  .mat-sheet-item.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .mat-sheet-item .msi-name { font-size: 13.5px; font-weight: 700; color: var(--text); display: block; }
+  .mat-sheet-item .msi-sub { font-size: 11px; color: var(--muted); display: block; }
+  .mat-sheet-item .msi-val { font-size: 16px; font-weight: 800; color: var(--text); white-space: nowrap; }
+
+  /* Полноэкранный просмотр схем с зумом и перетаскиванием */
+  .svg-zoom-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: #ffffff;
+    display: none;
+    flex-direction: column;
+  }
+  .svg-zoom-modal.open { display: flex; }
+  .szm-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    padding-top: calc(8px + env(safe-area-inset-top));
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-alt);
+  }
+  .szm-title { font-size: 13.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+  .szm-tools { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .szm-viewport {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+    background: #ffffff;
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .szm-viewport:active { cursor: grabbing; }
+  .szm-stage {
+    transform-origin: center center;
+    will-change: transform;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+  }
+  .szm-stage svg { max-width: 92vw; height: auto; display: block; pointer-events: none; }
+  .szm-hint {
+    position: absolute;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.72);
+    color: #fff;
+    padding: 4px 11px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* В мобильном режиме на блоке схемы показываем лёгкую подсказку-иконку ⛶ */
+  .svg-box { position: relative; }
+  .svg-box-zoom-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 4;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 3px 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+  }
+  .svg-box-zoom-btn:hover { border-color: var(--accent); color: var(--accent); }
+
   @media print {
     .svg-pane-hidden { display: block !important; }
     .w-svg-duo { grid-template-columns: 1fr 1fr !important; }
     #kRightCol, #wRightCol { position: static !important; }
-    .hero-total-bar { display: none !important; }
+    .hero-total-bar, .mob-view-bar, .mob-steps-bar, .mob-sec-summary, .mob-sec-chev, .mob-quick-bar, .mat-sheet-overlay, .svg-zoom-modal, .svg-box-zoom-btn { display: none !important; }
+    body.ui-mobile #kLeftCol, body.ui-mobile #kRightCol, body.ui-mobile #kSchemesCard, body.ui-mobile #kEstimateCard, body.ui-mobile #wLeftCol, body.ui-mobile #wRightCol, body.ui-mobile #wSchemesCard, body.ui-mobile #wEstimateCard, body.ui-mobile #wCutCard, .mob-sec-body { display: block !important; }
     header, .no-print, .toast, .mobile-sticky-bar, details.editor-wrap:not(#wPartsDetails), #wPartsDetails:not([open]) { display: none !important; }
     .print-only { display: block !important; }
     body { background: #fff; }
@@ -888,10 +1419,15 @@
 <header class="no-print">
   <div class="brand">
     <span style="display:inline-flex;align-items:center;gap:7px;">
-      <span>Калькулятор мебели 2026</span>
+      <span class="brand-title-text">Калькулятор мебели 2026</span>
       <span class="brand-badge" id="brandBadge">Кухни</span>
     </span>
-    <span style="display:inline-flex;align-items:center;gap:6px;">
+    <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <div class="ui-mode-switch" id="uiModeSwitch" role="group" aria-label="Режим интерфейса">
+        <button class="ui-mode-btn active" type="button" data-ui-mode="auto" title="Автовыбор по размеру экрана">Авто</button>
+        <button class="ui-mode-btn" type="button" data-ui-mode="mobile" title="Мобильная версия">📱</button>
+        <button class="ui-mode-btn" type="button" data-ui-mode="desktop" title="Версия для ПК">💻</button>
+      </div>
       <button class="sync-header-btn" id="syncHeaderBtn" type="button" title="Статус общей памяти">☁ Облако</button>
       <span class="pwa-offline-pill" id="pwaOfflineBadge">Офлайн</span>
       <button class="pwa-install-btn" id="pwaInstallBtn" type="button">⬇ Установить</button>
@@ -914,11 +1450,16 @@
 <main>
   <!-- ==================== РАСЧЁТ ==================== -->
   <section id="panel-calc" class="panel active">
+    <div class="mob-view-bar no-print" id="mobileViewBar" role="tablist" aria-label="Экраны расчёта">
+      <button class="mob-view-btn active" type="button" data-mview="input">Ввод</button>
+      <button class="mob-view-btn" type="button" data-mview="scheme">Схема</button>
+      <button class="mob-view-btn" type="button" data-mview="estimate">Смета</button>
+    </div>
     <!-- ==================== КУХНИ ==================== -->
     <div id="view-kitchen">
       <div class="grid-2">
         <!-- ЛЕВАЯ КОЛОНКА: РАЗМЕРЫ + ТЕХНИКА + ДОПЫ + РУЧНАЯ ПРАВКА -->
-        <div class="no-print">
+        <div class="no-print" id="kLeftCol">
           <div class="calc-lead-bar no-print" id="kLeadBar">
             <div class="row" style="margin-bottom:0;align-items:center;">
               <div class="field" style="min-width:160px;">
@@ -933,9 +1474,17 @@
             <div class="calc-lead-brief" id="kLeadBrief" style="display:none;"></div>
           </div>
 
-          <div class="card">
-            <h2>
-              <span><i class="step-num">1</i>Размеры, угол и остров</span>
+          <div class="mob-steps-bar no-print" id="kMobStepsBar">
+            <span class="mod-meta" style="font-weight:700;">Разделы расчёта</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm" type="button" data-mob-collapse-all="kitchen">Свернуть все</button>
+              <button class="btn btn-sm" type="button" data-mob-expand-all="kitchen">Развернуть</button>
+            </div>
+          </div>
+
+          <div class="card mob-sec-card" id="kStep1Card">
+            <h2 data-mob-toggle="kStep1Card">
+              <span style="display:inline-flex;align-items:center;"><i class="step-num">1</i>Размеры, угол и остров<i class="mob-sec-chev">▾</i></span>
               <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;" class="no-print">
                 <button class="btn btn-sm btn-icon-sm" id="kUndoBtn" type="button" title="Отменить (Ctrl+Z)" disabled>↶</button>
                 <button class="btn btn-sm btn-icon-sm" id="kRedoBtn" type="button" title="Повторить (Ctrl+Y)" disabled>↷</button>
@@ -944,6 +1493,8 @@
                 <button class="btn btn-sm" id="kNewBtn" type="button">Новый</button>
               </div>
             </h2>
+            <div class="mob-sec-summary" id="kStep1Sum"></div>
+            <div class="mob-sec-body">
             <div class="row">
               <div class="field"><label>Название проекта</label><input type="text" id="kName" placeholder="Например: Кухня 3000×2000"></div>
               <div class="field sm">
@@ -964,6 +1515,37 @@
             </div>
             <div class="check-row">
               <label class="check-label"><input type="checkbox" id="kStretch"> Натяжной потолок не сделан (−100 мм)</label>
+            </div>
+            <div class="mob-quick-bar no-print" id="kDimSteppers">
+              <div class="mq-row">
+                <span class="mq-lbl">Стена А:</span>
+                <button class="mq-btn" type="button" data-step-target="kWallA" data-step-delta="-100">−100</button>
+                <button class="mq-btn" type="button" data-step-target="kWallA" data-step-delta="-50">−50</button>
+                <button class="mq-btn" type="button" data-step-target="kWallA" data-step-delta="50">+50</button>
+                <button class="mq-btn" type="button" data-step-target="kWallA" data-step-delta="100">+100</button>
+              </div>
+              <div class="mq-row" id="kStepWallBRow">
+                <span class="mq-lbl">Стена Б:</span>
+                <button class="mq-btn" type="button" data-step-target="kWallB" data-step-delta="-100">−100</button>
+                <button class="mq-btn" type="button" data-step-target="kWallB" data-step-delta="-50">−50</button>
+                <button class="mq-btn" type="button" data-step-target="kWallB" data-step-delta="50">+50</button>
+                <button class="mq-btn" type="button" data-step-target="kWallB" data-step-delta="100">+100</button>
+              </div>
+              <div class="mq-row" id="kStepWallCRow" style="display:none;">
+                <span class="mq-lbl">Стена В:</span>
+                <button class="mq-btn" type="button" data-step-target="kWallC" data-step-delta="-100">−100</button>
+                <button class="mq-btn" type="button" data-step-target="kWallC" data-step-delta="-50">−50</button>
+                <button class="mq-btn" type="button" data-step-target="kWallC" data-step-delta="50">+50</button>
+                <button class="mq-btn" type="button" data-step-target="kWallC" data-step-delta="100">+100</button>
+              </div>
+              <div class="mq-row">
+                <span class="mq-lbl">Потолок:</span>
+                <button class="mq-btn" type="button" data-preset-target="kCeiling" data-preset-val="2500">2500</button>
+                <button class="mq-btn" type="button" data-preset-target="kCeiling" data-preset-val="2600">2600</button>
+                <button class="mq-btn" type="button" data-preset-target="kCeiling" data-preset-val="2700">2700</button>
+                <button class="mq-btn" type="button" data-preset-target="kCeiling" data-preset-val="2800">2800</button>
+                <button class="mq-btn" type="button" data-preset-target="kCeiling" data-preset-val="3000">3000</button>
+              </div>
             </div>
 
             <div id="kCornerCfg" style="border-top:1px solid var(--border);padding-top:8px;margin-top:8px;">
@@ -1057,13 +1639,16 @@
               </div>
             </div>
             <div class="notice" id="kRuleSummary"></div>
+            </div>
           </div>
 
-          <div class="card">
-            <h2>
-              <span><i class="step-num">2</i>Техника и окна</span>
+          <div class="card mob-sec-card" id="kStep2Card">
+            <h2 data-mob-toggle="kStep2Card">
+              <span style="display:inline-flex;align-items:center;"><i class="step-num">2</i>Техника и окна<i class="mob-sec-chev">▾</i></span>
               <span class="pill blue">Авто-эргономика</span>
             </h2>
+            <div class="mob-sec-summary" id="kStep2Sum"></div>
+            <div class="mob-sec-body">
             <div class="tech-grid">
               <div class="tech-box">
                 <div class="t-title"><span>Холодильник</span></div>
@@ -1382,10 +1967,13 @@
               </div>
             </div>
             <div class="alerts" id="kAlertsBox"></div>
+            </div>
           </div>
 
-          <div class="card">
-            <h2><span><i class="step-num">3</i>Материалы, опции и допы</span></h2>
+          <div class="card mob-sec-card" id="kStep3Card">
+            <h2 data-mob-toggle="kStep3Card"><span style="display:inline-flex;align-items:center;"><i class="step-num">3</i>Материалы, опции и допы<i class="mob-sec-chev">▾</i></span></h2>
+            <div class="mob-sec-summary" id="kStep3Sum"></div>
+            <div class="mob-sec-body">
             <div style="border-bottom:1px solid var(--border);margin-bottom:10px;padding-bottom:8px;">
               <div class="check-row" style="margin-top:0;margin-bottom:4px;">
                 <label class="check-label" style="font-weight:700;"><input type="checkbox" id="kSplitMaterials"> Разные материалы по зонам (комбинированная кухня)</label>
@@ -1442,6 +2030,17 @@
               </div>
               <div class="field sm"><label id="kDrawersLbl">Ящики Firmax</label><input type="number" inputmode="numeric" id="kDrawers" min="0" max="20"></div>
               <div class="field xs" style="flex:0 0 auto;"><label>&nbsp;</label><button class="btn btn-sm" id="kAutoDrawersBtn" type="button" title="Автоматический расчёт ящиков по модулям">Авто ящ.</button></div>
+            </div>
+            <div class="mob-quick-bar no-print">
+              <div class="mq-row">
+                <span class="mq-lbl">Ящики:</span>
+                <button class="mq-btn" type="button" data-preset-target="kDrawers" data-preset-val="0">0</button>
+                <button class="mq-btn" type="button" data-preset-target="kDrawers" data-preset-val="1">1</button>
+                <button class="mq-btn" type="button" data-preset-target="kDrawers" data-preset-val="2">2</button>
+                <button class="mq-btn" type="button" data-preset-target="kDrawers" data-preset-val="3">3</button>
+                <button class="mq-btn" type="button" data-preset-target="kDrawers" data-preset-val="4">4</button>
+                <button class="mq-btn" type="button" data-preset-target="kDrawers" data-preset-val="6">6</button>
+              </div>
             </div>
 
             <details class="sub-acc" id="kColors3DAcc">
@@ -1696,6 +2295,7 @@
               </div>
               </div>
             </details>
+            </div>
           </div>
 
           <details class="editor-wrap no-print" id="kManualDetails">
@@ -1764,7 +2364,7 @@
         <!-- ПРАВАЯ КОЛОНКА: СТОИМОСТЬ + СХЕМЫ (ПЛАН, РАЗВЁРТКИ, 3D) + СМЕТА -->
         <div id="kRightCol">
           <div class="card print-only" id="kPrintHeader"></div>
-          <div class="card">
+          <div class="card" id="kSchemesCard">
             <div class="hero-total-bar no-print">
               <div class="ht-main">
                 <span class="ht-lbl" id="kHeroMat">Итого · Эггер (16 мм)</span>
@@ -1797,6 +2397,7 @@
                   <button class="scheme-seg-btn" type="button" data-k-scheme="plan">План</button>
                   <button class="scheme-seg-btn" type="button" data-k-scheme="all">Все 3</button>
                 </div>
+                <button class="btn btn-sm" id="kZoomSchemeBtn" type="button" title="Открыть схему на весь экран с зумом">⛶</button>
                 <button class="btn btn-sm" id="kExportPngBtn" type="button" title="Сохранить текущую схему картинкой PNG (2× качество)">⬇ PNG</button>
               </div>
             </div>
@@ -1829,7 +2430,7 @@
             </details>
           </div>
 
-          <div class="card">
+          <div class="card" id="kEstimateCard">
             <h2>Подробная смета (<span id="kEstFacadeName">Эггер</span>)</h2>
             <div style="overflow-x:auto;">
               <table>
@@ -1845,7 +2446,7 @@
     <!-- ==================== ШКАФЫ ==================== -->
     <div id="view-wardrobe" style="display:none;">
       <div class="grid-2">
-        <div class="no-print">
+        <div class="no-print" id="wLeftCol">
           <div class="calc-lead-bar no-print" id="wLeadBar">
             <div class="row" style="margin-bottom:0;align-items:center;">
               <div class="field" style="min-width:160px;">
@@ -1860,9 +2461,17 @@
             <div class="calc-lead-brief" id="wLeadBrief" style="display:none;"></div>
           </div>
 
-          <div class="card">
-            <h2>
-              <span><i class="step-num">1</i>Габариты и материалы</span>
+          <div class="mob-steps-bar no-print" id="wMobStepsBar">
+            <span class="mod-meta" style="font-weight:700;">Разделы шкафа</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm" type="button" data-mob-collapse-all="wardrobe">Свернуть все</button>
+              <button class="btn btn-sm" type="button" data-mob-expand-all="wardrobe">Развернуть</button>
+            </div>
+          </div>
+
+          <div class="card mob-sec-card" id="wStep1Card">
+            <h2 data-mob-toggle="wStep1Card">
+              <span style="display:inline-flex;align-items:center;"><i class="step-num">1</i>Габариты и материалы<i class="mob-sec-chev">▾</i></span>
               <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
                 <button class="btn btn-sm btn-icon-sm" id="wUndoBtn" type="button" title="Отменить (Ctrl+Z)" disabled>↶</button>
                 <button class="btn btn-sm btn-icon-sm" id="wRedoBtn" type="button" title="Повторить (Ctrl+Y)" disabled>↷</button>
@@ -1871,6 +2480,8 @@
                 <button class="btn btn-sm" id="wNewBtn" type="button">Новый</button>
               </div>
             </h2>
+            <div class="mob-sec-summary" id="wStep1Sum"></div>
+            <div class="mob-sec-body">
             <div class="row">
               <div class="field"><label>Название</label><input type="text" id="wName"></div>
               <div class="field sm"><label>Двери</label><select id="wDoorKind"><option value="hinged">Распашной</option><option value="sliding">Купе</option></select></div>
@@ -1881,6 +2492,30 @@
               <div class="field sm"><label>Высота (мм)</label><input type="number" inputmode="numeric" id="wHeight" min="1000" max="3500" step="10"></div>
               <div class="field sm"><label>Глубина (мм)</label><input type="number" inputmode="numeric" id="wDepth" min="300" max="900" step="10"></div>
               <div class="field sm"><label>Расч. высота</label><input type="text" id="wEffHeight" readonly></div>
+            </div>
+            <div class="mob-quick-bar no-print" id="wDimSteppers">
+              <div class="mq-row">
+                <span class="mq-lbl">Ширина:</span>
+                <button class="mq-btn" type="button" data-step-target="wWidth" data-step-delta="-100">−100</button>
+                <button class="mq-btn" type="button" data-step-target="wWidth" data-step-delta="-50">−50</button>
+                <button class="mq-btn" type="button" data-step-target="wWidth" data-step-delta="50">+50</button>
+                <button class="mq-btn" type="button" data-step-target="wWidth" data-step-delta="100">+100</button>
+              </div>
+              <div class="mq-row">
+                <span class="mq-lbl">Высота:</span>
+                <button class="mq-btn" type="button" data-preset-target="wHeight" data-preset-val="2200">2200</button>
+                <button class="mq-btn" type="button" data-preset-target="wHeight" data-preset-val="2400">2400</button>
+                <button class="mq-btn" type="button" data-preset-target="wHeight" data-preset-val="2500">2500</button>
+                <button class="mq-btn" type="button" data-preset-target="wHeight" data-preset-val="2600">2600</button>
+                <button class="mq-btn" type="button" data-preset-target="wHeight" data-preset-val="2700">2700</button>
+              </div>
+              <div class="mq-row">
+                <span class="mq-lbl">Глубина:</span>
+                <button class="mq-btn" type="button" data-preset-target="wDepth" data-preset-val="450">450</button>
+                <button class="mq-btn" type="button" data-preset-target="wDepth" data-preset-val="500">500</button>
+                <button class="mq-btn" type="button" data-preset-target="wDepth" data-preset-val="550">550</button>
+                <button class="mq-btn" type="button" data-preset-target="wDepth" data-preset-val="600">600</button>
+              </div>
             </div>
             <div class="check-row">
               <label class="check-label"><input type="checkbox" id="wStretch"> Натяжной потолок не сделан (−100 мм)</label>
@@ -1936,10 +2571,13 @@
                 <option value="evosoft_manual">Evosoft (вручную)</option>
               </select></div>
             </div>
+            </div>
           </div>
 
-          <div class="card">
-            <h2><span><i class="step-num">2</i>Наполнение и модули</span></h2>
+          <div class="card mob-sec-card" id="wStep2Card">
+            <h2 data-mob-toggle="wStep2Card"><span style="display:inline-flex;align-items:center;"><i class="step-num">2</i>Наполнение и модули<i class="mob-sec-chev">▾</i></span></h2>
+            <div class="mob-sec-summary" id="wStep2Sum"></div>
+            <div class="mob-sec-body">
             <div class="w-mode-box">
               <div class="check-row" style="margin:0;">
                 <label class="check-label" style="font-weight:700;color:#065f46;"><input type="checkbox" id="wModular"> Разделить шкаф на отдельные модули (корпуса)</label>
@@ -2083,11 +2721,12 @@
             </details>
             <div class="alerts" id="wAlertsBox"></div>
             <div class="notice" id="wManualNote" style="display:none;">Для выбранного фасада стоимость фасада считается вручную (в сумме учтены корпус, ХДФ и фурнитура).</div>
+            </div>
           </div>
         </div>
         <div id="wRightCol">
           <div class="card print-only" id="wPrintHeader"></div>
-          <div class="card">
+          <div class="card" id="wSchemesCard">
             <div class="hero-total-bar no-print">
               <div class="ht-main">
                 <span class="ht-lbl">Итого (округление до 1 000 ₽)</span>
@@ -2108,6 +2747,7 @@
                   <button class="scheme-seg-btn" type="button" data-w-scheme="inner">Наполнение</button>
                   <button class="scheme-seg-btn" type="button" data-w-scheme="facade">Фасад</button>
                 </div>
+                <button class="btn btn-sm" id="wZoomSchemeBtn" type="button" title="Открыть схему шкафа на весь экран с зумом">⛶</button>
                 <button class="btn btn-sm" id="wExportPngBtn" type="button" title="Сохранить схему шкафа картинкой PNG (2× качество)">⬇ PNG</button>
               </div>
             </div>
@@ -2125,7 +2765,7 @@
               </div>
             </details>
           </div>
-          <div class="card">
+          <div class="card" id="wEstimateCard">
             <h2>Подробная смета шкафа</h2>
             <div style="overflow-x:auto;">
               <table><thead><tr><th>Позиция</th><th class="num">Кол-во</th><th class="num">Сумма</th></tr></thead><tbody id="wEstimateBody"></tbody></table>
@@ -2682,13 +3322,44 @@
 </main>
 
 <div class="mobile-sticky-bar no-print" id="mobileStickyBar">
-  <div class="msb-info">
+  <button class="msb-price-btn" id="msbPriceBtn" type="button" title="Сравнить и сменить материал">
     <span class="msb-val" id="msbVal">0 ₽</span>
-    <span class="msb-sub" id="msbSub">Эггер</span>
-  </div>
+    <span class="msb-sub" id="msbSub">Эггер ▾</span>
+  </button>
   <div class="msb-actions">
-    <button class="btn btn-sm" id="msbSaveBtn" type="button">Сохранить</button>
-    <button class="btn btn-sm btn-primary" id="msbCopyBtn" type="button">WA/TG</button>
+    <button class="btn btn-sm msb-icon-btn" id="msbUndoBtn" type="button" title="Отменить последнее действие" disabled>↶</button>
+    <button class="btn btn-sm" id="msbSchemeToggleBtn" type="button" title="Перейти к схеме">Схема</button>
+    <button class="btn btn-sm" id="msbSaveBtn" type="button">Сохр.</button>
+    <button class="btn btn-sm btn-primary msb-icon-btn" id="msbShareBtn" type="button" title="Поделиться PNG и текстом в WA/TG">↗</button>
+  </div>
+</div>
+
+<div class="mat-sheet-overlay no-print" id="matSheetOverlay" role="dialog" aria-modal="true" aria-label="Сравнение материалов">
+  <div class="mat-sheet" id="matSheet">
+    <div class="mat-sheet-handle"></div>
+    <div class="mat-sheet-head">
+      <strong id="matSheetTitle">Сравнение материалов фасадов</strong>
+      <button class="btn btn-sm" id="matSheetCloseBtn" type="button">Закрыть</button>
+    </div>
+    <div class="mat-sheet-list" id="matSheetList"></div>
+  </div>
+</div>
+
+<div class="svg-zoom-modal no-print" id="svgZoomModal" role="dialog" aria-modal="true" aria-label="Просмотр схемы">
+  <div class="szm-bar">
+    <span class="szm-title" id="szmTitle">Схема проекта</span>
+    <div class="szm-tools">
+      <button class="btn btn-sm" id="szmZoomOutBtn" type="button" title="Уменьшить">−</button>
+      <button class="btn btn-sm" id="szmZoomResetBtn" type="button" title="Сбросить масштаб">100%</button>
+      <button class="btn btn-sm" id="szmZoomInBtn" type="button" title="Увеличить">+</button>
+      <button class="btn btn-sm" id="szmRotate3DBtn" type="button" style="display:none;" title="Повернуть 3D">↻ 3D</button>
+      <button class="btn btn-sm" id="szmPngBtn" type="button" title="Скачать PNG">⬇ PNG</button>
+      <button class="btn btn-sm btn-primary" id="szmCloseBtn" type="button">✕ Закрыть</button>
+    </div>
+  </div>
+  <div class="szm-viewport" id="szmViewport">
+    <div class="szm-stage" id="szmStage"></div>
+    <div class="szm-hint">Перетаскивайте пальцем · щипок или + / − для зума</div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -10239,7 +10910,7 @@
     var msbSave = document.getElementById("msbSaveBtn");
     if (msbSave) {
       var curD = state.mode === "kitchen" ? kDirty : wDirty;
-      msbSave.textContent = curD ? "Сохранить •" : "Сохранить";
+      msbSave.textContent = curD ? "Сохр. •" : "Сохр.";
       msbSave.classList.toggle("btn-dirty", curD);
     }
   }
@@ -11711,8 +12382,9 @@
     renderKitchen3DColorsUI(k);
     render3DSvg(act.lay, !!k.wallPanel, frSideT, k);
     renderKitchenPrintHeader(k, act);
+    updateKitchenMobileSummaries(k, act);
     if (state.mode === "kitchen") {
-      var subLbl = k.splitMaterials ? "Кухня · Комбо" : ("Кухня · " + (FACADE_NAMES[k.facade] || "Эггер"));
+      var subLbl = (k.splitMaterials ? "Комбо" : (FACADE_NAMES[k.facade] || "Эггер")) + " ▾";
       updateMobileStickyBar(fmt(act.rounded), subLbl);
     }
     renderCalcLeadBrief("kitchen");
@@ -11966,8 +12638,9 @@
     renderWardrobeSvg(w, r);
     renderWardrobeCutting(w, r);
     renderWardrobePrintHeader(w, r);
+    updateWardrobeMobileSummaries(w, r);
     if (state.mode === "wardrobe") {
-      updateMobileStickyBar(fmt(r.rounded), "Шкаф · " + r.geo.W + "×" + r.effH + " мм");
+      updateMobileStickyBar(fmt(r.rounded), r.geo.W + "×" + r.effH + " мм ▾");
     }
     renderCalcLeadBrief("wardrobe");
     recordHistorySnapshot("wardrobe", w);
@@ -12317,7 +12990,8 @@
 
   function setMode(m) {
     state.mode = m;
-    document.body.className = m === "wardrobe" ? "mode-wardrobe" : "mode-kitchen";
+    document.body.classList.toggle("mode-wardrobe", m === "wardrobe");
+    document.body.classList.toggle("mode-kitchen", m !== "wardrobe");
     var tcMeta = document.getElementById("metaThemeColor");
     if (tcMeta) tcMeta.setAttribute("content", m === "wardrobe" ? "#059669" : "#2563eb");
     document.getElementById("brandBadge").textContent = m === "wardrobe" ? "Шкафы" : "Кухни";
@@ -13502,6 +14176,8 @@
     if (kR) kR.disabled = historyStacks.kitchen.redo.length === 0;
     if (wU) wU.disabled = historyStacks.wardrobe.undo.length === 0;
     if (wR) wR.disabled = historyStacks.wardrobe.redo.length === 0;
+    var msbU = document.getElementById("msbUndoBtn");
+    if (msbU) msbU.disabled = (state.mode === "wardrobe" ? historyStacks.wardrobe.undo.length : historyStacks.kitchen.undo.length) === 0;
   }
 
   function recordHistorySnapshot(kind, obj) {
@@ -14713,8 +15389,11 @@
   document.getElementById("msbSaveBtn").addEventListener("click", function() {
     document.getElementById(state.mode === "kitchen" ? "kSaveBtn" : "wSaveBtn").click();
   });
-  document.getElementById("msbCopyBtn").addEventListener("click", function() {
-    document.getElementById(state.mode === "kitchen" ? "kCopyBtn" : "wCopyBtn").click();
+  document.getElementById("msbShareBtn").addEventListener("click", function() {
+    exportOrShareScheme(state.mode === "wardrobe" ? "wardrobe" : "kitchen", true);
+  });
+  document.getElementById("msbUndoBtn").addEventListener("click", function() {
+    applyHistoryStep(state.mode === "wardrobe" ? "wardrobe" : "kitchen", "undo");
   });
   window.addEventListener("beforeunload", function(e) {
     if (isProjectDirty(state.curK) || isProjectDirty(state.curW)) {
@@ -15600,6 +16279,486 @@
     });
   });
 
+  /* =====================================================================
+     v33: РЕЖИМ ТЕЛЕФОН / ПК, УМНАЯ ШАПКА, 3 ЭКРАНА, ШТОРКА МАТЕРИАЛОВ И ЗУМ
+     ===================================================================== */
+  var LS_UI_MODE_KEY = "mebel_calc_2026_uimode_v1";
+  var uiModePref = "auto";
+  try {
+    var savedUiM = window.localStorage.getItem(LS_UI_MODE_KEY);
+    if (savedUiM === "mobile" || savedUiM === "desktop" || savedUiM === "auto") uiModePref = savedUiM;
+  } catch (e) {}
+  var activeMobView = "input";
+
+  function isMobileUiActive() {
+    if (uiModePref === "mobile") return true;
+    if (uiModePref === "desktop") return false;
+    return window.innerWidth <= 900;
+  }
+
+  function applyUiMode(showToast) {
+    var isMob = isMobileUiActive();
+    document.body.classList.toggle("ui-mobile", isMob);
+    document.body.classList.toggle("ui-desktop", !isMob);
+    var hdr = document.querySelector("header");
+    if (hdr && !isMob) hdr.classList.remove("mob-hidden");
+    var sw = document.getElementById("uiModeSwitch");
+    if (sw) {
+      sw.querySelectorAll("[data-ui-mode]").forEach(function(b) {
+        b.classList.toggle("active", b.getAttribute("data-ui-mode") === uiModePref);
+      });
+    }
+    applyMobileView(activeMobView, false);
+    updateHistoryButtons();
+    requestAnimationFrame(ouiSyncAllPills);
+    if (showToast) {
+      var lbl = uiModePref === "mobile" ? "Мобильная версия" : (uiModePref === "desktop" ? "Версия для ПК" : "Авто (по экрану)");
+      toast("Режим: " + lbl);
+    }
+  }
+
+  function applyMobileView(viewKey, doScroll) {
+    activeMobView = (viewKey === "scheme" || viewKey === "estimate") ? viewKey : "input";
+    document.body.classList.remove("mview-input", "mview-scheme", "mview-estimate");
+    document.body.classList.add("mview-" + activeMobView);
+    var vBar = document.getElementById("mobileViewBar");
+    if (vBar) {
+      vBar.querySelectorAll("[data-mview]").forEach(function(b) {
+        b.classList.toggle("active", b.getAttribute("data-mview") === activeMobView);
+      });
+    }
+    var stBtn = document.getElementById("msbSchemeToggleBtn");
+    if (stBtn) {
+      stBtn.textContent = (activeMobView === "scheme") ? "Ввод" : "Схема";
+      stBtn.classList.toggle("btn-primary", activeMobView === "scheme");
+    }
+    if (doScroll) {
+      var hdr = document.querySelector("header");
+      if (hdr) hdr.classList.remove("mob-hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  var uiModeSw = document.getElementById("uiModeSwitch");
+  if (uiModeSw) {
+    uiModeSw.addEventListener("click", function(e) {
+      var btn = e.target.closest("[data-ui-mode]");
+      if (!btn) return;
+      uiModePref = btn.getAttribute("data-ui-mode") || "auto";
+      try { window.localStorage.setItem(LS_UI_MODE_KEY, uiModePref); } catch (ex) {}
+      applyUiMode(true);
+    });
+  }
+  window.addEventListener("resize", function() {
+    if (uiModePref === "auto") applyUiMode(false);
+    else requestAnimationFrame(ouiSyncAllPills);
+  });
+
+  var mobViewBar = document.getElementById("mobileViewBar");
+  if (mobViewBar) {
+    mobViewBar.addEventListener("click", function(e) {
+      var btn = e.target.closest("[data-mview]");
+      if (!btn) return;
+      applyMobileView(btn.getAttribute("data-mview"), true);
+    });
+  }
+  var msbSchemeToggleBtn = document.getElementById("msbSchemeToggleBtn");
+  if (msbSchemeToggleBtn) {
+    msbSchemeToggleBtn.addEventListener("click", function() {
+      applyMobileView(activeMobView === "scheme" ? "input" : "scheme", true);
+    });
+  }
+
+  // Умная шапка: прячется при прокрутке вниз на телефоне и появляется при прокрутке вверх
+  var _lastScrollY = 0;
+  window.addEventListener("scroll", function() {
+    if (!document.body.classList.contains("ui-mobile")) return;
+    var hdr = document.querySelector("header");
+    if (!hdr) return;
+    var matOpen = document.getElementById("matSheetOverlay").classList.contains("open");
+    var zoomOpen = document.getElementById("svgZoomModal").classList.contains("open");
+    if (matOpen || zoomOpen) { hdr.classList.remove("mob-hidden"); return; }
+    var y = window.scrollY || window.pageYOffset || 0;
+    if (y < 60) {
+      hdr.classList.remove("mob-hidden");
+    } else if (y - _lastScrollY > 14 && y > 90) {
+      hdr.classList.add("mob-hidden");
+    } else if (_lastScrollY - y > 10) {
+      hdr.classList.remove("mob-hidden");
+    }
+    _lastScrollY = y;
+  }, { passive: true });
+
+  // Сворачиваемые главные разделы + живые сводки
+  function updateKitchenMobileSummaries(k, act) {
+    var hi = act.lay.hi;
+    var isU = k.layout === "U", isL = k.layout === "L" || isU;
+    var s1 = document.getElementById("kStep1Sum");
+    if (s1) {
+      var dimS = isU ? ("П-обр. " + k.wallA + "×" + k.wallB + "×" + k.wallC) : (isL ? ("Г-обр. " + k.wallA + "×" + k.wallB) : ("Прямая " + k.wallA));
+      var parts1 = [dimS + " мм", "h" + hi.effH];
+      if (isL) parts1.push("угол " + wallLabelRu(act.lay.lowerOwner) + " " + act.lay.cs);
+      if (act.lay.island) parts1.push("+ остров " + act.lay.island.length);
+      s1.textContent = parts1.join(" · ");
+    }
+    var stepBRow = document.getElementById("kStepWallBRow");
+    var stepCRow = document.getElementById("kStepWallCRow");
+    if (stepBRow) stepBRow.style.display = isL ? "flex" : "none";
+    if (stepCRow) stepCRow.style.display = isU ? "flex" : "none";
+
+    var s2 = document.getElementById("kStep2Sum");
+    if (s2) {
+      var ap = k.appliances || {};
+      var p2 = [];
+      if (ap.fridge === "freestanding") p2.push("ХЛ " + (ap.fridgeW || 600));
+      else if (ap.fridge === "builtin") p2.push("ХЛ встр.");
+      if (ap.cooktop) p2.push("Варка " + (ap.cooktopW || 600));
+      if (ap.penalOven) p2.push("Пенал ДХ");
+      if (Number(ap.dw) > 0) p2.push("ПММ " + ap.dw);
+      if (ap.penalStorage) p2.push("Пенал 600");
+      if (ap.penalGlassSide) p2.push("Витр. бок");
+      var gCnt = (k.upperGaps || []).length;
+      if (gCnt > 0) p2.push("Окон/проб.: " + gCnt);
+      s2.textContent = p2.length ? p2.join(" · ") : "Базовая комплектация без техники";
+    }
+
+    var s3 = document.getElementById("kStep3Sum");
+    if (s3) {
+      var p3 = [k.splitMaterials ? "Комбо по зонам" : (FACADE_NAMES[k.facade] || "Эггер")];
+      p3.push((COUNTERTOP_META[k.counterType] || COUNTERTOP_META.skif38).short.split(" ")[0]);
+      p3.push(k.hardwareBrand === "blum" ? "Blum" : "Firmax");
+      if (Number(k.drawers) > 0) p3.push(k.drawers + " ящ.");
+      if (k.gola) p3.push("Gola");
+      if (k.backlight) p3.push("Подсветка");
+      if (act.glassAcc && act.glassAcc.count > 0) p3.push("Стекло " + act.glassAcc.doors + " ств.");
+      s3.textContent = p3.join(" · ");
+    }
+
+    // Подсветка активных пресет-чипов потолка и ящиков
+    document.querySelectorAll('#kDimSteppers [data-preset-target="kCeiling"]').forEach(function(b) {
+      b.classList.toggle("active", Number(b.getAttribute("data-preset-val")) === Number(k.ceiling));
+    });
+    document.querySelectorAll('[data-preset-target="kDrawers"]').forEach(function(b) {
+      b.classList.toggle("active", Number(b.getAttribute("data-preset-val")) === Number(k.drawers));
+    });
+  }
+
+  function updateWardrobeMobileSummaries(w, res) {
+    var g = res.geo;
+    var s1 = document.getElementById("wStep1Sum");
+    if (s1) {
+      var p1 = [w.doorKind === "sliding" ? "Купе" : "Распашной", g.W + "×" + res.effH + "×" + g.D + " мм"];
+      if (g.hasAnt) p1.push("антр. " + res.antH);
+      s1.textContent = p1.join(" · ");
+    }
+    var s2 = document.getElementById("wStep2Sum");
+    if (s2) {
+      var p2 = g.isModular
+        ? ["Модульный: " + g.secPlan.length + " мод."]
+        : [w.sections + " секц.", w.doors + " ств.", w.rods + " шт.", w.shelves + " пол."];
+      var drTot = (Number(w.drawersBall) || 0) + (Number(w.drawersFirmax) || 0);
+      if (drTot > 0 && !g.isModular) p2.push(drTot + " ящ.");
+      s2.textContent = p2.join(" · ");
+    }
+    document.querySelectorAll('#wDimSteppers [data-preset-target="wHeight"]').forEach(function(b) {
+      b.classList.toggle("active", Number(b.getAttribute("data-preset-val")) === Number(w.height));
+    });
+    document.querySelectorAll('#wDimSteppers [data-preset-target="wDepth"]').forEach(function(b) {
+      b.classList.toggle("active", Number(b.getAttribute("data-preset-val")) === Number(w.depth));
+    });
+  }
+
+  document.addEventListener("click", function(e) {
+    // Сворачивание карточки по клику на h2 (кроме кликов по кнопкам внутри h2)
+    var togH2 = e.target.closest("[data-mob-toggle]");
+    if (togH2 && document.body.classList.contains("ui-mobile")) {
+      if (e.target.closest("button, input, select, a")) return;
+      var cardEl = document.getElementById(togH2.getAttribute("data-mob-toggle"));
+      if (cardEl) cardEl.classList.toggle("mob-collapsed");
+      return;
+    }
+    var colAll = e.target.closest("[data-mob-collapse-all]");
+    if (colAll) {
+      var grpC = colAll.getAttribute("data-mob-collapse-all");
+      var idsC = grpC === "wardrobe" ? ["wStep1Card", "wStep2Card"] : ["kStep1Card", "kStep2Card", "kStep3Card"];
+      idsC.forEach(function(id) { var el = document.getElementById(id); if (el) el.classList.add("mob-collapsed"); });
+      return;
+    }
+    var expAll = e.target.closest("[data-mob-expand-all]");
+    if (expAll) {
+      var grpE = expAll.getAttribute("data-mob-expand-all");
+      var idsE = grpE === "wardrobe" ? ["wStep1Card", "wStep2Card"] : ["kStep1Card", "kStep2Card", "kStep3Card"];
+      idsE.forEach(function(id) { var el = document.getElementById(id); if (el) el.classList.remove("mob-collapsed"); });
+      return;
+    }
+
+    // Кнопки-степперы (−100, −50, +50, +100)
+    var stBtn = e.target.closest("[data-step-target]");
+    if (stBtn) {
+      var tid = stBtn.getAttribute("data-step-target");
+      var delta = Number(stBtn.getAttribute("data-step-delta")) || 0;
+      var inp = document.getElementById(tid);
+      if (inp) {
+        var curV = Number(inp.value) || 0;
+        var minV = inp.min !== "" ? Number(inp.min) : -Infinity;
+        var maxV = inp.max !== "" ? Number(inp.max) : Infinity;
+        var nextV = Math.max(minV, Math.min(maxV, curV + delta));
+        inp.value = nextV;
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+        inp.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      return;
+    }
+
+    // Чипы типовых значений (Потолок, Ящики, Высота, Глубина)
+    var prBtn = e.target.closest("[data-preset-target]");
+    if (prBtn) {
+      var ptid = prBtn.getAttribute("data-preset-target");
+      var pval = prBtn.getAttribute("data-preset-val");
+      var pinp = document.getElementById(ptid);
+      if (pinp) {
+        pinp.value = pval;
+        pinp.dispatchEvent(new Event("input", { bubbles: true }));
+        pinp.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      return;
+    }
+  });
+
+  // Выезжающая шторка сравнения материалов (тап по цене в нижней панели)
+  var matOverlay = document.getElementById("matSheetOverlay");
+  function closeMatSheet() {
+    if (matOverlay) matOverlay.classList.remove("open");
+  }
+  function openMatSheet() {
+    if (!matOverlay) return;
+    var titleEl = document.getElementById("matSheetTitle");
+    var listEl = document.getElementById("matSheetList");
+    if (state.mode === "kitchen") {
+      var k = normalizeKitchen(state.curK);
+      titleEl.textContent = "Сравнение фасадов (выбор в 1 тап)";
+      var items = [
+        { key: "egger",         name: "Эггер (16 мм)",            sub: "ЛДСП, базовый прайс" },
+        { key: "evogloss",      name: "Эвоглосс (18 мм)",         sub: "МДФ глянец / матовый" },
+        { key: "evosoft",       name: "Эвософт (18 мм)",          sub: "МДФ софт-тач" },
+        { key: "film_plain",    name: "Плёнка без фрезеровки",    sub: "МДФ 18 мм + квадратура" },
+        { key: "film_milled",   name: "Плёнка с фрезеровкой",     sub: "МДФ 18 мм + фрезеровка" },
+        { key: "enamel_plain",  name: "Эмаль без фрезеровки",     sub: "МДФ 18 мм + эмаль" },
+        { key: "enamel_milled", name: "Эмаль с фрезеровкой",      sub: "МДФ 18 мм + эмаль фр." },
+        { key: "combo",         name: "Комбо (разные по зонам)",  sub: formatZoneMatSummary(k) }
+      ];
+      var comboRes = calcKitchen(Object.assign(clone(k), { splitMaterials: true }), null);
+      listEl.innerHTML = items.map(function(it) {
+        var r = (it.key === "combo") ? comboRes : calcKitchen(k, it.key);
+        var isSel = (it.key === "combo") ? !!k.splitMaterials : (!k.splitMaterials && k.facade === it.key);
+        return '<button class="mat-sheet-item' + (isSel ? ' selected' : '') + '" type="button" data-sheet-facade="' + it.key + '">' +
+          '<span><span class="msi-name">' + esc(it.name) + '</span><span class="msi-sub">' + esc(it.sub) + ' · точно ' + fmt(r.exact) + '</span></span>' +
+          '<span class="msi-val">' + fmt(r.rounded) + '</span>' +
+        '</button>';
+      }).join("");
+    } else {
+      var w = normalizeWardrobe(state.curW);
+      var rw = calcWardrobe(w);
+      titleEl.textContent = "Шкаф · " + fmt(rw.rounded);
+      var bodyOpts = document.getElementById("wBodyMat").innerHTML;
+      var facOpts = document.getElementById("wFacadeMat").innerHTML;
+      listEl.innerHTML =
+        '<div class="field" style="margin-bottom:6px;"><label>Корпус (ЛДСП)</label><select id="matSheetWBody">' + bodyOpts + '</select></div>' +
+        '<div class="field" style="margin-bottom:8px;"><label>Фасад</label><select id="matSheetWFacade">' + facOpts + '</select></div>' +
+        '<div class="mod-meta" style="margin-bottom:6px;">Точно: ' + fmt(rw.exact) + ' · ' + esc(rw.mountNote) + '</div>' +
+        '<div style="display:flex;gap:8px;">' +
+          '<button class="btn btn-sm" id="matSheetWCopy" type="button" style="flex:1;">Текст в WA/TG</button>' +
+          '<button class="btn btn-sm btn-primary" id="matSheetWPrint" type="button" style="flex:1;">КП (PDF)</button>' +
+        '</div>';
+      var sb = document.getElementById("matSheetWBody"), sf = document.getElementById("matSheetWFacade");
+      if (sb) {
+        sb.value = w.bodyMat;
+        sb.addEventListener("change", function() {
+          document.getElementById("wBodyMat").value = this.value;
+          document.getElementById("wBodyMat").dispatchEvent(new Event("change", { bubbles: true }));
+          openMatSheet();
+        });
+      }
+      if (sf) {
+        sf.value = w.facadeMat;
+        sf.addEventListener("change", function() {
+          document.getElementById("wFacadeMat").value = this.value;
+          document.getElementById("wFacadeMat").dispatchEvent(new Event("change", { bubbles: true }));
+          openMatSheet();
+        });
+      }
+      var wc = document.getElementById("matSheetWCopy"), wp = document.getElementById("matSheetWPrint");
+      if (wc) wc.addEventListener("click", function() { closeMatSheet(); document.getElementById("wCopyBtn").click(); });
+      if (wp) wp.addEventListener("click", function() { closeMatSheet(); document.getElementById("wPrintBtn").click(); });
+    }
+    matOverlay.classList.add("open");
+  }
+
+  document.getElementById("msbPriceBtn").addEventListener("click", openMatSheet);
+  document.getElementById("matSheetCloseBtn").addEventListener("click", closeMatSheet);
+  matOverlay.addEventListener("click", function(e) {
+    if (e.target === matOverlay) { closeMatSheet(); return; }
+    var btn = e.target.closest("[data-sheet-facade]");
+    if (!btn) return;
+    var fk = btn.getAttribute("data-sheet-facade");
+    var k = normalizeKitchen(state.curK);
+    if (fk === "combo") {
+      k.splitMaterials = true;
+    } else {
+      k.splitMaterials = false;
+      k.facade = fk;
+    }
+    renderKitchen();
+    closeMatSheet();
+    toast("Материал: " + (fk === "combo" ? "Комбо по зонам" : (FACADE_NAMES[fk] || fk)));
+  });
+
+  // Полноэкранный просмотр схем с зумом, перетаскиванием и щипком (pinch-to-zoom)
+  var szmModal = document.getElementById("svgZoomModal");
+  var szmViewport = document.getElementById("szmViewport");
+  var szmStage = document.getElementById("szmStage");
+  var szmState = { kind: "kitchen", mode: "elev", scale: 1, tx: 0, ty: 0, dragging: false, sx: 0, sy: 0, pinchDist: 0, pinchScale: 1, lastTap: 0 };
+
+  function applyZoomTransform() {
+    szmStage.style.transform = "translate(" + szmState.tx.toFixed(1) + "px, " + szmState.ty.toFixed(1) + "px) scale(" + szmState.scale.toFixed(3) + ")";
+    var rBtn = document.getElementById("szmZoomResetBtn");
+    if (rBtn) rBtn.textContent = Math.round(szmState.scale * 100) + "%";
+  }
+
+  function populateZoomModalContent(kind) {
+    var isK = (kind === "kitchen");
+    var active = isK ? getActiveKitchenSvgs() : getActiveWardrobeSvgs();
+    szmState.kind = kind;
+    szmState.mode = active.mode;
+    szmStage.innerHTML = "";
+    active.svgs.forEach(function(svgEl) {
+      var cl = svgEl.cloneNode(true);
+      szmStage.appendChild(cl);
+    });
+    var modeRu = { elev: "Развёртки", "3d": "3D-аксонометрия", plan: "План сверху", all: "Все схемы", both: "Фасад и наполнение", facade: "Фасад шкафа", inner: "Наполнение шкафа" };
+    document.getElementById("szmTitle").textContent = (isK ? (state.curK.name || "Кухня") : (state.curW.name || "Шкаф")) + " · " + (modeRu[active.mode] || "Схема");
+    var rotBtn = document.getElementById("szmRotate3DBtn");
+    if (rotBtn) rotBtn.style.display = (isK && (active.mode === "3d" || active.mode === "all")) ? "inline-flex" : "none";
+  }
+
+  function openSvgZoomModal(kind) {
+    populateZoomModalContent(kind);
+    if (!szmStage.children.length) { toast("Нет схемы для просмотра"); return; }
+    szmState.scale = 1;
+    szmState.tx = 0;
+    szmState.ty = 0;
+    applyZoomTransform();
+    szmModal.classList.add("open");
+  }
+
+  function closeSvgZoomModal() {
+    szmModal.classList.remove("open");
+  }
+
+  document.getElementById("kZoomSchemeBtn").addEventListener("click", function() { openSvgZoomModal("kitchen"); });
+  document.getElementById("wZoomSchemeBtn").addEventListener("click", function() { openSvgZoomModal("wardrobe"); });
+  document.getElementById("szmCloseBtn").addEventListener("click", closeSvgZoomModal);
+  document.getElementById("szmZoomInBtn").addEventListener("click", function() {
+    szmState.scale = Math.min(4, szmState.scale * 1.25);
+    applyZoomTransform();
+  });
+  document.getElementById("szmZoomOutBtn").addEventListener("click", function() {
+    szmState.scale = Math.max(0.5, szmState.scale / 1.25);
+    applyZoomTransform();
+  });
+  document.getElementById("szmZoomResetBtn").addEventListener("click", function() {
+    szmState.scale = 1; szmState.tx = 0; szmState.ty = 0;
+    applyZoomTransform();
+  });
+  document.getElementById("szmRotate3DBtn").addEventListener("click", function() {
+    var k = normalizeKitchen(state.curK);
+    k.cam3dFlip = !k.cam3dFlip;
+    renderKitchen();
+    populateZoomModalContent("kitchen");
+  });
+  document.getElementById("szmPngBtn").addEventListener("click", function() {
+    exportOrShareScheme(szmState.kind, false);
+  });
+
+  // Клик по иконке ⛶ прямо на карточке схемы (добавляем лёгкую кнопку в каждый svg-box при двойном клике)
+  ["kSvgPlanBox", "kSvgElevBox", "kSvg3DBox"].forEach(function(id) {
+    var box = document.getElementById(id);
+    if (box) box.addEventListener("dblclick", function() { openSvgZoomModal("kitchen"); });
+  });
+  ["wSvgFacade", "wSvgInner"].forEach(function(id) {
+    var box = document.getElementById(id);
+    if (box) box.addEventListener("dblclick", function() { openSvgZoomModal("wardrobe"); });
+  });
+
+  // Жесты зума и перетаскивания внутри полноэкранного просмотра
+  szmViewport.addEventListener("wheel", function(e) {
+    e.preventDefault();
+    var factor = e.deltaY < 0 ? 1.15 : (1 / 1.15);
+    szmState.scale = Math.max(0.5, Math.min(4, szmState.scale * factor));
+    applyZoomTransform();
+  }, { passive: false });
+
+  szmViewport.addEventListener("mousedown", function(e) {
+    szmState.dragging = true;
+    szmState.sx = e.clientX - szmState.tx;
+    szmState.sy = e.clientY - szmState.ty;
+  });
+  window.addEventListener("mousemove", function(e) {
+    if (!szmState.dragging) return;
+    szmState.tx = e.clientX - szmState.sx;
+    szmState.ty = e.clientY - szmState.sy;
+    applyZoomTransform();
+  });
+  window.addEventListener("mouseup", function() { szmState.dragging = false; });
+
+  szmViewport.addEventListener("touchstart", function(e) {
+    if (e.touches.length === 2) {
+      szmState.dragging = false;
+      szmState.pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      szmState.pinchScale = szmState.scale;
+    } else if (e.touches.length === 1) {
+      var now = Date.now();
+      if (now - szmState.lastTap < 280) {
+        szmState.scale = szmState.scale > 1.3 ? 1 : 2;
+        if (szmState.scale === 1) { szmState.tx = 0; szmState.ty = 0; }
+        applyZoomTransform();
+        szmState.lastTap = 0;
+        return;
+      }
+      szmState.lastTap = now;
+      szmState.dragging = true;
+      szmState.sx = e.touches[0].clientX - szmState.tx;
+      szmState.sy = e.touches[0].clientY - szmState.ty;
+    }
+  }, { passive: true });
+
+  szmViewport.addEventListener("touchmove", function(e) {
+    if (e.touches.length === 2 && szmState.pinchDist > 10) {
+      e.preventDefault();
+      var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      szmState.scale = Math.max(0.5, Math.min(4, szmState.pinchScale * (d / szmState.pinchDist)));
+      applyZoomTransform();
+    } else if (e.touches.length === 1 && szmState.dragging) {
+      e.preventDefault();
+      szmState.tx = e.touches[0].clientX - szmState.sx;
+      szmState.ty = e.touches[0].clientY - szmState.sy;
+      applyZoomTransform();
+    }
+  }, { passive: false });
+
+  szmViewport.addEventListener("touchend", function(e) {
+    if (e.touches.length < 2) szmState.pinchDist = 0;
+    if (e.touches.length === 0) szmState.dragging = false;
+  });
+
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") {
+      if (szmModal.classList.contains("open")) closeSvgZoomModal();
+      if (matOverlay.classList.contains("open")) closeMatSheet();
+    }
+  });
+
+  applyUiMode(false);
   fillSelects();
   refreshDeliveryAndWorkSelects();
   fillLeadForm(defaultLead());
