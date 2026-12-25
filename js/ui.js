@@ -499,6 +499,11 @@ window.MebelApp = window.MebelApp || {};
     setValIfIdle("kWallC", k.wallC || 2000);
     setValIfIdle("kCeiling", k.ceiling);
     document.getElementById("kStretch").checked = !!k.stretch;
+    var antDWrap = document.getElementById("kAntresolDepthWrap");
+    var antDSel = document.getElementById("kAntresolDepth");
+    var hiPreAnt = heightInfo(k);
+    if (antDWrap) antDWrap.classList.toggle("visible", !!hiPreAnt.hasAnt);
+    if (antDSel) antDSel.value = String((Number(k.antresolDepth) === 600) ? 600 : 340);
     document.getElementById("kWallBSide").value = k.wallBSide || "right";
     document.getElementById("kWallBSideLbl").textContent = isU ? "Стена Б (В — напротив)" : "Стена Б расположена";
     document.getElementById("kCornerOwner").value = k.cornerOwner || "B";
@@ -1070,6 +1075,17 @@ window.MebelApp = window.MebelApp || {};
       var subLbl = (k.splitMaterials ? "Комбо" : (FACADE_NAMES[k.facade] || "Эггер")) + " ▾";
       updateMobileStickyBar(fmt(act.rounded), subLbl);
     }
+    // Подсветка активного пресета комплектации (если все опции точно совпадают)
+    document.querySelectorAll('#kPresetBar [data-k-preset]').forEach(function(pb) {
+      var pk = pb.getAttribute("data-k-preset");
+      var isMatch = false;
+      if (!k.splitMaterials) {
+        if (pk === "standard") isMatch = (k.facade === "egger" && k.counterType === "skif38" && k.hardwareBrand === "firmax" && !k.gola && !k.golaUpper && !k.backlight);
+        else if (pk === "optimum") isMatch = (k.facade === "evogloss" && k.counterType === "skif38" && k.hardwareBrand === "firmax" && !!k.gola && !k.golaUpper && !!k.backlight);
+        else if (pk === "premium") isMatch = (k.facade === "evosoft" && String(k.counterType).indexOf("compact12") === 0 && k.hardwareBrand === "blum" && !!k.gola && !!k.golaUpper && !!k.backlight);
+      }
+      pb.classList.toggle("active", isMatch);
+    });
     renderCalcLeadBrief("kitchen");
     recordHistorySnapshot("kitchen", k);
     updateDirtyIndicators();
@@ -1871,6 +1887,8 @@ window.MebelApp = window.MebelApp || {};
     var nCeil = parseOptNum(document.getElementById("kCeiling"));
     if (nCeil !== null && nCeil >= 1800) k.ceiling = Math.min(3500, Math.round(nCeil));
     k.stretch = document.getElementById("kStretch").checked;
+    var antDSelS = document.getElementById("kAntresolDepth");
+    if (antDSelS) k.antresolDepth = (Number(antDSelS.value) === 600) ? 600 : 340;
     k.wallBSide = document.getElementById("kWallBSide").value;
     k.cornerOwner = document.getElementById("kCornerOwner").value;
     var nCs = parseOptNum(document.getElementById("kCornerSize"));
@@ -2057,7 +2075,7 @@ window.MebelApp = window.MebelApp || {};
   });
 
   // Поля, которые пересчитывают смету БЕЗ сброса ручных правок модулей (включая потолок и натяжной!)
-  ["kName", "kCeiling", "kStretch", "kIslandEnabled", "kIslandLen", "kIslandDepth", "kIslandLegroom", "kIslandDoorMods", "kIslandDoorLeaves", "kIslandDrawerMods", "kIslandDrawersPerMod", "kIslandSides", "kIslandBackPanel", "kCounterType", "kHardwareBrand",
+  ["kName", "kCeiling", "kStretch", "kAntresolDepth", "kIslandEnabled", "kIslandLen", "kIslandDepth", "kIslandLegroom", "kIslandDoorMods", "kIslandDoorLeaves", "kIslandDrawerMods", "kIslandDrawersPerMod", "kIslandSides", "kIslandBackPanel", "kCounterType", "kHardwareBrand",
    "kBacklight", "kWallPanel", "kGola", "kGolaUpper", "kGlassType", "kGlassUpperAll", "kGlassUpperLed", "kGlassAntAll", "kGlassAntLed", "kGlassPenalOvenTop", "kGlassPenalOvenLed", "kAventosQty", "kAventosType", "kDrawers",
    "kFalsh", "kFalshH", "kSideLowQty", "kSideUpQty", "kSideTallQty",
    "kBacklightOverHood", "kDeliveryCity", "kDeliveryCustom", "kMountMode", "kMountFix"].forEach(function(id) {
@@ -3064,7 +3082,51 @@ window.MebelApp = window.MebelApp || {};
     return linesWa.join("\n");
   }
 
+  function getWardrobeMatRu(matKey) {
+    var map = {
+      uvadrev_plain: "Увадрев однотонный",
+      uvadrev_wood: "Увадрев под дерево",
+      egger_plain: "Эггер однотонный",
+      egger_wood: "Эггер под дерево",
+      film_plain: "Плёнка без фрезеровки",
+      film_milled: "Плёнка с фрезеровкой",
+      enamel_plain: "Эмаль без фрезеровки",
+      enamel_milled: "Эмаль с фрезеровкой",
+      glass_plain: "Стекло в мет. профиле",
+      glass_rib: "Рифлёное стекло в профиле",
+      mirror_sliding: "Купе: зеркало",
+      evogloss_manual: "Evogloss (вручную)",
+      evosoft_manual: "Evosoft (вручную)"
+    };
+    return map[matKey] || matKey;
+  }
+
+  // Короткий чистый оффер клиенту по шкафу (без листов ЛДСП, КИМ и внутренних строк)
   function buildWardrobeWaText(wObj) {
+    var w = normalizeWardrobe(wObj || state.curW);
+    var r = calcWardrobe(w);
+    var g = r.geo;
+    var kindTxt = (w.doorKind === "sliding" ? "купе" : "распашной") + ", " + (w.build === "builtin" ? "встроенный" : "корпусный");
+    if (g.hasAnt) kindTxt += ", с антресолью (" + r.antH + " мм)";
+    var fillParts = [];
+    fillParts.push(g.isModular ? (g.sec + " отд. мод.") : (g.sec + " секц."));
+    if (g.rods > 0) fillParts.push(g.rods + " шт.");
+    if (g.shelfLevels > 0) fillParts.push(g.shelfLevels + " пол.");
+    var drTot = (g.dBallTotal || 0) + (g.dFirmaxTotal || 0);
+    if (drTot > 0) fillParts.push(drTot + " ящ.");
+    var out = [
+      "Цена: " + fmt(r.rounded),
+      "Шкаф: " + g.W + "×" + r.effH + "×" + g.D + " мм (" + kindTxt + ")",
+      "Корпус: " + getWardrobeMatRu(w.bodyMat) + " | Фасад: " + getWardrobeMatRu(w.facadeMat),
+      "Наполнение: " + fillParts.join(", "),
+      r.mountNote
+    ];
+    if (r.deliveryNote) out.push(r.deliveryNote + " (без грузчиков)");
+    return out.join("\n");
+  }
+
+  // Полная техническая смета шкафа (для себя: с листами ЛДСП, КИМ и позициями)
+  function buildWardrobeFullText(wObj) {
     var w = normalizeWardrobe(wObj || state.curW);
     var r = calcWardrobe(w);
     var g = r.geo;
@@ -3074,7 +3136,7 @@ window.MebelApp = window.MebelApp || {};
     var header = w.name + "\nРазмер: " + g.W + "×" + r.effH + "×" + g.D + " мм" + modLine +
       (g.hasAnt ? ("\nОсновной корпус: " + r.mainH + " мм\nАнтресоль: " + r.antH + " мм" + (g.antModular ? " (по модулям)" : " (отд. корпус)")) : "") +
       (g.shelfLevels > 0 && g.splitShelves ? ("\nПолки (с делением стойками): " + g.shelfLevels + " ур., " + g.totalShelfParts + " дет., +" + g.totalStilesCount + " стоек") : "") +
-      "\nРаскрой: " + r.cutGroups.map(function(cg) { return cg.fmt.label + " (" + cg.fmt.L + "×" + cg.fmt.W + "): " + cg.sheetCount + " л."; }).join(", ") +
+      "\nРаскрой: " + r.cutGroups.map(function(cg) { return cg.fmt.label + " (" + cg.fmt.L + "×" + cg.fmt.W + "): " + cg.sheetCount + " л., КИМ " + cg.avgUtilPct.toFixed(1) + "%"; }).join(", ") +
       "\nИтого: " + fmt(r.rounded);
     var bodyLines = r.lines.filter(function(l) { return l.name.indexOf("↳") !== 0; }).map(function(l) { return "- " + l.name + ": " + fmt(l.sum); }).join("\n");
     var delLine = r.deliveryNote ? ("\n" + r.deliveryNote + " (без грузчиков)") : "";
@@ -3833,8 +3895,54 @@ window.MebelApp = window.MebelApp || {};
     copyText(out.join("\n"), "Деталировка и раскрой скопированы");
   });
   document.getElementById("wCopyBtn").addEventListener("click", function() {
-    copyText(buildWardrobeWaText(state.curW), "Смета скопирована");
+    copyText(buildWardrobeWaText(state.curW), "Оффер клиенту скопирован для WA/TG");
   });
+  var wCopyFullEl = document.getElementById("wCopyFullBtn");
+  if (wCopyFullEl) {
+    wCopyFullEl.addEventListener("click", function() {
+      copyText(buildWardrobeFullText(state.curW), "Полная смета шкафа скопирована");
+    });
+  }
+
+  // Пресеты комплектации кухни в 1 клик (Стандарт / Оптимум / Премиум)
+  var kPresetBar = document.getElementById("kPresetBar");
+  if (kPresetBar) {
+    kPresetBar.addEventListener("click", function(e) {
+      var btn = e.target.closest("[data-k-preset]");
+      if (!btn) return;
+      var pk = btn.getAttribute("data-k-preset");
+      var k = normalizeKitchen(state.curK);
+      k.splitMaterials = false;
+      var msg = "";
+      if (pk === "standard") {
+        k.facade = "egger";
+        k.counterType = "skif38";
+        k.hardwareBrand = "firmax";
+        k.gola = false;
+        k.golaUpper = false;
+        k.backlight = false;
+        msg = "Стандарт: Эггер · Скиф 38 мм · Firmax · без Gola и подсветки";
+      } else if (pk === "optimum") {
+        k.facade = "evogloss";
+        k.counterType = "skif38";
+        k.hardwareBrand = "firmax";
+        k.gola = true;
+        k.golaUpper = false;
+        k.backlight = true;
+        msg = "Оптимум: Эвоглосс · Скиф 38 мм · Firmax · Gola низ · подсветка";
+      } else if (pk === "premium") {
+        k.facade = "evosoft";
+        k.counterType = "compact12_e1";
+        k.hardwareBrand = "blum";
+        k.gola = true;
+        k.golaUpper = true;
+        k.backlight = true;
+        msg = "Премиум: Эвософт · компакт 12 мм (Slotex E1) · Blum · Gola низ+верх · подсветка";
+      }
+      renderKitchen();
+      toast(msg);
+    });
+  }
 
   // Проекты
   document.getElementById("pFilterAll").addEventListener("click", function() { state.projFilter = "all"; renderProjects(); });
@@ -5129,7 +5237,7 @@ window.MebelApp = window.MebelApp || {};
 
 /* Экспорт публичного API в единое пространство имён window.MebelApp */
 window.MebelApp = Object.assign(window.MebelApp || {}, {
-  version: "36.1-modular",
+  version: "36.2-modular",
   state: state,
   syncCfg: syncCfg,
   syncRuntime: syncRuntime,

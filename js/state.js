@@ -423,6 +423,7 @@ window.MebelApp = window.MebelApp || {};
     }
     k.colors3d = normalizeColors3D(k.colors3d);
     k.cam3dFlip = !!k.cam3dFlip;
+    k.antresolDepth = (Number(k.antresolDepth) === 600) ? 600 : 340;
     k.island = normalizeIsland(k.island);
     return k;
   }

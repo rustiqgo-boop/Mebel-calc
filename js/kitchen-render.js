@@ -162,6 +162,36 @@ window.MebelApp = window.MebelApp || {};
       });
     }
 
+    // Выступ глубоких антресолей 600 мм (только визуал, когда antresolDepth === 600 и есть антресоли)
+    var planAntD = (lay.hi.hasAnt && Number(kObj && kObj.antresolDepth) === 600) ? 600 : D_UP;
+    if (planAntD === 600) {
+      lay.wallA.upItems.forEach(function(it) {
+        var rxA = mapAX(it.t, it.w), rwA = it.w * scale, rhA = planAntD * scale;
+        p.push('<rect x="' + rxA.toFixed(1) + '" y="' + yWall + '" width="' + rwA.toFixed(1) + '" height="' + rhA.toFixed(1) + '" fill="none" stroke="#1d4ed8" stroke-width="1.15" stroke-dasharray="4,2"/>');
+        if (rwA >= 36) {
+          p.push('<text x="' + (rxA + rwA / 2).toFixed(1) + '" y="' + (yWall + rhA - 4).toFixed(1) + '" font-size="6.4" font-weight="700" text-anchor="middle" fill="#1e40af">антр. 600</text>');
+        }
+      });
+      if (lay.isL && lay.wallB) {
+        lay.wallB.upItems.forEach(function(it) {
+          var rxB = mapBX(planAntD), ryB = yWall + it.t * scale, rwB = planAntD * scale, rhB = it.w * scale;
+          p.push('<rect x="' + rxB.toFixed(1) + '" y="' + ryB.toFixed(1) + '" width="' + rwB.toFixed(1) + '" height="' + rhB.toFixed(1) + '" fill="none" stroke="#1d4ed8" stroke-width="1.15" stroke-dasharray="4,2"/>');
+          if (rhB >= 28) {
+            p.push('<text x="' + (rxB + rwB / 2).toFixed(1) + '" y="' + (ryB + rhB - 4).toFixed(1) + '" font-size="6.2" font-weight="700" text-anchor="middle" fill="#1e40af">антр. 600</text>');
+          }
+        });
+      }
+      if (lay.isU && lay.wallC) {
+        lay.wallC.upItems.forEach(function(it) {
+          var rxC = mapCX(planAntD), ryC = yWall + it.t * scale, rwC = planAntD * scale, rhC = it.w * scale;
+          p.push('<rect x="' + rxC.toFixed(1) + '" y="' + ryC.toFixed(1) + '" width="' + rwC.toFixed(1) + '" height="' + rhC.toFixed(1) + '" fill="none" stroke="#1d4ed8" stroke-width="1.15" stroke-dasharray="4,2"/>');
+          if (rhC >= 28) {
+            p.push('<text x="' + (rxC + rwC / 2).toFixed(1) + '" y="' + (ryC + rhC - 4).toFixed(1) + '" font-size="6.2" font-weight="700" text-anchor="middle" fill="#1e40af">антр. 600</text>');
+          }
+        });
+      }
+    }
+
     // Шкафчик над холодильником (гл. 600) и боковины холодильника
     var psT = Math.max(2.6, sideT * scale);
     lay.wallA.lowItems.forEach(function(it) {
@@ -443,8 +473,10 @@ window.MebelApp = window.MebelApp || {};
     }
 
     function drawWall(wObj, yTop) {
+      var elevAntD = (hi.hasAnt && Number(kObj && kObj.antresolDepth) === 600) ? 600 : D_UP;
+      var elevAntTag = elevAntD === 600 ? " · антр. гл. 600" : "";
       var title = wObj.key === "A"
-        ? "Развёртка: Стена А (" + wObj.len + " мм, h=" + hi.effH + " мм, низ " + hi.hLow + (hi.isGolaDw ? " [Gola+ПММ]" : "") + ", фартук " + H_APRON + " мм)"
+        ? "Развёртка: Стена А (" + wObj.len + " мм, h=" + hi.effH + " мм, низ " + hi.hLow + (hi.isGolaDw ? " [Gola+ПММ]" : "") + ", фартук " + H_APRON + " мм" + elevAntTag + ")"
         : (wObj.key === "B"
           ? "Развёртка: Стена Б (" + wObj.len + " мм, " + (lay.bRight ? "угол слева" : "угол справа") + ")"
           : "Развёртка: Стена В (" + wObj.len + " мм, " + (lay.bRight ? "угол справа" : "угол слева") + ")");
@@ -942,7 +974,7 @@ window.MebelApp = window.MebelApp || {};
             p.push('<rect x="' + x.toFixed(1) + '" y="' + yAntTop.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + aHpx.toFixed(1) + '" fill="#bfdbfe" stroke="#2563eb" stroke-width="1"/>');
             drawDoorSeams2D(visX2, yAntTop, visW2, aHpx, aDoors2, "#2563eb");
           }
-          if (rw >= 28) p.push('<text x="' + (x + rw / 2).toFixed(1) + '" y="' + (yAntTop + aHpx / 2 + 3).toFixed(1) + '" font-size="6.8" font-weight="700" text-anchor="middle" fill="#1e3a8a"' + (antIsGl2 ? haloAttr : '') + '>' + hi.antTier + ' ' + it.w + '</text>');
+          if (rw >= 28) p.push('<text x="' + (x + rw / 2).toFixed(1) + '" y="' + (yAntTop + aHpx / 2 + 3).toFixed(1) + '" font-size="6.8" font-weight="700" text-anchor="middle" fill="#1e3a8a"' + (antIsGl2 ? haloAttr : '') + '>' + hi.antTier + ' ' + it.w + (elevAntD === 600 ? ' (гл. 600)' : '') + '</text>');
         }
         if (hi.hasFalsh) {
           p.push('<rect x="' + x.toFixed(1) + '" y="' + y0 + '" width="' + rw.toFixed(1) + '" height="' + falshPx.toFixed(1) + '" fill="#cbd5e1" stroke="#475569" stroke-width="0.9"/>');
@@ -1081,6 +1113,7 @@ window.MebelApp = window.MebelApp || {};
 
     var hCounter3 = (hi.hCounter > 0) ? hi.hCounter : 0;
     var hLowBody3 = Math.max(H_PLINTH + 100, hi.hLow - hCounter3);
+    var antD3 = (hi.hasAnt && Number(kObj && kObj.antresolDepth) === 600) ? 600 : D_UP;
 
     // Палитры цветов фасадов и фальш-панелей для 3D-аксонометрии (11 цветов + текстура дерева)
     function pal3D(colorKey) {
@@ -1266,16 +1299,25 @@ window.MebelApp = window.MebelApp || {};
       boxes[boxes.length - 1].glassLed = (kObj && kObj.glassUpperLed) || "none";
       boxes[boxes.length - 1].glassShelves = hi.upH >= 850 ? 3 : 2;
       if (hi.hasAnt) {
-        pushBox(x, 0, hi.zUpBot + hi.upH, it.w, D_UP, hi.antH, "A", "ant", pAnt3, "", vis0, vis1, it.t, it.t + it.w);
-        boxes[boxes.length - 1].atEnd = !!it.atEnd;
-        boxes[boxes.length - 1].isUpperCornerAnt = isC;
-        boxes[boxes.length - 1].isGlass = isAntGlass(it.upper, kObj);
-        boxes[boxes.length - 1].doors = resolveKitchenDoors(it.upper.antDoors, uFront3A);
-        boxes[boxes.length - 1].glassLed = (kObj && kObj.glassAntLed) || "none";
-        boxes[boxes.length - 1].glassShelves = 1;
+        var antStartA = (antD3 === 600 && lay.bothUp && !lay.wallA.isUpperOwner && it.t < D_LOW) ? D_LOW : it.t;
+        var antEndA = (antD3 === 600 && lay.bothUpAC && !lay.wallA.isUpperOwnerC && (it.t + it.w) > (wA - D_LOW)) ? (wA - D_LOW) : (it.t + it.w);
+        if (antEndA > antStartA + 10) {
+          var antWA = antEndA - antStartA;
+          pushBox(mapAX(antStartA, antWA), 0, hi.zUpBot + hi.upH, antWA, antD3, hi.antH, "A", "ant", pAnt3, "", vis0, vis1, antStartA, antEndA);
+          boxes[boxes.length - 1].atEnd = !!it.atEnd;
+          boxes[boxes.length - 1].isUpperCornerAnt = isC;
+          boxes[boxes.length - 1].isGlass = isAntGlass(it.upper, kObj);
+          boxes[boxes.length - 1].doors = resolveKitchenDoors(it.upper.antDoors, uFront3A);
+          boxes[boxes.length - 1].glassLed = (kObj && kObj.glassAntLed) || "none";
+          boxes[boxes.length - 1].glassShelves = 1;
+        }
       }
       if (hi.hasFalsh) {
-        falshSegs3.A.push({ t0: it.t, t1: it.t + it.w, depth: D_UP, pal: pFalshTop3 });
+        var fStartA = (antD3 === 600 && lay.bothUp && !lay.wallA.isUpperOwner && it.t < D_LOW) ? D_LOW : it.t;
+        var fEndA = (antD3 === 600 && lay.bothUpAC && !lay.wallA.isUpperOwnerC && (it.t + it.w) > (wA - D_LOW)) ? (wA - D_LOW) : (it.t + it.w);
+        if (fEndA > fStartA + 10) {
+          falshSegs3.A.push({ t0: fStartA, t1: fEndA, depth: antD3, pal: pFalshTop3 });
+        }
       }
     });
 
@@ -1386,15 +1428,22 @@ window.MebelApp = window.MebelApp || {};
         boxes[boxes.length - 1].glassLed = (kObj && kObj.glassUpperLed) || "none";
         boxes[boxes.length - 1].glassShelves = hi.upH >= 850 ? 3 : 2;
         if (hi.hasAnt) {
-          pushBox(x, it.t, hi.zUpBot + hi.upH, D_UP, it.w, hi.antH, "B", "ant", pAnt3, "", vis0, it.t + it.w, it.t, it.t + it.w);
-          boxes[boxes.length - 1].isUpperCornerAnt = isC;
-          boxes[boxes.length - 1].isGlass = isAntGlass(it.upper, kObj);
-          boxes[boxes.length - 1].doors = resolveKitchenDoors(it.upper.antDoors, uFront3B);
-          boxes[boxes.length - 1].glassLed = (kObj && kObj.glassAntLed) || "none";
-          boxes[boxes.length - 1].glassShelves = 1;
+          var antStartB = (antD3 === 600 && lay.bothUp && !lay.wallB.isUpperOwner && it.t < D_LOW) ? D_LOW : it.t;
+          var antEndB = it.t + it.w;
+          if (antEndB > antStartB + 10) {
+            pushBox(mapBX(antD3), antStartB, hi.zUpBot + hi.upH, antD3, antEndB - antStartB, hi.antH, "B", "ant", pAnt3, "", vis0, antEndB, antStartB, antEndB);
+            boxes[boxes.length - 1].isUpperCornerAnt = isC;
+            boxes[boxes.length - 1].isGlass = isAntGlass(it.upper, kObj);
+            boxes[boxes.length - 1].doors = resolveKitchenDoors(it.upper.antDoors, uFront3B);
+            boxes[boxes.length - 1].glassLed = (kObj && kObj.glassAntLed) || "none";
+            boxes[boxes.length - 1].glassShelves = 1;
+          }
         }
         if (hi.hasFalsh) {
-          falshSegs3.B.push({ t0: it.t, t1: it.t + it.w, depth: D_UP, pal: pFalshTop3 });
+          var fStartB = (antD3 === 600 && lay.bothUp && !lay.wallB.isUpperOwner && it.t < D_LOW) ? D_LOW : it.t;
+          if (it.t + it.w > fStartB + 10) {
+            falshSegs3.B.push({ t0: fStartB, t1: it.t + it.w, depth: antD3, pal: pFalshTop3 });
+          }
         }
       });
     }
@@ -1506,15 +1555,22 @@ window.MebelApp = window.MebelApp || {};
         boxes[boxes.length - 1].glassLed = (kObj && kObj.glassUpperLed) || "none";
         boxes[boxes.length - 1].glassShelves = hi.upH >= 850 ? 3 : 2;
         if (hi.hasAnt) {
-          pushBox(x, it.t, hi.zUpBot + hi.upH, D_UP, it.w, hi.antH, "C", "ant", pAnt3, "", vis0C, it.t + it.w, it.t, it.t + it.w);
-          boxes[boxes.length - 1].isUpperCornerAnt = isC;
-          boxes[boxes.length - 1].isGlass = isAntGlass(it.upper, kObj);
-          boxes[boxes.length - 1].doors = resolveKitchenDoors(it.upper.antDoors, uFront3C);
-          boxes[boxes.length - 1].glassLed = (kObj && kObj.glassAntLed) || "none";
-          boxes[boxes.length - 1].glassShelves = 1;
+          var antStartC = (antD3 === 600 && lay.bothUpAC && !lay.wallC.isUpperOwner && it.t < D_LOW) ? D_LOW : it.t;
+          var antEndC = it.t + it.w;
+          if (antEndC > antStartC + 10) {
+            pushBox(mapCX(antD3), antStartC, hi.zUpBot + hi.upH, antD3, antEndC - antStartC, hi.antH, "C", "ant", pAnt3, "", vis0C, antEndC, antStartC, antEndC);
+            boxes[boxes.length - 1].isUpperCornerAnt = isC;
+            boxes[boxes.length - 1].isGlass = isAntGlass(it.upper, kObj);
+            boxes[boxes.length - 1].doors = resolveKitchenDoors(it.upper.antDoors, uFront3C);
+            boxes[boxes.length - 1].glassLed = (kObj && kObj.glassAntLed) || "none";
+            boxes[boxes.length - 1].glassShelves = 1;
+          }
         }
         if (hi.hasFalsh) {
-          falshSegs3.C.push({ t0: it.t, t1: it.t + it.w, depth: D_UP, pal: pFalshTop3 });
+          var fStartC = (antD3 === 600 && lay.bothUpAC && !lay.wallC.isUpperOwner && it.t < D_LOW) ? D_LOW : it.t;
+          if (it.t + it.w > fStartC + 10) {
+            falshSegs3.C.push({ t0: fStartC, t1: it.t + it.w, depth: antD3, pal: pFalshTop3 });
+          }
         }
       });
     }
@@ -2613,7 +2669,7 @@ window.MebelApp = window.MebelApp || {};
       '</defs>';
     document.getElementById("kSvg3DBox").innerHTML =
       '<svg viewBox="' + vbX.toFixed(1) + ' ' + vbY.toFixed(1) + ' ' + vbW.toFixed(1) + ' ' + vbH.toFixed(1) + '" width="' + dispW + '" xmlns="http://www.w3.org/2000/svg">' + woodDefs3D +
-      '<text x="' + (vbX + 4).toFixed(1) + '" y="' + (vbY + 12).toFixed(1) + '" font-size="9.5" font-weight="700" fill="#0f172a">3D-схема в аксонометрии (низ ' + hi.hLow + ' мм' + (hi.isGolaDw ? ' [Gola+ПММ]' : (hi.useGola ? ' [Gola низ]' : '')) + (hi.useGolaUpper ? ' [Gola верх]' : '') + ' · фартук ' + H_APRON + ' мм · столешница ' + (hi.hCounter > 0 ? (hi.hCounter + ' мм') : 'нет') + ')</text>' +
+      '<text x="' + (vbX + 4).toFixed(1) + '" y="' + (vbY + 12).toFixed(1) + '" font-size="9.5" font-weight="700" fill="#0f172a">3D-схема в аксонометрии (низ ' + hi.hLow + ' мм' + (hi.isGolaDw ? ' [Gola+ПММ]' : (hi.useGola ? ' [Gola низ]' : '')) + (hi.useGolaUpper ? ' [Gola верх]' : '') + ' · фартук ' + H_APRON + ' мм' + (antD3 === 600 ? ' · антр. гл. 600' : '') + ' · столешница ' + (hi.hCounter > 0 ? (hi.hCounter + ' мм') : 'нет') + ')</text>' +
       out.join("") + '</svg>';
   }
 
