@@ -39,6 +39,7 @@
     <span class="oui-pill-indicator" id="modePillIndicator" aria-hidden="true"></span>
     <button class="mode-btn active" id="modeKitchenBtn" type="button" role="tab" aria-selected="true">Кухни</button>
     <button class="mode-btn" id="modeWardrobeBtn" type="button" role="tab" aria-selected="false">Шкафы</button>
+    <button class="mode-btn" id="modeCabinetBtn" type="button" role="tab" aria-selected="false">Тумбы</button>
   </div>
   <div class="nav-tabs" id="navTabs" role="tablist" aria-label="Разделы калькулятора">
     <span class="oui-pill-indicator" id="navPillIndicator" aria-hidden="true"></span>
@@ -1471,6 +1472,254 @@
         </details>
       </div>
     </div>
+    <!-- ==================== ТУМБЫ / КОРПУСНАЯ ==================== -->
+    <div id="view-cabinet" style="display:none;">
+      <div class="grid-2">
+        <div class="no-print" id="cLeftCol">
+          <div class="calc-lead-bar no-print" id="cLeadBar">
+            <div class="row" style="margin-bottom:0;align-items:center;">
+              <div class="field" style="min-width:160px;">
+                <label>Подтянуть из заявки (чек-листа)</label>
+                <select id="cLeadSelect"><option value="">— Выберите заявку (тумба / корп.) —</option></select>
+              </div>
+              <div style="display:flex;gap:5px;flex:0 0 auto;align-self:flex-end;">
+                <button class="btn btn-sm btn-primary" id="cLoadLeadBtn" type="button">Подтянуть</button>
+                <button class="btn btn-sm" id="cOpenLeadsBtn" type="button" title="Перейти ко всем заявкам">Заявки</button>
+              </div>
+            </div>
+            <div class="calc-lead-brief" id="cLeadBrief" style="display:none;"></div>
+          </div>
+
+          <div class="mob-steps-bar no-print" id="cMobStepsBar">
+            <span class="mod-meta" style="font-weight:700;">Разделы тумбы</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm" type="button" data-mob-collapse-all="cabinet">Свернуть все</button>
+              <button class="btn btn-sm" type="button" data-mob-expand-all="cabinet">Развернуть</button>
+            </div>
+          </div>
+
+          <div class="card mob-sec-card" id="cStep1Card">
+            <h2 data-mob-toggle="cStep1Card">
+              <span style="display:inline-flex;align-items:center;"><i class="step-num">1</i>Габариты, монтаж и материалы<i class="mob-sec-chev">▾</i></span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                <button class="btn btn-sm btn-icon-sm" id="cUndoBtn" type="button" title="Отменить (Ctrl+Z)" disabled>↶</button>
+                <button class="btn btn-sm btn-icon-sm" id="cRedoBtn" type="button" title="Повторить (Ctrl+Y)" disabled>↷</button>
+                <button class="btn btn-sm" id="cVariantBtn" type="button" title="Создать копию тумбы как новый вариант для сравнения">+ Вариант</button>
+                <button class="btn btn-sm" id="cSaveBtn" type="button">Сохранить</button>
+                <button class="btn btn-sm" id="cNewBtn" type="button">Новый</button>
+              </div>
+            </h2>
+            <div class="mob-sec-summary" id="cStep1Sum"></div>
+            <div class="mob-sec-body">
+              <div class="row">
+                <div class="field"><label>Название</label><input type="text" id="cName" placeholder="Например: ТВ-тумба 1800×450"></div>
+                <div class="field">
+                  <label>Тип монтажа</label>
+                  <select id="cMountType">
+                    <option value="wall">Подвесная (настенная)</option>
+                    <option value="plinth">Напольная (цоколь 100 мм)</option>
+                    <option value="legs">На опорах (ножки 120–150 мм)</option>
+                  </select>
+                </div>
+                <div class="field xs" id="cLegsHWrap" style="display:none;">
+                  <label>Ножки (мм)</label>
+                  <input type="number" inputmode="numeric" id="cLegsHeight" min="120" max="150" step="5" value="140">
+                </div>
+              </div>
+              <div class="row">
+                <div class="field sm"><label>Ширина (мм)</label><input type="number" inputmode="numeric" id="cWidth" min="400" max="4500" step="10"></div>
+                <div class="field sm"><label>Высота корп. (мм)</label><input type="number" inputmode="numeric" id="cHeight" min="250" max="1200" step="10"></div>
+                <div class="field sm"><label>Глубина (мм)</label><input type="number" inputmode="numeric" id="cDepth" min="250" max="650" step="10"></div>
+                <div class="field xs"><label>Запас %</label><input type="number" inputmode="numeric" id="cWaste" min="0" max="50" value="15"></div>
+              </div>
+              <div class="mob-quick-bar no-print">
+                <div class="mq-row">
+                  <span class="mq-lbl">Ширина:</span>
+                  <button class="mq-btn" type="button" data-step-target="cWidth" data-step-delta="-100">−100</button>
+                  <button class="mq-btn" type="button" data-step-target="cWidth" data-step-delta="-50">−50</button>
+                  <button class="mq-btn" type="button" data-step-target="cWidth" data-step-delta="50">+50</button>
+                  <button class="mq-btn" type="button" data-step-target="cWidth" data-step-delta="100">+100</button>
+                </div>
+                <div class="mq-row">
+                  <span class="mq-lbl">Высота:</span>
+                  <button class="mq-btn" type="button" data-preset-target="cHeight" data-preset-val="350">350</button>
+                  <button class="mq-btn" type="button" data-preset-target="cHeight" data-preset-val="450">450</button>
+                  <button class="mq-btn" type="button" data-preset-target="cHeight" data-preset-val="600">600</button>
+                  <button class="mq-btn" type="button" data-preset-target="cHeight" data-preset-val="800">800</button>
+                  <button class="mq-btn" type="button" data-preset-target="cHeight" data-preset-val="1000">1000</button>
+                </div>
+              </div>
+              <div class="notice" id="cGeoSummary"></div>
+
+              <h3>Материалы, столешница и опции</h3>
+              <div class="row">
+                <div class="field">
+                  <label>Корпус (ЛДСП)</label>
+                  <select id="cBodyMat">
+                    <option value="uvadrev_plain">Увадрев однотонный</option>
+                    <option value="uvadrev_wood">Увадрев под дерево</option>
+                    <option value="egger_plain">Эггер однотонный</option>
+                    <option value="egger_wood">Эггер под дерево</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Фасад</label>
+                  <select id="cFacadeMat">
+                    <option value="uvadrev_plain">ЛДСП Увадрев однот.</option>
+                    <option value="uvadrev_wood">ЛДСП Увадрев дерево</option>
+                    <option value="egger_plain">ЛДСП Эггер однот.</option>
+                    <option value="egger_wood">ЛДСП Эггер дерево</option>
+                    <option value="film_plain">Плёнка без фрезеровки</option>
+                    <option value="film_milled">Плёнка с фрезеровкой</option>
+                    <option value="enamel_plain">Эмаль без фрезеровки</option>
+                    <option value="enamel_milled">Эмаль с фрезеровкой</option>
+                    <option value="glass_plain">Стекло в мет. профиле</option>
+                    <option value="glass_rib">Рифлёное стекло в профиле</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label>Единая столешница / верхняя накладка</label>
+                  <select id="cCounterType">
+                    <option value="none">Нет</option>
+                    <option value="ldsp">ЛДСП в цвет корпуса (16 мм)</option>
+                    <option value="skif38">Столешница «Скиф» 38 мм</option>
+                    <option value="compact12_e1">Компакт-плита 12 мм — Slotex E1</option>
+                    <option value="compact12_e2">Компакт-плита 12 мм — Slotex E2</option>
+                    <option value="compact12_e3">Компакт-плита 12 мм — Slotex E3</option>
+                    <option value="compact12_fs">Компакт-плита 12 мм — Form &amp; Style</option>
+                    <option value="stone">Искусственный камень (пог. м)</option>
+                  </select>
+                </div>
+                <div class="field sm" style="min-width:138px;">
+                  <label>Ящики</label>
+                  <select id="cDrawerBrand">
+                    <option value="ball">Шариковые (500 ₽)</option>
+                    <option value="firmax">Firmax (2 500 ₽)</option>
+                    <option value="blum">Blum (9 000 ₽)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="check-row">
+                <label class="check-label"><input type="checkbox" id="cSameColor" checked> Корпус и фасад одного цвета</label>
+                <label class="check-label"><input type="checkbox" id="cHdf" checked> <span id="cHdfLbl">Задняя стенка ХДФ (500 ₽/м²)</span></label>
+                <label class="check-label"><input type="checkbox" id="cSinkCutout"> Вырез под раковину / сифон (санузел)</label>
+                <label class="check-label"><input type="checkbox" id="cBacklight"> <span id="cBacklightLbl">Подсветка снизу / в нише (4 000 ₽/м)</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mob-sec-card" id="cStep2Card">
+            <h2 data-mob-toggle="cStep2Card"><span style="display:inline-flex;align-items:center;"><i class="step-num">2</i>Секции (1–6) и доп. работы<i class="mob-sec-chev">▾</i></span></h2>
+            <div class="mob-sec-summary" id="cStep2Sum"></div>
+            <div class="mob-sec-body">
+              <div class="bar-wrap">
+                <div>Сумма секций: <strong id="cSecStat">0 / 0 мм</strong></div>
+                <div class="bar-track"><div class="bar-fill" id="cSecBar"></div></div>
+              </div>
+              <div class="w-mod-toolbar">
+                <button class="btn btn-sm btn-primary" id="cAddSecBtn" type="button">+ Секция</button>
+                <button class="btn btn-sm" id="cEqualizeSecsBtn" type="button" title="Равномерно распределить ширину между секциями">Выровнять по W</button>
+                <button class="btn btn-sm" id="cFitWidthBtn" type="button" title="Установить ширину тумбы равной сумме секций">Подогнать W</button>
+              </div>
+              <div class="w-mod-list" id="cSectionsList"></div>
+
+              <details class="sub-acc" id="cExtrasAcc" style="margin-top:10px;">
+                <summary>
+                  <span>Доставка, доп. работы и монтаж</span>
+                  <span class="acc-right"><span class="acc-badge" id="cExtrasBadge">Монтаж +10%</span><span class="acc-chev">▾</span></span>
+                </summary>
+                <div class="sub-acc-body">
+                  <div class="row" style="margin-bottom:4px;">
+                    <div class="field">
+                      <label>Доставка до подъезда (прайс)</label>
+                      <select id="cDeliveryCity"></select>
+                    </div>
+                    <div class="field sm" id="cDeliveryCustomWrap" style="display:none;">
+                      <label>Сумма (₽)</label>
+                      <input type="number" inputmode="numeric" id="cDeliveryCustom" min="0" step="100" value="0">
+                    </div>
+                  </div>
+                  <div class="row" style="margin-bottom:6px;">
+                    <div class="field">
+                      <label>Доп. работа из прайса</label>
+                      <select id="cWorkPresetSelect"></select>
+                    </div>
+                    <div class="field xs" style="flex:0 0 62px;min-width:56px;"><label>Кол-во</label><input type="number" inputmode="decimal" id="cWorkPresetQty" min="0.1" step="1" value="1"></div>
+                    <div class="field xs" style="flex:0 0 auto;"><label>&nbsp;</label><button class="btn btn-sm btn-primary" id="cAddPresetWorkBtn" type="button">+ Из прайса</button></div>
+                  </div>
+                  <div class="row" style="margin-bottom:4px;">
+                    <div class="field sm" style="min-width:118px;">
+                      <label>Категория</label>
+                      <select id="cExtraKind">
+                        <option value="work">Доп. работы</option>
+                        <option value="cost">Доп. затраты</option>
+                      </select>
+                    </div>
+                    <div class="field"><label>Вручную: название</label><input type="text" id="cExtraName" placeholder="Любая доп. работа или затрата"></div>
+                    <div class="field xs" style="flex:0 0 62px;min-width:56px;"><label>Кол-во</label><input type="number" inputmode="decimal" id="cExtraQty" min="0.1" step="1" value="1"></div>
+                    <div class="field sm"><label>Цена (₽)</label><input type="number" inputmode="numeric" id="cExtraSum" step="100" placeholder="1500"></div>
+                    <div class="field xs" style="flex:0 0 auto;"><label>&nbsp;</label><button class="btn btn-sm btn-primary" id="cAddExtraBtn" type="button">+ Добавить</button></div>
+                  </div>
+                  <div class="extra-chips" id="cExtraChips">
+                    <button class="extra-chip" type="button" data-c-preset-kind="work" data-c-preset-name="Вырез ЛДСП" data-c-preset-sum="1500">+ Вырез ЛДСП 1 500</button>
+                    <button class="extra-chip" type="button" data-c-preset-kind="work" data-c-preset-name="Подсветка подключение" data-c-preset-sum="2000">+ Подсветка 2 000</button>
+                    <button class="extra-chip" type="button" data-c-preset-kind="work" data-c-preset-name="Зеркало с подсветкой (1500/м² + 500 ₽)" data-c-preset-sum="2000">+ Зеркало LED 2 000</button>
+                  </div>
+                  <div class="extra-list" id="cExtrasList"></div>
+                  <div class="row" style="margin-top:8px;margin-bottom:0;">
+                    <div class="field">
+                      <label>Монтаж</label>
+                      <select id="cMountMode">
+                        <option value="separate_10">+10% (оплачивается отдельно)</option>
+                        <option value="include_10">Включить +10% в итог</option>
+                        <option value="include_fix">Включить фикс (₽) в итог</option>
+                        <option value="none">Без монтажа</option>
+                      </select>
+                    </div>
+                    <div class="field xs" id="cMountFixWrap" style="display:none;"><label>Монтаж ₽</label><input type="number" inputmode="numeric" id="cMountFix" min="0" step="1000" value="5000"></div>
+                  </div>
+                </div>
+              </details>
+              <div class="alerts" id="cAlertsBox"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="cRightCol">
+          <div class="card print-only" id="cPrintHeader"></div>
+          <div class="card" id="cSchemesCard">
+            <div class="hero-total-bar no-print">
+              <div class="ht-main">
+                <span class="ht-lbl">Итого · Тумба (округление до 1 000 ₽)</span>
+                <span class="ht-val" id="cTotalVal">0 ₽</span>
+                <span class="ht-sub" id="cExactText"></span>
+              </div>
+              <div class="ht-actions">
+                <button class="btn btn-sm" id="cCopyBtn" type="button">Оффер клиенту</button>
+                <button class="btn btn-sm" id="cShareBtn" type="button" title="Отправить картинку схемы и оффер в WA/TG">Поделиться</button>
+                <button class="btn btn-sm btn-primary" id="cPrintBtn" type="button">КП (PDF)</button>
+              </div>
+            </div>
+            <div class="scheme-head">
+              <h3>Схема фасада</h3>
+              <div class="scheme-controls no-print">
+                <button class="btn btn-sm" id="cZoomSchemeBtn" type="button" title="Открыть схему на весь экран с зумом">⛶</button>
+                <button class="btn btn-sm" id="cExportPngBtn" type="button" title="Сохранить схему картинкой PNG (2× качество)">⬇ PNG</button>
+              </div>
+            </div>
+            <div class="svg-box" id="cSvgFacade"></div>
+          </div>
+          <div class="card" id="cEstimateCard">
+            <h2>Подробная смета тумбы</h2>
+            <div style="overflow-x:auto;">
+              <table><thead><tr><th>Позиция</th><th class="num">Кол-во</th><th class="num">Сумма</th></tr></thead><tbody id="cEstimateBody"></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- ==================== ЗАЯВКИ И ЧЕК-ЛИСТ ОПРОСА ==================== -->
@@ -1858,6 +2107,7 @@
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
           <button class="btn btn-primary btn-lg" id="lSaveAndCalcBtn" type="button" style="flex:1;">Сохранить и перенести в расчёт →</button>
+          <button class="btn btn-lg" id="lSaveAndCalcCabBtn" type="button" style="display:none;border-color:#4f46e5;color:#4f46e5;">В тумбы / корп. →</button>
           <button class="btn btn-lg" id="lSaveOnlyBtn" type="button">Только сохранить</button>
         </div>
       </div>
@@ -1941,6 +2191,7 @@
           <button class="btn btn-sm btn-primary" id="pFilterAll" type="button">Все</button>
           <button class="btn btn-sm" id="pFilterKitchen" type="button">Кухни</button>
           <button class="btn btn-sm" id="pFilterWardrobe" type="button">Шкафы</button>
+          <button class="btn btn-sm" id="pFilterCabinet" type="button">Тумбы</button>
           <button class="btn btn-sm btn-primary" id="pExportBtn" type="button">Экспорт JSON</button>
           <label class="btn btn-sm" style="cursor:pointer;">Импорт JSON<input type="file" id="pImportInput" accept=".json,application/json" style="display:none;"></label>
         </div>
@@ -1954,6 +2205,7 @@
           <option value="sum_asc">По цене (сначала дешевле)</option>
         </select>
         <button class="btn btn-sm btn-primary" id="pCompareBtn" type="button" disabled title="Отметьте 2–3 проекта для сравнения">Сравнить КП (0)</button>
+        <button class="btn btn-sm" id="pBundleKpBtn" type="button" disabled style="border-color:var(--accent);color:var(--accent);font-weight:700;" title="Отметьте 2 или более проекта для сборки комплектного КП">Собрать комплектное КП (0)</button>
         <button class="btn btn-sm" id="pCompareClearBtn" type="button" style="display:none;" title="Снять выделение">Сбросить</button>
       </div>
       <div class="proj-grid" id="projList"></div>
@@ -2058,14 +2310,84 @@
     <div class="kp-compare-body" id="kpCompareBody"></div>
   </div>
 </div>
+<div class="kp-compare-overlay no-print" id="bundleKpOverlay" role="dialog" aria-modal="true" aria-label="Комплектное КП">
+  <div class="kp-compare-box bkp-box">
+    <div class="kp-compare-head">
+      <strong>Комплектное коммерческое предложение</strong>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-sm" id="bkpCopyWaBtn" type="button">Копировать текст в WA/TG</button>
+        <button class="btn btn-sm btn-primary" id="bkpPrintBtn" type="button">Печать / PDF (Комплектное КП)</button>
+        <button class="btn btn-sm" id="bkpCloseBtn" type="button">✕ Закрыть</button>
+      </div>
+    </div>
+    <div class="kp-compare-body bkp-body">
+      <div class="row">
+        <div class="field"><label>Название комплектного КП</label><input type="text" id="bkpTitle" placeholder="Например: Комплект мебели для квартиры"></div>
+        <div class="field"><label>Клиент</label><input type="text" id="bkpClientName" placeholder="Имя клиента"></div>
+        <div class="field sm" style="min-width:140px;"><label>Телефон клиента</label><input type="tel" id="bkpClientPhone" placeholder="+7 ..."></div>
+      </div>
+
+      <h3 style="margin:8px 0 6px;font-size:12px;color:var(--muted);text-transform:uppercase;">Выбранные изделия (порядок можно менять ↑↓)</h3>
+      <div class="bkp-items-list" id="bkpItemsList"></div>
+
+      <div class="bkp-options-card">
+        <div class="check-row" style="margin:0 0 8px;">
+          <label class="check-label" style="font-weight:700;"><input type="checkbox" id="bkpSingleDelivery" checked> Убрать индивидуальные доставки из позиций и посчитать 1 общим рейсом</label>
+        </div>
+        <div class="row" id="bkpDeliverySingleRow" style="margin-bottom:8px;">
+          <div class="field"><label>Общая доставка (1 рейс)</label><select id="bkpDeliveryCity"></select></div>
+          <div class="field sm" id="bkpDeliveryCustomWrap" style="display:none;"><label>Сумма (₽)</label><input type="number" inputmode="numeric" id="bkpDeliveryCustom" min="0" step="100" value="0"></div>
+        </div>
+        <div class="row" style="margin-bottom:0;">
+          <div class="field">
+            <label>Общий монтаж (считается только от суммы мебели)</label>
+            <select id="bkpMountMode">
+              <option value="separate_10">+10% от мебели (оплачивается отдельно)</option>
+              <option value="include_10">Включить +10% от мебели в итог</option>
+              <option value="include_fix">Включить фикс (₽) в итог</option>
+              <option value="none">Без монтажа</option>
+            </select>
+          </div>
+          <div class="field sm" id="bkpMountFixWrap" style="display:none;"><label>Монтаж (₽)</label><input type="number" inputmode="numeric" id="bkpMountFix" min="0" step="1000" value="15000"></div>
+          <div class="field xs" style="min-width:110px;"><label>Предоплата (%)</label><input type="number" inputmode="numeric" id="bkpPrepayPct" min="0" max="100" step="5" value="50"></div>
+        </div>
+      </div>
+
+      <div class="bkp-summary-box" id="bkpSummaryBox"></div>
+
+      <details class="sub-acc" id="bkpCompanyAcc" style="margin-top:10px;">
+        <summary>
+          <span>Шапка компании для PDF и текста КП</span>
+          <span class="acc-right"><span class="acc-badge" id="bkpCompanyBadge">Не заполнено</span><span class="acc-chev">▾</span></span>
+        </summary>
+        <div class="sub-acc-body">
+          <div class="row">
+            <div class="field"><label>Название компании / мастерской</label><input type="text" id="bkpCompName" placeholder="Например: Мебельная мастерская"></div>
+            <div class="field"><label>Телефон</label><input type="tel" id="bkpCompPhone" placeholder="+7 999 000-00-00"></div>
+            <div class="field"><label>Telegram / мессенджер</label><input type="text" id="bkpCompTg" placeholder="t.me/..."></div>
+          </div>
+          <div class="row" style="margin-bottom:0;">
+            <div class="field"><label>Срок изготовления</label><input type="text" id="bkpCompLeadTime" placeholder="30–45 рабочих дней"></div>
+            <div class="field"><label>Гарантия</label><input type="text" id="bkpCompWarranty" placeholder="12 месяцев"></div>
+            <div class="field sm"><label>Срок действия КП</label><input type="text" id="bkpCompValid" placeholder="14 дней"></div>
+          </div>
+          <div class="mod-meta" style="margin-top:6px;">Реквизиты автоматически сохраняются на устройстве и синхронизируются с Google Таблицей.</div>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+<div id="bundleKpPrintDoc" aria-hidden="true"></div>
 <div class="toast" id="toast"></div>
 
 <script src="./js/state.js"></script>
 <script src="./js/kitchen-engine.js"></script>
 <script src="./js/kitchen-render.js"></script>
 <script src="./js/wardrobe.js"></script>
+<script src="./js/cabinet.js"></script>
 <script src="./js/leads.js"></script>
 <script src="./js/sync.js"></script>
+<script src="./js/bundle-kp.js"></script>
 <script src="./js/ui.js"></script>
 </body>
 </html>

@@ -43,6 +43,19 @@
       ]
     },
     {
+      "name": "Расчёт тумбы",
+      "short_name": "Тумба",
+      "description": "Открыть калькулятор тумб и корпусной мебели",
+      "url": "./index.html?mode=cabinet&tab=calc",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "Новая заявка",
       "short_name": "Заявка",
       "description": "Открыть чек-лист опроса клиента",
