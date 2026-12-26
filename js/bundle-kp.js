@@ -114,9 +114,9 @@ window.MebelApp = window.MebelApp || {};
     if (p.kind === "workzone") {
       var wz = normalizeWorkzone(p), rz = calcWorkzone(wz), gz = rz.geo;
       return { id: wz.id, kind: "workzone", kindRu: "Раб. зона", pillCls: "amber", name: wz.name || "Рабочая зона",
-        dims: gz.W + "×" + gz.effH + " мм (" + WZ_TYPE_LABELS[wz.zoneType] + ", стол " + gz.deskW + "×" + gz.effTopDepth + ")",
-        materials: "Корпус: " + getWardrobeMatRu(wz.bodyMat) + " | Фасад: " + getWardrobeMatRu(wz.facadeMat) + " | Столешн.: " + (WZ_COUNTER_LABELS[wz.counterType] || wz.counterType),
-        hardware: (wz.leftCabEnabled ? ("пенал Л " + wz.leftCabWidth + ", ") : "") + (wz.rightCabEnabled ? ("пенал П " + wz.rightCabWidth + ", ") : "") + WZ_PED_LABELS[wz.pedestalMode],
+        dims: gz.W + "×" + gz.effH + " мм (" + WZ_TYPE_LABELS[wz.zoneType] + (wz.sideCabEnabled ? (", бок. шкаф " + wz.sideCabLength) : "") + ", стол " + gz.deskW + "×" + gz.effTopDepth + ")",
+        materials: "Корпус: " + getWardrobeMatRu(wz.bodyMat) + " (" + getWzDecor(wz.colorBody).name + ") | Фасад: " + getWardrobeMatRu(wz.facadeMat) + " (" + getWzDecor(wz.colorFacade).name + ") | Столешн.: " + (WZ_COUNTER_LABELS[wz.counterType] || wz.counterType),
+        hardware: (wz.sideCabEnabled ? ("бок. шкаф " + wz.sideCabDoors + " ств., ") : "") + (wz.deskDrawers > 0 ? (wz.deskDrawers + " ящ. в столе, ") : "") + WZ_SUPPORT_LABELS[wz.deskSupportType] + ", " + WZ_PED_LABELS[wz.pedestalMode],
         furnitureSum: rz.furnitureRounded, extrasSum: rz.extrasSum || 0, indivDeliverySum: rz.deliverySum || 0, indivDeliveryNote: rz.deliveryNote || "", leadId: wz.leadId || "" };
     }
 

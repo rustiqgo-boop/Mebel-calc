@@ -49,7 +49,7 @@ window.MebelApp = window.MebelApp || {};
     }
     if (p.kind === "workzone") {
       var wz = normalizeWorkzone(clone(p)); var gz = workzoneGeo(wz);
-      return gz.W + "×" + gz.effH + " мм (" + WZ_TYPE_LABELS[wz.zoneType] + ", стол " + gz.deskW + ") · " + getWardrobeMatRu(wz.bodyMat);
+      return gz.W + "×" + gz.effH + " мм (" + WZ_TYPE_LABELS[wz.zoneType] + (wz.sideCabEnabled ? " Г-обр." : "") + ", стол " + gz.deskW + ", " + gz.topThick + " мм) · " + getWzDecor(wz.colorFacade).name + " / " + getWzDecor(wz.colorCounter).name;
     }
     if (p.kind === "wardrobe") {
       var w = normalizeWardrobe(clone(p));
