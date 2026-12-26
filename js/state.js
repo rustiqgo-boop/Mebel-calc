@@ -188,6 +188,16 @@ window.MebelApp = window.MebelApp || {};
     if (!Array.isArray(pr.extraWorks) || !pr.extraWorks.length) {
       pr.extraWorks = def.extraWorks;
     }
+    if (pr.companyProfile && typeof pr.companyProfile === "object") {
+      pr.companyProfile = {
+        name: String(pr.companyProfile.name || "").trim(),
+        phone: String(pr.companyProfile.phone || "").trim(),
+        telegram: String(pr.companyProfile.telegram || "").trim(),
+        leadTime: String(pr.companyProfile.leadTime != null ? pr.companyProfile.leadTime : "30–45 рабочих дней").trim(),
+        warranty: String(pr.companyProfile.warranty != null ? pr.companyProfile.warranty : "12 месяцев").trim(),
+        validDays: String(pr.companyProfile.validDays != null ? pr.companyProfile.validDays : "14 дней").trim()
+      };
+    }
     return pr;
   }
 

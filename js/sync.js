@@ -52,7 +52,7 @@ window.MebelApp = window.MebelApp || {};
     pricesUpdatedAt: initPricesTs,
     projects: initProjects,
     deleted: initDeleted,
-    curK: null, curW: null, curLead: null
+    curK: null, curW: null, curC: null, curLead: null
   };
   var syncCfg = readSyncCfg();
   var syncRuntime = { inFlight: false, queued: false, autoChainCount: 0, timer: null, status: "idle", error: "", pendingCloudProject: null };
@@ -66,9 +66,11 @@ window.MebelApp = window.MebelApp || {};
   var savedDraft = readDraft();
   var baseK = state.projects.find(function(x) { return x.kind === "kitchen"; }) || presets()[0];
   var baseW = state.projects.find(function(x) { return x.kind === "wardrobe"; }) || presets()[3];
+  var baseC = state.projects.find(function(x) { return x.kind === "cabinet"; }) || defaultCabinet();
   state.curK = normalizeKitchen(clone((savedDraft && savedDraft.curK) ? savedDraft.curK : baseK));
   state.curW = normalizeWardrobe(clone((savedDraft && savedDraft.curW) ? savedDraft.curW : baseW));
-  if (savedDraft && (savedDraft.mode === "kitchen" || savedDraft.mode === "wardrobe")) state.mode = savedDraft.mode;
+  state.curC = normalizeCabinet(clone((savedDraft && savedDraft.curC) ? savedDraft.curC : baseC));
+  if (savedDraft && (savedDraft.mode === "kitchen" || savedDraft.mode === "wardrobe" || savedDraft.mode === "cabinet")) state.mode = savedDraft.mode;
   if (!state.curK.appliances) state.curK.appliances = defaultAppliances();
 
   var draftTimer = null;
@@ -78,7 +80,7 @@ window.MebelApp = window.MebelApp || {};
       draftTimer = null;
       try {
         window.localStorage.setItem(LS_DRAFT_KEY, JSON.stringify({
-          mode: state.mode, curK: state.curK, curW: state.curW, ts: Date.now()
+          mode: state.mode, curK: state.curK, curW: state.curW, curC: state.curC, ts: Date.now()
         }));
       } catch (e) {}
     }, 250);
@@ -104,19 +106,16 @@ window.MebelApp = window.MebelApp || {};
   function updateDirtyIndicators() {
     var kDirty = isProjectDirty(state.curK);
     var wDirty = isProjectDirty(state.curW);
+    var cDirty = isProjectDirty(state.curC);
     var kb = document.getElementById("kSaveBtn");
     var wb = document.getElementById("wSaveBtn");
-    if (kb) {
-      kb.textContent = kDirty ? "Сохранить •" : "Сохранить";
-      kb.classList.toggle("btn-dirty", kDirty);
-    }
-    if (wb) {
-      wb.textContent = wDirty ? "Сохранить •" : "Сохранить";
-      wb.classList.toggle("btn-dirty", wDirty);
-    }
+    var cb = document.getElementById("cSaveBtn");
+    if (kb) { kb.textContent = kDirty ? "Сохранить •" : "Сохранить"; kb.classList.toggle("btn-dirty", kDirty); }
+    if (wb) { wb.textContent = wDirty ? "Сохранить •" : "Сохранить"; wb.classList.toggle("btn-dirty", wDirty); }
+    if (cb) { cb.textContent = cDirty ? "Сохранить •" : "Сохранить"; cb.classList.toggle("btn-dirty", cDirty); }
     var msbSave = document.getElementById("msbSaveBtn");
     if (msbSave) {
-      var curD = state.mode === "kitchen" ? kDirty : wDirty;
+      var curD = state.mode === "kitchen" ? kDirty : (state.mode === "cabinet" ? cDirty : wDirty);
       msbSave.textContent = curD ? "Сохр. •" : "Сохр.";
       msbSave.classList.toggle("btn-dirty", curD);
     }
@@ -139,6 +138,7 @@ window.MebelApp = window.MebelApp || {};
   function calcProjectSum(p) {
     try {
       if (p.kind === "lead") return Number(p.estimatedSum) || 0;
+      if (p.kind === "cabinet") return calcCabinet(p).rounded;
       return p.kind === "kitchen" ? calcKitchen(p).rounded : calcWardrobe(p).rounded;
     } catch (e) { return 0; }
   }
@@ -353,7 +353,7 @@ window.MebelApp = window.MebelApp || {};
         state.deleted = prunedDel;
 
         // Проверяем, не обновился ли в облаке проект, который сейчас открыт в расчёте
-        var curActiveObj = (state.mode === "wardrobe") ? state.curW : state.curK;
+        var curActiveObj = (state.mode === "wardrobe") ? state.curW : (state.mode === "cabinet" ? state.curC : state.curK);
         if (curActiveObj && curActiveObj.id && mergedLive[curActiveObj.id]) {
           var freshCloud = mergedLive[curActiveObj.id];
           if ((Number(freshCloud.updatedAt) || 0) > (Number(curActiveObj.updatedAt) || 0)) {
@@ -394,6 +394,7 @@ window.MebelApp = window.MebelApp || {};
           if (state.tab === "prices" && !inPriceInput) renderPrices();
           if (state.tab === "calc" && actTag !== "INPUT") {
             if (state.mode === "kitchen") renderKitchen();
+            else if (state.mode === "cabinet") renderCabinet(false);
             else renderWardrobe(false);
           }
         }
