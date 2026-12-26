@@ -91,7 +91,7 @@ window.MebelApp = window.MebelApp || {};
         kindRu: "Тумба",
         pillCls: "indigo",
         name: cb.name || "Тумба",
-        dims: gc.W + "×" + gc.H + "×" + gc.D + " мм (" + CABINET_MOUNT_LABELS[cb.mountType] + ")",
+        dims: gc.W + "×" + gc.H + "×" + gc.D + " мм (" + getCabinetMountLabel(cb) + ")",
         materials: cMat,
         hardware: cHw,
         furnitureSum: rcb.furnitureRounded,
@@ -100,6 +100,15 @@ window.MebelApp = window.MebelApp || {};
         indivDeliveryNote: rcb.deliveryNote || "",
         leadId: cb.leadId || ""
       };
+    }
+
+    if (p.kind === "installation") {
+      var inst = normalizeInstallation(p), ri = calcInstallation(inst), gi = ri.geo;
+      return { id: inst.id, kind: "installation", kindRu: "Инсталляция", pillCls: "teal", name: inst.name || "Шкаф над инсталляцией",
+        dims: gi.W + " мм (корп. " + gi.cabW + "×" + gi.totalCabH + "×" + gi.D + " мм, короб " + gi.boxH + " мм)",
+        materials: "Корпус: " + getWardrobeMatRu(inst.bodyMat) + " | Фасад: " + getWardrobeMatRu(inst.facadeMat),
+        hardware: gi.doors + " ств. (" + INST_OPENING_LABELS[gi.opening] + "), " + inst.shelves + " пол." + (gi.openNiche ? (", ниша " + gi.openNicheH + " мм" + (gi.openNicheLed ? " + LED" : "")) : "") + (gi.hasAnt ? (", антр. " + gi.antH + " мм") : ""),
+        furnitureSum: ri.furnitureRounded, extrasSum: ri.extrasSum || 0, indivDeliverySum: ri.deliverySum || 0, indivDeliveryNote: ri.deliveryNote || "", leadId: inst.leadId || "" };
     }
 
     if (p.kind === "wardrobe") {

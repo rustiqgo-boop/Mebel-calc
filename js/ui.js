@@ -60,10 +60,12 @@ window.MebelApp = window.MebelApp || {};
     populateDeliverySelect("kDeliveryCity", state.curK ? state.curK.deliveryCity : "", true);
     populateDeliverySelect("wDeliveryCity", state.curW ? state.curW.deliveryCity : "", true);
     populateDeliverySelect("cDeliveryCity", state.curC ? state.curC.deliveryCity : "", true);
+    populateDeliverySelect("iDeliveryCity", state.curI ? state.curI.deliveryCity : "", true);
     populateDeliverySelect("lDeliveryCity", state.curLead ? state.curLead.deliveryCity : "", false);
     populateExtraWorksSelect("kWorkPresetSelect");
     populateExtraWorksSelect("wWorkPresetSelect");
     populateExtraWorksSelect("cWorkPresetSelect");
+    populateExtraWorksSelect("iWorkPresetSelect");
   }
 
   function refreshDynamicPriceLabels() {
@@ -169,11 +171,18 @@ window.MebelApp = window.MebelApp || {};
       egger_wood: "ЛДСП Эггер дерево (" + fmt(wp.egger_wood) + "/л.)"
     }, wFacMap);
     var cFac = document.getElementById("cFacadeMat");
-    if (cFac) {
-      Array.prototype.forEach.call(cFac.options, function(opt) {
-        if (cFacMap[opt.value]) opt.textContent = cFacMap[opt.value];
-      });
+    if (cFac) { Array.prototype.forEach.call(cFac.options, function(opt) { if (cFacMap[opt.value]) opt.textContent = cFacMap[opt.value]; }); }
+    var iHdfL = document.getElementById("iHdfLbl"); if (iHdfL) iHdfL.textContent = "Задняя стенка ХДФ (" + fmt(wp.hdfPerM2) + "/м²)";
+    var iBody = document.getElementById("iBodyMat");
+    if (iBody && iBody.options.length >= 4) {
+      iBody.options[0].textContent = "Увадрев однотонный (" + fmt(wp.uvadrev_plain) + "/л.)";
+      iBody.options[1].textContent = "Увадрев под дерево (" + fmt(wp.uvadrev_wood) + "/л.)";
+      iBody.options[2].textContent = "Эггер однотонный (" + fmt(wp.egger_plain) + "/л.)";
+      iBody.options[3].textContent = "Эггер под дерево (" + fmt(wp.egger_wood) + "/л.)";
     }
+    var iFac = document.getElementById("iFacadeMat");
+    if (iFac) { Array.prototype.forEach.call(iFac.options, function(opt) { if (cFacMap[opt.value]) opt.textContent = cFacMap[opt.value]; }); }
+    var iOp = document.getElementById("iOpening"); if (iOp && iOp.options.length >= 1) iOp.options[0].textContent = "Push-to-Open (" + fmt(wp.pushToOpen || 350) + "/шт)";
   }
 
   function renderExtrasListDom(listId, arr, attrPrefix) {
@@ -247,7 +256,7 @@ window.MebelApp = window.MebelApp || {};
           '<div><strong>Габариты:</strong> ' + g.W + ' × ' + res.effH + ' × ' + g.D + ' мм (' + (w.doorKind === "sliding" ? "купе" : "распашной") + ')</div>' +
           '<div><strong>Корпус:</strong> ' + esc(bodyTxt) + '</div>' +
           '<div><strong>Фасад:</strong> ' + esc(facTxt) + '</div>' +
-          '<div><strong>Наполнение:</strong> ' + (g.isModular ? (g.sec + ' отд. модулей') : (g.sec + ' секц.')) + ', ' + g.doors + ' дв., ' + g.rods + ' шт., ' + g.shelfLevels + ' пол.</div>' +
+          '<div><strong>Наполнение:</strong> ' + (g.isModular ? (g.sec + ' отд. модулей') : (g.sec + ' секц.')) + ', ' + g.doors + ' дв., ' + g.rods + ' шт., ' + g.shelfLevels + ' пол. · ' + esc(getPlinthModeRu(g.plinthMode, g.plinthH)) + '</div>' +
         '</div>' +
         '<div class="kp-total-box">' +
           '<span class="kp-sum">Итого: ' + fmt(res.rounded) + '</span>' +
@@ -1328,6 +1337,7 @@ window.MebelApp = window.MebelApp || {};
     if (g.splitShelves) {
       sumParts.push("Полки разделены стойками (всего " + g.totalShelfParts + " дет., +" + g.totalStilesCount + " стоек)");
     }
+    sumParts.push(getPlinthModeRu(g.plinthMode, g.plinthH));
     document.getElementById("wGeoSummary").textContent = sumParts.join(" · ");
 
     document.getElementById("wAlertsBox").innerHTML = (r.warnings || []).map(function(wr) {
@@ -1396,6 +1406,14 @@ window.MebelApp = window.MebelApp || {};
     setValIfIdle("wHeight", w.height);
     setValIfIdle("wDepth", w.depth);
 
+    var curPlinthMode = w.plinthMode || ((w.build === "builtin") ? "no_plinth_no_bottom" : "no_plinth_bottom");
+    var curPlinthH = Math.max(30, Math.min(250, Math.round(Number(w.plinthHeight) || 100)));
+    var wPmEl = document.getElementById("wPlinthMode"); if (wPmEl) wPmEl.value = curPlinthMode;
+    var wPpWrap = document.getElementById("wPlinthPresetWrap"), wPhWrap = document.getElementById("wPlinthHWrap");
+    if (wPpWrap) wPpWrap.style.display = (curPlinthMode === "with_plinth") ? "flex" : "none";
+    if (wPhWrap) wPhWrap.style.display = (curPlinthMode === "with_plinth") ? "flex" : "none";
+    var wPpEl = document.getElementById("wPlinthPreset"); if (wPpEl) wPpEl.value = W_PLINTH_PRESETS.indexOf(curPlinthH) >= 0 ? String(curPlinthH) : "custom";
+    setValIfIdle("wPlinthH", curPlinthH);
     var curAntH = Number(w.antresolHeight) || 450;
     document.getElementById("wStretch").checked = !!w.stretch;
     document.getElementById("wAntresol").checked = !!w.antresol;
@@ -1468,7 +1486,7 @@ window.MebelApp = window.MebelApp || {};
 
   function renderProjects() {
     updateSyncUI();
-    ["All", "Kitchen", "Wardrobe", "Cabinet"].forEach(function(k) {
+    ["All", "Kitchen", "Wardrobe", "Cabinet", "Installation"].forEach(function(k) {
       var btn = document.getElementById("pFilter" + k);
       if (btn) btn.classList.toggle("btn-primary", state.projFilter === k.toLowerCase());
     });
@@ -1509,7 +1527,7 @@ window.MebelApp = window.MebelApp || {};
       return '<div class="proj-card' + (isArmed ? ' oui-armed' : '') + (isCmp ? ' cmp-selected' : '') + '">' +
         '<div class="head">' +
           '<label class="proj-cmp-chk" title="Выбрать для сравнения (2–3) или комплектного КП (2+)"><input type="checkbox" data-cmp-id="' + esc(p.id) + '"' + (isCmp ? ' checked' : '') + '><span>' + esc(p.name) + '</span></label>' +
-          '<span class="pill ' + (p.kind === "kitchen" ? "blue" : (p.kind === "cabinet" ? "indigo" : "ok")) + '">' + (p.kind === "kitchen" ? "Кухня" : (p.kind === "cabinet" ? "Тумба" : "Шкаф")) + '</span>' +
+          '<span class="pill ' + (p.kind === "kitchen" ? "blue" : (p.kind === "cabinet" ? "indigo" : (p.kind === "installation" ? "teal" : "ok"))) + '">' + (p.kind === "kitchen" ? "Кухня" : (p.kind === "cabinet" ? "Тумба" : (p.kind === "installation" ? "Инст." : "Шкаф"))) + '</span>' +
         '</div>' +
         '<div style="font-size:18px;font-weight:800;">' + fmt(sum) + '</div>' + upd +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><button class="btn btn-sm btn-primary" data-open-id="' + p.id + '" type="button">Открыть</button><button class="btn btn-sm" data-dup-id="' + p.id + '" type="button">Копия</button><span class="oui-del-wrap">' + delCtrl + '</span></div>' +
@@ -1645,6 +1663,7 @@ window.MebelApp = window.MebelApp || {};
       hingeGlass: "Петля для стекла (₽/шт)",
       drawerBall: "Ящик шариковый (₽/шт)",
       drawerFirmax: "Ящик Firmax скрыт. монтажа (₽/шт)",
+      pushToOpen: "Толкатель Push-to-Open (₽/шт)",
       hdfPerM2: "Задняя стенка ХДФ (₽/м²)"
     };
     var wHtml = '<div class="row no-print" style="margin-bottom:8px;"><div class="field"><input type="search" id="prWardrobeSearch" placeholder="Поиск по прайсу шкафов (например: Эггер, зеркало, петли, ящик)..." value="' + esc(prevWSearch) + '" autocomplete="off"></div></div><table><thead><tr><th>Позиция (шкафы)</th><th class="num">Значение / ₽</th></tr></thead><tbody>';
@@ -1763,28 +1782,33 @@ window.MebelApp = window.MebelApp || {};
   }
 
   function setMode(m) {
-    if (m !== "wardrobe" && m !== "cabinet") m = "kitchen";
+    if (m !== "wardrobe" && m !== "cabinet" && m !== "installation") m = "kitchen";
     state.mode = m;
     document.body.classList.toggle("mode-kitchen", m === "kitchen");
     document.body.classList.toggle("mode-wardrobe", m === "wardrobe");
     document.body.classList.toggle("mode-cabinet", m === "cabinet");
+    document.body.classList.toggle("mode-installation", m === "installation");
     var tcMeta = document.getElementById("metaThemeColor");
-    if (tcMeta) tcMeta.setAttribute("content", m === "wardrobe" ? "#059669" : (m === "cabinet" ? "#4f46e5" : "#2563eb"));
-    document.getElementById("brandBadge").textContent = m === "wardrobe" ? "Шкафы" : (m === "cabinet" ? "Тумбы" : "Кухни");
-    var kb = document.getElementById("modeKitchenBtn"), wb = document.getElementById("modeWardrobeBtn"), cb = document.getElementById("modeCabinetBtn");
+    if (tcMeta) tcMeta.setAttribute("content", m === "wardrobe" ? "#059669" : (m === "cabinet" ? "#4f46e5" : (m === "installation" ? "#0d9488" : "#2563eb")));
+    document.getElementById("brandBadge").textContent = m === "wardrobe" ? "Шкафы" : (m === "cabinet" ? "Тумбы" : (m === "installation" ? "Инсталляция" : "Кухни"));
+    var kb = document.getElementById("modeKitchenBtn"), wb = document.getElementById("modeWardrobeBtn"), cb = document.getElementById("modeCabinetBtn"), ib = document.getElementById("modeInstBtn");
     kb.classList.toggle("active", m === "kitchen");
     wb.classList.toggle("active", m === "wardrobe");
     if (cb) cb.classList.toggle("active", m === "cabinet");
+    if (ib) ib.classList.toggle("active", m === "installation");
     kb.setAttribute("aria-selected", m === "kitchen" ? "true" : "false");
     wb.setAttribute("aria-selected", m === "wardrobe" ? "true" : "false");
     if (cb) cb.setAttribute("aria-selected", m === "cabinet" ? "true" : "false");
-    var vk = document.getElementById("view-kitchen"), vw = document.getElementById("view-wardrobe"), vc = document.getElementById("view-cabinet");
+    if (ib) ib.setAttribute("aria-selected", m === "installation" ? "true" : "false");
+    var vk = document.getElementById("view-kitchen"), vw = document.getElementById("view-wardrobe"), vc = document.getElementById("view-cabinet"), vi = document.getElementById("view-installation");
     vk.style.display = m === "kitchen" ? "block" : "none";
     vw.style.display = m === "wardrobe" ? "block" : "none";
     if (vc) vc.style.display = m === "cabinet" ? "block" : "none";
-    ouiPulseFade(m === "kitchen" ? vk : (m === "cabinet" ? vc : vw));
+    if (vi) vi.style.display = m === "installation" ? "block" : "none";
+    ouiPulseFade(m === "kitchen" ? vk : (m === "cabinet" ? vc : (m === "installation" ? vi : vw)));
     if (m === "kitchen") renderKitchen();
     else if (m === "cabinet") renderCabinet(true);
+    else if (m === "installation") renderInstallation();
     else renderWardrobe(true);
     ouiSyncAllPills();
   }
@@ -1802,7 +1826,7 @@ window.MebelApp = window.MebelApp || {};
     if (t === "leads") { renderLeadsTab(); if (typeof renderClientCard === "function") renderClientCard(); }
     if (t === "projects") renderProjects();
     if (t === "prices") renderPrices();
-    if (t === "calc") { refreshCalcLeadSelectors(); if (state.mode === "kitchen") renderKitchen(); else if (state.mode === "cabinet") renderCabinet(false); else renderWardrobe(); }
+    if (t === "calc") { refreshCalcLeadSelectors(); if (state.mode === "kitchen") renderKitchen(); else if (state.mode === "cabinet") renderCabinet(false); else if (state.mode === "installation") renderInstallation(); else renderWardrobe(); }
     updateMobileStickyBar(null, null);
     ouiSyncAllPills();
   }
@@ -1810,6 +1834,7 @@ window.MebelApp = window.MebelApp || {};
   document.getElementById("modeKitchenBtn").addEventListener("click", function() { setMode("kitchen"); setTab("calc"); });
   document.getElementById("modeWardrobeBtn").addEventListener("click", function() { setMode("wardrobe"); setTab("calc"); });
   document.getElementById("modeCabinetBtn").addEventListener("click", function() { setMode("cabinet"); setTab("calc"); });
+  document.getElementById("modeInstBtn").addEventListener("click", function() { setMode("installation"); setTab("calc"); });
   document.querySelectorAll(".tab-btn").forEach(function(b) { b.addEventListener("click", function() { setTab(b.getAttribute("data-tab")); }); });
   function activateFacadeCard(df) {
     normalizeKitchen(state.curK);
@@ -2842,7 +2867,7 @@ window.MebelApp = window.MebelApp || {};
   populate3DColorSelects();
   [
     ["c3dLower", "lower"], ["c3dUpper", "upper"], ["c3dFridgeUp", "fridgeUp"], ["c3dAntresol", "antresol"],
-    ["c3dPenal", "penal"], ["c3dFalsh", "falsh"], ["c3dFalshFridge", "falshFridge"], ["c3dFalshPenal", "falshPenal"], ["c3dPlinth", "plinth"], ["c3dCounter", "counter"], ["c3dApron", "apron"]
+    ["c3dPenal", "penal"], ["c3dFalsh", "falsh"], ["c3dFalshFridge", "falshFridge"], ["c3dFalshPenal", "falshPenal"], ["c3dPlinth", "plinth"], ["c3dPlinthPenal", "plinthPenal"], ["c3dCounter", "counter"], ["c3dApron", "apron"]
   ].forEach(function(pair) {
     var el = document.getElementById(pair[0]);
     if (!el) return;
@@ -2857,7 +2882,7 @@ window.MebelApp = window.MebelApp || {};
     c3dApplyAllBtn.addEventListener("click", function() {
       var k = normalizeKitchen(state.curK);
       var col = k.colors3d.lower || "white";
-      k.colors3d = { lower: col, upper: col, fridgeUp: "auto", antresol: "auto", penal: "auto", falsh: "auto", falshFridge: "auto", falshPenal: "auto", plinth: "auto", counter: k.colors3d.counter || "auto", apron: k.colors3d.apron || "auto" };
+      k.colors3d = { lower: col, upper: col, fridgeUp: "auto", antresol: "auto", penal: "auto", falsh: "auto", falshFridge: "auto", falshPenal: "auto", plinth: "auto", plinthPenal: "auto", counter: k.colors3d.counter || "auto", apron: k.colors3d.apron || "auto" };
       renderKitchen();
       toast("Вся кухня в 3D: " + (KITCHEN_3D_COLORS[col] ? KITCHEN_3D_COLORS[col].name : col));
     });
@@ -2898,7 +2923,7 @@ window.MebelApp = window.MebelApp || {};
       var k = normalizeKitchen(state.curK);
       if (active3DColorZone === "all") {
         if (KITCHEN_3D_COLORS[val]) {
-          k.colors3d = { lower: val, upper: val, fridgeUp: "auto", antresol: "auto", penal: "auto", falsh: "auto", falshFridge: "auto", falshPenal: "auto", plinth: "auto", counter: k.colors3d.counter || "auto", apron: k.colors3d.apron || "auto" };
+          k.colors3d = { lower: val, upper: val, fridgeUp: "auto", antresol: "auto", penal: "auto", falsh: "auto", falshFridge: "auto", falshPenal: "auto", plinth: "auto", plinthPenal: "auto", counter: k.colors3d.counter || "auto", apron: k.colors3d.apron || "auto" };
         }
       } else {
         k.colors3d[active3DColorZone] = val;
@@ -2939,7 +2964,8 @@ window.MebelApp = window.MebelApp || {};
   var historyStacks = {
     kitchen: { undo: [], redo: [], lastJson: "", timer: null },
     wardrobe: { undo: [], redo: [], lastJson: "", timer: null },
-    cabinet: { undo: [], redo: [], lastJson: "", timer: null }
+    cabinet: { undo: [], redo: [], lastJson: "", timer: null },
+    installation: { undo: [], redo: [], lastJson: "", timer: null }
   };
   var HISTORY_LIMIT = 25;
   var _isApplyingHistory = false;
@@ -2954,6 +2980,9 @@ window.MebelApp = window.MebelApp || {};
     var cU = document.getElementById("cUndoBtn"), cR = document.getElementById("cRedoBtn");
     if (cU) cU.disabled = historyStacks.cabinet.undo.length === 0;
     if (cR) cR.disabled = historyStacks.cabinet.redo.length === 0;
+    var iU = document.getElementById("iUndoBtn"), iR = document.getElementById("iRedoBtn");
+    if (iU) iU.disabled = historyStacks.installation.undo.length === 0;
+    if (iR) iR.disabled = historyStacks.installation.redo.length === 0;
     var msbU = document.getElementById("msbUndoBtn");
     if (msbU) msbU.disabled = (historyStacks[state.mode] ? historyStacks[state.mode].undo.length : 0) === 0;
   }
@@ -3003,7 +3032,7 @@ window.MebelApp = window.MebelApp || {};
       if (st.timer) clearTimeout(st.timer);
       st.timer = setTimeout(function() {
         st.timer = null;
-        var cur = (kind === "wardrobe") ? state.curW : (kind === "cabinet" ? state.curC : state.curK);
+        var cur = (kind === "wardrobe") ? state.curW : (kind === "cabinet" ? state.curC : (kind === "installation" ? state.curI : state.curK));
         try { commitHistorySnapshot(kind, JSON.stringify(cur)); } catch (e) {}
       }, 650);
     } else {
@@ -3033,6 +3062,9 @@ window.MebelApp = window.MebelApp || {};
       } else if (kind === "cabinet") {
         state.curC = normalizeCabinet(parsed);
         renderCabinet(true);
+      } else if (kind === "installation") {
+        state.curI = normalizeInstallation(parsed);
+        renderInstallation();
       } else {
         state.curW = normalizeWardrobe(parsed);
         renderWardrobe(true);
@@ -3065,7 +3097,7 @@ window.MebelApp = window.MebelApp || {};
   });
 
   function createProjectVariant(kind) {
-    var cur = kind === "kitchen" ? normalizeKitchen(state.curK) : (kind === "cabinet" ? normalizeCabinet(state.curC) : normalizeWardrobe(state.curW));
+    var cur = kind === "kitchen" ? normalizeKitchen(state.curK) : (kind === "cabinet" ? normalizeCabinet(state.curC) : (kind === "installation" ? normalizeInstallation(state.curI) : normalizeWardrobe(state.curW)));
     var isSaved = state.projects.some(function(p) { return p.id === cur.id; });
     if (!isSaved) {
       var orig = clone(cur);
@@ -3076,7 +3108,7 @@ window.MebelApp = window.MebelApp || {};
       cur.updatedAt = orig.updatedAt;
       state.projects.unshift(orig);
     }
-    var baseName = String(cur.name || (kind === "kitchen" ? "Кухня" : (kind === "cabinet" ? "Тумба" : "Шкаф"))).replace(/\s*\(вар\.\s*\d+\)\s*$/i, "").trim();
+    var baseName = String(cur.name || (kind === "kitchen" ? "Кухня" : (kind === "cabinet" ? "Тумба" : (kind === "installation" ? "Инсталляция" : "Шкаф")))).replace(/\s*\(вар\.\s*\d+\)\s*$/i, "").trim();
     var num = 2;
     while (state.projects.some(function(p) { return p.name === (baseName + " (вар. " + num + ")"); })) {
       num++;
@@ -3096,6 +3128,10 @@ window.MebelApp = window.MebelApp || {};
       state.curC = normalizeCabinet(clone(copy));
       resetHistoryStack("cabinet", state.curC);
       renderCabinet(true);
+    } else if (kind === "installation") {
+      state.curI = normalizeInstallation(clone(copy));
+      resetHistoryStack("installation", state.curI);
+      renderInstallation();
     } else {
       state.curW = normalizeWardrobe(clone(copy));
       resetHistoryStack("wardrobe", state.curW);
@@ -3157,7 +3193,7 @@ window.MebelApp = window.MebelApp || {};
     var w = normalizeWardrobe(wObj || state.curW);
     var r = calcWardrobe(w);
     var g = r.geo;
-    var kindTxt = (w.doorKind === "sliding" ? "купе" : "распашной") + ", " + (w.build === "builtin" ? "встроенный" : "корпусный");
+    var kindTxt = (w.doorKind === "sliding" ? "купе" : "распашной") + ", " + (w.build === "builtin" ? "встроенный" : "корпусный") + ", " + getPlinthModeRu(g.plinthMode, g.plinthH).toLowerCase();
     if (g.hasAnt) kindTxt += ", с антресолью (" + r.antH + " мм)";
     var fillParts = [];
     fillParts.push(g.isModular ? (g.sec + " отд. мод.") : (g.sec + " секц."));
@@ -3343,23 +3379,30 @@ window.MebelApp = window.MebelApp || {};
     return { mode: "facade", svgs: el ? [el] : [] };
   }
 
+  function getActiveInstallationSvgs() {
+    var actBtn = document.querySelector("#iSchemeTabs .scheme-seg-btn.active");
+    var mode = actBtn ? actBtn.getAttribute("data-i-scheme") : "both";
+    var list = [];
+    if (mode === "facade") list.push(document.querySelector("#iSvgFacade svg"));
+    else if (mode === "section") list.push(document.querySelector("#iSvgSection svg"));
+    else list.push(document.querySelector("#iSvgFacade svg"), document.querySelector("#iSvgSection svg"));
+    return { mode: mode, svgs: list.filter(Boolean) };
+  }
+
   function exportOrShareScheme(kind, doShare) {
-    var isK = (kind === "kitchen");
-    var isC = (kind === "cabinet");
-    var res = isK ? calcKitchen(normalizeKitchen(state.curK), null) : (isC ? calcCabinet(normalizeCabinet(state.curC)) : calcWardrobe(normalizeWardrobe(state.curW)));
-    var curObj = isK ? state.curK : (isC ? state.curC : state.curW);
-    var active = isK ? getActiveKitchenSvgs() : (isC ? getActiveCabinetSvgs() : getActiveWardrobeSvgs());
+    var isK = (kind === "kitchen"), isC = (kind === "cabinet"), isI = (kind === "installation");
+    var res = isK ? calcKitchen(normalizeKitchen(state.curK), null) : (isC ? calcCabinet(normalizeCabinet(state.curC)) : (isI ? calcInstallation(normalizeInstallation(state.curI)) : calcWardrobe(normalizeWardrobe(state.curW))));
+    var curObj = isK ? state.curK : (isC ? state.curC : (isI ? state.curI : state.curW));
+    var active = isK ? getActiveKitchenSvgs() : (isC ? getActiveCabinetSvgs() : (isI ? getActiveInstallationSvgs() : getActiveWardrobeSvgs()));
     if (!active.svgs.length) { toast("Схема не найдена"); return; }
 
-    var modeNames = { elev: "развертка", "3d": "3D", plan: "план", all: "все_схемы", both: "схема", facade: "фасад", inner: "наполнение" };
-    var fname = sanitizeFilename((curObj.name || (isK ? "kuhnya" : (isC ? "tumba" : "shkaf"))) + "_" + (modeNames[active.mode] || "scheme")) + ".png";
-    var titleLine = (curObj.name || (isK ? "Кухня" : (isC ? "Тумба" : "Шкаф"))) + " — " + fmt(res.rounded);
+    var modeNames = { elev: "развертка", "3d": "3D", plan: "план", all: "все_схемы", both: "схема", facade: "фасад", inner: "наполнение", section: "разрез" };
+    var fname = sanitizeFilename((curObj.name || (isK ? "kuhnya" : (isC ? "tumba" : (isI ? "installyaciya" : "shkaf")))) + "_" + (modeNames[active.mode] || "scheme")) + ".png";
+    var titleLine = (curObj.name || (isK ? "Кухня" : (isC ? "Тумба" : (isI ? "Шкаф над инсталляцией" : "Шкаф")))) + " — " + fmt(res.rounded);
     var footLine = isK
       ? ((curObj.splitMaterials ? formatZoneMatSummary(curObj) : (FACADE_NAMES[curObj.facade] || "Эггер")) + " · " + res.mountNote)
-      : (isC
-        ? (res.geo.W + "×" + res.geo.H + "×" + res.geo.D + " мм · " + res.mountNote)
-        : (res.geo.W + "×" + res.effH + "×" + res.geo.D + " мм · " + res.mountNote));
-    var shareText = isK ? buildKitchenWaText(curObj) : (isC ? buildCabinetWaText(curObj) : buildWardrobeWaText(curObj));
+      : (isC ? (res.geo.W + "×" + res.geo.H + "×" + res.geo.D + " мм · " + res.mountNote) : (isI ? (res.geo.cabW + "×" + res.geo.totalCabH + "×" + res.geo.D + " мм · " + res.mountNote) : (res.geo.W + "×" + res.effH + "×" + res.geo.D + " мм · " + res.mountNote)));
+    var shareText = isK ? buildKitchenWaText(curObj) : (isC ? buildCabinetWaText(curObj) : (isI ? buildInstallationWaText(curObj) : buildWardrobeWaText(curObj)));
 
     renderSvgsToPngBlob(active.svgs, titleLine, footLine, function(blob) {
       if (doShare) {
@@ -3395,7 +3438,7 @@ window.MebelApp = window.MebelApp || {};
   });
 
   // Шкафы
-  ["wName", "wDoorKind", "wBuild", "wWidth", "wHeight", "wDepth", "wStretch", "wAntresol", "wAntresolH", "wSameColor", "wHdf",
+  ["wName", "wDoorKind", "wBuild", "wPlinthMode", "wPlinthH", "wWidth", "wHeight", "wDepth", "wStretch", "wAntresol", "wAntresolH", "wSameColor", "wHdf",
    "wBodyMat", "wFacadeMat", "wSections", "wDoors", "wRods", "wShelves", "wDrawersBall", "wDrawersFirmax", "wWaste",
    "wShelfWithRods", "wDrawerSection", "wDrawersPerRow", "wShelvesUnderDrawers", "wShelfSplitCols", "wAntresolModular", "wSlidingDoors",
    "wCutKerf", "wCutTrim", "wCutGrainMode", "wUseCutInPrice"].forEach(function(id) {
@@ -3410,6 +3453,7 @@ window.MebelApp = window.MebelApp || {};
     wWidth:         { prop: "width",         def: 2000, min: 300,  max: 6000, isInt: true },
     wHeight:        { prop: "height",        def: 2500, min: 900,  max: 3500, isInt: true },
     wDepth:         { prop: "depth",         def: 600,  min: 250,  max: 900,  isInt: true },
+    wPlinthH:       { prop: "plinthHeight",  def: 100,  min: 30,   max: 250,  isInt: true },
     wAntresolH:     { prop: "antresolHeight",def: 450,  min: 250,  max: 1200, isInt: true },
     wSections:      { prop: "sections",      def: 3,    min: 1,    max: 8,    isInt: true },
     wDoors:         { prop: "doors",         def: 4,    min: 1,    max: 10,   isInt: true },
@@ -3722,6 +3766,13 @@ window.MebelApp = window.MebelApp || {};
     }
   });
 
+  document.getElementById("wPlinthPreset").addEventListener("change", function() {
+    if (this.value === "custom") { var inp = document.getElementById("wPlinthH"); if (inp) { inp.focus(); inp.select(); } return; }
+    state.curW.plinthHeight = Number(this.value) || 100;
+    document.getElementById("wPlinthH").value = state.curW.plinthHeight;
+    renderWardrobe(false);
+  });
+
   document.getElementById("wAntresolPreset").addEventListener("change", function() {
     if (this.value === "custom") {
       document.getElementById("wAntresolH").focus();
@@ -3737,7 +3788,11 @@ window.MebelApp = window.MebelApp || {};
     var w = state.curW;
     w.name = document.getElementById("wName").value;
     w.doorKind = document.getElementById("wDoorKind").value;
+    var prevBuild = w.build;
     w.build = document.getElementById("wBuild").value;
+    var pmEl = document.getElementById("wPlinthMode"); if (pmEl) w.plinthMode = pmEl.value;
+    var phNum = parseOptNum(document.getElementById("wPlinthH")); if (phNum !== null && phNum >= 30) w.plinthHeight = Math.min(250, Math.round(phNum));
+    if (prevBuild !== w.build && w.plinthMode !== "with_plinth") w.plinthMode = (w.build === "builtin") ? "no_plinth_no_bottom" : "no_plinth_bottom";
 
     var wNum = parseOptNum(document.getElementById("wWidth"));
     if (wNum !== null && wNum >= 300) w.width = Math.min(6000, Math.round(wNum));
@@ -3924,34 +3979,7 @@ window.MebelApp = window.MebelApp || {};
   document.getElementById("wCopyPartsBtn").addEventListener("click", function() {
     var r = calcWardrobe(state.curW);
     var g = r.geo;
-    var out = [
-      "Деталировка: " + (state.curW.name || "Шкаф") + " (" + g.W + "×" + r.effH + "×" + g.D + " мм)" + (g.isModular ? " · " + g.sec + " мод." : ""),
-      "Пропил: " + r.kerf + " мм, опиловка: " + r.trim + " мм"
-    ];
-    r.cutGroups.forEach(function(cg) {
-      out.push("");
-      out.push("[" + cg.groupTitle + " — " + cg.fmt.label + " " + cg.fmt.L + "×" + cg.fmt.W + " мм: " + cg.sheetCount + " л., КИМ " + cg.avgUtilPct.toFixed(1) + "%]");
-      var map = {};
-      cg.sheets.forEach(function(sh) {
-        sh.placed.forEach(function(pl) {
-          var dimTxt = pl.part.l + "×" + pl.part.w;
-          var key = JSON.stringify([pl.part.name, dimTxt]);
-          if (!map[key]) map[key] = { name: pl.part.name, dim: dimTxt, qty: 0 };
-          map[key].qty++;
-        });
-      });
-      cg.unplaced.forEach(function(pt) {
-        var dimTxt = pt.l + "×" + pt.w + " (НЕ ВЛЕЗАЕТ)";
-        var key = JSON.stringify([pt.name, dimTxt]);
-        if (!map[key]) map[key] = { name: pt.name, dim: dimTxt, qty: 0 };
-        map[key].qty++;
-      });
-      Object.keys(map).forEach(function(key) {
-        var row = map[key];
-        out.push("- " + row.name + ": " + row.dim + " мм — " + row.qty + " шт");
-      });
-    });
-    copyText(out.join("\n"), "Деталировка и раскрой скопированы");
+    copyText(formatCutPartsText(state.curW.name || "Шкаф", g.W + "×" + r.effH + "×" + g.D + " мм" + (g.isModular ? " · " + g.sec + " мод." : ""), r), "Деталировка и раскрой скопированы");
   });
   document.getElementById("wCopyBtn").addEventListener("click", function() {
     copyText(buildWardrobeWaText(state.curW), "Оффер клиенту скопирован для WA/TG");
@@ -4008,6 +4036,7 @@ window.MebelApp = window.MebelApp || {};
   document.getElementById("pFilterKitchen").addEventListener("click", function() { state.projFilter = "kitchen"; renderProjects(); });
   document.getElementById("pFilterWardrobe").addEventListener("click", function() { state.projFilter = "wardrobe"; renderProjects(); });
   document.getElementById("pFilterCabinet").addEventListener("click", function() { state.projFilter = "cabinet"; renderProjects(); });
+  document.getElementById("pFilterInstallation").addEventListener("click", function() { state.projFilter = "installation"; renderProjects(); });
   document.getElementById("pSearchInput").addEventListener("input", function() { renderProjects(); });
   document.getElementById("pSortSelect").addEventListener("change", function() { renderProjects(); });
   document.getElementById("projList").addEventListener("click", function(e) {
@@ -4034,6 +4063,10 @@ window.MebelApp = window.MebelApp || {};
           state.curC = normalizeCabinet(clone(p));
           resetHistoryStack("cabinet", state.curC);
           setMode("cabinet");
+        } else if (p.kind === "installation") {
+          state.curI = normalizeInstallation(clone(p));
+          resetHistoryStack("installation", state.curI);
+          setMode("installation");
         } else {
           state.curW = normalizeWardrobe(clone(p));
           resetHistoryStack("wardrobe", state.curW);
@@ -4341,7 +4374,7 @@ window.MebelApp = window.MebelApp || {};
   }
 
   document.getElementById("msbSaveBtn").addEventListener("click", function() {
-    document.getElementById(state.mode === "kitchen" ? "kSaveBtn" : (state.mode === "cabinet" ? "cSaveBtn" : "wSaveBtn")).click();
+    document.getElementById(state.mode === "kitchen" ? "kSaveBtn" : (state.mode === "cabinet" ? "cSaveBtn" : (state.mode === "installation" ? "iSaveBtn" : "wSaveBtn"))).click();
   });
   document.getElementById("msbShareBtn").addEventListener("click", function() {
     exportOrShareScheme(state.mode, true);
@@ -4350,7 +4383,7 @@ window.MebelApp = window.MebelApp || {};
     applyHistoryStep(state.mode, "undo");
   });
   window.addEventListener("beforeunload", function(e) {
-    if (isProjectDirty(state.curK) || isProjectDirty(state.curW) || isProjectDirty(state.curC)) {
+    if (isProjectDirty(state.curK) || isProjectDirty(state.curW) || isProjectDirty(state.curC) || isProjectDirty(state.curI)) {
       e.preventDefault();
       e.returnValue = "";
     }
@@ -4525,7 +4558,7 @@ window.MebelApp = window.MebelApp || {};
     var g = res.geo;
     var s1 = document.getElementById("wStep1Sum");
     if (s1) {
-      var p1 = [w.doorKind === "sliding" ? "Купе" : "Распашной", g.W + "×" + res.effH + "×" + g.D + " мм"];
+      var p1 = [w.doorKind === "sliding" ? "Купе" : "Распашной", g.W + "×" + res.effH + "×" + g.D + " мм", getPlinthModeRu(g.plinthMode, g.plinthH)];
       if (g.hasAnt) p1.push("антр. " + res.antH);
       s1.textContent = p1.join(" · ");
     }
@@ -4558,14 +4591,14 @@ window.MebelApp = window.MebelApp || {};
     var colAll = e.target.closest("[data-mob-collapse-all]");
     if (colAll) {
       var grpC = colAll.getAttribute("data-mob-collapse-all");
-      var idsC = grpC === "wardrobe" ? ["wStep1Card", "wStep2Card"] : (grpC === "cabinet" ? ["cStep1Card", "cStep2Card"] : ["kStep1Card", "kStep2Card", "kStep3Card"]);
+      var idsC = grpC === "wardrobe" ? ["wStep1Card", "wStep2Card"] : (grpC === "cabinet" ? ["cStep1Card", "cStep2Card"] : (grpC === "installation" ? ["iStep1Card", "iStep2Card"] : ["kStep1Card", "kStep2Card", "kStep3Card"]));
       idsC.forEach(function(id) { var el = document.getElementById(id); if (el) el.classList.add("mob-collapsed"); });
       return;
     }
     var expAll = e.target.closest("[data-mob-expand-all]");
     if (expAll) {
       var grpE = expAll.getAttribute("data-mob-expand-all");
-      var idsE = grpE === "wardrobe" ? ["wStep1Card", "wStep2Card"] : (grpE === "cabinet" ? ["cStep1Card", "cStep2Card"] : ["kStep1Card", "kStep2Card", "kStep3Card"]);
+      var idsE = grpE === "wardrobe" ? ["wStep1Card", "wStep2Card"] : (grpE === "cabinet" ? ["cStep1Card", "cStep2Card"] : (grpE === "installation" ? ["iStep1Card", "iStep2Card"] : ["kStep1Card", "kStep2Card", "kStep3Card"]));
       idsE.forEach(function(id) { var el = document.getElementById(id); if (el) el.classList.remove("mob-collapsed"); });
       return;
     }
@@ -4634,6 +4667,13 @@ window.MebelApp = window.MebelApp || {};
           '<span class="msi-val">' + fmt(r.rounded) + '</span>' +
         '</button>';
       }).join("");
+    } else if (state.mode === "installation") {
+      var iObj = normalizeInstallation(state.curI), ri = calcInstallation(iObj);
+      titleEl.textContent = "Инсталляция · " + fmt(ri.rounded);
+      listEl.innerHTML = '<div class="mod-meta" style="margin-bottom:6px;">' + ri.geo.cabW + '×' + ri.geo.totalCabH + '×' + ri.geo.D + ' мм · точно: ' + fmt(ri.exact) + ' · ' + esc(ri.mountNote) + '</div><div style="display:flex;gap:8px;"><button class="btn btn-sm" id="matSheetICopy" type="button" style="flex:1;">Оффер клиенту</button><button class="btn btn-sm btn-primary" id="matSheetIPrint" type="button" style="flex:1;">КП (PDF)</button></div>';
+      var ic = document.getElementById("matSheetICopy"), ipBtn = document.getElementById("matSheetIPrint");
+      if (ic) ic.addEventListener("click", function() { closeMatSheet(); document.getElementById("iCopyBtn").click(); });
+      if (ipBtn) ipBtn.addEventListener("click", function() { closeMatSheet(); document.getElementById("iPrintBtn").click(); });
     } else if (state.mode === "cabinet") {
       var cObj = normalizeCabinet(state.curC);
       var rc = calcCabinet(cObj);
@@ -4744,28 +4784,17 @@ window.MebelApp = window.MebelApp || {};
   }
 
   function populateZoomModalContent(kind) {
-    var isK = (kind === "kitchen");
-    var isC = (kind === "cabinet");
-    var active = isK ? getActiveKitchenSvgs() : (isC ? getActiveCabinetSvgs() : getActiveWardrobeSvgs());
-    szmState.kind = kind;
-    szmState.mode = active.mode;
-    szmStage.innerHTML = "";
-    active.svgs.forEach(function(svgEl, idx) {
-      var cl = cloneSvgWithUniqueIds(svgEl, "_zoom_" + idx);
-      szmStage.appendChild(cl);
-    });
-    var modeRu = { elev: "Развёртки", "3d": "3D-аксонометрия", plan: "План сверху", all: "Все схемы", both: "Фасад и наполнение", facade: isC ? "Фасад тумбы" : "Фасад шкафа", inner: "Наполнение шкафа" };
-    document.getElementById("szmTitle").textContent = (isK ? (state.curK.name || "Кухня") : (isC ? (state.curC.name || "Тумба") : (state.curW.name || "Шкаф"))) + " · " + (modeRu[active.mode] || "Схема");
-    var rotBtn = document.getElementById("szmRotate3DBtn");
-    if (rotBtn) rotBtn.style.display = (isK && (active.mode === "3d" || active.mode === "all")) ? "inline-flex" : "none";
+    var isK = (kind === "kitchen"), isC = (kind === "cabinet"), isI = (kind === "installation");
+    var active = isK ? getActiveKitchenSvgs() : (isC ? getActiveCabinetSvgs() : (isI ? getActiveInstallationSvgs() : getActiveWardrobeSvgs()));
+    szmState.kind = kind; szmState.mode = active.mode; szmStage.innerHTML = "";
+    active.svgs.forEach(function(svgEl, idx) { szmStage.appendChild(cloneSvgWithUniqueIds(svgEl, "_zoom_" + idx)); });
+    var modeRu = { elev: "Развёртки", "3d": "3D-аксонометрия", plan: "План сверху", all: "Все схемы", both: isI ? "Фасад и разрез" : "Фасад и наполнение", facade: isC ? "Фасад тумбы" : (isI ? "Фасад (инсталляция)" : "Фасад шкафа"), inner: "Наполнение шкафа", section: "Разрез (вид сбоку)" };
+    document.getElementById("szmTitle").textContent = (isK ? (state.curK.name || "Кухня") : (isC ? (state.curC.name || "Тумба") : (isI ? (state.curI.name || "Инсталляция") : (state.curW.name || "Шкаф")))) + " · " + (modeRu[active.mode] || "Схема");
+    var rotBtn = document.getElementById("szmRotate3DBtn"); if (rotBtn) rotBtn.style.display = (isK && (active.mode === "3d" || active.mode === "all")) ? "inline-flex" : "none";
     var swBox = document.getElementById("szmViewSwitch");
     if (swBox) {
-      if (isC) {
-        swBox.innerHTML = "";
-      } else {
-        var opts = isK
-          ? [{ k: "elev", l: "Развёртки" }, { k: "3d", l: "3D" }, { k: "plan", l: "План" }]
-          : [{ k: "facade", l: "Фасад" }, { k: "inner", l: "Наполнение" }, { k: "both", l: "Обе" }];
+      if (isC) { swBox.innerHTML = ""; } else {
+        var opts = isK ? [{ k: "elev", l: "Развёртки" }, { k: "3d", l: "3D" }, { k: "plan", l: "План" }] : (isI ? [{ k: "facade", l: "Фасад" }, { k: "section", l: "Разрез" }, { k: "both", l: "Обе" }] : [{ k: "facade", l: "Фасад" }, { k: "inner", l: "Наполнение" }, { k: "both", l: "Обе" }]);
         swBox.innerHTML = opts.map(function(o) {
           return '<button class="szm-view-btn' + (active.mode === o.k ? ' active' : '') + '" type="button" data-szm-view="' + o.k + '">' + o.l + '</button>';
         }).join("");
@@ -4920,6 +4949,10 @@ window.MebelApp = window.MebelApp || {};
       state.curC = normalizeCabinet(clone(cp));
       resetHistoryStack("cabinet", state.curC);
       renderCabinet(true);
+    } else if (cp.kind === "installation") {
+      state.curI = normalizeInstallation(clone(cp));
+      resetHistoryStack("installation", state.curI);
+      renderInstallation();
     } else {
       state.curK = normalizeKitchen(clone(cp));
       resetHistoryStack("kitchen", state.curK);
@@ -4961,13 +4994,9 @@ window.MebelApp = window.MebelApp || {};
       var btn = e.target.closest("[data-szm-view]");
       if (!btn) return;
       var v = btn.getAttribute("data-szm-view");
-      if (szmState.kind === "kitchen") {
-        var kBtn = document.querySelector('#kSchemeTabs [data-k-scheme="' + v + '"]');
-        if (kBtn) kBtn.click();
-      } else {
-        var wBtn = document.querySelector('#wSchemeTabs [data-w-scheme="' + v + '"]');
-        if (wBtn) wBtn.click();
-      }
+      if (szmState.kind === "kitchen") { var kBtn = document.querySelector('#kSchemeTabs [data-k-scheme="' + v + '"]'); if (kBtn) kBtn.click(); }
+      else if (szmState.kind === "installation") { var iBtn = document.querySelector('#iSchemeTabs [data-i-scheme="' + v + '"]'); if (iBtn) iBtn.click(); }
+      else { var wBtn = document.querySelector('#wSchemeTabs [data-w-scheme="' + v + '"]'); if (wBtn) wBtn.click(); }
       szmState.scale = 1; szmState.tx = 0; szmState.ty = 0;
       applyZoomTransform();
       populateZoomModalContent(szmState.kind);
@@ -5000,7 +5029,7 @@ window.MebelApp = window.MebelApp || {};
       var gc = rcb.geo;
       return {
         name: cb.name || "Тумба",
-        typeDims: "Тумба (" + CABINET_MOUNT_LABELS[cb.mountType] + ") " + gc.W + "×" + gc.H + "×" + gc.D + " мм",
+        typeDims: "Тумба (" + getCabinetMountLabel(cb) + ") " + gc.W + "×" + gc.H + "×" + gc.D + " мм",
         facades: getWardrobeMatRu(cb.facadeMat),
         counter: cb.counterType === "none" ? "—" : (CABINET_COUNTER_LABELS[cb.counterType] || cb.counterType),
         hardware: (gc.totalDrawers ? (cb.drawerBrand + " " + gc.totalDrawers + " ящ.") : "стандарт") + (cb.backlight ? " + LED" : ""),
@@ -5008,6 +5037,10 @@ window.MebelApp = window.MebelApp || {};
         delivery: rcb.deliverySum > 0 ? fmt(rcb.deliverySum) : "без доставки",
         total: rcb.rounded
       };
+    }
+    if (p.kind === "installation") {
+      var instC = normalizeInstallation(clone(p)), rIC = calcInstallation(instC), gIC = rIC.geo;
+      return { name: instC.name || "Шкаф над инсталляцией", typeDims: "Инсталляция (" + INST_BUILD_LABELS[instC.buildKind] + ") " + gIC.W + "×" + gIC.totalCabH + "×" + gIC.D + " мм", facades: getWardrobeMatRu(instC.facadeMat), counter: "—", hardware: gIC.doors + " ств. (" + INST_OPENING_LABELS[gIC.opening] + ")" + (gIC.openNicheLed ? " + LED" : ""), mount: rIC.mountNote, delivery: rIC.deliverySum > 0 ? fmt(rIC.deliverySum) : "без доставки", total: rIC.rounded };
     }
     if (p.kind === "wardrobe") {
       var w = normalizeWardrobe(clone(p));
@@ -5173,7 +5206,7 @@ window.MebelApp = window.MebelApp || {};
     state.pricesUpdatedAt = Date.now();
     refreshDynamicPriceLabels();
     renderPrices();
-    if (state.mode === "kitchen") renderKitchen(); else if (state.mode === "cabinet") renderCabinet(false); else renderWardrobe(false);
+    if (state.mode === "kitchen") renderKitchen(); else if (state.mode === "cabinet") renderCabinet(false); else if (state.mode === "installation") renderInstallation(); else renderWardrobe(false);
     persist({ dirty: true, autoSync: true, debounceMs: 500 });
     toast("Индексация выполнена (" + sign + pct + "%, обновлено позиций: " + changed + ")");
   });
@@ -5324,6 +5357,23 @@ window.MebelApp = window.MebelApp || {};
       var hasEggBody = rMix.lines.some(function(l) { return l.name.indexOf("ЛДСП корпус (Эггер дерево)") >= 0; });
       var hasUvFac = rMix.lines.some(function(l) { return l.name.indexOf("ЛДСП фасад (Увадрев однот.)") >= 0; });
       check("19. Тумба: раздельно корпус Эггер / фасад Увадрев", hasEggBody && hasUvFac, rMix.lines.slice(0, 2).map(function(l) { return l.name; }).join(" + "));
+      var cWh = normalizeCabinet(defaultCabinet()), rCWh = calcCabinet(cWh);
+      check("20. Тумба: расчёт в целых листах и 2D-раскрой", rCWh.lines[0].qty.indexOf("0.5 л.") < 0 && rCWh.cutGroups.length > 0 && rCWh.cutGroups[0].sheetCount >= 1, rCWh.lines[0].qty);
+      var cNB = normalizeCabinet(Object.assign(defaultCabinet(), { mountType: "no_plinth_bottom" })), cNoB = normalizeCabinet(Object.assign(defaultCabinet(), { mountType: "no_plinth_no_bottom" }));
+      var rNB = calcCabinet(cNB), rNoB = calcCabinet(cNoB);
+      var hasBotNB = rNB.partList.bodyParts.some(function(pt) { return pt.name === "Дно тумбы"; }), hasBotNoB = rNoB.partList.bodyParts.some(function(pt) { return pt.name === "Дно тумбы"; });
+      check("21. Тумба: без цоколя (с дном / без дна)", hasBotNB && !hasBotNoB && rNoB.geo.innerH === rNB.geo.innerH + 16, "innerH NB=" + rNB.geo.innerH + ", NoB=" + rNoB.geo.innerH);
+      var wPl = normalizeWardrobe(clone(presets()[3])); wPl.plinthMode = "with_plinth"; wPl.plinthHeight = 120; wPl.antresol = false;
+      var rWPl = calcWardrobe(wPl);
+      check("22. Шкаф: с цоколем 120 мм (mainH = effH - 120)", rWPl.partList.bodyParts.some(function(pt) { return pt.cat === "plinth"; }) && rWPl.geo.mainH === (rWPl.effH - 120), "mainH=" + rWPl.geo.mainH);
+      var wNoB = normalizeWardrobe(clone(presets()[3])); wNoB.plinthMode = "no_plinth_no_bottom"; wNoB.modular = false;
+      var rWNoB = calcWardrobe(wNoB);
+      check("23. Шкаф: без цоколя (без дна) — нет детали дна", !rWNoB.partList.bodyParts.some(function(pt) { return pt.name === "Дно осн. корпуса"; }), "hasBottom=" + rWNoB.geo.hasBottom);
+      var iT = normalizeInstallation(Object.assign(defaultInstallation(), { width: 900, fillerLeft: 50, fillerRight: 50, fillerTop: 100, shelfSetback: 60, openNiche: true, openNicheLed: true, opening: "push" }));
+      var rIT = calcInstallation(iT);
+      check("24. Инсталляция: корпус=800, полки=140 мм, Push-to-Open", rIT.geo.cabW === 800 && rIT.geo.shelfD === 140 && rIT.lines.some(function(l) { return l.name.indexOf("Push-to-Open") >= 0 && l.sum > 0; }) && rIT.cutGroups.length > 0, "cabW=" + rIT.geo.cabW + ", shelfD=" + rIT.geo.shelfD);
+      var kPP = normalizeKitchen({ layout: "straight", wallA: 2400, colors3d: { lower: "white", penal: "dark_wood", plinth: "black", plinthPenal: "light_wood" } });
+      check("25. Кухня 3D: отдельный цвет цоколя пенала", resolveColor3DKey(kPP, "plinth", "lower") === "black" && resolveColor3DKey(kPP, "plinthPenal") === "light_wood", "plinth=" + resolveColor3DKey(kPP, "plinth", "lower") + ", plinthPenal=" + resolveColor3DKey(kPP, "plinthPenal"));
     } finally {
       state.prices = savedPrices;
     }
@@ -5352,6 +5402,7 @@ window.MebelApp = window.MebelApp || {};
   });
 
   initCabinetEvents();
+  initInstallationEvents();
   initBundleKpEvents();
   initClientCardEvents();
   fillSelects();
@@ -5369,7 +5420,7 @@ window.MebelApp = window.MebelApp || {};
     var sp = new URLSearchParams(window.location.search || "");
     var qMode = sp.get("mode");
     var qTab = sp.get("tab");
-    if (qMode === "kitchen" || qMode === "wardrobe" || qMode === "cabinet") initMode = qMode;
+    if (qMode === "kitchen" || qMode === "wardrobe" || qMode === "cabinet" || qMode === "installation") initMode = qMode;
     if (["calc", "leads", "projects", "prices"].indexOf(qTab) >= 0) initTab = qTab;
   } catch (e) {}
   setMode(initMode);
@@ -5377,6 +5428,7 @@ window.MebelApp = window.MebelApp || {};
   resetHistoryStack("kitchen", state.curK);
   resetHistoryStack("wardrobe", state.curW);
   resetHistoryStack("cabinet", state.curC);
+  resetHistoryStack("installation", state.curI);
   requestAnimationFrame(ouiSyncAllPills);
   document.addEventListener("visibilitychange", function() {
     if (document.visibilityState === "visible" && isSyncConfigured() && syncCfg.autoSync && navigator.onLine !== false && (Date.now() - (syncCfg.lastSyncAt || 0) > 60000)) {
@@ -5389,7 +5441,7 @@ window.MebelApp = window.MebelApp || {};
 
 /* Экспорт публичного API в единое пространство имён window.MebelApp */
 window.MebelApp = Object.assign(window.MebelApp || {}, {
-  version: "39.1-modular",
+  version: "40.1-modular",
   openBundleKpModal: openBundleKpModal,
   openKpCompareModal: openKpCompareModal,
   renderClientCard: renderClientCard,
@@ -5401,6 +5453,10 @@ window.MebelApp = Object.assign(window.MebelApp || {}, {
   normalizeCabinet: normalizeCabinet,
   calcCabinet: calcCabinet,
   renderCabinet: renderCabinet,
+  defaultInstallation: defaultInstallation,
+  normalizeInstallation: normalizeInstallation,
+  calcInstallation: calcInstallation,
+  renderInstallation: renderInstallation,
   state: state,
   syncCfg: syncCfg,
   syncRuntime: syncRuntime,

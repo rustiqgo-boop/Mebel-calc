@@ -1141,6 +1141,9 @@ window.MebelApp = window.MebelApp || {};
     var pPlinth3 = (c3dRaw.plinth === "auto" && c3dRaw.lower === "white")
       ? { key: "plinth_def", top: "#cbd5e1", front: "#e2e8f0", side: "#cbd5e1", topFlat: "#cbd5e1", stroke: "#0f172a", seam: "#475569", isDark: false }
       : pal3D(resolveColor3DKey(kObj, "plinth", "lower"));
+    var pPlinthPenal3 = (c3dRaw.plinthPenal === "auto" && c3dRaw.plinth === "auto" && c3dRaw.penal === "auto" && c3dRaw.lower === "white")
+      ? pPlinth3
+      : pal3D(resolveColor3DKey(kObj, "plinthPenal"));
     var pCounter3 = resolveCounter3DPal(kObj);
     var pAppliance3 = { key: "app_def", top: "#e2e8f0", front: "#f1f5f9", side: "#cbd5e1", topFlat: "#e2e8f0", stroke: "#0f172a", seam: "#475569", isDark: false };
 
@@ -1197,7 +1200,7 @@ window.MebelApp = window.MebelApp || {};
         pushBox(x, 0, H_PLINTH, it.w, D_LOW, hLowBody3 - H_PLINTH, "A", "corner", pLow3, "Угл " + it.w + (it.sinkHere ? " · мойка" : ""), cVis0A, cVis1A, it.t, it.t + it.w);
         boxes[boxes.length - 1].isLowBase = true;
         boxes[boxes.length - 1].atEnd = !!it.atEnd;
-        plinthSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
+        plinthSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
         ctSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
         if (it.sinkHere) {
           var spCA = getSinkSpan(it);
@@ -1250,7 +1253,7 @@ window.MebelApp = window.MebelApp || {};
           bxPA.xlOpening = m.xlOpening || "handles";
           bxPA.xlInnerOnLeft = (x + it.w / 2) > (wA / 2);
           bxPA.sideExposed = isExposedA;
-          plinthSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: pDepthA });
+          plinthSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: pDepthA, pal: pPlinthPenal3 });
           if (hi.hasAnt && hi.effH > 2700 && !isSG3A) {
             pushBox(x, 0, pH, it.w, pDepthA, hi.antH, "A", "ant", pAnt3, "Г9", it.t, it.t + it.w, it.t, it.t + it.w);
             boxes[boxes.length - 1].isGlass = !!(kObj && kObj.glassAntAll);
@@ -1273,7 +1276,7 @@ window.MebelApp = window.MebelApp || {};
           boxes[boxes.length - 1].doors = (canHaveDrawers(m.type) && dcA === 0) ? resolveKitchenDoors(m.doors, it.w) : 1;
           boxes[boxes.length - 1].customBands = bBandsA;
           boxes[boxes.length - 1].sideExposed = isExposedA;
-          plinthSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
+          plinthSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
           ctSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
           if (m.type === "cooktop" || m.type === "oven") wallHobs3.A.push({ t0: it.t, t1: it.t + it.w });
           if (m.note === "мойка") {
@@ -1330,7 +1333,7 @@ window.MebelApp = window.MebelApp || {};
         if (it.kind === "corner") {
           pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "B", "corner", pLow3, "Угл " + it.w + (it.sinkHere ? " · мойка" : ""), D_LOW, it.w, it.t, it.t + it.w);
           boxes[boxes.length - 1].isLowBase = true;
-          plinthSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
+          plinthSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
           ctSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
           if (it.sinkHere) {
             var spCB = getSinkSpan(it);
@@ -1382,7 +1385,7 @@ window.MebelApp = window.MebelApp || {};
             bxPB.xlOpening = m.xlOpening || "handles";
             bxPB.xlInnerOnLeft = true;
             bxPB.sideExposed = isExposedB;
-            plinthSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: pDepthB });
+            plinthSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: pDepthB, pal: pPlinthPenal3 });
             if (hi.hasAnt && hi.effH > 2700 && !isSG3B) {
               pushBox(pxB, it.t, pH, pDepthB, it.w, hi.antH, "B", "ant", pAnt3, "Г9", it.t, it.t + it.w, it.t, it.t + it.w);
               boxes[boxes.length - 1].isGlass = !!(kObj && kObj.glassAntAll);
@@ -1405,7 +1408,7 @@ window.MebelApp = window.MebelApp || {};
             boxes[boxes.length - 1].doors = (canHaveDrawers(m.type) && dcB === 0) ? resolveKitchenDoors(m.doors, it.w) : 1;
             boxes[boxes.length - 1].customBands = bBandsB;
             boxes[boxes.length - 1].sideExposed = isExposedB;
-            plinthSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
+            plinthSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
             ctSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
             if (m.type === "cooktop" || m.type === "oven") wallHobs3.B.push({ t0: it.t, t1: it.t + it.w });
             if (m.note === "мойка") {
@@ -1457,7 +1460,7 @@ window.MebelApp = window.MebelApp || {};
         if (it.kind === "corner") {
           pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "C", "corner", pLow3, "Угл " + it.w + (it.sinkHere ? " · мойка" : ""), D_LOW, it.w, it.t, it.t + it.w);
           boxes[boxes.length - 1].isLowBase = true;
-          plinthSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
+          plinthSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
           ctSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
           if (it.sinkHere) {
             var spCC = getSinkSpan(it);
@@ -1509,7 +1512,7 @@ window.MebelApp = window.MebelApp || {};
             bxPC.xlOpening = m.xlOpening || "handles";
             bxPC.xlInnerOnLeft = true;
             bxPC.sideExposed = isExposedC;
-            plinthSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: pDepthC });
+            plinthSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: pDepthC, pal: pPlinthPenal3 });
             if (hi.hasAnt && hi.effH > 2700 && !isSG3C) {
               pushBox(pxC, it.t, pHC, pDepthC, it.w, hi.antH, "C", "ant", pAnt3, "Г9", it.t, it.t + it.w, it.t, it.t + it.w);
               boxes[boxes.length - 1].isGlass = !!(kObj && kObj.glassAntAll);
@@ -1532,7 +1535,7 @@ window.MebelApp = window.MebelApp || {};
             boxes[boxes.length - 1].doors = (canHaveDrawers(m.type) && dcC === 0) ? resolveKitchenDoors(m.doors, it.w) : 1;
             boxes[boxes.length - 1].customBands = bBandsC;
             boxes[boxes.length - 1].sideExposed = isExposedC;
-            plinthSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
+            plinthSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
             ctSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
             if (m.type === "cooktop" || m.type === "oven") wallHobs3.C.push({ t0: it.t, t1: it.t + it.w });
             if (m.note === "мойка") {
@@ -2688,7 +2691,8 @@ window.MebelApp = window.MebelApp || {};
       c3dFalsh: "В цвет зоны (авто)",
       c3dFalshFridge: "Как шкаф над ХЛ / фальш (авто)",
       c3dFalshPenal: "Как пенал / фальш (авто)",
-      c3dPlinth: "В цвет низа (авто)"
+      c3dPlinth: "В цвет низа (авто)",
+      c3dPlinthPenal: "Как цоколь / пенал (авто)"
     };
     Object.keys(autoMap).forEach(function(id) {
       var el = document.getElementById(id);
@@ -2712,7 +2716,7 @@ window.MebelApp = window.MebelApp || {};
     var c = normalizeColors3D(k && k.colors3d);
     var mapIds = {
       c3dLower: c.lower, c3dUpper: c.upper, c3dFridgeUp: c.fridgeUp, c3dAntresol: c.antresol,
-      c3dPenal: c.penal, c3dFalsh: c.falsh, c3dFalshFridge: c.falshFridge, c3dFalshPenal: c.falshPenal, c3dPlinth: c.plinth,
+      c3dPenal: c.penal, c3dFalsh: c.falsh, c3dFalshFridge: c.falshFridge, c3dFalshPenal: c.falshPenal, c3dPlinth: c.plinth, c3dPlinthPenal: c.plinthPenal,
       c3dCounter: c.counter, c3dApron: c.apron
     };
     Object.keys(mapIds).forEach(function(id) {
@@ -2747,7 +2751,7 @@ window.MebelApp = window.MebelApp || {};
       if (fKey && fKey !== uKey && fKey !== lKey) txtParts.push("фальш: " + KITCHEN_3D_COLORS[fKey].name);
       if (c.counter !== "auto") txtParts.push("стол.: " + KITCHEN_3D_COUNTER_COLORS[c.counter].name);
       if (c.apron !== "auto") txtParts.push("фарт.: " + KITCHEN_3D_APRON_COLORS[c.apron].name);
-      var isCustom = (lKey !== "white" || uKey !== "white" || c.fridgeUp !== "auto" || c.antresol !== "auto" || c.penal !== "auto" || c.falsh !== "auto" || c.falshFridge !== "auto" || c.falshPenal !== "auto" || c.plinth !== "auto" || c.counter !== "auto" || c.apron !== "auto");
+      var isCustom = (lKey !== "white" || uKey !== "white" || c.fridgeUp !== "auto" || c.antresol !== "auto" || c.penal !== "auto" || c.falsh !== "auto" || c.falshFridge !== "auto" || c.falshPenal !== "auto" || c.plinth !== "auto" || c.plinthPenal !== "auto" || c.counter !== "auto" || c.apron !== "auto");
       badge.innerHTML = dotsHtml + esc(txtParts.join(" / "));
       badge.className = "acc-badge" + (isCustom ? " on" : "");
     }
@@ -2770,6 +2774,7 @@ window.MebelApp = window.MebelApp || {};
       { key: "falshFridge", label: "Планка над ХЛ", sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "falshFridge")].swatch },
       { key: "falshPenal",  label: "Планка пенал",  sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "falshPenal")].swatch },
       { key: "plinth",      label: "Цоколь",        sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "plinth", "lower")].swatch },
+      { key: "plinthPenal", label: "Цоколь пенала", sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "plinthPenal")].swatch },
       { key: "counter",  label: "Столешница",    sw: ctSwatch },
       { key: "apron",    label: "Фартук",        sw: apSwatch }
     ];
@@ -2794,11 +2799,11 @@ window.MebelApp = window.MebelApp || {};
     } else {
       var curZoneVal;
       if (active3DColorZone === "all") {
-        curZoneVal = (c.lower === c.upper && c.fridgeUp === "auto" && c.antresol === "auto" && c.penal === "auto" && c.falsh === "auto" && c.falshFridge === "auto" && c.falshPenal === "auto" && c.plinth === "auto") ? c.lower : "";
+        curZoneVal = (c.lower === c.upper && c.fridgeUp === "auto" && c.antresol === "auto" && c.penal === "auto" && c.falsh === "auto" && c.falshFridge === "auto" && c.falshPenal === "auto" && c.plinth === "auto" && c.plinthPenal === "auto") ? c.lower : "";
       } else {
         curZoneVal = c[active3DColorZone] || "auto";
       }
-      if (["fridgeUp", "antresol", "penal", "falsh", "falshFridge", "falshPenal", "plinth"].indexOf(active3DColorZone) >= 0) {
+      if (["fridgeUp", "antresol", "penal", "falsh", "falshFridge", "falshPenal", "plinth", "plinthPenal"].indexOf(active3DColorZone) >= 0) {
         swHtml += '<button class="k3d-swatch-btn' + (curZoneVal === "auto" ? " active" : "") + '" type="button" data-c3d-val="auto">Авто</button>';
       }
       swHtml += KITCHEN_3D_COLOR_KEYS.map(function(ck) {

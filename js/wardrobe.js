@@ -9,6 +9,13 @@ window.MebelApp = window.MebelApp || {};
   var W_THICK = 16;              // Толщина ЛДСП (мм)
   var W_SHELF_SPLIT_LIMIT = 600; // Полки шире 600 мм автоматически делятся пополам
   var W_ANT_PRESETS = [350, 400, 450, 500, 550, 600, 700];
+  var W_PLINTH_PRESETS = [50, 60, 80, 100, 120, 150];
+
+  function getPlinthModeRu(plinthMode, plinthH) {
+    if (plinthMode === "with_plinth") return "С цоколем (" + (Math.round(Number(plinthH) || 100)) + " мм)";
+    if (plinthMode === "no_plinth_no_bottom") return "Без цоколя (без дна)";
+    return "Без цоколя (с дном)";
+  }
 
   function createWardrobeModule(width, opts) {
     opts = opts || {};
@@ -391,11 +398,16 @@ window.MebelApp = window.MebelApp || {};
     var effH = Math.max(900, (Number(w.height) || 2500) - (w.stretch ? 100 : 0));
     var D = Math.max(250, Number(w.depth) || 600);
     var hasAnt = !!w.antresol;
+    var plinthMode = w.plinthMode || ((w.build === "builtin") ? "no_plinth_no_bottom" : "no_plinth_bottom");
+    var hasPlinth = (plinthMode === "with_plinth");
+    var hasBottom = (plinthMode !== "no_plinth_no_bottom");
+    var reqPlinthH = hasPlinth ? Math.max(30, Math.min(250, Math.round(Number(w.plinthHeight) || 100))) : 0;
+    var plinthH = hasPlinth ? Math.min(reqPlinthH, Math.max(30, effH - 600)) : 0;
     var reqAntH = Math.max(250, Number(w.antresolHeight) || 450);
-    var maxAntH = Math.max(250, effH - 600);
+    var maxAntH = Math.max(250, effH - plinthH - 600);
     var antH = hasAnt ? Math.min(reqAntH, maxAntH) : 0;
     var antClamped = hasAnt && (reqAntH > maxAntH);
-    var mainH = effH - antH;
+    var mainH = Math.max(300, effH - antH - plinthH);
     var isModular = !!w.modular && Array.isArray(w.modules) && w.modules.length > 0;
     var antModular = isModular && hasAnt && (w.antresolModular !== false);
 
@@ -418,7 +430,7 @@ window.MebelApp = window.MebelApp || {};
     var wideHalfShelves = [];
 
     if (isModular) {
-      innerMainH = Math.max(100, mainH - 2 * W_THICK);
+      innerMainH = Math.max(100, mainH - (hasBottom ? 2 : 1) * W_THICK);
       var curX = 0;
       w.modules.forEach(function(m, idx) {
         var mw = Math.max(250, Math.round(Number(m.width) || 600));
@@ -507,7 +519,9 @@ window.MebelApp = window.MebelApp || {};
       var sUnderReq = Math.max(0, Math.min(6, Math.floor(Number(w.shelvesUnderDrawers) || 0)));
       var sSplitCols = (Number(w.shelfSplitCols) === 3) ? 3 : 2;
 
-      innerMainH = w.build === "case" ? Math.max(100, mainH - 2 * W_THICK) : mainH;
+      var topTh = (w.build === "case") ? W_THICK : 0;
+      var botTh = hasBottom ? W_THICK : 0;
+      innerMainH = Math.max(100, mainH - topTh - botTh);
       var verticalBoardsMain = w.build === "case" ? (sec + 1) : Math.max(0, sec - 1);
       var clearSecW = Math.max(100, (totalW - verticalBoardsMain * W_THICK) / sec);
 
@@ -628,6 +642,7 @@ window.MebelApp = window.MebelApp || {};
       halfShelfW: singleHalfW,
       dBallTotal: dBallTotal,
       dFirmaxTotal: dFirmaxTotal,
+      plinthMode: plinthMode, hasPlinth: hasPlinth, hasBottom: hasBottom, plinthH: plinthH,
       hasAnt: hasAnt, reqAntH: reqAntH, antH: antH, antClamped: antClamped, mainH: mainH,
       innerMainH: innerMainH,
       allRodsWithShelves: (!isModular && w.shelfWithRods !== "all_sections" && totalRods >= secPlan.length && totalShelfLevels > 0),
@@ -652,7 +667,9 @@ window.MebelApp = window.MebelApp || {};
     shelf:   { fill: "#fef3c7", stroke: "#d97706", text: "#92400e", title: "Полки" },
     divider: { fill: "#e0e7ff", stroke: "#4f46e5", text: "#312e81", title: "Перег. деления" },
     drawer:  { fill: "#fce7f3", stroke: "#db2777", text: "#831843", title: "Ящики" },
-    facade:  { fill: "#f1f5f9", stroke: "#0f172a", text: "#0f172a", title: "Фасады" }
+    facade:  { fill: "#f1f5f9", stroke: "#0f172a", text: "#0f172a", title: "Фасады" },
+    plinth:  { fill: "#cbd5e1", stroke: "#475569", text: "#0f172a", title: "Цоколь / опоры" },
+    filler:  { fill: "#ccfbf1", stroke: "#0d9488", text: "#115e59", title: "Доборы" }
   };
 
   function getSheetFormat(matKey, pr) {
@@ -694,7 +711,7 @@ window.MebelApp = window.MebelApp || {};
       g.secPlan.forEach(function(sp) {
         var tag = sp.label;
         pushPart(bodyParts, "Крышка " + tag, "Кр." + tag, sp.wMm, g.D, 1, "body", "вдоль ширины");
-        pushPart(bodyParts, "Дно " + tag, "Дно " + tag, sp.wMm, g.D, 1, "body", "вдоль ширины");
+        if (g.hasBottom) pushPart(bodyParts, "Дно " + tag, "Дно " + tag, sp.wMm, g.D, 1, "body", "вдоль ширины");
         pushPart(bodyParts, "Боковина " + tag, "Бок." + tag, innerMainH, g.D, 2, "body", "вдоль высоты");
 
         // Полки (цельные и разделённые стойками — включая полки под ящиками)
@@ -768,8 +785,10 @@ window.MebelApp = window.MebelApp || {};
       // Единый корпус (общие секции)
       if (w.build === "case") {
         pushPart(bodyParts, "Крышка осн. корпуса", "Крыш.осн", g.W, g.D, 1, "body", "вдоль ширины");
-        pushPart(bodyParts, "Дно осн. корпуса", "Дно осн.", g.W, g.D, 1, "body", "вдоль ширины");
         pushPart(bodyParts, "Боковина осн. корпуса", "Бок.осн", innerMainH, g.D, 2, "body", "вдоль высоты");
+      }
+      if (g.hasBottom) {
+        pushPart(bodyParts, "Дно осн. корпуса", "Дно осн.", g.W, g.D, 1, "body", "вдоль ширины");
       }
       if (g.sec > 1) {
         pushPart(bodyParts, "Перегородка секции", "Перег.", innerMainH, g.D, g.sec - 1, "body", "вдоль высоты");
@@ -827,6 +846,12 @@ window.MebelApp = window.MebelApp || {};
       if (g.hasAnt) {
         pushPart(facParts, "Фасад антресоли", "Фас.антр.", Math.max(100, g.antH - 4), doorW, g.doors, "facade", "вдоль высоты");
       }
+    }
+
+    if (g.hasPlinth && g.plinthH > 0) {
+      pushPart(bodyParts, "Планка цоколя (перед.)", "Цоколь", g.W, g.plinthH, 1, "plinth", "вдоль ширины");
+      var supQty = Math.max(2, Math.floor(g.W / 900) + 1);
+      pushPart(bodyParts, "Опора цоколя (попереч.)", "Оп.цок.", Math.max(100, g.D - 50), g.plinthH, supQty, "plinth", "вдоль глубины");
     }
 
     function sumArea(arr) { return arr.reduce(function(s, p) { return s + (p.l * p.w) / 1e6; }, 0); }
@@ -1003,7 +1028,7 @@ window.MebelApp = window.MebelApp || {};
 
     var bodyArea = pList.bodyArea;
     var facArea = pList.facArea;
-    var facNominalArea = (g.W * g.effH) / 1e6;
+    var facNominalArea = (g.W * (g.mainH + g.antH)) / 1e6;
     var facIsLdsp = ["uvadrev_plain", "uvadrev_wood", "egger_plain", "egger_wood"].indexOf(w.facadeMat) >= 0;
     var manualFacade = (w.facadeMat === "evogloss_manual" || w.facadeMat === "evosoft_manual");
     var bodyFmt = getSheetFormat(w.bodyMat, pr);
@@ -1070,13 +1095,13 @@ window.MebelApp = window.MebelApp || {};
             var mDW = sp.wMm / Math.max(1, sp.doors);
             perimM += g.hasAnt
               ? (sp.doors * 2 * ((g.mainH + mDW) + (g.antH + mDW)) / 1000)
-              : (sp.doors * 2 * ((g.effH + mDW) / 1000));
+              : (sp.doors * 2 * ((g.mainH + mDW) / 1000));
           });
         } else {
           var doorW = g.W / g.doors;
           perimM = g.hasAnt
             ? (g.doors * 2 * ((g.mainH + doorW) + (g.antH + doorW)) / 1000)
-            : (g.doors * 2 * ((g.effH + doorW) / 1000));
+            : (g.doors * 2 * ((g.mainH + doorW) / 1000));
         }
         add("Металлический профиль фасада" + (g.hasAnt ? " (осн. + отд. антресоль)" : ""), perimM.toFixed(2) + " м", Math.round(perimM * pr.profilePerM));
       } else if (w.facadeMat === "mirror_sliding") {
@@ -1104,6 +1129,7 @@ window.MebelApp = window.MebelApp || {};
       var modDesc = g.secPlan.map(function(sp) { return sp.label + ":" + sp.wMm; }).join(" + ");
       add("↳ Отдельные модули (" + g.secPlan.length + " шт): " + modDesc + " мм", g.antModular ? "антр. по мод." : (g.hasAnt ? "общая антр." : "без антр."), 0);
     }
+    add("↳ Цоколь / низ: " + getPlinthModeRu(g.plinthMode, g.plinthH), g.hasPlinth ? ("заглубл. ~50 мм") : (g.hasBottom ? "на пол" : "стойки на пол"), 0);
     add("↳ Карта раскроя (ниже): " + cutBrief, cutGroups.reduce(function(s, c) { return s + c.partsCount; }, 0) + " дет.", 0);
 
     if (w.doorKind === "sliding" && facIsLdsp) {
@@ -1159,14 +1185,50 @@ window.MebelApp = window.MebelApp || {};
       lines: lines, exact: wAdj.total, rounded: wAdj.rounded,
       furnitureExact: wAdj.furnitureExact, furnitureRounded: wAdj.furnitureRounded, extrasSum: wAdj.extrasSum,
       mountSum: wAdj.mountSum, mountNote: wAdj.mountNote, deliverySum: wAdj.deliverySum, deliveryNote: wAdj.deliveryNote,
-      effH: g.effH, mainH: g.mainH, antH: g.antH,
+      effH: g.effH, mainH: g.mainH, antH: g.antH, plinthH: g.plinthH,
       geo: g, warnings: warnings, manualFacade: manualFacade,
       facIsLdsp: facIsLdsp, cutGroups: cutGroups, partList: pList,
       kerf: kerf, trim: trim, grainMode: grainMode, useCutInPrice: useCutInPrice
     };
   }
 
-  function renderWardrobeCutting(w, res) {
+  function formatCutPartsText(title, dimsStr, res) {
+    var out = [
+      "Деталировка: " + title + (dimsStr ? (" (" + dimsStr + ")") : ""),
+      "Пропил: " + res.kerf + " мм, опиловка: " + res.trim + " мм"
+    ];
+    (res.cutGroups || []).forEach(function(cg) {
+      out.push("");
+      out.push("[" + cg.groupTitle + " — " + cg.fmt.label + " " + cg.fmt.L + "×" + cg.fmt.W + " мм: " + cg.sheetCount + " л., КИМ " + cg.avgUtilPct.toFixed(1) + "%]");
+      var map = {};
+      cg.sheets.forEach(function(sh) {
+        sh.placed.forEach(function(pl) {
+          var dimTxt = pl.part.l + "×" + pl.part.w;
+          var key = JSON.stringify([pl.part.name, dimTxt]);
+          if (!map[key]) map[key] = { name: pl.part.name, dim: dimTxt, qty: 0 };
+          map[key].qty++;
+        });
+      });
+      cg.unplaced.forEach(function(pt) {
+        var dimTxt = pt.l + "×" + pt.w + " (НЕ ВЛЕЗАЕТ)";
+        var key = JSON.stringify([pt.name, dimTxt]);
+        if (!map[key]) map[key] = { name: pt.name, dim: dimTxt, qty: 0 };
+        map[key].qty++;
+      });
+      Object.keys(map).forEach(function(key) {
+        var row = map[key];
+        out.push("- " + row.name + ": " + row.dim + " мм — " + row.qty + " шт");
+      });
+    });
+    return out.join("\n");
+  }
+
+  function renderCuttingSection(ids, res) {
+    var kpiEl = document.getElementById(ids.kpis);
+    var alertEl = document.getElementById(ids.alerts);
+    var mapsEl = document.getElementById(ids.maps);
+    var tbodyEl = document.getElementById(ids.tbody);
+    if (!kpiEl || !mapsEl || !tbodyEl) return;
     var cutGroups = res.cutGroups || [];
     var totalSheets = cutGroups.reduce(function(s, cg) { return s + cg.sheetCount; }, 0);
     var totalParts = cutGroups.reduce(function(s, cg) { return s + cg.partsCount; }, 0);
@@ -1176,7 +1238,7 @@ window.MebelApp = window.MebelApp || {};
     var totalUnplaced = cutGroups.reduce(function(s, cg) { return s + cg.unplaced.length; }, 0);
     var offcutTotal = Math.max(0, totalSheetArea - totalPlacedArea);
 
-    document.getElementById("wCutKpis").innerHTML =
+    kpiEl.innerHTML =
       '<div class="cut-kpi"><div class="ck-lbl">Всего листов ЛДСП</div><div class="ck-val">' + totalSheets + ' л.</div><div class="ck-sub">' + (res.useCutInPrice ? 'учтено в смете' : 'справочно по карте') + '</div></div>' +
       '<div class="cut-kpi"><div class="ck-lbl">Деталей в раскрое</div><div class="ck-val">' + totalParts + ' шт</div><div class="ck-sub">' + totalPlacedArea.toFixed(2) + ' м² чистовая' + (totalUnplaced ? (' · ⚠ ' + totalUnplaced + ' вне листа') : '') + '</div></div>' +
       '<div class="cut-kpi"><div class="ck-lbl">КИМ (полезн. выход)</div><div class="ck-val">' + avgUtil.toFixed(1) + '%</div><div class="ck-sub">обрезь/остаток: ' + (100 - avgUtil).toFixed(1) + '% (' + offcutTotal.toFixed(2) + ' м²)</div></div>' +
@@ -1197,13 +1259,13 @@ window.MebelApp = window.MebelApp || {};
         });
       }
     });
-    if (!res.facIsLdsp) {
+    if (res.facIsLdsp === false) {
       alerts.push({
         level: "warn",
         text: "Выбран не-ЛДСП фасад — в карту раскроя ЛДСП включён только корпус (фасады заказываются отдельно по площади)."
       });
     }
-    document.getElementById("wCutAlerts").innerHTML = alerts.map(function(a) {
+    if (alertEl) alertEl.innerHTML = alerts.map(function(a) {
       return '<div class="alert-item ' + a.level + '">' + esc(a.text) + '</div>';
     }).join("");
 
@@ -1287,7 +1349,7 @@ window.MebelApp = window.MebelApp || {};
 
       mapsHtml += '</div></div>';
     });
-    document.getElementById("wCutMapsBox").innerHTML = mapsHtml;
+    mapsEl.innerHTML = mapsHtml;
 
     // Сводная таблица спецификации деталей (сгруппированная по имени и размеру)
     var agg = [];
@@ -1315,7 +1377,7 @@ window.MebelApp = window.MebelApp || {};
         idxMap[key].qty++;
       });
     });
-    document.getElementById("wPartsTableBody").innerHTML = agg.map(function(row, idx) {
+    tbodyEl.innerHTML = agg.map(function(row, idx) {
       var area = (row.qty * row.l * row.w) / 1e6;
       var shList = row.unplaced ? "⚠ НЕ ВЛЕЗАЕТ" : ("Л. " + Object.keys(row.sheets).sort(function(a, b) { return Number(a) - Number(b); }).join(", "));
       var info = row.unplaced ? "требуется стыковка" : (row.allowRotate ? (row.rot > 0 ? "повёрнуто " + row.rot + " шт" : "без поворота") : ("текстура: " + row.grainNote));
@@ -1330,6 +1392,15 @@ window.MebelApp = window.MebelApp || {};
     }).join("");
   }
 
+  function renderWardrobeCutting(w, res) {
+    renderCuttingSection({
+      kpis: "wCutKpis",
+      alerts: "wCutAlerts",
+      maps: "wCutMapsBox",
+      tbody: "wPartsTableBody"
+    }, res);
+  }
+
   function renderWardrobeSvg(w, res) {
     var g = res.geo;
     var sw = 440;
@@ -1341,10 +1412,12 @@ window.MebelApp = window.MebelApp || {};
     var wToPx = function(wMm) { return (wMm / Math.max(1, g.W)) * bw; };
     var hToPx = function(mm) { return (mm / g.effH) * bh; };
 
-    var antPx = g.hasAnt ? Math.max(22, Math.min(bh - 60, hToPx(g.antH))) : 0;
+    var antPx = g.hasAnt ? Math.max(22, Math.min(bh - 70, hToPx(g.antH))) : 0;
+    var plinthPx = g.hasPlinth ? Math.max(10, Math.min(28, hToPx(g.plinthH))) : 0;
     var gapPx = g.hasAnt ? 3.5 : 0;
-    var mainPx = bh - antPx;
+    var mainPx = Math.max(50, bh - antPx - plinthPx);
     var mainY = y0 + antPx;
+    var plinthY = mainY + mainPx;
 
     function drawVDim(x, yTop, yBot, lbl, col, bold) {
       var c = col || "#334155";
@@ -1390,7 +1463,7 @@ window.MebelApp = window.MebelApp || {};
         }
         // Жирная линия стыка между отдельными модулями
         if (mi > 0) {
-          f.push('<line x1="' + mx.toFixed(1) + '" y1="' + (g.antModular ? y0 : (mainY + gapPx / 2)).toFixed(1) + '" x2="' + mx.toFixed(1) + '" y2="' + (y0 + bh).toFixed(1) + '" stroke="#0f172a" stroke-width="2.1"/>');
+          f.push('<line x1="' + mx.toFixed(1) + '" y1="' + (g.antModular ? y0 : (mainY + gapPx / 2)).toFixed(1) + '" x2="' + mx.toFixed(1) + '" y2="' + plinthY.toFixed(1) + '" stroke="#0f172a" stroke-width="2.1"/>');
         }
         if (mw >= 28) {
           f.push('<text x="' + (mx + mw / 2).toFixed(1) + '" y="' + (y0 + bh + 12).toFixed(1) + '" font-size="7.2" font-weight="700" text-anchor="middle" fill="#065f46">' + sp.label + ': ' + sp.wMm + '</text>');
@@ -1426,7 +1499,7 @@ window.MebelApp = window.MebelApp || {};
         g.secPlan.forEach(function(sp, mi) {
           if (mi > 0) {
             var smx = xToPx(sp.xMm);
-            f.push('<line x1="' + smx.toFixed(1) + '" y1="' + (mainY + gapPx / 2).toFixed(1) + '" x2="' + smx.toFixed(1) + '" y2="' + (y0 + bh).toFixed(1) + '" stroke="#64748b" stroke-width="0.9" stroke-dasharray="3,2"/>');
+            f.push('<line x1="' + smx.toFixed(1) + '" y1="' + (mainY + gapPx / 2).toFixed(1) + '" x2="' + smx.toFixed(1) + '" y2="' + plinthY.toFixed(1) + '" stroke="#64748b" stroke-width="0.9" stroke-dasharray="3,2"/>');
           }
         });
       }
@@ -1442,7 +1515,14 @@ window.MebelApp = window.MebelApp || {};
       f.push('<line x1="' + (x0 + bw) + '" y1="' + mainY.toFixed(1) + '" x2="' + (vx1 + 3) + '" y2="' + mainY.toFixed(1) + '" stroke="#94a3b8" stroke-width="0.6"/>');
       f.push(drawVDim(vx1, y0, mainY, String(g.antH), "#047857", true));
     }
-    f.push(drawVDim(vx1, mainY, y0 + bh, String(g.mainH), "#334155", false));
+    if (g.hasPlinth) {
+      f.push('<rect x="' + (x0 + 4) + '" y="' + plinthY.toFixed(1) + '" width="' + (bw - 8) + '" height="' + plinthPx.toFixed(1) + '" fill="#94a3b8" stroke="#334155" stroke-width="1"/>');
+      f.push('<line x1="' + (x0 + bw) + '" y1="' + plinthY.toFixed(1) + '" x2="' + (vx1 + 3) + '" y2="' + plinthY.toFixed(1) + '" stroke="#94a3b8" stroke-width="0.6"/>');
+      f.push(drawVDim(vx1, plinthY, y0 + bh, String(g.plinthH), "#475569", false));
+    } else if (!g.hasBottom) {
+      f.push('<line x1="' + (x0 - 6) + '" y1="' + (y0 + bh) + '" x2="' + (x0 + bw + 6) + '" y2="' + (y0 + bh) + '" stroke="#0f172a" stroke-width="1.3" stroke-dasharray="5,3"/>');
+    }
+    f.push(drawVDim(vx1, mainY, plinthY, String(g.mainH), "#334155", false));
     f.push(drawVDim(vx2, y0, y0 + bh, String(g.effH), "#0f172a", true));
     f.push('</svg>');
     document.getElementById("wSvgFacade").innerHTML = f.join("");
@@ -1465,7 +1545,7 @@ window.MebelApp = window.MebelApp || {};
     var mH = Math.max(24, mainPx - gapPx / 2);
     var mBot = mTop + mH;
     var inTop = (g.isModular || w.build === "case") ? (mTop + wallStroke) : mTop;
-    var inBot = (g.isModular || w.build === "case") ? (mBot - wallStroke) : mBot;
+    var inBot = g.hasBottom ? (mBot - wallStroke) : mBot;
     var inH = Math.max(12, inBot - inTop);
     var zToPy = function(zMm) { return inBot - (zMm / Math.max(1, g.innerMainH)) * inH; };
 
@@ -1496,10 +1576,20 @@ window.MebelApp = window.MebelApp || {};
 
     // Отрисовка каждого модуля/секции (единый контур для единого шкафа, независимые коробки для модульного)
     if (!g.isModular) {
-      n.push('<rect x="' + x0 + '" y="' + mTop.toFixed(1) + '" width="' + bw + '" height="' + mH.toFixed(1) + '" fill="#f8fafc" stroke="#334155" stroke-width="' + (w.build === "case" ? "2" : "1.1") + '"' + (w.build === "builtin" ? ' stroke-dasharray="4,2"' : '') + '/>');
+      n.push('<rect x="' + x0 + '" y="' + mTop.toFixed(1) + '" width="' + bw + '" height="' + mH.toFixed(1) + '" fill="#f8fafc" stroke="none"/>');
+      var stW = (w.build === "case" ? "2" : "1.2");
+      var stDash = (w.build === "builtin" ? ' stroke-dasharray="4,2"' : '');
+      n.push('<line x1="' + x0 + '" y1="' + mTop.toFixed(1) + '" x2="' + x0 + '" y2="' + mBot.toFixed(1) + '" stroke="#334155" stroke-width="' + stW + '"' + stDash + '/>');
+      n.push('<line x1="' + (x0 + bw) + '" y1="' + mTop.toFixed(1) + '" x2="' + (x0 + bw) + '" y2="' + mBot.toFixed(1) + '" stroke="#334155" stroke-width="' + stW + '"' + stDash + '/>');
+      n.push('<line x1="' + x0 + '" y1="' + mTop.toFixed(1) + '" x2="' + (x0 + bw) + '" y2="' + mTop.toFixed(1) + '" stroke="#334155" stroke-width="' + stW + '"' + stDash + '/>');
       if (w.build === "case") {
         n.push('<line x1="' + x0 + '" y1="' + (mTop + wallStroke).toFixed(1) + '" x2="' + (x0 + bw) + '" y2="' + (mTop + wallStroke).toFixed(1) + '" stroke="#64748b" stroke-width="0.6"/>');
+      }
+      if (g.hasBottom) {
+        n.push('<line x1="' + x0 + '" y1="' + mBot.toFixed(1) + '" x2="' + (x0 + bw) + '" y2="' + mBot.toFixed(1) + '" stroke="#0f172a" stroke-width="2.1"/>');
         n.push('<line x1="' + x0 + '" y1="' + (mBot - wallStroke).toFixed(1) + '" x2="' + (x0 + bw) + '" y2="' + (mBot - wallStroke).toFixed(1) + '" stroke="#64748b" stroke-width="0.6"/>');
+      } else {
+        n.push('<line x1="' + (x0 - 6) + '" y1="' + mBot.toFixed(1) + '" x2="' + (x0 + bw + 6) + '" y2="' + mBot.toFixed(1) + '" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5,3"/>');
       }
     }
 
@@ -1512,8 +1602,13 @@ window.MebelApp = window.MebelApp || {};
       var inWPx = Math.max(8, inR - inL);
 
       if (g.isModular) {
-        // Отдельный корпус со своими двойными боковинами, крышкой и дном
-        n.push('<rect x="' + (bx + 0.8).toFixed(1) + '" y="' + mTop.toFixed(1) + '" width="' + Math.max(4, swPx - 1.6).toFixed(1) + '" height="' + mH.toFixed(1) + '" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>');
+        if (g.hasBottom) {
+          n.push('<rect x="' + (bx + 0.8).toFixed(1) + '" y="' + mTop.toFixed(1) + '" width="' + Math.max(4, swPx - 1.6).toFixed(1) + '" height="' + mH.toFixed(1) + '" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>');
+        } else {
+          n.push('<rect x="' + (bx + 0.8).toFixed(1) + '" y="' + mTop.toFixed(1) + '" width="' + Math.max(4, swPx - 1.6).toFixed(1) + '" height="' + mH.toFixed(1) + '" fill="#f8fafc" stroke="none"/>');
+          n.push('<polyline points="' + (bx + 0.8).toFixed(1) + ',' + mBot.toFixed(1) + ' ' + (bx + 0.8).toFixed(1) + ',' + mTop.toFixed(1) + ' ' + (bx + swPx - 0.8).toFixed(1) + ',' + mTop.toFixed(1) + ' ' + (bx + swPx - 0.8).toFixed(1) + ',' + mBot.toFixed(1) + '" fill="none" stroke="#0f172a" stroke-width="1.8"/>');
+          n.push('<line x1="' + (bx - 2).toFixed(1) + '" y1="' + mBot.toFixed(1) + '" x2="' + (bx + swPx + 2).toFixed(1) + '" y2="' + mBot.toFixed(1) + '" stroke="#64748b" stroke-width="1.1" stroke-dasharray="4,3"/>');
+        }
         n.push('<rect x="' + inL.toFixed(1) + '" y="' + inTop.toFixed(1) + '" width="' + inWPx.toFixed(1) + '" height="' + inH.toFixed(1) + '" fill="#ffffff" stroke="#94a3b8" stroke-width="0.5"/>');
       } else if (si > 0) {
         n.push('<line x1="' + bx.toFixed(1) + '" y1="' + mTop.toFixed(1) + '" x2="' + bx.toFixed(1) + '" y2="' + mBot.toFixed(1) + '" stroke="#334155" stroke-width="1.6"/>');
@@ -1634,7 +1729,15 @@ window.MebelApp = window.MebelApp || {};
       n.push('<line x1="' + (x0 + bw) + '" y1="' + mainY.toFixed(1) + '" x2="' + (vx1 + 3) + '" y2="' + mainY.toFixed(1) + '" stroke="#94a3b8" stroke-width="0.6"/>');
       n.push(drawVDim(vx1, y0, mainY, String(g.antH), "#047857", true));
     }
-    n.push(drawVDim(vx1, mainY, y0 + bh, String(g.mainH), "#334155", false));
+    if (g.hasPlinth) {
+      n.push('<rect x="' + (x0 + 4) + '" y="' + plinthY.toFixed(1) + '" width="' + (bw - 8) + '" height="' + plinthPx.toFixed(1) + '" fill="#94a3b8" stroke="#334155" stroke-width="1"/>');
+      n.push('<line x1="' + (x0 + bw) + '" y1="' + plinthY.toFixed(1) + '" x2="' + (vx1 + 3) + '" y2="' + plinthY.toFixed(1) + '" stroke="#94a3b8" stroke-width="0.6"/>');
+      n.push(drawVDim(vx1, plinthY, y0 + bh, String(g.plinthH), "#475569", false));
+      n.push('<text x="' + (x0 + bw / 2) + '" y="' + (plinthY + plinthPx / 2 + 2.5).toFixed(1) + '" font-size="6.4" font-weight="700" text-anchor="middle" fill="#0f172a">цоколь ' + g.plinthH + ' мм</text>');
+    } else if (!g.hasBottom) {
+      n.push('<text x="' + (x0 + bw / 2) + '" y="' + (y0 + bh + 29) + '" font-size="6.5" font-weight="600" text-anchor="middle" fill="#64748b">без дна — стойки на пол</text>');
+    }
+    n.push(drawVDim(vx1, mainY, plinthY, String(g.mainH), "#334155", false));
     n.push(drawVDim(vx2, y0, y0 + bh, String(g.effH), "#0f172a", true));
     n.push('</svg>');
     document.getElementById("wSvgInner").innerHTML = n.join("");
