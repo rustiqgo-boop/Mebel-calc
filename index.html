@@ -40,6 +40,7 @@
     <button class="mode-btn active" id="modeKitchenBtn" type="button" role="tab" aria-selected="true">Кухни</button>
     <button class="mode-btn" id="modeWardrobeBtn" type="button" role="tab" aria-selected="false">Шкафы</button>
     <button class="mode-btn" id="modeCabinetBtn" type="button" role="tab" aria-selected="false">Тумбы</button>
+    <button class="mode-btn" id="modeInstBtn" type="button" role="tab" aria-selected="false"><span class="mb-full">Инсталляция</span><span class="mb-short">Инст.</span></button>
   </div>
   <div class="nav-tabs" id="navTabs" role="tablist" aria-label="Разделы калькулятора">
     <span class="oui-pill-indicator" id="navPillIndicator" aria-hidden="true"></span>
@@ -706,12 +707,12 @@
                   <div class="field"><label>Планка над пеналом</label><select id="c3dFalshPenal"></select></div>
                 </div>
                 <div class="row" style="margin-bottom:6px;">
-                  <div class="field"><label>Цоколь</label><select id="c3dPlinth"></select></div>
-                  <div class="field"><label>Столешница (3D)</label><select id="c3dCounter"></select></div>
+                  <div class="field"><label>Цоколь (общий)</label><select id="c3dPlinth"></select></div>
+                  <div class="field"><label>Цоколь пенала</label><select id="c3dPlinthPenal"></select></div>
                 </div>
                 <div class="row" style="margin-bottom:6px;">
+                  <div class="field"><label>Столешница (3D)</label><select id="c3dCounter"></select></div>
                   <div class="field"><label>Фартук / стеновая панель (3D)</label><select id="c3dApron"></select></div>
-                  <div class="field"></div>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -1158,6 +1159,24 @@
               <label class="check-label"><input type="checkbox" id="wSameColor"> Корпус и фасад одного цвета</label>
               <label class="check-label"><input type="checkbox" id="wHdf"> <span id="wHdfLbl">Задняя стенка ХДФ (500 ₽/м²)</span></label>
             </div>
+            <div class="row" style="margin-top:8px;margin-bottom:4px;align-items:flex-end;">
+              <div class="field">
+                <label>Цоколь / низ шкафа</label>
+                <select id="wPlinthMode">
+                  <option value="with_plinth">С цоколем</option>
+                  <option value="no_plinth_bottom">Без цоколя (с дном)</option>
+                  <option value="no_plinth_no_bottom">Без цоколя (без дна)</option>
+                </select>
+              </div>
+              <div class="field sm" id="wPlinthPresetWrap" style="display:none;min-width:118px;">
+                <label>Высота цоколя</label>
+                <select id="wPlinthPreset">
+                  <option value="50">50 мм</option><option value="60">60 мм</option><option value="80">80 мм</option>
+                  <option value="100" selected>100 мм</option><option value="120">120 мм</option><option value="150">150 мм</option><option value="custom">Свой</option>
+                </select>
+              </div>
+              <div class="field xs" id="wPlinthHWrap" style="display:none;"><label>Точно (мм)</label><input type="number" inputmode="numeric" id="wPlinthH" min="30" max="250" step="5" value="100"></div>
+            </div>
             <div class="row" id="wAntresolCfg" style="background:var(--accent-soft);border:1px solid #a7f3d0;border-radius:8px;padding:8px 10px;margin:8px 0 4px;">
               <div class="field">
                 <label>Высота антресоли (выбор)</label>
@@ -1514,10 +1533,12 @@
               <div class="row">
                 <div class="field"><label>Название</label><input type="text" id="cName" placeholder="Например: ТВ-тумба 1800×450"></div>
                 <div class="field">
-                  <label>Тип монтажа</label>
+                  <label>Тип монтажа / цоколь</label>
                   <select id="cMountType">
                     <option value="wall">Подвесная (настенная)</option>
-                    <option value="plinth">Напольная (цоколь 100 мм)</option>
+                    <option value="plinth">С цоколем</option>
+                    <option value="no_plinth_bottom">Без цоколя (с дном)</option>
+                    <option value="no_plinth_no_bottom">Без цоколя (без дна)</option>
                     <option value="legs">На опорах (ножки 120–150 мм)</option>
                   </select>
                 </div>
@@ -1525,6 +1546,16 @@
                   <label>Ножки (мм)</label>
                   <input type="number" inputmode="numeric" id="cLegsHeight" min="120" max="150" step="5" value="140">
                 </div>
+              </div>
+              <div class="row" id="cPlinthCfg" style="display:none;background:var(--accent-soft);border:1px solid #c7d2fe;border-radius:8px;padding:7px 9px;margin:4px 0 8px;">
+                <div class="field">
+                  <label>Высота цоколя (выбор)</label>
+                  <select id="cPlinthPreset">
+                    <option value="50">50 мм</option><option value="60">60 мм</option><option value="80">80 мм</option>
+                    <option value="100" selected>100 мм (стандарт)</option><option value="120">120 мм</option><option value="150">150 мм</option><option value="custom">Свой размер</option>
+                  </select>
+                </div>
+                <div class="field sm"><label>Точно (мм)</label><input type="number" inputmode="numeric" id="cPlinthHeight" min="30" max="250" step="5" value="100"></div>
               </div>
               <div class="row">
                 <div class="field sm"><label>Ширина (мм)</label><input type="number" inputmode="numeric" id="cWidth" min="400" max="4500" step="10"></div>
@@ -1719,6 +1750,240 @@
           </div>
         </div>
       </div>
+      <div class="card" id="cCutCard">
+        <h2>
+          <span>Раскрой листов ЛДСП — тумба (карты и деталировка)</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" class="no-print">
+            <button class="btn btn-sm" id="cCopyPartsBtn" type="button">Копировать деталировку</button>
+            <button class="btn btn-sm btn-primary" id="cPrintCutBtn" type="button">Печать раскроя</button>
+          </div>
+        </h2>
+        <div class="cut-controls no-print">
+          <div class="field xs"><label title="Ширина пропила пилы (обычно 4 мм)">Пропил</label><input type="number" id="cCutKerf" min="2" max="10" step="0.5" value="4"></div>
+          <div class="field xs"><label title="Опиловка по периметру каждого листа (обычно 10 мм)">Опиловка</label><input type="number" id="cCutTrim" min="0" max="30" step="1" value="10"></div>
+          <div class="field" style="max-width:260px;"><label>Направление текстуры (поворот на 90°)</label><select id="cCutGrainMode"><option value="auto">Авто (однотон — вращать, дерево — вдоль листа)</option><option value="allow">Разрешить поворот всех деталей</option><option value="lock">Строго без поворота (по текстуре)</option></select></div>
+          <label class="check-label" style="margin-bottom:5px;"><input type="checkbox" id="cUseCutInPrice"> Брать кол-во листов в смету из раскроя</label>
+        </div>
+        <div class="cut-kpis" id="cCutKpis"></div>
+        <div class="alerts" id="cCutAlerts"></div>
+        <details class="sub-acc" id="cCutMapsAcc">
+          <summary><span>Показать схемы раскроя листов</span><span class="acc-right"><span class="acc-badge" id="cCutMapsBadge">Листы</span><span class="acc-chev">▾</span></span></summary>
+          <div class="sub-acc-body">
+            <div class="cut-legend">
+              <span><i class="cut-cat-dot" style="background:#dbeafe;border-color:#2563eb;"></i>Корпус</span>
+              <span><i class="cut-cat-dot" style="background:#cbd5e1;border-color:#475569;"></i>Цоколь / опоры</span>
+              <span><i class="cut-cat-dot" style="background:#fef3c7;border-color:#d97706;"></i>Полки</span>
+              <span><i class="cut-cat-dot" style="background:#e0e7ff;border-color:#4f46e5;"></i>Перегородки</span>
+              <span><i class="cut-cat-dot" style="background:#fce7f3;border-color:#db2777;"></i>Ящики</span>
+              <span><i class="cut-cat-dot" style="background:#f1f5f9;border-color:#0f172a;"></i>Фасады</span>
+              <span><i class="cut-cat-dot" style="background:#ffffff;border-style:dashed;border-color:#94a3b8;"></i>Деловой остаток</span>
+            </div>
+            <div id="cCutMapsBox"></div>
+          </div>
+        </details>
+        <details class="editor-wrap" style="margin-top:10px;margin-bottom:0;box-shadow:none;" id="cPartsDetails">
+          <summary>Спецификация деталей (деталировка с размерами)</summary>
+          <div class="editor-inner" style="overflow-x:auto;padding-top:10px;">
+            <table><thead><tr><th>№</th><th>Деталь</th><th>Группа</th><th class="num">Длина × Ширина (мм)</th><th class="num">Кол-во</th><th class="num">Площадь</th><th>Текстура / раскрой</th></tr></thead><tbody id="cPartsTableBody"></tbody></table>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div id="view-installation" style="display:none;">
+      <div class="grid-2">
+        <div class="no-print" id="iLeftCol">
+          <div class="calc-lead-bar no-print" id="iLeadBar">
+            <div class="row" style="margin-bottom:0;align-items:center;">
+              <div class="field" style="min-width:160px;"><label>Подтянуть из заявки (чек-листа)</label><select id="iLeadSelect"><option value="">— Выберите заявку (инст./др.) —</option></select></div>
+              <div style="display:flex;gap:5px;flex:0 0 auto;align-self:flex-end;"><button class="btn btn-sm btn-primary" id="iLoadLeadBtn" type="button">Подтянуть</button><button class="btn btn-sm" id="iOpenLeadsBtn" type="button">Заявки</button></div>
+            </div>
+            <div class="calc-lead-brief" id="iLeadBrief" style="display:none;"></div>
+          </div>
+          <div class="mob-steps-bar no-print" id="iMobStepsBar">
+            <span class="mod-meta" style="font-weight:700;">Разделы шкафа</span>
+            <div style="display:flex;gap:6px;"><button class="btn btn-sm" type="button" data-mob-collapse-all="installation">Свернуть все</button><button class="btn btn-sm" type="button" data-mob-expand-all="installation">Развернуть</button></div>
+          </div>
+          <div class="card mob-sec-card" id="iStep1Card">
+            <h2 data-mob-toggle="iStep1Card">
+              <span style="display:inline-flex;align-items:center;"><i class="step-num">1</i>Ниша, короб инсталляции и доборы<i class="mob-sec-chev">▾</i></span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                <button class="btn btn-sm btn-icon-sm" id="iUndoBtn" type="button" title="Отменить (Ctrl+Z)" disabled>↶</button>
+                <button class="btn btn-sm btn-icon-sm" id="iRedoBtn" type="button" title="Повторить (Ctrl+Y)" disabled>↷</button>
+                <button class="btn btn-sm" id="iVariantBtn" type="button">+ Вариант</button>
+                <button class="btn btn-sm" id="iSaveBtn" type="button">Сохранить</button>
+                <button class="btn btn-sm" id="iNewBtn" type="button">Новый</button>
+              </div>
+            </h2>
+            <div class="mob-sec-summary" id="iStep1Sum"></div>
+            <div class="mob-sec-body">
+              <div class="row">
+                <div class="field"><label>Название</label><input type="text" id="iName" placeholder="Например: Шкаф над инсталляцией 900"></div>
+                <div class="field"><label>Тип конструкции</label><select id="iBuildKind"><option value="over_box">Над коробом инсталляции</option><option value="floor_penal">Пенал от пола до потолка</option></select></div>
+              </div>
+              <div class="row">
+                <div class="field" id="iOverBoxBottomWrap"><label>Дно шкафа (над коробом)</label><select id="iHasBottom"><option value="1">С дном</option><option value="0">Без дна (на короб/боковины)</option></select></div>
+                <div class="field" id="iPlinthModeWrap" style="display:none;"><label>Цоколь / низ пенала</label><select id="iPlinthMode"><option value="with_plinth">С цоколем</option><option value="no_plinth_bottom">Без цоколя (с дном)</option><option value="no_plinth_no_bottom">Без цоколя (без дна)</option></select></div>
+              </div>
+              <div class="row" id="iPlinthCfg" style="display:none;background:var(--accent-soft);border:1px solid #99f6e4;border-radius:8px;padding:7px 9px;margin:4px 0 8px;">
+                <div class="field"><label>Высота цоколя</label><select id="iPlinthPreset"><option value="50">50 мм</option><option value="60">60 мм</option><option value="80">80 мм</option><option value="100" selected>100 мм</option><option value="120">120 мм</option><option value="150">150 мм</option><option value="custom">Свой</option></select></div>
+                <div class="field sm"><label>Точно (мм)</label><input type="number" inputmode="numeric" id="iPlinthH" min="30" max="250" step="5" value="100"></div>
+              </div>
+              <div class="row">
+                <div class="field sm"><label>Ширина ниши</label><input type="number" inputmode="numeric" id="iWidth" min="350" max="1800" step="10"></div>
+                <div class="field sm"><label>Потолок (мм)</label><input type="number" inputmode="numeric" id="iCeiling" min="1800" max="3500" step="10"></div>
+                <div class="field sm"><label>Расч. высота</label><input type="text" id="iEffHeight" readonly></div>
+                <div class="field sm"><label>Корпус W</label><input type="text" id="iCabWidth" readonly></div>
+              </div>
+              <div class="check-row" style="margin-top:2px;"><label class="check-label"><input type="checkbox" id="iStretch"> Натяжной потолок не сделан (−100 мм)</label></div>
+              <div class="row" style="margin-top:6px;">
+                <div class="field sm"><label>Выс. короба</label><input type="number" inputmode="numeric" id="iBoxHeight" min="850" max="1500" step="10" value="1200"></div>
+                <div class="field sm"><label>Гл. короба</label><input type="number" inputmode="numeric" id="iBoxDepth" min="120" max="500" step="10" value="220"></div>
+                <div class="field xs"><label>Зазор (мм)</label><input type="number" inputmode="numeric" id="iBoxGap" min="0" max="150" step="5" value="0"></div>
+                <div class="field sm"><label>Гл. шкафа</label><input type="number" inputmode="numeric" id="iDepth" min="150" max="600" step="10" value="220"></div>
+              </div>
+              <h3>Доборы (фальш-планки к плитке и потолку)</h3>
+              <div class="row">
+                <div class="field sm"><label>Левый (мм)</label><input type="number" inputmode="numeric" id="iFillerLeft" min="0" max="200" step="5" value="0"></div>
+                <div class="field sm"><label>Правый (мм)</label><input type="number" inputmode="numeric" id="iFillerRight" min="0" max="200" step="5" value="0"></div>
+                <div class="field sm"><label>Верхний (мм)</label><input type="number" inputmode="numeric" id="iFillerTop" min="0" max="250" step="5" value="0"></div>
+                <div class="field xs"><label>Запас %</label><input type="number" inputmode="numeric" id="iWaste" min="0" max="50" value="15"></div>
+              </div>
+              <div class="notice" id="iGeoSummary"></div>
+            </div>
+          </div>
+          <div class="card mob-sec-card" id="iStep2Card">
+            <h2 data-mob-toggle="iStep2Card"><span style="display:inline-flex;align-items:center;"><i class="step-num">2</i>Двери, наполнение, материалы и допы<i class="mob-sec-chev">▾</i></span></h2>
+            <div class="mob-sec-summary" id="iStep2Sum"></div>
+            <div class="mob-sec-body">
+              <div class="row">
+                <div class="field xs"><label>Створок</label><select id="iDoors"><option value="1">1 ств.</option><option value="2" selected>2 ств.</option><option value="3">3 ств.</option></select></div>
+                <div class="field"><label>Открывание</label><select id="iOpening"><option value="push">Push-to-Open</option><option value="handles">С ручками</option><option value="overhang">Свес фасада (−15 мм)</option></select></div>
+                <div class="field xs"><label>Полок</label><input type="number" inputmode="numeric" id="iShelves" min="0" max="8" step="1" value="3"></div>
+                <div class="field sm"><label title="Укорачивание полок сзади под стояк/трубы">Отступ труб</label><input type="number" inputmode="numeric" id="iShelfSetback" min="0" max="300" step="10" value="0"></div>
+              </div>
+              <div class="check-row">
+                <label class="check-label"><input type="checkbox" id="iOpenNiche"> Открытая ниша снизу</label>
+                <label class="check-label"><input type="checkbox" id="iAntresol"> Антресоль сверху (отд. корп.)</label>
+              </div>
+              <div class="row" id="iOpenNicheCfg" style="display:none;background:var(--accent-soft);border:1px solid #99f6e4;border-radius:8px;padding:7px 9px;margin:6px 0;">
+                <div class="field sm"><label>Высота ниши</label><input type="number" inputmode="numeric" id="iOpenNicheH" min="150" max="600" step="10" value="300"></div>
+                <label class="check-label" style="align-self:flex-end;margin-bottom:4px;"><input type="checkbox" id="iOpenNicheLed"> LED-подсветка в нише</label>
+              </div>
+              <div class="row" id="iAntresolCfg" style="display:none;background:var(--accent-soft);border:1px solid #99f6e4;border-radius:8px;padding:7px 9px;margin:6px 0;">
+                <div class="field sm"><label>Выс. антр. (мм)</label><input type="number" inputmode="numeric" id="iAntresolH" min="220" max="700" step="10" value="350"></div>
+              </div>
+              <h3>Оборудование и вырезы (санузел)</h3>
+              <div class="row" style="align-items:flex-end;">
+                <label class="check-label"><input type="checkbox" id="iHasBoiler"> Бойлер / водонагрев.</label>
+                <label class="check-label"><input type="checkbox" id="iHasCollector"> Коллектор / счётчики</label>
+                <div class="field xs"><label title="Количество вырезов ЛДСП под трубы/стояк">Вырезов труб</label><input type="number" inputmode="numeric" id="iPipeCutouts" min="0" max="10" step="1" value="0"></div>
+              </div>
+              <h3>Материалы</h3>
+              <div class="row">
+                <div class="field"><label>Корпус (ЛДСП)</label><select id="iBodyMat"><option value="uvadrev_plain">Увадрев однотонный</option><option value="uvadrev_wood">Увадрев под дерево</option><option value="egger_plain">Эггер однотонный</option><option value="egger_wood">Эггер под дерево</option></select></div>
+                <div class="field"><label>Фасад</label><select id="iFacadeMat"><option value="uvadrev_plain">ЛДСП Увадрев однот.</option><option value="uvadrev_wood">ЛДСП Увадрев дерево</option><option value="egger_plain">ЛДСП Эггер однот.</option><option value="egger_wood">ЛДСП Эггер дерево</option><option value="film_plain">Плёнка без фрезеровки</option><option value="film_milled">Плёнка с фрезеровкой</option><option value="enamel_plain">Эмаль без фрезеровки</option><option value="enamel_milled">Эмаль с фрезеровкой</option><option value="glass_plain">Стекло в мет. профиле</option><option value="glass_rib">Рифлёное стекло в профиле</option></select></div>
+              </div>
+              <div class="check-row">
+                <label class="check-label"><input type="checkbox" id="iSameColor" checked> Корпус и фасад одного цвета</label>
+                <label class="check-label"><input type="checkbox" id="iHdf"> <span id="iHdfLbl">Задняя стенка ХДФ (500 ₽/м²)</span></label>
+              </div>
+              <details class="sub-acc" id="iExtrasAcc" style="margin-top:10px;">
+                <summary><span>Доставка, доп. работы и монтаж</span><span class="acc-right"><span class="acc-badge" id="iExtrasBadge">Монтаж +10%</span><span class="acc-chev">▾</span></span></summary>
+                <div class="sub-acc-body">
+                  <div class="row" style="margin-bottom:4px;"><div class="field"><label>Доставка до подъезда (прайс)</label><select id="iDeliveryCity"></select></div><div class="field sm" id="iDeliveryCustomWrap" style="display:none;"><label>Сумма (₽)</label><input type="number" inputmode="numeric" id="iDeliveryCustom" min="0" step="100" value="0"></div></div>
+                  <div class="row" style="margin-bottom:6px;"><div class="field"><label>Доп. работа из прайса</label><select id="iWorkPresetSelect"></select></div><div class="field xs" style="flex:0 0 62px;min-width:56px;"><label>Кол-во</label><input type="number" inputmode="decimal" id="iWorkPresetQty" min="0.1" step="1" value="1"></div><div class="field xs" style="flex:0 0 auto;"><label>&nbsp;</label><button class="btn btn-sm btn-primary" id="iAddPresetWorkBtn" type="button">+ Из прайса</button></div></div>
+                  <div class="row" style="margin-bottom:4px;"><div class="field sm" style="min-width:118px;"><label>Категория</label><select id="iExtraKind"><option value="work">Доп. работы</option><option value="cost">Доп. затраты</option></select></div><div class="field"><label>Вручную: название</label><input type="text" id="iExtraName" placeholder="Любая доп. работа или затрата"></div><div class="field xs" style="flex:0 0 62px;min-width:56px;"><label>Кол-во</label><input type="number" inputmode="decimal" id="iExtraQty" min="0.1" step="1" value="1"></div><div class="field sm"><label>Цена (₽)</label><input type="number" inputmode="numeric" id="iExtraSum" step="100" placeholder="1500"></div><div class="field xs" style="flex:0 0 auto;"><label>&nbsp;</label><button class="btn btn-sm btn-primary" id="iAddExtraBtn" type="button">+ Добавить</button></div></div>
+                  <div class="extra-chips" id="iExtraChips">
+                    <button class="extra-chip" type="button" data-i-preset-kind="work" data-i-preset-name="Вырез ЛДСП" data-i-preset-sum="1500">+ Вырез ЛДСП 1 500</button>
+                    <button class="extra-chip" type="button" data-i-preset-kind="work" data-i-preset-name="Сверлить плитку (1 отверстие)" data-i-preset-sum="200">+ Сверл. плитки 200</button>
+                    <button class="extra-chip" type="button" data-i-preset-kind="work" data-i-preset-name="Подсветка подключение" data-i-preset-sum="2000">+ Подсветка 2 000</button>
+                  </div>
+                  <div class="extra-list" id="iExtrasList"></div>
+                  <div class="row" style="margin-top:8px;margin-bottom:0;"><div class="field"><label>Монтаж</label><select id="iMountMode"><option value="separate_10">+10% (оплачивается отдельно)</option><option value="include_10">Включить +10% в итог</option><option value="include_fix">Включить фикс (₽) в итог</option><option value="none">Без монтажа</option></select></div><div class="field xs" id="iMountFixWrap" style="display:none;"><label>Монтаж ₽</label><input type="number" inputmode="numeric" id="iMountFix" min="0" step="1000" value="5000"></div></div>
+                </div>
+              </details>
+              <div class="alerts" id="iAlertsBox"></div>
+            </div>
+          </div>
+        </div>
+        <div id="iRightCol">
+          <div class="card print-only" id="iPrintHeader"></div>
+          <div class="card" id="iSchemesCard">
+            <div class="hero-total-bar no-print">
+              <div class="ht-main"><span class="ht-lbl">Итого · Инсталляция (округление до 1 000 ₽)</span><span class="ht-val" id="iTotalVal">0 ₽</span><span class="ht-sub" id="iExactText"></span></div>
+              <div class="ht-actions"><button class="btn btn-sm" id="iCopyBtn" type="button">Оффер клиенту</button><button class="btn btn-sm" id="iShareBtn" type="button">Поделиться</button><button class="btn btn-sm btn-primary" id="iPrintBtn" type="button">КП (PDF)</button></div>
+            </div>
+            <div class="scheme-head">
+              <h3>Схемы: фасад и разрез</h3>
+              <div class="scheme-controls no-print">
+                <div class="scheme-seg" id="iSchemeTabs" role="tablist" aria-label="Выбор схемы инсталляции">
+                  <button class="scheme-seg-btn active" type="button" data-i-scheme="both">Обе</button>
+                  <button class="scheme-seg-btn" type="button" data-i-scheme="facade">Фасад</button>
+                  <button class="scheme-seg-btn" type="button" data-i-scheme="section">Разрез</button>
+                </div>
+                <button class="btn btn-sm" id="iZoomSchemeBtn" type="button">⛶</button>
+                <button class="btn btn-sm" id="iExportPngBtn" type="button">⬇ PNG</button>
+              </div>
+            </div>
+            <div class="w-svg-duo" id="iSvgDuo">
+              <div class="svg-box" id="iSvgFacade"></div>
+              <div class="svg-box" id="iSvgSection"></div>
+            </div>
+            <details class="mini-legend no-print">
+              <summary>Условные обозначения ▾</summary>
+              <div class="legend">
+                <span><i class="swatch" style="background:#e2e8f0;border-color:#475569;"></i>Короб инсталляции (плитка)</span>
+                <span><i class="swatch" style="background:#ccfbf1;border-color:#0d9488;"></i>Доборы к плитке / антресоль</span>
+                <span><i class="swatch" style="background:#dbeafe;border-color:#2563eb;border-style:dashed;"></i>Отступ под стояк / трубы</span>
+                <span><i class="swatch" style="background:#f59e0b;border-color:#d97706;"></i>LED-подсветка ниши</span>
+              </div>
+            </details>
+          </div>
+          <div class="card" id="iEstimateCard">
+            <h2>Подробная смета шкафа над инсталляцией</h2>
+            <div style="overflow-x:auto;"><table><thead><tr><th>Позиция</th><th class="num">Кол-во</th><th class="num">Сумма</th></tr></thead><tbody id="iEstimateBody"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" id="iCutCard">
+        <h2>
+          <span>Раскрой листов ЛДСП — инсталляция (карты и деталировка)</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" class="no-print">
+            <button class="btn btn-sm" id="iCopyPartsBtn" type="button">Копировать деталировку</button>
+            <button class="btn btn-sm btn-primary" id="iPrintCutBtn" type="button">Печать раскроя</button>
+          </div>
+        </h2>
+        <div class="cut-controls no-print">
+          <div class="field xs"><label title="Ширина пропила пилы (обычно 4 мм)">Пропил</label><input type="number" id="iCutKerf" min="2" max="10" step="0.5" value="4"></div>
+          <div class="field xs"><label title="Опиловка по периметру каждого листа (обычно 10 мм)">Опиловка</label><input type="number" id="iCutTrim" min="0" max="30" step="1" value="10"></div>
+          <div class="field" style="max-width:260px;"><label>Направление текстуры (поворот на 90°)</label><select id="iCutGrainMode"><option value="auto">Авто (однотон — вращать, дерево — вдоль листа)</option><option value="allow">Разрешить поворот всех деталей</option><option value="lock">Строго без поворота (по текстуре)</option></select></div>
+          <label class="check-label" style="margin-bottom:5px;"><input type="checkbox" id="iUseCutInPrice"> Брать кол-во листов в смету из раскроя</label>
+        </div>
+        <div class="cut-kpis" id="iCutKpis"></div>
+        <div class="alerts" id="iCutAlerts"></div>
+        <details class="sub-acc" id="iCutMapsAcc">
+          <summary><span>Показать схемы раскроя листов</span><span class="acc-right"><span class="acc-badge" id="iCutMapsBadge">Листы</span><span class="acc-chev">▾</span></span></summary>
+          <div class="sub-acc-body">
+            <div class="cut-legend">
+              <span><i class="cut-cat-dot" style="background:#dbeafe;border-color:#2563eb;"></i>Корпус</span>
+              <span><i class="cut-cat-dot" style="background:#cbd5e1;border-color:#475569;"></i>Цоколь / опоры</span>
+              <span><i class="cut-cat-dot" style="background:#ccfbf1;border-color:#0d9488;"></i>Доборы</span>
+              <span><i class="cut-cat-dot" style="background:#d1fae5;border-color:#059669;"></i>Антресоль</span>
+              <span><i class="cut-cat-dot" style="background:#fef3c7;border-color:#d97706;"></i>Полки</span>
+              <span><i class="cut-cat-dot" style="background:#f1f5f9;border-color:#0f172a;"></i>Фасады</span>
+              <span><i class="cut-cat-dot" style="background:#ffffff;border-style:dashed;border-color:#94a3b8;"></i>Деловой остаток</span>
+            </div>
+            <div id="iCutMapsBox"></div>
+          </div>
+        </details>
+        <details class="editor-wrap" style="margin-top:10px;margin-bottom:0;box-shadow:none;" id="iPartsDetails">
+          <summary>Спецификация деталей (деталировка с размерами)</summary>
+          <div class="editor-inner" style="overflow-x:auto;padding-top:10px;">
+            <table><thead><tr><th>№</th><th>Деталь</th><th>Группа</th><th class="num">Длина × Ширина (мм)</th><th class="num">Кол-во</th><th class="num">Площадь</th><th>Текстура / раскрой</th></tr></thead><tbody id="iPartsTableBody"></tbody></table>
+          </div>
+        </details>
+      </div>
     </div>
   </section>
 
@@ -1797,6 +2062,7 @@
                 <option value="hallway">Прихожая</option>
                 <option value="dressing">Гардеробная</option>
                 <option value="kids">Детская / Рабочая зона</option>
+                <option value="installation">Шкаф над инсталляцией</option>
                 <option value="other">Другая мебель</option>
               </select>
             </div>
@@ -2115,6 +2381,7 @@
             <button class="btn btn-sm" id="ccAddKitchenBtn" type="button">+ Кухня</button>
             <button class="btn btn-sm" id="ccAddWardrobeBtn" type="button">+ Шкаф</button>
             <button class="btn btn-sm" id="ccAddCabinetBtn" type="button">+ Тумба</button>
+            <button class="btn btn-sm" id="ccAddInstBtn" type="button">+ Инст.</button>
             <button class="btn btn-sm" id="ccToggleAllBtn" type="button" style="display:none;">Выбрать все</button>
           </div>
           <div class="row" style="margin-bottom:8px;">
@@ -2215,6 +2482,7 @@
           <button class="btn btn-sm" id="pFilterKitchen" type="button">Кухни</button>
           <button class="btn btn-sm" id="pFilterWardrobe" type="button">Шкафы</button>
           <button class="btn btn-sm" id="pFilterCabinet" type="button">Тумбы</button>
+          <button class="btn btn-sm" id="pFilterInstallation" type="button">Инсталляция</button>
           <button class="btn btn-sm btn-primary" id="pExportBtn" type="button">Экспорт JSON</button>
           <label class="btn btn-sm" style="cursor:pointer;">Импорт JSON<input type="file" id="pImportInput" accept=".json,application/json" style="display:none;"></label>
         </div>
@@ -2267,7 +2535,7 @@
         </div>
         <button class="btn btn-sm btn-primary" id="prIdxApplyBtn" type="button" title="Умножить выбранную категорию на процент с округлением до 100 ₽">Применить (±%)</button>
         <div style="margin-left:auto;display:flex;gap:6px;align-items:center;">
-          <button class="btn btn-sm" id="prSelfTestBtn" type="button" title="Проверить 19 эталонных формул расчёта">✓ Самотест формул</button>
+          <button class="btn btn-sm" id="prSelfTestBtn" type="button" title="Проверить 25 эталонных формул расчёта">✓ Самотест формул</button>
         </div>
       </div>
       <div class="selftest-box" id="prSelfTestOut"></div>
@@ -2408,6 +2676,7 @@
 <script src="./js/kitchen-render.js"></script>
 <script src="./js/wardrobe.js"></script>
 <script src="./js/cabinet.js"></script>
+<script src="./js/installation.js"></script>
 <script src="./js/leads.js"></script>
 <script src="./js/sync.js"></script>
 <script src="./js/bundle-kp.js"></script>

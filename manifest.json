@@ -56,10 +56,10 @@
       ]
     },
     {
-      "name": "Новая заявка",
-      "short_name": "Заявка",
-      "description": "Открыть чек-лист опроса клиента",
-      "url": "./index.html?tab=leads",
+      "name": "Шкаф над инсталляцией",
+      "short_name": "Инсталляция",
+      "description": "Открыть проектирование шкафа над инсталляцией",
+      "url": "./index.html?mode=installation&tab=calc",
       "icons": [
         {
           "src": "./icons/icon-192.png",
