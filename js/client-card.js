@@ -47,6 +47,10 @@ window.MebelApp = window.MebelApp || {};
       var inst = normalizeInstallation(clone(p)); var gi = installationGeo(inst);
       return inst.width + " мм (корп. " + gi.cabW + "×" + gi.totalCabH + "×" + gi.D + ") · " + getWardrobeMatRu(inst.bodyMat) + " / " + getWardrobeMatRu(inst.facadeMat);
     }
+    if (p.kind === "workzone") {
+      var wz = normalizeWorkzone(clone(p)); var gz = workzoneGeo(wz);
+      return gz.W + "×" + gz.effH + " мм (" + WZ_TYPE_LABELS[wz.zoneType] + ", стол " + gz.deskW + ") · " + getWardrobeMatRu(wz.bodyMat);
+    }
     if (p.kind === "wardrobe") {
       var w = normalizeWardrobe(clone(p));
       return w.width + "×" + w.height + "×" + w.depth + " мм · " + getWardrobeMatRu(w.bodyMat) + " / " + getWardrobeMatRu(w.facadeMat);
@@ -72,6 +76,10 @@ window.MebelApp = window.MebelApp || {};
       state.curI = normalizeInstallation(clone(p));
       resetHistoryStack("installation", state.curI);
       setMode("installation");
+    } else if (p.kind === "workzone") {
+      state.curZ = normalizeWorkzone(clone(p));
+      resetHistoryStack("workzone", state.curZ);
+      setMode("workzone");
     } else {
       state.curW = normalizeWardrobe(clone(p));
       resetHistoryStack("wardrobe", state.curW);
@@ -113,7 +121,7 @@ window.MebelApp = window.MebelApp || {};
     });
     selEl.innerHTML = '<option value="">— Привязать готовый проект (' + freeProjs.length + ') —</option>' +
       freeProjs.map(function(p) {
-        var kLbl = p.kind === "kitchen" ? "Кухня" : (p.kind === "cabinet" ? "Тумба" : (p.kind === "installation" ? "Инст." : "Шкаф"));
+        var kLbl = p.kind === "kitchen" ? "Кухня" : (p.kind === "cabinet" ? "Тумба" : (p.kind === "installation" ? "Инст." : (p.kind === "workzone" ? "Раб. зона" : "Шкаф")));
         var mark = p.leadId ? " [перепривязать]" : "";
         return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' [' + kLbl + ' · ' + fmt(calcProjectSum(p)) + ']' + mark + '</option>';
       }).join("");
@@ -135,14 +143,14 @@ window.MebelApp = window.MebelApp || {};
     }
 
     if (!items.length) {
-      listEl.innerHTML = '<div class="mod-meta">У клиента пока нет привязанных изделий. Нажмите «+ Кухня», «+ Шкаф», «+ Тумба» или привяжите готовый проект выше.</div>';
+      listEl.innerHTML = '<div class="mod-meta">У клиента пока нет привязанных изделий. Нажмите «+ Кухня», «+ Шкаф», «+ Тумба», «+ Инст.», «+ Зона» или привяжите готовый проект выше.</div>';
       return;
     }
 
     listEl.innerHTML = items.map(function(p) {
       var chk = ccSelectedIds.indexOf(p.id) >= 0;
-      var kLbl = p.kind === "kitchen" ? "Кухня" : (p.kind === "cabinet" ? "Тумба" : (p.kind === "installation" ? "Инст." : "Шкаф"));
-      var pillCls = p.kind === "kitchen" ? "blue" : (p.kind === "cabinet" ? "indigo" : (p.kind === "installation" ? "teal" : "ok"));
+      var kLbl = p.kind === "kitchen" ? "Кухня" : (p.kind === "cabinet" ? "Тумба" : (p.kind === "installation" ? "Инст." : (p.kind === "workzone" ? "Раб. зона" : "Шкаф")));
+      var pillCls = p.kind === "kitchen" ? "blue" : (p.kind === "cabinet" ? "indigo" : (p.kind === "installation" ? "teal" : (p.kind === "workzone" ? "amber" : "ok")));
       return '<div class="lead-card' + (chk ? ' active-edit' : '') + '">' +
         '<div class="lead-card-head">' +
           '<label class="proj-cmp-chk"><input type="checkbox" data-cc-chk="' + esc(p.id) + '"' + (chk ? ' checked' : '') + '><span><strong>' + esc(p.name) + '</strong></span></label>' +
@@ -171,6 +179,10 @@ window.MebelApp = window.MebelApp || {};
       proj = defaultInstallation();
       proj.id = uid();
       proj.name = "Инсталляция — " + cName;
+    } else if (kind === "workzone") {
+      proj = defaultWorkzone();
+      proj.id = uid();
+      proj.name = "Рабочая зона — " + cName;
     } else if (kind === "wardrobe") {
       proj = clone(presets()[3]);
       proj.id = uid();
@@ -216,6 +228,7 @@ window.MebelApp = window.MebelApp || {};
     document.getElementById("ccAddWardrobeBtn").addEventListener("click", function() { createItemForLead("wardrobe"); });
     document.getElementById("ccAddCabinetBtn").addEventListener("click", function() { createItemForLead("cabinet"); });
     var ccInstBtn = document.getElementById("ccAddInstBtn"); if (ccInstBtn) ccInstBtn.addEventListener("click", function() { createItemForLead("installation"); });
+    var ccWzBtn = document.getElementById("ccAddWorkzoneBtn"); if (ccWzBtn) ccWzBtn.addEventListener("click", function() { createItemForLead("workzone"); });
     document.getElementById("ccBundleKpBtn").addEventListener("click", function() { openBundleKpModal(ccSelectedIds); });
     document.getElementById("ccCompareBtn").addEventListener("click", function() { openKpCompareModal(ccSelectedIds); });
 

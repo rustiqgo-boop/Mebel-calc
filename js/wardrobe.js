@@ -669,7 +669,8 @@ window.MebelApp = window.MebelApp || {};
     drawer:  { fill: "#fce7f3", stroke: "#db2777", text: "#831843", title: "Ящики" },
     facade:  { fill: "#f1f5f9", stroke: "#0f172a", text: "#0f172a", title: "Фасады" },
     plinth:  { fill: "#cbd5e1", stroke: "#475569", text: "#0f172a", title: "Цоколь / опоры" },
-    filler:  { fill: "#ccfbf1", stroke: "#0d9488", text: "#115e59", title: "Доборы" }
+    filler:    { fill: "#ccfbf1", stroke: "#0d9488", text: "#115e59", title: "Доборы" },
+    counter32: { fill: "#fde68a", stroke: "#b45309", text: "#78350f", title: "Столешница 32 мм (2×16)" }
   };
 
   function getSheetFormat(matKey, pr) {
@@ -1055,8 +1056,9 @@ window.MebelApp = window.MebelApp || {};
     }
 
     function sheetsForGroup(grp, theoArea, fmtInfo) {
-      var theoSheets = Math.ceil((theoArea * waste) / fmtInfo.area);
-      var mapSheets = grp.sheetCount + (grp.unplaced.length > 0 ? Math.ceil((grp.unplacedArea * waste) / fmtInfo.area) : 0);
+      if (theoArea <= 0 && (!grp || grp.partsCount === 0)) return { theoSheets: 0, mapSheets: 0, used: 0 };
+      var theoSheets = Math.max(1, Math.ceil((theoArea * waste) / fmtInfo.area));
+      var mapSheets = grp ? Math.max(1, grp.sheetCount + (grp.unplaced.length > 0 ? Math.ceil((grp.unplacedArea * waste) / fmtInfo.area) : 0)) : theoSheets;
       return { theoSheets: theoSheets, mapSheets: mapSheets, used: useCutInPrice ? mapSheets : theoSheets };
     }
 

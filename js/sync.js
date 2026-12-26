@@ -52,7 +52,7 @@ window.MebelApp = window.MebelApp || {};
     pricesUpdatedAt: initPricesTs,
     projects: initProjects,
     deleted: initDeleted,
-    curK: null, curW: null, curC: null, curI: null, curLead: null
+    curK: null, curW: null, curC: null, curI: null, curZ: null, curLead: null
   };
   var syncCfg = readSyncCfg();
   var syncRuntime = { inFlight: false, queued: false, autoChainCount: 0, timer: null, status: "idle", error: "", pendingCloudProject: null };
@@ -68,11 +68,13 @@ window.MebelApp = window.MebelApp || {};
   var baseW = state.projects.find(function(x) { return x.kind === "wardrobe"; }) || presets()[3];
   var baseC = state.projects.find(function(x) { return x.kind === "cabinet"; }) || defaultCabinet();
   var baseI = state.projects.find(function(x) { return x.kind === "installation"; }) || defaultInstallation();
+  var baseZ = state.projects.find(function(x) { return x.kind === "workzone"; }) || defaultWorkzone();
   state.curK = normalizeKitchen(clone((savedDraft && savedDraft.curK) ? savedDraft.curK : baseK));
   state.curW = normalizeWardrobe(clone((savedDraft && savedDraft.curW) ? savedDraft.curW : baseW));
   state.curC = normalizeCabinet(clone((savedDraft && savedDraft.curC) ? savedDraft.curC : baseC));
   state.curI = normalizeInstallation(clone((savedDraft && savedDraft.curI) ? savedDraft.curI : baseI));
-  if (savedDraft && ["kitchen", "wardrobe", "cabinet", "installation"].indexOf(savedDraft.mode) >= 0) state.mode = savedDraft.mode;
+  state.curZ = normalizeWorkzone(clone((savedDraft && savedDraft.curZ) ? savedDraft.curZ : baseZ));
+  if (savedDraft && ["kitchen", "wardrobe", "cabinet", "installation", "workzone"].indexOf(savedDraft.mode) >= 0) state.mode = savedDraft.mode;
   if (!state.curK.appliances) state.curK.appliances = defaultAppliances();
 
   var draftTimer = null;
@@ -82,7 +84,7 @@ window.MebelApp = window.MebelApp || {};
       draftTimer = null;
       try {
         window.localStorage.setItem(LS_DRAFT_KEY, JSON.stringify({
-          mode: state.mode, curK: state.curK, curW: state.curW, curC: state.curC, curI: state.curI, ts: Date.now()
+          mode: state.mode, curK: state.curK, curW: state.curW, curC: state.curC, curI: state.curI, curZ: state.curZ, ts: Date.now()
         }));
       } catch (e) {}
     }, 250);
@@ -110,17 +112,20 @@ window.MebelApp = window.MebelApp || {};
     var wDirty = isProjectDirty(state.curW);
     var cDirty = isProjectDirty(state.curC);
     var iDirty = isProjectDirty(state.curI);
+    var zDirty = isProjectDirty(state.curZ);
     var kb = document.getElementById("kSaveBtn");
     var wb = document.getElementById("wSaveBtn");
     var cb = document.getElementById("cSaveBtn");
     var ib = document.getElementById("iSaveBtn");
+    var zb = document.getElementById("zSaveBtn");
     if (kb) { kb.textContent = kDirty ? "Сохранить •" : "Сохранить"; kb.classList.toggle("btn-dirty", kDirty); }
     if (wb) { wb.textContent = wDirty ? "Сохранить •" : "Сохранить"; wb.classList.toggle("btn-dirty", wDirty); }
     if (cb) { cb.textContent = cDirty ? "Сохранить •" : "Сохранить"; cb.classList.toggle("btn-dirty", cDirty); }
     if (ib) { ib.textContent = iDirty ? "Сохранить •" : "Сохранить"; ib.classList.toggle("btn-dirty", iDirty); }
+    if (zb) { zb.textContent = zDirty ? "Сохранить •" : "Сохранить"; zb.classList.toggle("btn-dirty", zDirty); }
     var msbSave = document.getElementById("msbSaveBtn");
     if (msbSave) {
-      var curD = state.mode === "kitchen" ? kDirty : (state.mode === "cabinet" ? cDirty : (state.mode === "installation" ? iDirty : wDirty));
+      var curD = state.mode === "kitchen" ? kDirty : (state.mode === "cabinet" ? cDirty : (state.mode === "installation" ? iDirty : (state.mode === "workzone" ? zDirty : wDirty)));
       msbSave.textContent = curD ? "Сохр. •" : "Сохр.";
       msbSave.classList.toggle("btn-dirty", curD);
     }
@@ -145,6 +150,7 @@ window.MebelApp = window.MebelApp || {};
       if (p.kind === "lead") return Number(p.estimatedSum) || 0;
       if (p.kind === "cabinet") return calcCabinet(p).rounded;
       if (p.kind === "installation") return calcInstallation(p).rounded;
+      if (p.kind === "workzone") return calcWorkzone(p).rounded;
       return p.kind === "kitchen" ? calcKitchen(p).rounded : calcWardrobe(p).rounded;
     } catch (e) { return 0; }
   }
@@ -359,7 +365,7 @@ window.MebelApp = window.MebelApp || {};
         state.deleted = prunedDel;
 
         // Проверяем, не обновился ли в облаке проект, который сейчас открыт в расчёте
-        var curActiveObj = (state.mode === "wardrobe") ? state.curW : (state.mode === "cabinet" ? state.curC : (state.mode === "installation" ? state.curI : state.curK));
+        var curActiveObj = (state.mode === "wardrobe") ? state.curW : (state.mode === "cabinet" ? state.curC : (state.mode === "installation" ? state.curI : (state.mode === "workzone" ? state.curZ : state.curK)));
         if (curActiveObj && curActiveObj.id && mergedLive[curActiveObj.id]) {
           var freshCloud = mergedLive[curActiveObj.id];
           if ((Number(freshCloud.updatedAt) || 0) > (Number(curActiveObj.updatedAt) || 0)) {
@@ -402,6 +408,7 @@ window.MebelApp = window.MebelApp || {};
             if (state.mode === "kitchen") renderKitchen();
             else if (state.mode === "cabinet") renderCabinet(false);
             else if (state.mode === "installation") renderInstallation();
+            else if (state.mode === "workzone") renderWorkzone();
             else renderWardrobe(false);
           }
         }

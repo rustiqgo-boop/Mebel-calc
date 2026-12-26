@@ -20,6 +20,7 @@ window.MebelApp = window.MebelApp || {};
   function getInstBaseLabel(inst) {
     if (!inst) return "";
     if (inst.buildKind === "floor_penal") {
+      if ((inst.plinthMode || "no_plinth_bottom") === "no_plinth_bottom") return "Без цоколя (полка над коробом)";
       return getPlinthModeRu(inst.plinthMode || "no_plinth_bottom", inst.plinthHeight);
     }
     return inst.hasBottom !== false ? "Над коробом (с дном)" : "Над коробом (без дна)";
@@ -167,6 +168,13 @@ window.MebelApp = window.MebelApp || {};
     var facNominalArea = ((cabW * mainH) + (inst.antresol ? (cabW * antH) : 0)) / 1e6;
 
     var warnings = [];
+    if (effH - fT < cabBotZ + 300) {
+      warnings.push({ level: "err", text: "Высота до потолка за вычетом верхнего добора (" + (effH - fT) + " мм) недостаточна над коробом (" + cabBotZ + " мм) — верх шкафа выходит выше потолка (" + cabTopZ + " мм). Уменьшите высоту/зазор короба или верхний добор." });
+    }
+    var rawFillerSideH = isPenal ? (effH - plinthH - fT) : totalCabH;
+    if ((fL > 0 || fR > 0) && rawFillerSideH < 100) {
+      warnings.push({ level: "warn", text: "Высота боковых доборов (" + rawFillerSideH + " мм) слишком мала и ограничена до 100 мм — проверьте высоту потолка, цоколя и верхнего добора." });
+    }
     if (W - fL - fR < 250) {
       warnings.push({ level: "err", text: "Ширина доборов (" + (fL + fR) + " мм) съедает почти всю нишу — корпус ограничен до 250 мм." });
     }
@@ -259,7 +267,7 @@ window.MebelApp = window.MebelApp || {};
     }
 
     // Доборы / фальш-планки к плитке
-    var fillerSideH = g.isPenal ? (g.effH - g.plinthH - g.fT) : g.totalCabH;
+    var fillerSideH = Math.max(100, g.isPenal ? (g.effH - g.plinthH - g.fT) : g.totalCabH);
     if (g.fL > 0) pushPart(bodyParts, "Добор левый (фальш)", "Доб.Л", fillerSideH, g.fL, 1, "filler", "вдоль высоты");
     if (g.fR > 0) pushPart(bodyParts, "Добор правый (фальш)", "Доб.П", fillerSideH, g.fR, 1, "filler", "вдоль высоты");
     if (g.fT > 0) pushPart(bodyParts, "Добор верхний (к потолку)", "Доб.В", g.W, g.fT, 1, "filler", "вдоль ширины");

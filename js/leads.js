@@ -20,7 +20,7 @@ window.MebelApp = window.MebelApp || {};
   };
   var LEAD_FURNITURE_LABELS = {
     kitchen: "Кухня", wardrobe: "Шкаф", hallway: "Прихожая",
-    dressing: "Гардеробная", kids: "Детская / Рабочая зона", installation: "Шкаф над инсталляцией", other: "Другая мебель"
+    dressing: "Гардеробная", kids: "Детская / Рабочая зона", installation: "Шкаф над инсталляцией", workzone: "Рабочая зона (у окна / у стены)", other: "Другая мебель"
   };
   var armedDeleteLeadId = null;
 
@@ -230,7 +230,7 @@ window.MebelApp = window.MebelApp || {};
     if (calcBtn) {
       calcBtn.textContent = isK
         ? "Сохранить и перенести в расчёт кухни →"
-        : (ft === "installation" ? "Сохранить и перенести в инсталляцию →" : "Сохранить и перенести в расчёт шкафа →");
+        : (ft === "installation" ? "Сохранить и перенести в инсталляцию →" : ((ft === "workzone" || ft === "kids") ? "Сохранить и перенести в раб. зону →" : "Сохранить и перенести в расчёт шкафа →"));
     }
     var cabBtn = document.getElementById("lSaveAndCalcCabBtn");
     if (cabBtn) cabBtn.style.display = isCabOpt ? "inline-flex" : "none";
@@ -465,7 +465,7 @@ window.MebelApp = window.MebelApp || {};
   function applyLeadToCalculator(lead, targetMode, forceNew) {
     if (!lead) { toast("Заявка не найдена"); return; }
     normalizeLead(lead);
-    var mode = targetMode || (lead.furnitureType === "kitchen" ? "kitchen" : (lead.furnitureType === "installation" ? "installation" : "wardrobe"));
+    var mode = targetMode || (lead.furnitureType === "kitchen" ? "kitchen" : (lead.furnitureType === "installation" ? "installation" : ((lead.furnitureType === "workzone" || lead.furnitureType === "kids") ? "workzone" : "wardrobe")));
     if (!forceNew && lead.linkedProjectId) {
       var existingProj = state.projects.find(function(p) { return p.id === lead.linkedProjectId && p.kind !== "lead"; });
       if (existingProj) {
@@ -481,6 +481,10 @@ window.MebelApp = window.MebelApp || {};
           state.curI = normalizeInstallation(clone(existingProj));
           resetHistoryStack("installation", state.curI);
           setMode("installation");
+        } else if (existingProj.kind === "workzone") {
+          state.curZ = normalizeWorkzone(clone(existingProj));
+          resetHistoryStack("workzone", state.curZ);
+          setMode("workzone");
         } else {
           state.curW = normalizeWardrobe(clone(existingProj));
           resetHistoryStack("wardrobe", state.curW);
@@ -634,6 +638,9 @@ window.MebelApp = window.MebelApp || {};
       if (mode === "installation") {
         var iNew = normalizeInstallation({ id: uid(), kind: "installation", leadId: lead.id, name: titleBase, width: Math.max(350, Math.min(1800, Number(wc.width) || 900)), ceiling: Math.max(1800, Math.min(3500, Number(wc.height) || 2600)), depth: Math.max(150, Math.min(600, Number(wc.depth) || 220)), stretch: !!wc.stretch, bodyMat: wc.bodyMat || "uvadrev_plain", facadeMat: wc.facadeMat || "uvadrev_plain", sameColor: wc.sameColor !== false, deliveryCity: lead.deliveryCity || "" });
         state.curI = iNew; resetHistoryStack("installation", state.curI); setMode("installation"); setTab("calc"); refreshCalcLeadSelectors(); toast("Параметры из чек-листа подтянуты в шкаф над инсталляцией");
+      } else if (mode === "workzone") {
+        var zNew = normalizeWorkzone(Object.assign(defaultWorkzone(), { id: uid(), kind: "workzone", leadId: lead.id, name: titleBase, wallWidth: Math.max(1000, Math.min(5000, Number(wc.width) || 2400)), ceiling: Math.max(2000, Math.min(3500, Number(wc.height) || 2600)), cabDepth: Math.max(350, Math.min(650, Number(wc.depth) || 550)), stretch: !!wc.stretch, bodyMat: wc.bodyMat || "uvadrev_plain", facadeMat: wc.facadeMat || "uvadrev_plain", sameColor: wc.sameColor !== false, hdf: wc.hdf !== false, deliveryCity: lead.deliveryCity || "" }));
+        state.curZ = zNew; resetHistoryStack("workzone", state.curZ); setMode("workzone"); setTab("calc"); refreshCalcLeadSelectors(); toast("Параметры из чек-листа подтянуты в рабочую зону");
       } else if (mode === "cabinet") {
         var cNew = normalizeCabinet({
           id: uid(),
@@ -686,6 +693,7 @@ window.MebelApp = window.MebelApp || {};
     var wSel = document.getElementById("wLeadSelect");
     var cSel = document.getElementById("cLeadSelect");
     var iSel = document.getElementById("iLeadSelect");
+    var zSel = document.getElementById("zLeadSelect");
     if (kSel) {
       var kLeads = leads.filter(function(l) { return l.furnitureType === "kitchen"; });
       var curKLead = (state.curK && state.curK.leadId) || "";
@@ -724,17 +732,24 @@ window.MebelApp = window.MebelApp || {};
       iSel.innerHTML = '<option value="">— Выберите заявку (инст./др.: ' + iLeads.length + ') —</option>' + iLeads.map(function(l) { return '<option value="' + esc(l.id) + '">' + esc(buildLeadDisplayName(l) + " · " + (LEAD_STATUS_META[l.status] || LEAD_STATUS_META.new).label) + '</option>'; }).join("");
       if (curILead && iLeads.some(function(l) { return l.id === curILead; })) iSel.value = curILead;
     }
+    if (zSel) {
+      var zLeads = leads.filter(function(l) { return l.furnitureType !== "kitchen"; });
+      var curZLead = (state.curZ && state.curZ.leadId) || "";
+      zSel.innerHTML = '<option value="">— Выберите заявку (раб. зона/дет.: ' + zLeads.length + ') —</option>' + zLeads.map(function(l) { return '<option value="' + esc(l.id) + '">' + esc(buildLeadDisplayName(l) + " · " + (LEAD_STATUS_META[l.status] || LEAD_STATUS_META.new).label) + '</option>'; }).join("");
+      if (curZLead && zLeads.some(function(l) { return l.id === curZLead; })) zSel.value = curZLead;
+    }
     renderCalcLeadBrief("cabinet");
     renderCalcLeadBrief("installation");
+    renderCalcLeadBrief("workzone");
   }
 
   function renderCalcLeadBrief(kind) {
-    var isK = (kind === "kitchen"), isC = (kind === "cabinet"), isI = (kind === "installation");
-    var curObj = isK ? state.curK : (isC ? state.curC : (isI ? state.curI : state.curW));
-    var box = document.getElementById(isK ? "kLeadBrief" : (isC ? "cLeadBrief" : (isI ? "iLeadBrief" : "wLeadBrief")));
+    var isK = (kind === "kitchen"), isC = (kind === "cabinet"), isI = (kind === "installation"), isZ = (kind === "workzone");
+    var curObj = isK ? state.curK : (isC ? state.curC : (isI ? state.curI : (isZ ? state.curZ : state.curW)));
+    var box = document.getElementById(isK ? "kLeadBrief" : (isC ? "cLeadBrief" : (isI ? "iLeadBrief" : (isZ ? "zLeadBrief" : "wLeadBrief"))));
     if (!box) return;
     var lead = curObj && curObj.leadId ? getLeadById(curObj.leadId) : null;
-    var leadBarEl = document.getElementById(isK ? "kLeadBar" : (isC ? "cLeadBar" : (isI ? "iLeadBar" : "wLeadBar")));
+    var leadBarEl = document.getElementById(isK ? "kLeadBar" : (isC ? "cLeadBar" : (isI ? "iLeadBar" : (isZ ? "zLeadBar" : "wLeadBar"))));
     if (!lead) { box.style.display = "none"; box.innerHTML = ""; if (leadBarEl) leadBarEl.classList.remove("has-lead"); return; }
     var st = LEAD_STATUS_META[lead.status] || LEAD_STATUS_META.new;
     var telHref = lead.phone ? ("tel:" + String(lead.phone).replace(/[^+0-9]/g, "")) : "";
@@ -847,7 +862,7 @@ window.MebelApp = window.MebelApp || {};
 
       var hasLinkedProj = !!(l.linkedProjectId && state.projects.some(function(p) { return p.id === l.linkedProjectId && p.kind !== "lead"; }));
       var isDualType = (l.furnitureType === "hallway" || l.furnitureType === "kids" || l.furnitureType === "other");
-      var calcBtnLabel = hasLinkedProj ? "Открыть расчёт" : (l.furnitureType === "kitchen" ? "В расчёт кухни" : (l.furnitureType === "installation" ? "В инсталляцию" : (isDualType ? "В шкаф" : "В расчёт шкафа")));
+      var calcBtnLabel = hasLinkedProj ? "Открыть расчёт" : (l.furnitureType === "kitchen" ? "В расчёт кухни" : (l.furnitureType === "installation" ? "В инсталляцию" : ((l.furnitureType === "workzone" || l.furnitureType === "kids") ? "В раб. зону" : (isDualType ? "В шкаф" : "В расчёт шкафа"))));
       var cabAltBtnHtml = (!hasLinkedProj && isDualType) ? ('<button class="btn btn-sm" data-l-calc-cab="' + esc(l.id) + '" type="button" style="border-color:#4f46e5;color:#4f46e5;">В тумбы</button>') : '';
       var linkedProjs = state.projects.filter(function(p) { return p && p.kind !== "lead" && p.leadId === l.id; });
       var linkedPillHtml = linkedProjs.length
@@ -1025,14 +1040,14 @@ window.MebelApp = window.MebelApp || {};
   document.getElementById("kOpenLeadsBtn").addEventListener("click", function() { setTab("leads"); });
   document.getElementById("wOpenLeadsBtn").addEventListener("click", function() { setTab("leads"); });
 
-  ["kLeadBrief", "wLeadBrief", "cLeadBrief", "iLeadBrief"].forEach(function(boxId) {
+  ["kLeadBrief", "wLeadBrief", "cLeadBrief", "iLeadBrief", "zLeadBrief"].forEach(function(boxId) {
     var bEl = document.getElementById(boxId);
     if (!bEl) return;
     bEl.addEventListener("click", function(e) {
       var ws = e.target.getAttribute("data-lead-write-sum");
       if (ws) {
-        var obj = ws === "kitchen" ? state.curK : (ws === "cabinet" ? state.curC : (ws === "installation" ? state.curI : state.curW));
-        var sumV = ws === "kitchen" ? calcKitchen(obj).rounded : (ws === "cabinet" ? calcCabinet(obj).rounded : (ws === "installation" ? calcInstallation(obj).rounded : calcWardrobe(obj).rounded));
+        var obj = ws === "kitchen" ? state.curK : (ws === "cabinet" ? state.curC : (ws === "installation" ? state.curI : (ws === "workzone" ? state.curZ : state.curW)));
+        var sumV = ws === "kitchen" ? calcKitchen(obj).rounded : (ws === "cabinet" ? calcCabinet(obj).rounded : (ws === "installation" ? calcInstallation(obj).rounded : (ws === "workzone" ? calcWorkzone(obj).rounded : calcWardrobe(obj).rounded)));
         syncEstimateToLinkedLead(obj, sumV, true);
         toast("Сумма " + fmt(sumV) + " записана в заявку (статус: КП отправлено)");
         return;
@@ -1049,6 +1064,7 @@ window.MebelApp = window.MebelApp || {};
         if (unl === "wardrobe" && state.curW) delete state.curW.leadId;
         if (unl === "cabinet" && state.curC) delete state.curC.leadId;
         if (unl === "installation" && state.curI) delete state.curI.leadId;
+        if (unl === "workzone" && state.curZ) delete state.curZ.leadId;
         refreshCalcLeadSelectors();
         saveDraftDebounced();
         toast("Заявка отвязана от расчёта");

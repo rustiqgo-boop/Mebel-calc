@@ -2651,10 +2651,28 @@ window.MebelApp = window.MebelApp || {};
       if (q[1] < minY) minY = q[1]; if (q[1] > maxY) maxY = q[1];
     });
     if (!isFinite(minX)) { minX = 0; maxX = 240; minY = 0; maxY = 160; }
-    var padX = 16, padTop = 20, padBot = 14;
+    var title3DMain = "3D-схема в аксонометрии";
+    var title3DParts = [
+      "низ " + hi.hLow + " мм" + (hi.isGolaDw ? " [Gola+ПММ]" : (hi.useGola ? " [Gola низ]" : "")) + (hi.useGolaUpper ? " [Gola верх]" : ""),
+      "фартук " + H_APRON + " мм"
+    ];
+    if (antD3 === 600) title3DParts.push("антр. гл. 600");
+    title3DParts.push("столешница " + (hi.hCounter > 0 ? (hi.hCounter + " мм") : "нет"));
+    var title3DSub = title3DParts.join(" · ");
+    var title3DFull = title3DMain + " (" + title3DSub + ")";
+    var padX = 16, padBot = 14;
+    var baseVbW = (maxX - minX) + padX * 2;
+    var needFullW = title3DFull.length * 5.2 + 12;
+    var useTwoLines3D = (needFullW > baseVbW);
+    var padTop = useTwoLines3D ? 30 : 20;
     var vbX = minX - padX, vbY = minY - padTop;
-    var vbW = (maxX - minX) + padX * 2, vbH = (maxY - minY) + padTop + padBot;
-    var dispW = Math.min(720, Math.round(vbW * 1.45));
+    var vbW = baseVbW, vbH = (maxY - minY) + padTop + padBot;
+    var titleFs1 = useTwoLines3D
+      ? Math.min(9.5, Math.max(7.2, (vbW - 8) / (title3DMain.length * 0.56)))
+      : Math.min(9.5, Math.max(7.2, (vbW - 8) / (title3DFull.length * 0.54)));
+    var titleFs2 = Math.min(7.8, Math.max(5.8, (vbW - 8) / (title3DSub.length * 0.56)));
+    var dispW = Math.min(760, Math.round(vbW * 1.45));
+    var dispH = Math.max(120, Math.round(dispW * vbH / Math.max(1, vbW)));
     var woodDefs3D =
       '<defs>' +
       '<pattern id="k3dWoodLTop" width="18" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="18" height="10" fill="#e5c89b"/><path d="M0 2.5 Q9 1.6 18 2.5 M0 6.5 Q9 7.4 18 6.5 M0 9.2 L18 9.2" stroke="#b98e54" stroke-width="0.65" stroke-opacity="0.35" fill="none"/></pattern>' +
@@ -2670,9 +2688,13 @@ window.MebelApp = window.MebelApp || {};
       '<pattern id="k3dConcreteTop" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#959da8"/><circle cx="3" cy="4" r="0.8" fill="#64748b" fill-opacity="0.35"/><circle cx="11" cy="7" r="1.1" fill="#e2e8f0" fill-opacity="0.22"/><circle cx="7" cy="13" r="0.9" fill="#475569" fill-opacity="0.28"/><circle cx="14" cy="12" r="0.7" fill="#cbd5e1" fill-opacity="0.25"/></pattern>' +
       '<pattern id="k3dTileW" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#ffffff"/><path d="M0 5 H14 M0 10 H14 M7 0 V5 M0 5 V10" stroke="#cbd5e1" stroke-width="0.6" fill="none"/></pattern>' +
       '</defs>';
+    var title3DSvg = useTwoLines3D
+      ? ('<text x="' + (vbX + 4).toFixed(1) + '" y="' + (vbY + 11).toFixed(1) + '" font-size="' + titleFs1.toFixed(1) + '" font-weight="700" fill="#0f172a">' + title3DMain + '</text>' +
+         '<text x="' + (vbX + 4).toFixed(1) + '" y="' + (vbY + 21).toFixed(1) + '" font-size="' + titleFs2.toFixed(1) + '" font-weight="600" fill="#475569">' + title3DSub + '</text>')
+      : ('<text x="' + (vbX + 4).toFixed(1) + '" y="' + (vbY + 12).toFixed(1) + '" font-size="' + titleFs1.toFixed(1) + '" font-weight="700" fill="#0f172a">' + title3DFull + '</text>');
     document.getElementById("kSvg3DBox").innerHTML =
-      '<svg viewBox="' + vbX.toFixed(1) + ' ' + vbY.toFixed(1) + ' ' + vbW.toFixed(1) + ' ' + vbH.toFixed(1) + '" width="' + dispW + '" xmlns="http://www.w3.org/2000/svg">' + woodDefs3D +
-      '<text x="' + (vbX + 4).toFixed(1) + '" y="' + (vbY + 12).toFixed(1) + '" font-size="9.5" font-weight="700" fill="#0f172a">3D-схема в аксонометрии (низ ' + hi.hLow + ' мм' + (hi.isGolaDw ? ' [Gola+ПММ]' : (hi.useGola ? ' [Gola низ]' : '')) + (hi.useGolaUpper ? ' [Gola верх]' : '') + ' · фартук ' + H_APRON + ' мм' + (antD3 === 600 ? ' · антр. гл. 600' : '') + ' · столешница ' + (hi.hCounter > 0 ? (hi.hCounter + ' мм') : 'нет') + ')</text>' +
+      '<svg viewBox="' + vbX.toFixed(1) + ' ' + vbY.toFixed(1) + ' ' + vbW.toFixed(1) + ' ' + vbH.toFixed(1) + '" width="' + dispW + '" height="' + dispH + '" style="width:100%;max-width:' + Math.max(680, dispW) + 'px;height:auto;" xmlns="http://www.w3.org/2000/svg">' + woodDefs3D +
+      title3DSvg +
       out.join("") + '</svg>';
   }
 
