@@ -1611,3 +1611,44 @@
   #clientCardBox .lead-card-head { align-items: center; }
   #clientCardBox .proj-cmp-chk { flex: 1; min-width: 140px; }
   #clientCardBox .proj-cmp-chk span { word-break: break-word; }
+
+  /* v40-1: Режим «Шкаф над инсталляцией» (#0d9488), раскрой тумб и компактные кнопки */
+  body.mode-installation { --accent: #0d9488; --accent-hover: #0f766e; --accent-soft: #f0fdfa; }
+  .pill.teal { background: #ccfbf1; color: #0f766e; }
+  .mode-installation .price-box.selected { box-shadow: 0 2px 8px rgba(13,148,136,0.16); }
+  body.mode-installation .calc-lead-bar.has-lead { border-color: #99f6e4; background: #f0fdfa; }
+  body.mode-installation .acc-badge.on { border-color: #99f6e4; }
+  .mode-btn .mb-short { display: none; }
+  @media (max-width: 480px) {
+    body.ui-mobile .mode-btn .mb-full { display: none; }
+    body.ui-mobile .mode-btn .mb-short { display: inline; }
+    body.ui-mobile .mode-btn { padding: 6px 5px; font-size: 11.5px; }
+  }
+  @media (min-width: 981px) { #iRightCol { position: sticky; top: 62px; } }
+  body.ui-desktop #iRightCol { position: sticky !important; top: 62px !important; }
+  body.ui-mobile #iRightCol { position: static !important; }
+  body.ui-mobile.mview-input #iRightCol,
+  body.ui-mobile.mview-input #cCutCard,
+  body.ui-mobile.mview-input #iCutCard { display: none !important; }
+  body.ui-mobile.mview-scheme #iLeftCol,
+  body.ui-mobile.mview-scheme #iEstimateCard,
+  body.ui-mobile.mview-scheme #cCutCard,
+  body.ui-mobile.mview-scheme #iCutCard { display: none !important; }
+  body.ui-mobile.mview-estimate #iLeftCol,
+  body.ui-mobile.mview-estimate #iSchemesCard { display: none !important; }
+  body.client-view #iLeadBar,
+  body.client-view #iAlertsBox { display: none !important; }
+  @media print {
+    #iRightCol { position: static !important; }
+    #iLeftCol { display: none !important; }
+    body.ui-mobile #iRightCol, body.ui-mobile #iSchemesCard, body.ui-mobile #iEstimateCard,
+    body.ui-mobile #cCutCard, body.ui-mobile #iCutCard { display: block !important; }
+    body.print-client #cCutCard,
+    body.print-client #iCutCard { display: none !important; }
+    body.print-workshop #iRightCol { display: none !important; }
+    body.print-workshop #cPartsDetails,
+    body.print-workshop #iPartsDetails { display: block !important; }
+    #cCutCard, #iCutCard { break-inside: auto; }
+    details.editor-wrap:not(#wPartsDetails):not(#cPartsDetails):not(#iPartsDetails),
+    #cPartsDetails:not([open]), #iPartsDetails:not([open]) { display: none !important; }
+  }
