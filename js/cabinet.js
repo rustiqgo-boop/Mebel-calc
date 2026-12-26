@@ -1,5 +1,5 @@
 /* =====================================================================
-   MebelApp — js/cabinet.js (v37 modular: Тумбы / Корпусная мебель)
+   MebelApp — js/cabinet.js (v39 modular: Тумбы / Корпусная мебель)
    ===================================================================== */
 window.MebelApp = window.MebelApp || {};
 
@@ -655,7 +655,7 @@ window.MebelApp = window.MebelApp || {};
 
     var geoEl = document.getElementById("cGeoSummary");
     if (geoEl) {
-      geoEl.textContent = "Корпус: " + g.W + "×" + g.H + "×" + g.D + " мм · общ. высота: " + g.totalH + " мм · " + g.secPlan.length + " секц. · ящиков: " + g.totalDrawers + " · створок: " + g.totalDoors;
+      geoEl.textContent = "Корпус: " + g.W + "×" + g.H + "×" + g.D + " мм · общ. высота: " + g.totalH + " мм · " + g.secPlan.length + " секц. · ящиков: " + g.totalDrawers + " · створок: " + g.totalDoors + " · " + getWardrobeMatRu(c.bodyMat) + " / " + getWardrobeMatRu(c.facadeMat);
     }
 
     document.getElementById("cAlertsBox").innerHTML = (r.warnings || []).map(function(wr) {
@@ -738,7 +738,7 @@ window.MebelApp = window.MebelApp || {};
     updateCabinetOutputs(c);
   }
 
-  function syncCabinet() {
+  function syncCabinet(changedId) {
     var c = normalizeCabinet(state.curC);
     c.name = document.getElementById("cName").value;
     c.mountType = document.getElementById("cMountType").value || "wall";
@@ -753,9 +753,23 @@ window.MebelApp = window.MebelApp || {};
     c.counterType = document.getElementById("cCounterType").value || "none";
     c.sinkCutout = document.getElementById("cSinkCutout").checked;
     c.backlight = document.getElementById("cBacklight").checked;
-    c.bodyMat = document.getElementById("cBodyMat").value;
-    c.facadeMat = document.getElementById("cFacadeMat").value;
-    c.sameColor = document.getElementById("cSameColor").checked;
+
+    var validBody = ["uvadrev_plain", "uvadrev_wood", "egger_plain", "egger_wood"];
+    var newBody = document.getElementById("cBodyMat").value;
+    var newFac = document.getElementById("cFacadeMat").value;
+    var newSame = document.getElementById("cSameColor").checked;
+
+    if (newSame) {
+      if (changedId === "cBodyMat" || changedId === "cSameColor") {
+        newFac = newBody;
+      } else if (changedId === "cFacadeMat") {
+        if (validBody.indexOf(newFac) >= 0) newBody = newFac;
+        else newSame = false;
+      }
+    }
+    c.bodyMat = newBody;
+    c.facadeMat = newFac;
+    c.sameColor = newSame;
     c.drawerBrand = document.getElementById("cDrawerBrand").value || "firmax";
     c.hdf = document.getElementById("cHdf").checked;
     var waN = parseOptNum(document.getElementById("cWaste"));
@@ -787,8 +801,8 @@ window.MebelApp = window.MebelApp || {};
      "cDeliveryCity", "cDeliveryCustom", "cMountMode", "cMountFix"].forEach(function(id) {
       var el = document.getElementById(id);
       if (!el) return;
-      el.addEventListener("input", syncCabinet);
-      el.addEventListener("change", syncCabinet);
+      el.addEventListener("input", function() { syncCabinet(id); });
+      el.addEventListener("change", function() { syncCabinet(id); });
     });
 
     var C_BLUR_RULES = {

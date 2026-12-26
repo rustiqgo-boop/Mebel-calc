@@ -177,7 +177,15 @@ window.MebelApp = window.MebelApp || {};
         pr.kitchen.extras[ek] = def.kitchen.extras[ek];
       }
     });
-    if (!pr.wardrobe || typeof pr.wardrobe !== "object") pr.wardrobe = def.wardrobe;
+    if (!pr.wardrobe || typeof pr.wardrobe !== "object") {
+      pr.wardrobe = def.wardrobe;
+    } else {
+      Object.keys(def.wardrobe).forEach(function(wk) {
+        if (pr.wardrobe[wk] == null || !isFinite(Number(pr.wardrobe[wk]))) {
+          pr.wardrobe[wk] = def.wardrobe[wk];
+        }
+      });
+    }
     if (!pr.delivery || typeof pr.delivery !== "object") {
       pr.delivery = def.delivery;
     } else {

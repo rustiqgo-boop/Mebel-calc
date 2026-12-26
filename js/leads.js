@@ -317,6 +317,7 @@ window.MebelApp = window.MebelApp || {};
     document.getElementById("lwDrawersFirmax").value = wc.drawersFirmax || 0;
 
     updateLeadFormVisibility();
+    if (typeof renderClientCard === "function") renderClientCard();
   }
 
   function readLeadFormToObj() {
@@ -424,6 +425,7 @@ window.MebelApp = window.MebelApp || {};
     updateLeadsTabBadge();
     refreshCalcLeadSelectors();
     renderLeadsList();
+    if (typeof renderClientCard === "function") renderClientCard();
     if (!silent) toast("Заявка сохранена: " + obj.clientName);
     return obj;
   }
@@ -833,11 +835,18 @@ window.MebelApp = window.MebelApp || {};
       var isDualType = (l.furnitureType === "hallway" || l.furnitureType === "kids" || l.furnitureType === "other");
       var calcBtnLabel = hasLinkedProj ? "Открыть расчёт" : (l.furnitureType === "kitchen" ? "В расчёт кухни" : (isDualType ? "В шкаф" : "В расчёт шкафа"));
       var cabAltBtnHtml = (!hasLinkedProj && isDualType) ? ('<button class="btn btn-sm" data-l-calc-cab="' + esc(l.id) + '" type="button" style="border-color:#4f46e5;color:#4f46e5;">В тумбы</button>') : '';
+      var linkedProjs = state.projects.filter(function(p) { return p && p.kind !== "lead" && p.leadId === l.id; });
+      var linkedPillHtml = linkedProjs.length
+        ? (' <span class="pill blue">' + linkedProjs.length + ' изд.</span>')
+        : '';
+      var bundleBtnHtml = (linkedProjs.length >= 2)
+        ? ('<button class="btn btn-sm" data-l-bundle-kp="' + esc(l.id) + '" type="button" style="border-color:var(--accent);color:var(--accent);font-weight:700;">Единое КП (' + linkedProjs.length + ')</button>')
+        : '';
       var newVarBtnHtml = hasLinkedProj ? ('<button class="btn btn-sm" data-l-calc-new="' + esc(l.id) + '" type="button" title="Создать новый вариант расчёта по чек-листу">+ Новый вариант</button>') : '';
       return '<div class="lead-card' + (activeId === l.id ? ' active-edit' : '') + (isArmed ? ' oui-armed' : '') + '">' +
         '<div class="lead-card-head">' +
           '<div>' +
-            '<div class="lead-card-title">' + esc(l.clientName || "Без имени") + ' <span class="pill ' + (l.furnitureType === "kitchen" ? "blue" : "ok") + '">' + esc(fLbl) + '</span></div>' +
+            '<div class="lead-card-title">' + esc(l.clientName || "Без имени") + ' <span class="pill ' + (l.furnitureType === "kitchen" ? "blue" : "ok") + '">' + esc(fLbl) + '</span>' + linkedPillHtml + '</div>' +
             '<div class="lead-card-sub">' + sub.join(" · ") + '</div>' +
           '</div>' +
           '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">' +
@@ -852,7 +861,8 @@ window.MebelApp = window.MebelApp || {};
           '<button class="btn btn-sm btn-primary" data-l-calc="' + esc(l.id) + '" type="button">' + calcBtnLabel + '</button>' +
           cabAltBtnHtml +
           newVarBtnHtml +
-          '<button class="btn btn-sm" data-l-edit="' + esc(l.id) + '" type="button">Чек-лист</button>' +
+          bundleBtnHtml +
+          '<button class="btn btn-sm" data-l-edit="' + esc(l.id) + '" type="button">Карточка</button>' +
           '<button class="btn btn-sm" data-l-copy="' + esc(l.id) + '" type="button">Бриф</button>' +
           delHtml +
         '</div>' +
@@ -863,6 +873,7 @@ window.MebelApp = window.MebelApp || {};
   function renderLeadsTab() {
     if (!state.curLead) fillLeadForm(defaultLead());
     else updateLeadFormVisibility();
+    if (typeof renderClientCard === "function") renderClientCard();
     renderLeadsList();
   }
 
@@ -944,6 +955,12 @@ window.MebelApp = window.MebelApp || {};
     if (calcNewId) {
       var ln = getLeadById(calcNewId);
       if (ln) applyLeadToCalculator(ln, null, true);
+      return;
+    }
+    var bkpLeadId = e.target.getAttribute("data-l-bundle-kp");
+    if (bkpLeadId) {
+      var bkpIds = state.projects.filter(function(p) { return p && p.kind !== "lead" && p.leadId === bkpLeadId; }).map(function(p) { return p.id; });
+      if (typeof openBundleKpModal === "function") openBundleKpModal(bkpIds);
       return;
     }
     var editId = e.target.getAttribute("data-l-edit");

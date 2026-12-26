@@ -162,10 +162,16 @@ window.MebelApp = window.MebelApp || {};
       cBody.options[2].textContent = "Эггер однотонный (" + fmt(wp.egger_plain) + "/л.)";
       cBody.options[3].textContent = "Эггер под дерево (" + fmt(wp.egger_wood) + "/л.)";
     }
+    var cFacMap = Object.assign({
+      uvadrev_plain: "ЛДСП Увадрев однот. (" + fmt(wp.uvadrev_plain) + "/л.)",
+      uvadrev_wood: "ЛДСП Увадрев дерево (" + fmt(wp.uvadrev_wood) + "/л.)",
+      egger_plain: "ЛДСП Эггер однот. (" + fmt(wp.egger_plain) + "/л.)",
+      egger_wood: "ЛДСП Эггер дерево (" + fmt(wp.egger_wood) + "/л.)"
+    }, wFacMap);
     var cFac = document.getElementById("cFacadeMat");
     if (cFac) {
       Array.prototype.forEach.call(cFac.options, function(opt) {
-        if (wFacMap[opt.value]) opt.textContent = wFacMap[opt.value];
+        if (cFacMap[opt.value]) opt.textContent = cFacMap[opt.value];
       });
     }
   }
@@ -1793,7 +1799,7 @@ window.MebelApp = window.MebelApp || {};
     });
     document.querySelectorAll(".panel").forEach(function(p) { p.classList.remove("active"); });
     document.getElementById("panel-" + t).classList.add("active");
-    if (t === "leads") renderLeadsTab();
+    if (t === "leads") { renderLeadsTab(); if (typeof renderClientCard === "function") renderClientCard(); }
     if (t === "projects") renderProjects();
     if (t === "prices") renderPrices();
     if (t === "calc") { refreshCalcLeadSelectors(); if (state.mode === "kitchen") renderKitchen(); else if (state.mode === "cabinet") renderCabinet(false); else renderWardrobe(); }
@@ -5047,8 +5053,9 @@ window.MebelApp = window.MebelApp || {};
   }
 
   var lastCompareWaText = "";
-  function openKpCompareModal() {
-    var items = compareSelectedIds.map(function(id) {
+  function openKpCompareModal(idsOverride) {
+    var srcIds = Array.isArray(idsOverride) ? idsOverride : compareSelectedIds;
+    var items = srcIds.map(function(id) {
       return state.projects.find(function(p) { return p.id === id; });
     }).filter(Boolean).map(describeProjectForCompare);
     if (items.length < 2) { toast("Выберите 2–3 проекта для сравнения"); return; }
@@ -5300,6 +5307,23 @@ window.MebelApp = window.MebelApp || {};
       }));
       var rCMnt = calcCabinet(cMnt);
       check("17. Тумба: округление мебели + точные 3200 и 1500", rCMnt.rounded === (rCMnt.furnitureRounded + 3200 + 1500) && rCMnt.mountSum === Math.round((rCMnt.furnitureExact - rCMnt.mountSum) * 0.10), "total=" + rCMnt.rounded);
+
+      // 18. Тумба: выбор ЛДСП Эггер (корпус + фасад)
+      var cEgg = normalizeCabinet(Object.assign(defaultCabinet(), {
+        bodyMat: "egger_plain", facadeMat: "egger_plain", sameColor: true
+      }));
+      var rEgg = calcCabinet(cEgg);
+      var isEggOk = !!(rEgg.lines[0] && rEgg.lines[0].name.indexOf("Эггер однот.") >= 0 && rEgg.lines[0].name.indexOf("Увадрев") < 0);
+      check("18. Тумба: ЛДСП Эггер (корпус + фасад)", isEggOk, rEgg.lines[0] ? rEgg.lines[0].name : "no line");
+
+      // 19. Тумба: раздельные материалы (корпус Эггер, фасад Увадрев)
+      var cMix = normalizeCabinet(Object.assign(defaultCabinet(), {
+        bodyMat: "egger_wood", facadeMat: "uvadrev_plain", sameColor: false
+      }));
+      var rMix = calcCabinet(cMix);
+      var hasEggBody = rMix.lines.some(function(l) { return l.name.indexOf("ЛДСП корпус (Эггер дерево)") >= 0; });
+      var hasUvFac = rMix.lines.some(function(l) { return l.name.indexOf("ЛДСП фасад (Увадрев однот.)") >= 0; });
+      check("19. Тумба: раздельно корпус Эггер / фасад Увадрев", hasEggBody && hasUvFac, rMix.lines.slice(0, 2).map(function(l) { return l.name; }).join(" + "));
     } finally {
       state.prices = savedPrices;
     }
@@ -5329,6 +5353,7 @@ window.MebelApp = window.MebelApp || {};
 
   initCabinetEvents();
   initBundleKpEvents();
+  initClientCardEvents();
   fillSelects();
   refreshDeliveryAndWorkSelects();
   fillLeadForm(defaultLead());
@@ -5364,8 +5389,10 @@ window.MebelApp = window.MebelApp || {};
 
 /* Экспорт публичного API в единое пространство имён window.MebelApp */
 window.MebelApp = Object.assign(window.MebelApp || {}, {
-  version: "38.1-modular",
+  version: "39.1-modular",
   openBundleKpModal: openBundleKpModal,
+  openKpCompareModal: openKpCompareModal,
+  renderClientCard: renderClientCard,
   calcBundleKp: calcBundleKp,
   buildBundleKpWaText: buildBundleKpWaText,
   getCompanyProfile: getCompanyProfile,

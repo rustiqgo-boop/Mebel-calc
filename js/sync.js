@@ -386,7 +386,7 @@ window.MebelApp = window.MebelApp || {};
         updateLeadsTabBadge();
         refreshCalcLeadSelectors();
         if (state.tab === "projects") renderProjects();
-        if (state.tab === "leads") renderLeadsList();
+        if (state.tab === "leads") { renderLeadsList(); if (typeof renderClientCard === "function") renderClientCard(); }
         if (pricesChanged) {
           var actTag = document.activeElement ? document.activeElement.tagName : "";
           var inPriceInput = (state.tab === "prices" && actTag === "INPUT");
