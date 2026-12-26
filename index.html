@@ -41,6 +41,7 @@
     <button class="mode-btn" id="modeWardrobeBtn" type="button" role="tab" aria-selected="false">Шкафы</button>
     <button class="mode-btn" id="modeCabinetBtn" type="button" role="tab" aria-selected="false">Тумбы</button>
     <button class="mode-btn" id="modeInstBtn" type="button" role="tab" aria-selected="false"><span class="mb-full">Инсталляция</span><span class="mb-short">Инст.</span></button>
+    <button class="mode-btn" id="modeWorkzoneBtn" type="button" role="tab" aria-selected="false"><span class="mb-full">Раб. зона</span><span class="mb-short">Зона</span></button>
   </div>
   <div class="nav-tabs" id="navTabs" role="tablist" aria-label="Разделы калькулятора">
     <span class="oui-pill-indicator" id="navPillIndicator" aria-hidden="true"></span>
@@ -1823,7 +1824,7 @@
               </div>
               <div class="row">
                 <div class="field" id="iOverBoxBottomWrap"><label>Дно шкафа (над коробом)</label><select id="iHasBottom"><option value="1">С дном</option><option value="0">Без дна (на короб/боковины)</option></select></div>
-                <div class="field" id="iPlinthModeWrap" style="display:none;"><label>Цоколь / низ пенала</label><select id="iPlinthMode"><option value="with_plinth">С цоколем</option><option value="no_plinth_bottom">Без цоколя (с дном)</option><option value="no_plinth_no_bottom">Без цоколя (без дна)</option></select></div>
+                <div class="field" id="iPlinthModeWrap" style="display:none;"><label>Цоколь / низ пенала</label><select id="iPlinthMode"><option value="with_plinth">С цоколем</option><option value="no_plinth_bottom">Без цоколя (полка над коробом)</option><option value="no_plinth_no_bottom">Без цоколя (без дна)</option></select></div>
               </div>
               <div class="row" id="iPlinthCfg" style="display:none;background:var(--accent-soft);border:1px solid #99f6e4;border-radius:8px;padding:7px 9px;margin:4px 0 8px;">
                 <div class="field"><label>Высота цоколя</label><select id="iPlinthPreset"><option value="50">50 мм</option><option value="60">60 мм</option><option value="80">80 мм</option><option value="100" selected>100 мм</option><option value="120">120 мм</option><option value="150">150 мм</option><option value="custom">Свой</option></select></div>
@@ -1985,6 +1986,267 @@
         </details>
       </div>
     </div>
+
+    <div id="view-workzone" style="display:none;">
+      <div class="grid-2">
+        <div class="no-print" id="zLeftCol">
+          <div class="calc-lead-bar no-print" id="zLeadBar">
+            <div class="row" style="margin-bottom:0;align-items:center;">
+              <div class="field" style="min-width:160px;"><label>Подтянуть из заявки (чек-листа)</label><select id="zLeadSelect"><option value="">— Выберите заявку (раб. зона/дет.) —</option></select></div>
+              <div style="display:flex;gap:5px;flex:0 0 auto;align-self:flex-end;"><button class="btn btn-sm btn-primary" id="zLoadLeadBtn" type="button">Подтянуть</button><button class="btn btn-sm" id="zOpenLeadsBtn" type="button">Заявки</button></div>
+            </div>
+            <div class="calc-lead-brief" id="zLeadBrief" style="display:none;"></div>
+          </div>
+          <div class="mob-steps-bar no-print" id="zMobStepsBar">
+            <span class="mod-meta" style="font-weight:700;">Разделы рабочей зоны</span>
+            <div style="display:flex;gap:6px;"><button class="btn btn-sm" type="button" data-mob-collapse-all="workzone">Свернуть все</button><button class="btn btn-sm" type="button" data-mob-expand-all="workzone">Развернуть</button></div>
+          </div>
+          <div class="card mob-sec-card" id="zStep1Card">
+            <h2 data-mob-toggle="zStep1Card">
+              <span style="display:inline-flex;align-items:center;"><i class="step-num">1</i>Стена, окно / верхний ярус и габариты<i class="mob-sec-chev">▾</i></span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                <button class="btn btn-sm btn-icon-sm" id="zUndoBtn" type="button" title="Отменить (Ctrl+Z)" disabled>↶</button>
+                <button class="btn btn-sm btn-icon-sm" id="zRedoBtn" type="button" title="Повторить (Ctrl+Y)" disabled>↷</button>
+                <button class="btn btn-sm" id="zVariantBtn" type="button">+ Вариант</button>
+                <button class="btn btn-sm" id="zSaveBtn" type="button">Сохранить</button>
+                <button class="btn btn-sm" id="zNewBtn" type="button">Новый</button>
+              </div>
+            </h2>
+            <div class="mob-sec-summary" id="zStep1Sum"></div>
+            <div class="mob-sec-body">
+              <div class="row">
+                <div class="field"><label>Название</label><input type="text" id="zName" placeholder="Например: Рабочая зона у окна 2400"></div>
+                <div class="field"><label>Расположение</label><select id="zZoneType"><option value="window">У окна</option><option value="wall">Не у окна (у глухой стены)</option></select></div>
+              </div>
+              <div class="row">
+                <div class="field sm"><label>Стена (мм)</label><input type="number" inputmode="numeric" id="zWallWidth" min="1000" max="5000" step="10" value="2400"></div>
+                <div class="field sm"><label>Потолок (мм)</label><input type="number" inputmode="numeric" id="zCeiling" min="2000" max="3500" step="10" value="2600"></div>
+                <div class="field sm"><label>Расч. высота</label><input type="text" id="zEffHeight" readonly></div>
+                <div class="field sm"><label>Шир. стола</label><input type="text" id="zDeskWidth" readonly></div>
+              </div>
+              <div class="check-row" style="margin-top:2px;"><label class="check-label"><input type="checkbox" id="zStretch"> Натяжной потолок не сделан (−100 мм)</label></div>
+              <div class="row" style="margin-top:6px;">
+                <div class="field sm"><label>Добор Л (мм)</label><input type="number" inputmode="numeric" id="zFillerLeft" min="0" max="200" step="5" value="0"></div>
+                <div class="field sm"><label>Добор П (мм)</label><input type="number" inputmode="numeric" id="zFillerRight" min="0" max="200" step="5" value="0"></div>
+                <div class="field sm"><label>Добор В (мм)</label><input type="number" inputmode="numeric" id="zFillerTop" min="0" max="250" step="5" value="0"></div>
+                <div class="field xs"><label>Запас %</label><input type="number" inputmode="numeric" id="zWaste" min="0" max="50" value="15"></div>
+              </div>
+
+              <div id="zWindowCfg" style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;margin:8px 0;">
+                <h3 style="margin-top:0;">Окно и подоконник</h3>
+                <div class="row">
+                  <div class="field sm"><label>Ширина окна</label><input type="number" inputmode="numeric" id="zWinWidth" min="400" max="3200" step="10" value="1400"></div>
+                  <div class="field"><label>Положение окна</label><select id="zWinAlign"><option value="center">По центру стены</option><option value="left">Слева</option><option value="right">Справа</option><option value="custom">Свой отступ слева</option></select></div>
+                  <div class="field sm" id="zWinOffsetWrap" style="display:none;"><label>Отступ Л</label><input type="number" inputmode="numeric" id="zWinOffsetLeft" min="0" max="4000" step="10" value="500"></div>
+                </div>
+                <div class="row">
+                  <div class="field sm"><label>Подоконник Z</label><input type="number" inputmode="numeric" id="zWinSillH" min="550" max="1200" step="10" value="800"></div>
+                  <div class="field sm"><label>Выс. окна</label><input type="number" inputmode="numeric" id="zWinHeight" min="800" max="2200" step="10" value="1400"></div>
+                  <div class="field sm"><label title="Заход столешницы в оконный проём вместо подоконника">Заход в проём</label><input type="number" inputmode="numeric" id="zWinSillDepth" min="0" max="500" step="10" value="250"></div>
+                </div>
+                <div class="check-row">
+                  <label class="check-label"><input type="checkbox" id="zHasRadiator" checked> Радиатор под окном</label>
+                  <label class="check-label"><input type="checkbox" id="zHasVentGrille" checked> Вентрешётка в столешнице</label>
+                  <label class="check-label"><input type="checkbox" id="zSillFoamWork" checked> В подоконник + пена (прайс)</label>
+                </div>
+              </div>
+
+              <div id="zWallUpperCfg" style="display:none;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;margin:8px 0;">
+                <h3 style="margin-top:0;">Верхний ярус над столом (у стены)</h3>
+                <div class="row">
+                  <div class="field"><label>Тип верха</label><select id="zUpperMode"><option value="wall_cabs">Навесные шкафы</option><option value="antresol">Антресоль под потолок</option><option value="open_shelves">Открытые полки</option><option value="cabs_and_shelf">Шкафы + открытая полка</option><option value="none">Без верхнего яруса</option></select></div>
+                  <div class="field sm"><label>Зазор от стола</label><input type="number" inputmode="numeric" id="zUpperGap" min="400" max="1200" step="10" value="600"></div>
+                </div>
+                <div class="row">
+                  <div class="field sm"><label>Выс. шкафов</label><input type="number" inputmode="numeric" id="zUpperHeight" min="300" max="1400" step="10" value="720"></div>
+                  <div class="field sm"><label>Глуб. верха</label><input type="number" inputmode="numeric" id="zUpperDepth" min="200" max="500" step="10" value="320"></div>
+                  <div class="field xs"><label>Полок</label><input type="number" inputmode="numeric" id="zUpperShelves" min="0" max="4" step="1" value="2"></div>
+                  <label class="check-label" style="align-self:flex-end;margin-bottom:5px;"><input type="checkbox" id="zUpperLed" checked> LED-подсветка</label>
+                </div>
+              </div>
+
+              <div class="notice" id="zGeoSummary"></div>
+            </div>
+          </div>
+
+          <div class="card mob-sec-card" id="zStep2Card">
+            <h2 data-mob-toggle="zStep2Card"><span style="display:inline-flex;align-items:center;"><i class="step-num">2</i>Столешница 32 мм, шкафы, тумба и материалы<i class="mob-sec-chev">▾</i></span></h2>
+            <div class="mob-sec-summary" id="zStep2Sum"></div>
+            <div class="mob-sec-body">
+              <h3 style="margin-top:0;">Столешница (ЛДСП Увадрев / Эггер 32 мм = 2×16 мм)</h3>
+              <div class="row">
+                <div class="field xs"><label>Мест</label><select id="zSeats"><option value="1" selected>1 место</option><option value="2">2 места</option></select></div>
+                <div class="field sm"><label>Высота (мм)</label><input type="number" inputmode="numeric" id="zDeskHeight" min="600" max="900" step="10" value="750"></div>
+                <div class="field sm"><label>Глубина (мм)</label><input type="number" inputmode="numeric" id="zDeskDepth" min="450" max="900" step="10" value="600"></div>
+                <div class="field xs"><label title="Отверстия под кабель-каналы в столешнице">Заглуш.</label><input type="number" inputmode="numeric" id="zCableGrommets" min="0" max="4" step="1" value="1"></div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label>Материал столешницы</label>
+                  <select id="zCounterType">
+                    <option value="ldsp32_uvadrev_plain">ЛДСП 32 мм Увадрев однот. (2 листа 16 мм)</option>
+                    <option value="ldsp32_uvadrev_wood">ЛДСП 32 мм Увадрев дерево (2 листа 16 мм)</option>
+                    <option value="ldsp32_egger_plain">ЛДСП 32 мм Эггер однот. (2 листа 16 мм)</option>
+                    <option value="ldsp32_egger_wood">ЛДСП 32 мм Эггер дерево (2 листа 16 мм)</option>
+                    <option value="skif38">Столешница «Скиф» 38 мм</option>
+                    <option value="compact12_e1">Компакт-плита 12 мм — Slotex E1</option>
+                    <option value="compact12_e2">Компакт-плита 12 мм — Slotex E2</option>
+                    <option value="compact12_e3">Компакт-плита 12 мм — Slotex E3</option>
+                    <option value="compact12_fs">Компакт-плита 12 мм — Form &amp; Style</option>
+                    <option value="stone">Искусственный камень (38 мм)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="check-row" style="margin-top:0;">
+                <label class="check-label" id="zCounterSyncWrap"><input type="checkbox" id="zCounterSyncBody" checked> В цвет корпуса (автовыбор Увадрев / Эггер 32 мм)</label>
+              </div>
+
+              <h3>Боковые шкафы-пеналы</h3>
+              <div class="check-row">
+                <label class="check-label"><input type="checkbox" id="zLeftCabEnabled" checked> Левый пенал</label>
+                <label class="check-label"><input type="checkbox" id="zRightCabEnabled" checked> Правый пенал</label>
+                <label class="check-label"><input type="checkbox" id="zAntresolCabs"> Антресоли сверху</label>
+              </div>
+              <div class="row" id="zLeftCabRow" style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;margin:4px 0;">
+                <div class="field sm"><label>Л: ширина</label><input type="number" inputmode="numeric" id="zLeftCabWidth" min="300" max="1200" step="10" value="500"></div>
+                <div class="field"><label>Л: наполнение</label><select id="zLeftCabType"><option value="shelves">Распашной (полки)</option><option value="rod">Распашной (штанга)</option><option value="open">Открытый стеллаж</option><option value="shelves_drawers">Полки + ящики</option></select></div>
+                <div class="field xs" id="zLeftCabDrWrap" style="display:none;"><label>Ящ. Л</label><input type="number" inputmode="numeric" id="zLeftCabDrawers" min="0" max="5" step="1" value="2"></div>
+              </div>
+              <div class="row" id="zRightCabRow" style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;margin:4px 0;">
+                <div class="field sm"><label>П: ширина</label><input type="number" inputmode="numeric" id="zRightCabWidth" min="300" max="1200" step="10" value="500"></div>
+                <div class="field"><label>П: наполнение</label><select id="zRightCabType"><option value="shelves">Распашной (полки)</option><option value="rod">Распашной (штанга)</option><option value="open">Открытый стеллаж</option><option value="shelves_drawers" selected>Полки + ящики</option></select></div>
+                <div class="field xs" id="zRightCabDrWrap"><label>Ящ. П</label><input type="number" inputmode="numeric" id="zRightCabDrawers" min="0" max="5" step="1" value="3"></div>
+              </div>
+              <div class="row" style="margin-top:6px;">
+                <div class="field sm"><label>Глуб. пеналов</label><input type="number" inputmode="numeric" id="zCabDepth" min="350" max="650" step="10" value="550"></div>
+                <div class="field"><label>Цоколь / низ</label><select id="zPlinthMode"><option value="with_plinth">С цоколем</option><option value="no_plinth_bottom">Без цоколя (с дном)</option><option value="no_plinth_no_bottom">Без цоколя (без дна)</option></select></div>
+                <div class="field"><label>Открывание</label><select id="zOpening"><option value="handles">С ручками</option><option value="push">Push-to-Open</option></select></div>
+              </div>
+              <div class="row" id="zPlinthCfg" style="margin:4px 0;">
+                <div class="field"><label>Высота цоколя</label><select id="zPlinthPreset"><option value="50">50 мм</option><option value="60">60 мм</option><option value="80">80 мм</option><option value="100" selected>100 мм</option><option value="120">120 мм</option><option value="150">150 мм</option><option value="custom">Свой</option></select></div>
+                <div class="field sm"><label>Точно (мм)</label><input type="number" inputmode="numeric" id="zPlinthH" min="30" max="200" step="5" value="100"></div>
+                <div class="field sm" id="zAntresolHWrap" style="display:none;"><label>Выс. антр.</label><input type="number" inputmode="numeric" id="zAntresolH" min="220" max="700" step="10" value="350"></div>
+              </div>
+
+              <h3>Тумба(ы) под столом</h3>
+              <div class="row">
+                <div class="field"><label>Расположение тумб</label><select id="zPedestalMode"><option value="none">Без тумбы</option><option value="left">Слева</option><option value="right" selected>Справа</option><option value="both">Две тумбы (Л + П)</option><option value="center">По центру (для 2 мест)</option></select></div>
+                <div class="field"><label>Направляющие</label><select id="zDrawerBrand"><option value="ball">Шариковые (500 ₽)</option><option value="firmax" selected>Firmax скрыт. (2 500 ₽)</option><option value="blum">Blum (9 000 ₽)</option></select></div>
+              </div>
+              <div class="row" id="zPedestalCfg">
+                <div class="field sm"><label>Шир. тумбы</label><input type="number" inputmode="numeric" id="zPedestalWidth" min="300" max="700" step="10" value="400"></div>
+                <div class="field xs"><label>Ящиков</label><input type="number" inputmode="numeric" id="zPedestalDrawers" min="1" max="5" step="1" value="3"></div>
+              </div>
+
+              <h3>Материалы</h3>
+              <div class="row">
+                <div class="field"><label>Корпус (ЛДСП)</label><select id="zBodyMat"><option value="uvadrev_plain">Увадрев однотонный</option><option value="uvadrev_wood">Увадрев под дерево</option><option value="egger_plain">Эггер однотонный</option><option value="egger_wood">Эггер под дерево</option></select></div>
+                <div class="field"><label>Фасад</label><select id="zFacadeMat"><option value="uvadrev_plain">ЛДСП Увадрев однот.</option><option value="uvadrev_wood">ЛДСП Увадрев дерево</option><option value="egger_plain">ЛДСП Эггер однот.</option><option value="egger_wood">ЛДСП Эггер дерево</option><option value="film_plain">Плёнка без фрезеровки</option><option value="film_milled">Плёнка с фрезеровкой</option><option value="enamel_plain">Эмаль без фрезеровки</option><option value="enamel_milled">Эмаль с фрезеровкой</option><option value="glass_plain">Стекло в мет. профиле</option><option value="glass_rib">Рифлёное стекло в профиле</option></select></div>
+              </div>
+              <div class="check-row">
+                <label class="check-label"><input type="checkbox" id="zSameColor" checked> Корпус и фасад одного цвета</label>
+                <label class="check-label"><input type="checkbox" id="zHdf" checked> Задняя стенка ХДФ</label>
+              </div>
+
+              <details class="sub-acc" id="zExtrasAcc" style="margin-top:10px;">
+                <summary><span>Доставка, доп. работы и монтаж</span><span class="acc-right"><span class="acc-badge" id="zExtrasBadge">Монтаж +10%</span><span class="acc-chev">▾</span></span></summary>
+                <div class="sub-acc-body">
+                  <div class="row" style="margin-bottom:4px;"><div class="field"><label>Доставка до подъезда (прайс)</label><select id="zDeliveryCity"></select></div><div class="field sm" id="zDeliveryCustomWrap" style="display:none;"><label>Сумма (₽)</label><input type="number" inputmode="numeric" id="zDeliveryCustom" min="0" step="100" value="0"></div></div>
+                  <div class="row" style="margin-bottom:6px;"><div class="field"><label>Доп. работа из прайса</label><select id="zWorkPresetSelect"></select></div><div class="field xs" style="flex:0 0 62px;min-width:56px;"><label>Кол-во</label><input type="number" inputmode="decimal" id="zWorkPresetQty" min="0.1" step="1" value="1"></div><div class="field xs" style="flex:0 0 auto;"><label>&nbsp;</label><button class="btn btn-sm btn-primary" id="zAddPresetWorkBtn" type="button">+ Из прайса</button></div></div>
+                  <div class="row" style="margin-bottom:4px;"><div class="field sm" style="min-width:118px;"><label>Категория</label><select id="zExtraKind"><option value="work">Доп. работы</option><option value="cost">Доп. затраты</option></select></div><div class="field"><label>Вручную: название</label><input type="text" id="zExtraName" placeholder="Любая доп. работа или затрата"></div><div class="field xs" style="flex:0 0 62px;min-width:56px;"><label>Кол-во</label><input type="number" inputmode="decimal" id="zExtraQty" min="0.1" step="1" value="1"></div><div class="field sm"><label>Цена (₽)</label><input type="number" inputmode="numeric" id="zExtraSum" step="100" placeholder="1500"></div><div class="field xs" style="flex:0 0 auto;"><label>&nbsp;</label><button class="btn btn-sm btn-primary" id="zAddExtraBtn" type="button">+ Добавить</button></div></div>
+                  <div class="extra-chips" id="zExtraChips">
+                    <button class="extra-chip" type="button" data-z-preset-kind="work" data-z-preset-name="Столешница в подоконник + пена" data-z-preset-sum="3000">+ Подоконник + пена 3 000</button>
+                    <button class="extra-chip" type="button" data-z-preset-kind="work" data-z-preset-name="Вырез ЛДСП" data-z-preset-sum="1500">+ Вырез ЛДСП 1 500</button>
+                    <button class="extra-chip" type="button" data-z-preset-kind="work" data-z-preset-name="Подсветка подключение" data-z-preset-sum="2000">+ Подсветка 2 000</button>
+                  </div>
+                  <div class="extra-list" id="zExtrasList"></div>
+                  <div class="row" style="margin-top:8px;margin-bottom:0;"><div class="field"><label>Монтаж</label><select id="zMountMode"><option value="separate_10">+10% (оплачивается отдельно)</option><option value="include_10">Включить +10% в итог</option><option value="include_fix">Включить фикс (₽) в итог</option><option value="none">Без монтажа</option></select></div><div class="field xs" id="zMountFixWrap" style="display:none;"><label>Монтаж ₽</label><input type="number" inputmode="numeric" id="zMountFix" min="0" step="1000" value="10000"></div></div>
+                </div>
+              </details>
+              <div class="alerts" id="zAlertsBox"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="zRightCol">
+          <div class="card print-only" id="zPrintHeader"></div>
+          <div class="card" id="zSchemesCard">
+            <div class="hero-total-bar no-print">
+              <div class="ht-main"><span class="ht-lbl">Итого · Рабочая зона (округление до 1 000 ₽)</span><span class="ht-val" id="zTotalVal">0 ₽</span><span class="ht-sub" id="zExactText"></span></div>
+              <div class="ht-actions"><button class="btn btn-sm" id="zCopyBtn" type="button">Оффер клиенту</button><button class="btn btn-sm" id="zShareBtn" type="button">Поделиться</button><button class="btn btn-sm btn-primary" id="zPrintBtn" type="button">КП (PDF)</button></div>
+            </div>
+            <div class="scheme-head">
+              <h3>Схемы рабочей зоны</h3>
+              <div class="scheme-controls no-print">
+                <div class="scheme-seg" id="zSchemeTabs" role="tablist" aria-label="Выбор схемы рабочей зоны">
+                  <button class="scheme-seg-btn active" type="button" data-z-scheme="facade">Фасад</button>
+                  <button class="scheme-seg-btn" type="button" data-z-scheme="plan">План</button>
+                  <button class="scheme-seg-btn" type="button" data-z-scheme="section">Разрез</button>
+                  <button class="scheme-seg-btn" type="button" data-z-scheme="all">Все 3</button>
+                </div>
+                <button class="btn btn-sm" id="zZoomSchemeBtn" type="button">⛶</button>
+                <button class="btn btn-sm" id="zExportPngBtn" type="button">⬇ PNG</button>
+              </div>
+            </div>
+            <div class="svg-box" id="zSvgFacade"></div>
+            <div class="svg-box svg-pane-hidden" id="zSvgPlan"></div>
+            <div class="svg-box svg-pane-hidden" id="zSvgSection"></div>
+            <details class="mini-legend no-print">
+              <summary>Условные обозначения ▾</summary>
+              <div class="legend">
+                <span><i class="swatch" style="background:#f59e0b;border-color:#78350f;"></i>Столешница ЛДСП 32 мм (2×16 мм)</span>
+                <span><i class="swatch" style="background:#fef3c7;border-color:#b45309;"></i>Пеналы / верхний ярус</span>
+                <span><i class="swatch" style="background:#e0f2fe;border-color:#0284c7;"></i>Окно / подоконник</span>
+                <span><i class="swatch" style="background:#fee2e2;border-color:#dc2626;"></i>Радиатор</span>
+              </div>
+            </details>
+          </div>
+          <div class="card" id="zEstimateCard">
+            <h2>Подробная смета рабочей зоны</h2>
+            <div style="overflow-x:auto;"><table><thead><tr><th>Позиция</th><th class="num">Кол-во</th><th class="num">Сумма</th></tr></thead><tbody id="zEstimateBody"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="zCutCard">
+        <h2>
+          <span>Раскрой листов ЛДСП — рабочая зона (включая столешницу 32 мм = 2×16 мм)</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" class="no-print">
+            <button class="btn btn-sm" id="zCopyPartsBtn" type="button">Копировать деталировку</button>
+            <button class="btn btn-sm btn-primary" id="zPrintCutBtn" type="button">Печать раскроя</button>
+          </div>
+        </h2>
+        <div class="cut-controls no-print">
+          <div class="field xs"><label title="Ширина пропила пилы (обычно 4 мм)">Пропил</label><input type="number" id="zCutKerf" min="2" max="10" step="0.5" value="4"></div>
+          <div class="field xs"><label title="Опиловка по периметру каждого листа (обычно 10 мм)">Опиловка</label><input type="number" id="zCutTrim" min="0" max="30" step="1" value="10"></div>
+          <div class="field" style="max-width:260px;"><label>Направление текстуры (поворот на 90°)</label><select id="zCutGrainMode"><option value="auto">Авто (однотон — вращать, дерево — вдоль листа)</option><option value="allow">Разрешить поворот всех деталей</option><option value="lock">Строго без поворота (по текстуре)</option></select></div>
+          <label class="check-label" style="margin-bottom:5px;"><input type="checkbox" id="zUseCutInPrice"> Брать кол-во листов в смету из раскроя</label>
+        </div>
+        <div class="cut-kpis" id="zCutKpis"></div>
+        <div class="alerts" id="zCutAlerts"></div>
+        <details class="sub-acc" id="zCutMapsAcc">
+          <summary><span>Показать схемы раскроя листов</span><span class="acc-right"><span class="acc-badge" id="zCutMapsBadge">Листы</span><span class="acc-chev">▾</span></span></summary>
+          <div class="sub-acc-body">
+            <div class="cut-legend">
+              <span><i class="cut-cat-dot" style="background:#dbeafe;border-color:#2563eb;"></i>Корпус</span>
+              <span><i class="cut-cat-dot" style="background:#fde68a;border-color:#b45309;"></i>Столешница 32 мм (2×16)</span>
+              <span><i class="cut-cat-dot" style="background:#d1fae5;border-color:#059669;"></i>Антресоли / верх</span>
+              <span><i class="cut-cat-dot" style="background:#fef3c7;border-color:#d97706;"></i>Полки</span>
+              <span><i class="cut-cat-dot" style="background:#fce7f3;border-color:#db2777;"></i>Ящики</span>
+              <span><i class="cut-cat-dot" style="background:#f1f5f9;border-color:#0f172a;"></i>Фасады</span>
+              <span><i class="cut-cat-dot" style="background:#ffffff;border-style:dashed;border-color:#94a3b8;"></i>Деловой остаток</span>
+            </div>
+            <div id="zCutMapsBox"></div>
+          </div>
+        </details>
+        <details class="editor-wrap" style="margin-top:10px;margin-bottom:0;box-shadow:none;" id="zPartsDetails">
+          <summary>Спецификация деталей (деталировка с размерами)</summary>
+          <div class="editor-inner" style="overflow-x:auto;padding-top:10px;">
+            <table><thead><tr><th>№</th><th>Деталь</th><th>Группа</th><th class="num">Длина × Ширина (мм)</th><th class="num">Кол-во</th><th class="num">Площадь</th><th>Текстура / раскрой</th></tr></thead><tbody id="zPartsTableBody"></tbody></table>
+          </div>
+        </details>
+      </div>
+    </div>
   </section>
 
   <!-- ==================== ЗАЯВКИ И ЧЕК-ЛИСТ ОПРОСА ==================== -->
@@ -2063,6 +2325,7 @@
                 <option value="dressing">Гардеробная</option>
                 <option value="kids">Детская / Рабочая зона</option>
                 <option value="installation">Шкаф над инсталляцией</option>
+                <option value="workzone">Рабочая зона (у окна / у стены)</option>
                 <option value="other">Другая мебель</option>
               </select>
             </div>
@@ -2382,6 +2645,7 @@
             <button class="btn btn-sm" id="ccAddWardrobeBtn" type="button">+ Шкаф</button>
             <button class="btn btn-sm" id="ccAddCabinetBtn" type="button">+ Тумба</button>
             <button class="btn btn-sm" id="ccAddInstBtn" type="button">+ Инст.</button>
+            <button class="btn btn-sm" id="ccAddWorkzoneBtn" type="button">+ Зона</button>
             <button class="btn btn-sm" id="ccToggleAllBtn" type="button" style="display:none;">Выбрать все</button>
           </div>
           <div class="row" style="margin-bottom:8px;">
@@ -2483,6 +2747,7 @@
           <button class="btn btn-sm" id="pFilterWardrobe" type="button">Шкафы</button>
           <button class="btn btn-sm" id="pFilterCabinet" type="button">Тумбы</button>
           <button class="btn btn-sm" id="pFilterInstallation" type="button">Инсталляция</button>
+          <button class="btn btn-sm" id="pFilterWorkzone" type="button">Раб. зона</button>
           <button class="btn btn-sm btn-primary" id="pExportBtn" type="button">Экспорт JSON</button>
           <label class="btn btn-sm" style="cursor:pointer;">Импорт JSON<input type="file" id="pImportInput" accept=".json,application/json" style="display:none;"></label>
         </div>
@@ -2677,6 +2942,7 @@
 <script src="./js/wardrobe.js"></script>
 <script src="./js/cabinet.js"></script>
 <script src="./js/installation.js"></script>
+<script src="./js/workzone.js"></script>
 <script src="./js/leads.js"></script>
 <script src="./js/sync.js"></script>
 <script src="./js/bundle-kp.js"></script>
