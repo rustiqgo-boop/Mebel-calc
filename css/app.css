@@ -33,6 +33,7 @@
     --accent-soft: #eef2ff;
   }
   * { box-sizing: border-box; }
+  html, body { max-width: 100%; overflow-x: clip; }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -41,6 +42,8 @@
     line-height: 1.45;
   }
   header {
+    width: 100%;
+    max-width: 100%;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
     padding: 10px 20px;
@@ -77,6 +80,7 @@
   .panel { display: none; }
   .panel.active { display: block; }
   .grid-2 { display: grid; grid-template-columns: minmax(365px, 0.92fr) minmax(410px, 1.08fr); gap: 16px; align-items: start; }
+  .grid-2 > * { min-width: 0; }
   @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
 
   .card {
@@ -196,7 +200,7 @@
   .bar-fill.err { background: var(--danger); }
 
   .svg-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-  .svg-box { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px; overflow-x: auto; margin-bottom: 10px; }
+  .svg-box { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px; max-width: 100%; min-width: 0; overflow-x: auto; margin-bottom: 10px; }
   .svg-box svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
   .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: var(--muted); margin-top: 4px; }
   .legend span { display: inline-flex; align-items: center; gap: 5px; }
@@ -729,6 +733,9 @@
 
   /* v29: Палитра цветов фасадов и фальш-панелей для 3D-аксонометрии */
   .k3d-color-bar {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     background: var(--surface-alt);
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -1651,4 +1658,43 @@
     #cCutCard, #iCutCard { break-inside: auto; }
     details.editor-wrap:not(#wPartsDetails):not(#cPartsDetails):not(#iPartsDetails),
     #cPartsDetails:not([open]), #iPartsDetails:not([open]) { display: none !important; }
+  }
+
+  /* v41-1: Режим «Рабочая зона» (#d97706) + 5 вкладок в шапке + фикс 3D шапки */
+  body.mode-workzone { --accent: #d97706; --accent-hover: #b45309; --accent-soft: #fffbeb; }
+  .pill.amber { background: #fef3c7; color: #92400e; }
+  .mode-workzone .price-box.selected { box-shadow: 0 2px 8px rgba(217,119,6,0.16); }
+  body.mode-workzone .calc-lead-bar.has-lead { border-color: #fde68a; background: #fffbeb; }
+  body.mode-workzone .acc-badge.on { border-color: #fde68a; }
+  .card { min-width: 0; max-width: 100%; }
+  .k3d-bar-head, .k3d-zone-tabs, .k3d-swatches { min-width: 0; max-width: 100%; }
+  #kSvg3DBox { width: 100%; }
+  #kSvg3DBox svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+  @media (max-width: 520px) {
+    body.ui-mobile .mode-switch { width: 100%; display: flex; }
+    body.ui-mobile .mode-btn { flex: 1 1 0; min-width: 0; padding: 6px 3px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+  @media (min-width: 981px) { #zRightCol { position: sticky; top: 62px; } }
+  body.ui-desktop #zRightCol { position: sticky !important; top: 62px !important; }
+  body.ui-mobile #zRightCol { position: static !important; }
+  body.ui-mobile.mview-input #zRightCol,
+  body.ui-mobile.mview-input #zCutCard { display: none !important; }
+  body.ui-mobile.mview-scheme #zLeftCol,
+  body.ui-mobile.mview-scheme #zEstimateCard,
+  body.ui-mobile.mview-scheme #zCutCard { display: none !important; }
+  body.ui-mobile.mview-estimate #zLeftCol,
+  body.ui-mobile.mview-estimate #zSchemesCard { display: none !important; }
+  body.client-view #zLeadBar,
+  body.client-view #zAlertsBox { display: none !important; }
+  @media print {
+    #zRightCol { position: static !important; }
+    #zLeftCol { display: none !important; }
+    body.ui-mobile #zRightCol, body.ui-mobile #zSchemesCard, body.ui-mobile #zEstimateCard,
+    body.ui-mobile #zCutCard { display: block !important; }
+    body.print-client #zCutCard { display: none !important; }
+    body.print-workshop #zRightCol { display: none !important; }
+    body.print-workshop #zPartsDetails { display: block !important; }
+    #zCutCard { break-inside: auto; }
+    details.editor-wrap:not(#wPartsDetails):not(#cPartsDetails):not(#iPartsDetails):not(#zPartsDetails),
+    #zPartsDetails:not([open]) { display: none !important; }
   }
