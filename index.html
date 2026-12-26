@@ -2105,6 +2105,29 @@
           <textarea class="cl-notes" id="lNotes" placeholder="Особенности помещения, пожелания по цвету, наличие эскиза/проекта, когда удобно перезвонить или приехать на замер..."></textarea>
         </div>
 
+        <!-- 5. Карточка клиента: несколько изделий и вариантов + единое КП -->
+        <div class="cl-section" id="clientCardBox" style="margin-bottom:10px;">
+          <div class="cl-section-title">
+            <span>5. Мебель и варианты клиента (<span id="ccItemsCount">0</span>)</span>
+            <span class="pill blue" id="ccSelectedSum">Выбрано: 0 ₽</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <button class="btn btn-sm" id="ccAddKitchenBtn" type="button">+ Кухня</button>
+            <button class="btn btn-sm" id="ccAddWardrobeBtn" type="button">+ Шкаф</button>
+            <button class="btn btn-sm" id="ccAddCabinetBtn" type="button">+ Тумба</button>
+            <button class="btn btn-sm" id="ccToggleAllBtn" type="button" style="display:none;">Выбрать все</button>
+          </div>
+          <div class="row" style="margin-bottom:8px;">
+            <div class="field"><select id="ccAttachSelect"><option value="">— Привязать готовый проект —</option></select></div>
+            <button class="btn btn-sm" id="ccAttachBtn" type="button" style="flex:0 0 auto;align-self:flex-end;">Привязать</button>
+          </div>
+          <div class="lead-list" id="ccItemsList"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+            <button class="btn btn-sm btn-primary" id="ccBundleKpBtn" type="button" disabled style="flex:1;">Единое КП (0)</button>
+            <button class="btn btn-sm" id="ccCompareBtn" type="button" disabled>Сравнить (2–3)</button>
+          </div>
+        </div>
+
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
           <button class="btn btn-primary btn-lg" id="lSaveAndCalcBtn" type="button" style="flex:1;">Сохранить и перенести в расчёт →</button>
           <button class="btn btn-lg" id="lSaveAndCalcCabBtn" type="button" style="display:none;border-color:#4f46e5;color:#4f46e5;">В тумбы / корп. →</button>
@@ -2244,7 +2267,7 @@
         </div>
         <button class="btn btn-sm btn-primary" id="prIdxApplyBtn" type="button" title="Умножить выбранную категорию на процент с округлением до 100 ₽">Применить (±%)</button>
         <div style="margin-left:auto;display:flex;gap:6px;align-items:center;">
-          <button class="btn btn-sm" id="prSelfTestBtn" type="button" title="Проверить 14 эталонных формул расчёта">✓ Самотест формул</button>
+          <button class="btn btn-sm" id="prSelfTestBtn" type="button" title="Проверить 19 эталонных формул расчёта">✓ Самотест формул</button>
         </div>
       </div>
       <div class="selftest-box" id="prSelfTestOut"></div>
@@ -2388,6 +2411,7 @@
 <script src="./js/leads.js"></script>
 <script src="./js/sync.js"></script>
 <script src="./js/bundle-kp.js"></script>
+<script src="./js/client-card.js"></script>
 <script src="./js/ui.js"></script>
 </body>
 </html>
