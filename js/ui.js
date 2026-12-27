@@ -1815,7 +1815,7 @@ window.MebelApp = window.MebelApp || {};
     if (m === "kitchen") renderKitchen();
     else if (m === "cabinet") renderCabinet(true);
     else if (m === "installation") renderInstallation();
-    else if (m === "workzone") renderWorkzone();
+    else if (m === "workzone") renderWorkzone(true);
     else renderWardrobe(true);
     ouiSyncAllPills();
   }
@@ -3079,7 +3079,7 @@ window.MebelApp = window.MebelApp || {};
         renderInstallation();
       } else if (kind === "workzone") {
         state.curZ = normalizeWorkzone(parsed);
-        renderWorkzone();
+        renderWorkzone(true);
       } else {
         state.curW = normalizeWardrobe(parsed);
         renderWardrobe(true);
@@ -3415,9 +3415,11 @@ window.MebelApp = window.MebelApp || {};
     if (mode === "plan") list.push(document.querySelector("#zSvgPlan svg"));
     else if (mode === "section") list.push(document.querySelector("#zSvgSection svg"));
     else if (mode === "side") list.push(document.querySelector("#zSvgSide svg"));
+    else if (mode === "inner") list.push(document.querySelector("#zSvgInner svg"));
     else if (mode === "all") {
       list.push(document.querySelector("#zSvgFacade svg"), document.querySelector("#zSvgPlan svg"), document.querySelector("#zSvgSection svg"));
       if (state.curZ && state.curZ.sideCabEnabled) list.push(document.querySelector("#zSvgSide svg"));
+      list.push(document.querySelector("#zSvgInner svg"));
     } else list.push(document.querySelector("#zSvgFacade svg"));
     return { mode: mode, svgs: list.filter(Boolean) };
   }
@@ -4839,7 +4841,7 @@ window.MebelApp = window.MebelApp || {};
     var swBox = document.getElementById("szmViewSwitch");
     if (swBox) {
       if (isC) { swBox.innerHTML = ""; } else {
-        var opts = isK ? [{ k: "elev", l: "Развёртки" }, { k: "3d", l: "3D" }, { k: "plan", l: "План" }] : (isI ? [{ k: "facade", l: "Фасад" }, { k: "section", l: "Разрез" }, { k: "both", l: "Обе" }] : (isZ ? (state.curZ && state.curZ.sideCabEnabled ? [{ k: "facade", l: "Фасад" }, { k: "plan", l: "План" }, { k: "section", l: "Разрез" }, { k: "side", l: "Бок. шкаф" }] : [{ k: "facade", l: "Фасад" }, { k: "plan", l: "План" }, { k: "section", l: "Разрез" }]) : [{ k: "facade", l: "Фасад" }, { k: "inner", l: "Наполнение" }, { k: "both", l: "Обе" }]));
+        var opts = isK ? [{ k: "elev", l: "Развёртки" }, { k: "3d", l: "3D" }, { k: "plan", l: "План" }] : (isI ? [{ k: "facade", l: "Фасад" }, { k: "section", l: "Разрез" }, { k: "both", l: "Обе" }] : (isZ ? (state.curZ && state.curZ.sideCabEnabled ? [{ k: "facade", l: "Фасад" }, { k: "plan", l: "План" }, { k: "section", l: "Разрез" }, { k: "side", l: "Бок. шкаф" }, { k: "inner", l: "Наполнение" }] : [{ k: "facade", l: "Фасад" }, { k: "plan", l: "План" }, { k: "section", l: "Разрез" }, { k: "inner", l: "Наполнение" }]) : [{ k: "facade", l: "Фасад" }, { k: "inner", l: "Наполнение" }, { k: "both", l: "Обе" }]));
         swBox.innerHTML = opts.map(function(o) {
           return '<button class="szm-view-btn' + (active.mode === o.k ? ' active' : '') + '" type="button" data-szm-view="' + o.k + '">' + o.l + '</button>';
         }).join("");
@@ -5265,7 +5267,7 @@ window.MebelApp = window.MebelApp || {};
     toast("Индексация выполнена (" + sign + pct + "%, обновлено позиций: " + changed + ")");
   });
 
-  // 6. Встроенный самотест формул (36 эталонных проверок)
+  // 6. Встроенный самотест формул (40 эталонных проверок)
   function runFormulaSelfTest() {
     var savedPrices = state.prices;
     state.prices = defaultPrices();
@@ -5452,19 +5454,31 @@ window.MebelApp = window.MebelApp || {};
       check("31. Раб. зона: столешница 16 мм (отд. декор = 1 целый л., в цвет корп. = в корпусе)", rZ16Sep.isCounter16 && rZ16Sep.counterSheets16 === 1 && !rZ16Sep.counter16InBody && rZ16InB.isCounter16 && rZ16InB.counter16InBody && rZ16Sep.lines.every(function(l) { return l.qty.indexOf("0.5 л.") < 0; }), "sep=" + rZ16Sep.counterSheets16 + "л, inBody=" + rZ16InB.counter16InBody);
       var zDDr = normalizeWorkzone(Object.assign(defaultWorkzone(), { deskDrawers: 2, deskDrawerH: 120, pedestalMode: "none", drawerBrand: "firmax" }));
       var rZDDr = calcWorkzone(zDDr);
-      check("32. Раб. зона: 2 ящика в столешнице (детали, фасады и направляющие)", rZDDr.drDeskTotal === 2 && rZDDr.partList.facParts.some(function(pt) { return pt.name.indexOf("Фасад ящика в столешнице") === 0; }) && rZDDr.partList.bodyParts.some(function(pt) { return pt.name.indexOf("Дно короба ящиков стола") === 0; }), "drDesk=" + rZDDr.drDeskTotal + ", kneeClearH=" + rZDDr.geo.kneeClearH);
-      var zExtInt = normalizeWorkzone(Object.assign(defaultWorkzone(), { leftCabEnabled: true, leftCabType: "shelves_drawers", leftCabDrawersExt: 2, leftCabDrawersInt: 3, rightCabEnabled: false, pedestalMode: "none" }));
+      check("32. Раб. зона: 2 ящика в столешнице (детали, фасады и направляющие)", rZDDr.drDeskTotal === 2 && rZDDr.partList.deskDrFacParts.some(function(pt) { return pt.name.indexOf("Фасад ящика в столешнице") === 0; }) && rZDDr.partList.bodyParts.some(function(pt) { return pt.name.indexOf("Дно короба ящиков стола") === 0; }), "drDesk=" + rZDDr.drDeskTotal + ", kneeClearH=" + rZDDr.geo.kneeClearH);
+      var zExtInt = normalizeWorkzone(Object.assign(defaultWorkzone(), { leftCabEnabled: true, leftCabType: "shelves_drawers", leftCabModules: [createWzCabSection(500, { doors: 1, shelves: 3, drawersExt: 2, drawersInt: 3 })], rightCabEnabled: false, pedestalMode: "none" }));
       var rZExtInt = calcWorkzone(zExtInt);
-      check("33. Раб. зона: наружные (2) + внутренние (3) ящики в пенале с фальш-планками", rZExtInt.drExtTotal === 2 && rZExtInt.drIntTotal === 3 && rZExtInt.partList.bodyParts.some(function(pt) { return pt.name.indexOf("Фальш-планка под петли") === 0; }) && rZExtInt.partList.facParts.some(function(pt) { return pt.name.indexOf("Фасад нар. ящика") === 0; }), "ext=" + rZExtInt.drExtTotal + ", int=" + rZExtInt.drIntTotal);
+      check("33. Раб. зона: наружные (2) + внутренние (3) ящики в пенале с фальш-планками", rZExtInt.drExtTotal === 2 && rZExtInt.drIntTotal === 3 && rZExtInt.partList.bodyParts.some(function(pt) { return pt.name.indexOf("Фальш-планка под петли") === 0; }) && rZExtInt.partList.cabExtDrFacParts.length === 2, "ext=" + rZExtInt.drExtTotal + ", int=" + rZExtInt.drIntTotal);
       var zEx = buildExampleWorkzonePreset();
       var rZEx = calcWorkzone(zEx);
-      check("34. Раб. зона Г-обр. (как в примере): боковой шкаф + полки у стола + ящики", rZEx.geo.sideLeftActive && rZEx.geo.deskW === (2600 - 600) && rZEx.partList.bodyParts.some(function(pt) { return pt.name.indexOf("Полка стеллажа над столом") === 0; }) && rZEx.drDeskTotal === 2, "deskW=" + rZEx.geo.deskW + ", drTot=" + rZEx.totalDrawers);
+      check("34. Раб. зона Г-обр. (как в примере): боковой шкаф + 3 откр./1 закр. полки + царга", rZEx.geo.sideLeftActive && rZEx.geo.deskW === (2600 - 600) && rZEx.geo.scOpenCnt === 3 && rZEx.geo.scClosedCnt === 1 && rZEx.partList.bodyParts.some(function(pt) { return pt.name.indexOf("Усиливающая планка под столом") === 0; }), "deskW=" + rZEx.geo.deskW + ", open/closed=" + rZEx.geo.scOpenCnt + "/" + rZEx.geo.scClosedCnt);
       var zMet = normalizeWorkzone(Object.assign(defaultWorkzone(), { leftCabEnabled: false, rightCabEnabled: false, pedestalMode: "none", deskSupportType: "metal_custom", deskSupportQty: 2, metalLegPrice: 6000 }));
       var rZMet = calcWorkzone(zMet);
       var metL = rZMet.lines.find(function(l) { return l.name.indexOf("Опоры из металла под заказ") === 0; });
       check("35. Раб. зона: опоры из металла под заказ (2×6000 = 12000 ₽, без боковины ЛДСП)", metL && metL.sum === 12000 && !rZMet.partList.bodyParts.some(function(pt) { return pt.name.indexOf("Боковая опора стола") === 0; }), metL ? (metL.qty + " = " + metL.sum) : "none");
       var zWa = buildWorkzoneWaText(zEx);
-      check("36. Раб. зона: цвета материалов отображаются в смете и WA-оффере", rZEx.lines.some(function(l) { return l.name.indexOf("Дуб натуральный") >= 0 && l.name.indexOf("Серый шёлк") >= 0 && l.name.indexOf("Чёрный металл") >= 0; }) && zWa.indexOf("Дуб натуральный") >= 0 && zWa.indexOf("Чёрный металл") >= 0, "colors ok");
+      check("36. Раб. зона: цвета материалов отображаются в смете и WA-оффере", rZEx.lines.some(function(l) { return l.name.indexOf("Дуб натуральный") >= 0 && l.name.indexOf("Серый шёлк") >= 0 && l.name.indexOf("Чёрный металл") >= 0; }) && zWa.indexOf("Дуб натуральный") >= 0, "colors ok");
+      var zNoLeg = normalizeWorkzone(Object.assign(defaultWorkzone(), { leftCabEnabled: false, rightCabEnabled: false, pedestalMode: "none", deskSupportType: "none", deskStiffener: true, deskStiffenerH: 120, deskStiffenerPos: "front" }));
+      var rZNoLeg = calcWorkzone(zNoLeg);
+      check("37. Раб. зона: стол без опор + усиливающая планка ЛДСП 16 мм (120 мм)", !rZNoLeg.partList.bodyParts.some(function(pt) { return pt.name.indexOf("Боковая опора стола") === 0; }) && rZNoLeg.partList.bodyParts.some(function(pt) { return pt.name.indexOf("Усиливающая планка под столом") === 0 && pt.w === 120; }), "kneeClearH=" + rZNoLeg.geo.kneeClearH);
+      var zDrCols = normalizeWorkzone(Object.assign(defaultWorkzone(), { deskDrawers: 2, pedestalMode: "right", bodyMat: "uvadrev_plain", facadeMat: "uvadrev_plain", colorBody: "white", colorFacade: "grey_silk", colorDeskDrawers: "graphite", colorPedDrawers: "navy", colorCabExtDrawers: "sage" }));
+      var rZDrCols = calcWorkzone(zDrCols);
+      check("38. Раб. зона: 3 отдельных цвета ящиков дают +3 целых листа ЛДСП в смете", rZDrCols.extraDrawerColorSheets === 3 && rZDrCols.lines.filter(function(l) { return l.name.indexOf("отд. цвет") >= 0; }).length === 3, "extraSheets=" + rZDrCols.extraDrawerColorSheets);
+      var zCornMix = normalizeWorkzone(Object.assign(defaultWorkzone(), { sideCabEnabled: true, sideCabCornerType: "open_shelves", sideCabCornerOpenCount: 2, sideCabCornerClosedCount: 2, sideCabCornerBottomDoor: true }));
+      var rZCorn = calcWorkzone(zCornMix);
+      check("39. Раб. зона Г-обр.: 2 откр. + 2 закр. полки в угловой секции + фасад закрытой части", rZCorn.partList.bodyParts.some(function(pt) { return pt.name.indexOf("Открытая полка над столом") === 0; }) && rZCorn.partList.bodyParts.some(function(pt) { return pt.name.indexOf("Полка в закрытом отсеке") === 0; }) && rZCorn.partList.facParts.some(function(pt) { return pt.name.indexOf("Фасад закрытых полок угл. БШ") === 0; }), "open=2, closed=2");
+      var zIntMod = normalizeWorkzone(Object.assign(defaultWorkzone(), { sideCabEnabled: true, sideCabModules: [createWzCabSection(900, { doors: 2, rods: 1, shelves: 4, drawersExt: 0, drawersInt: 2, drawersPerRow: 2, shelvesUnderDrawers: 1, shelfSplitMode: "all", shelfSplitCols: 2 })] }));
+      var rZIntMod = calcWorkzone(zIntMod);
+      check("40. Раб. зона: редактор внутренностей (стойки деления полок + 2 ящика в ряду)", rZIntMod.partList.bodyParts.some(function(pt) { return pt.name.indexOf("Стойка деления полок") === 0; }) && rZIntMod.partList.bodyParts.some(function(pt) { return pt.name.indexOf("Стойка между ящиками") === 0; }), "stiles+drCols ok");
     } finally {
       state.prices = savedPrices;
     }

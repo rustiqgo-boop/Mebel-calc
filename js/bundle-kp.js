@@ -116,7 +116,7 @@ window.MebelApp = window.MebelApp || {};
       return { id: wz.id, kind: "workzone", kindRu: "Раб. зона", pillCls: "amber", name: wz.name || "Рабочая зона",
         dims: gz.W + "×" + gz.effH + " мм (" + WZ_TYPE_LABELS[wz.zoneType] + (wz.sideCabEnabled ? (", бок. шкаф " + wz.sideCabLength) : "") + ", стол " + gz.deskW + "×" + gz.effTopDepth + ")",
         materials: "Корпус: " + getWardrobeMatRu(wz.bodyMat) + " (" + getWzDecor(wz.colorBody).name + ") | Фасад: " + getWardrobeMatRu(wz.facadeMat) + " (" + getWzDecor(wz.colorFacade).name + ") | Столешн.: " + (WZ_COUNTER_LABELS[wz.counterType] || wz.counterType),
-        hardware: (wz.sideCabEnabled ? ("бок. шкаф " + wz.sideCabDoors + " ств., ") : "") + (wz.deskDrawers > 0 ? (wz.deskDrawers + " ящ. в столе, ") : "") + WZ_SUPPORT_LABELS[wz.deskSupportType] + ", " + WZ_PED_LABELS[wz.pedestalMode],
+        hardware: (wz.sideCabEnabled && gz.sidePlan ? ("бок. шкаф " + gz.sidePlan.totalDoors + " ств., ") : "") + (wz.deskDrawers > 0 ? (wz.deskDrawers + " ящ. в столе, ") : "") + WZ_SUPPORT_LABELS[wz.deskSupportType] + (wz.deskStiffener ? (" + царга " + wz.deskStiffenerH + " мм") : "") + ", " + WZ_PED_LABELS[wz.pedestalMode],
         furnitureSum: rz.furnitureRounded, extrasSum: rz.extrasSum || 0, indivDeliverySum: rz.deliverySum || 0, indivDeliveryNote: rz.deliveryNote || "", leadId: wz.leadId || "" };
     }
 
