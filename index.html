@@ -471,7 +471,7 @@
               </div>
 
               <div class="tech-box">
-                <div class="t-title"><span>ПММ, бутылочница, раковина</span></div>
+                <div class="t-title"><span>ПММ, стиральная машина, бутылочница, раковина</span></div>
                 <div class="row" style="margin-bottom:6px;">
                   <div class="field sm" style="min-width:86px;">
                     <label>ПММ</label>
@@ -503,6 +503,28 @@
                     </select>
                   </div>
                 </div>
+                <div class="row" style="margin-bottom:6px;align-items:flex-end;">
+                  <div class="field" style="min-width:130px;">
+                    <label>Стиральная машина</label>
+                    <select id="apWasher">
+                      <option value="0" selected>Нет</option>
+                      <option value="1">Да (станд. 650 мм, 2 ств.)</option>
+                    </select>
+                  </div>
+                  <div class="field sm" id="apWasherWWrap" style="display:none;min-width:92px;">
+                    <label>Ширина (мм)</label>
+                    <input type="number" inputmode="numeric" id="apWasherW" min="500" max="1000" step="10" value="650">
+                  </div>
+                  <div class="field sm" id="apWasherWallWrap" style="display:none;min-width:96px;">
+                    <label>Стена СМ</label>
+                    <select id="apWasherWall" title="На какой стене разместить стиральную машину">
+                      <option value="auto">Авто (у мойки)</option>
+                      <option value="A">Стена А</option>
+                      <option value="B">Стена Б</option>
+                      <option value="C">Стена В</option>
+                    </select>
+                  </div>
+                </div>
                 <div class="row" style="margin-bottom:6px;">
                   <div class="field">
                     <label>Ориентир раковины (для ПММ и сушки)</label>
@@ -529,6 +551,11 @@
                     </select>
                   </div>
                 </div>
+              </div>
+              <div class="tech-box" style="margin-top:8px;">
+                <div class="t-title"><span>Встроенная СВЧ в верхние модули (450 / 600 мм)</span></div>
+                <div class="mod-meta" style="margin-bottom:6px;">Нажмите «СВЧ» на нужном верхнем шкафу (стандарт — 450 и 600 мм; ниша рисуется внизу шкафа на 2D/3D-схемах).</div>
+                <div class="drawer-grid" id="kUpperMwQuickBox"></div>
               </div>
             </div>
 
@@ -773,7 +800,10 @@
                   </select>
                 </div>
               </div>
-              <div class="mod-meta" style="margin-top:4px;">Отдельные верхние шкафы, антресоли и пеналы можно сделать стеклянными выборочно в «Ручной корректировке».</div>
+              <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);">
+                <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:4px;">Верхние модули — стекло и LED отдельно на каждый</div>
+                <div class="drawer-grid" id="kGlassUppersQuickBox"></div>
+              </div>
               </div>
             </details>
 
