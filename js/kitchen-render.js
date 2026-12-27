@@ -1103,7 +1103,22 @@ window.MebelApp = window.MebelApp || {};
   /* =====================================================================
      Ч/Б 3D-АКСОНОМЕТРИЯ С АЛГОРИТМОМ ХУДОЖНИКА (ПРАВИЛЬНАЯ ВИДИМОСТЬ ГРАНЕЙ!)
      ===================================================================== */
-  function render3DSvg(lay, hasWallPanel, fridgeSideThick, kObj) {
+  function same3DPick(a, b) {
+    if (!a || !b) return false;
+    return a.wall === b.wall && a.tier === b.tier && a.kind === b.kind && String(a.id) === String(b.id);
+  }
+  function pickOpenTag3D(pk, isSel) {
+    if (!pk) return "";
+    return '<g class="k3d-pick-box' + (isSel ? ' is-selected' : '') + '"' +
+      ' data-k3d-pick="1"' +
+      ' data-k3d-wall="' + esc(pk.wall) + '"' +
+      ' data-k3d-tier="' + esc(pk.tier) + '"' +
+      ' data-k3d-kind="' + esc(pk.kind) + '"' +
+      ' data-k3d-id="' + esc(String(pk.id)) + '"' +
+      (pk.cornerNum ? (' data-k3d-cnum="' + pk.cornerNum + '"') : '') + '>';
+  }
+
+  function render3DSvg(lay, hasWallPanel, fridgeSideThick, kObj, selPick) {
     var gType3D = (kObj && kObj.glassType) || "plain";
     var sideT = fridgeSideThick || SIDE_PANEL_T;
     var hi = lay.hi;
@@ -1234,6 +1249,7 @@ window.MebelApp = window.MebelApp || {};
         pushBox(x, 0, H_PLINTH, it.w, D_LOW, hLowBody3 - H_PLINTH, "A", "corner", pLow3, "Угл " + it.w + (it.sinkHere ? " · мойка" : ""), cVis0A, cVis1A, it.t, it.t + it.w);
         boxes[boxes.length - 1].isLowBase = true;
         boxes[boxes.length - 1].atEnd = !!it.atEnd;
+        boxes[boxes.length - 1].pick = { wall: "A", tier: "low", kind: "corner", cornerNum: it.atEnd ? 2 : 1, id: "corner_" + (it.atEnd ? 2 : 1) };
         plinthSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
         ctSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
         if (it.sinkHere) {
@@ -1254,11 +1270,14 @@ window.MebelApp = window.MebelApp || {};
           var tVis1 = tVis0 + wIn;
           if (hasFL) pushBox(x, 0, 0, sideT, D_LOW, hi.effH, "A", "fridge_side", pFalshSide3, "", 0, 0, it.t, it.t);
           if (hasFR) pushBox(x + it.w - sideT, 0, 0, sideT, D_LOW, hi.effH, "A", "fridge_side", pFalshSide3, "", 0, 0, it.t, it.t);
+          var pkFrA = m.id ? { wall: "A", tier: "low", kind: "mod", id: m.id } : null;
           pushBox(xIn, 0, 0, wIn, D_LOW, fh, "A", "fridge", pAppliance3, "ХЛ", tVis0, tVis1, tVis0, tVis1);
+          boxes[boxes.length - 1].pick = pkFrA;
           var hasFUpA = isFridgeHasUpper(m, kObj);
           var cabH = hasFUpA ? (hi.zTopUsable - fh - FRIDGE_GAP) : 0;
           if (hasFUpA && cabH >= 150) {
             pushBox(xIn, 0, fh + FRIDGE_GAP, wIn, D_FRIDGE_UP, cabH, "A", "fridge_up", pFridgeUp3, String(cabH), tVis0, tVis1, tVis0, tVis1);
+            boxes[boxes.length - 1].pick = pkFrA;
           }
           if (hi.hasFalsh && hasFUpA) {
             falshSegs3.A.push({ t0: tVis0, t1: tVis1, depth: D_FRIDGE_UP, pal: pFalshFridge3 });
@@ -1287,12 +1306,15 @@ window.MebelApp = window.MebelApp || {};
           bxPA.xlOpening = m.xlOpening || "handles";
           bxPA.xlInnerOnLeft = (x + it.w / 2) > (wA / 2);
           bxPA.sideExposed = isExposedA;
+          var pkPenA = m.id ? { wall: "A", tier: "low", kind: "mod", id: m.id } : null;
+          bxPA.pick = pkPenA;
           plinthSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: pDepthA, pal: pPlinthPenal3 });
           if (hi.hasAnt && hi.effH > 2700 && !isSG3A) {
             pushBox(x, 0, pH, it.w, pDepthA, hi.antH, "A", "ant", pAnt3, "Г9", it.t, it.t + it.w, it.t, it.t + it.w);
             boxes[boxes.length - 1].isGlass = !!(kObj && kObj.glassAntAll);
             boxes[boxes.length - 1].glassLed = (kObj && kObj.glassAntLed) || "none";
             boxes[boxes.length - 1].glassShelves = 1;
+            boxes[boxes.length - 1].pick = pkPenA;
           }
           if (hi.hasFalsh) {
             falshSegs3.A.push({ t0: it.t, t1: it.t + it.w, depth: pDepthA, pal: pFalshPenal3 });
@@ -1310,6 +1332,7 @@ window.MebelApp = window.MebelApp || {};
           boxes[boxes.length - 1].doors = m.type === "washer" ? resolveKitchenDoors(Number(m.doors) > 0 ? m.doors : 2, it.w) : ((canHaveDrawers(m.type) && dcA === 0) ? resolveKitchenDoors(m.doors, it.w) : 1);
           boxes[boxes.length - 1].customBands = bBandsA;
           boxes[boxes.length - 1].sideExposed = isExposedA;
+          boxes[boxes.length - 1].pick = m.id ? { wall: "A", tier: "low", kind: "mod", id: m.id } : null;
           plinthSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
           ctSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
           if (m.type === "cooktop" || m.type === "oven") wallHobs3.A.push({ t0: it.t, t1: it.t + it.w });
@@ -1335,6 +1358,8 @@ window.MebelApp = window.MebelApp || {};
       boxes[boxes.length - 1].doors = resolveKitchenDoors(it.upper.doors, uFront3A);
       boxes[boxes.length - 1].glassLed = getUpperGlassLed(it.upper, kObj);
       boxes[boxes.length - 1].glassShelves = hi.upH >= 850 ? 3 : 2;
+      var pkUpA = (it.upper && it.upper.id) ? { wall: "A", tier: "up", kind: isC ? "upper_corner" : "upper", cornerNum: isC ? (it.atEnd ? 2 : 1) : 0, id: it.upper.id } : null;
+      boxes[boxes.length - 1].pick = pkUpA;
       boxes[boxes.length - 1].hasUpperMw = !!(it.upper && it.upper.mw && !isC);
       boxes[boxes.length - 1].upperMwH = getUpperMwHeightMm(hi.upH);
       if (hi.hasAnt) {
@@ -1343,6 +1368,7 @@ window.MebelApp = window.MebelApp || {};
         if (antEndA > antStartA + 10) {
           var antWA = antEndA - antStartA;
           pushBox(mapAX(antStartA, antWA), 0, hi.zUpBot + hi.upH, antWA, antD3, hi.antH, "A", "ant", pAnt3, "", vis0, vis1, antStartA, antEndA);
+          boxes[boxes.length - 1].pick = pkUpA;
           boxes[boxes.length - 1].atEnd = !!it.atEnd;
           boxes[boxes.length - 1].isUpperCornerAnt = isC;
           boxes[boxes.length - 1].isGlass = isAntGlass(it.upper, kObj);
@@ -1369,6 +1395,7 @@ window.MebelApp = window.MebelApp || {};
         if (it.kind === "corner") {
           pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "B", "corner", pLow3, "Угл " + it.w + (it.sinkHere ? " · мойка" : ""), D_LOW, it.w, it.t, it.t + it.w);
           boxes[boxes.length - 1].isLowBase = true;
+          boxes[boxes.length - 1].pick = { wall: "B", tier: "low", kind: "corner", cornerNum: 1, id: "corner_1" };
           plinthSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
           ctSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
           if (it.sinkHere) {
@@ -1387,11 +1414,14 @@ window.MebelApp = window.MebelApp || {};
             var hIn = Math.max(100, it.w - (hasNearCorner ? sideT : 0) - (hasOuterEdge ? sideT : 0));
             if (hasNearCorner) pushBox(x, it.t, 0, D_LOW, sideT, hi.effH, "B", "fridge_side", pFalshSide3, "", 0, 0, it.t, it.t);
             if (hasOuterEdge) pushBox(x, it.t + it.w - sideT, 0, D_LOW, sideT, hi.effH, "B", "fridge_side", pFalshSide3, "", 0, 0, it.t, it.t);
+            var pkFrB = m.id ? { wall: "B", tier: "low", kind: "mod", id: m.id } : null;
             pushBox(x, yIn, 0, D_LOW, hIn, fh, "B", "fridge", pAppliance3, "ХЛ", yIn, yIn + hIn, yIn, yIn + hIn);
+            boxes[boxes.length - 1].pick = pkFrB;
             var hasFUpB = isFridgeHasUpper(m, kObj);
             var cabH = hasFUpB ? (hi.zTopUsable - fh - FRIDGE_GAP) : 0;
             if (hasFUpB && cabH >= 150) {
               pushBox(mapBX(D_FRIDGE_UP), yIn, fh + FRIDGE_GAP, D_FRIDGE_UP, hIn, cabH, "B", "fridge_up", pFridgeUp3, String(cabH), yIn, yIn + hIn, yIn, yIn + hIn);
+              boxes[boxes.length - 1].pick = pkFrB;
             }
             if (hi.hasFalsh && hasFUpB) {
               falshSegs3.B.push({ t0: yIn, t1: yIn + hIn, depth: D_FRIDGE_UP, pal: pFalshFridge3 });
@@ -1421,12 +1451,15 @@ window.MebelApp = window.MebelApp || {};
             bxPB.xlOpening = m.xlOpening || "handles";
             bxPB.xlInnerOnLeft = true;
             bxPB.sideExposed = isExposedB;
+            var pkPenB = m.id ? { wall: "B", tier: "low", kind: "mod", id: m.id } : null;
+            bxPB.pick = pkPenB;
             plinthSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: pDepthB, pal: pPlinthPenal3 });
             if (hi.hasAnt && hi.effH > 2700 && !isSG3B) {
               pushBox(pxB, it.t, pH, pDepthB, it.w, hi.antH, "B", "ant", pAnt3, "Г9", it.t, it.t + it.w, it.t, it.t + it.w);
               boxes[boxes.length - 1].isGlass = !!(kObj && kObj.glassAntAll);
               boxes[boxes.length - 1].glassLed = (kObj && kObj.glassAntLed) || "none";
               boxes[boxes.length - 1].glassShelves = 1;
+              boxes[boxes.length - 1].pick = pkPenB;
             }
             if (hi.hasFalsh) {
               falshSegs3.B.push({ t0: it.t, t1: it.t + it.w, depth: pDepthB, pal: pFalshPenal3 });
@@ -1444,6 +1477,7 @@ window.MebelApp = window.MebelApp || {};
             boxes[boxes.length - 1].doors = m.type === "washer" ? resolveKitchenDoors(Number(m.doors) > 0 ? m.doors : 2, it.w) : ((canHaveDrawers(m.type) && dcB === 0) ? resolveKitchenDoors(m.doors, it.w) : 1);
             boxes[boxes.length - 1].customBands = bBandsB;
             boxes[boxes.length - 1].sideExposed = isExposedB;
+            boxes[boxes.length - 1].pick = m.id ? { wall: "B", tier: "low", kind: "mod", id: m.id } : null;
             plinthSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
             ctSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
             if (m.type === "cooktop" || m.type === "oven") wallHobs3.B.push({ t0: it.t, t1: it.t + it.w });
@@ -1466,6 +1500,8 @@ window.MebelApp = window.MebelApp || {};
         boxes[boxes.length - 1].doors = resolveKitchenDoors(it.upper.doors, uFront3B);
         boxes[boxes.length - 1].glassLed = getUpperGlassLed(it.upper, kObj);
         boxes[boxes.length - 1].glassShelves = hi.upH >= 850 ? 3 : 2;
+        var pkUpB = (it.upper && it.upper.id) ? { wall: "B", tier: "up", kind: isC ? "upper_corner" : "upper", cornerNum: isC ? 1 : 0, id: it.upper.id } : null;
+        boxes[boxes.length - 1].pick = pkUpB;
         boxes[boxes.length - 1].hasUpperMw = !!(it.upper && it.upper.mw && !isC);
         boxes[boxes.length - 1].upperMwH = getUpperMwHeightMm(hi.upH);
         if (hi.hasAnt) {
@@ -1473,6 +1509,7 @@ window.MebelApp = window.MebelApp || {};
           var antEndB = it.t + it.w;
           if (antEndB > antStartB + 10) {
             pushBox(mapBX(antD3), antStartB, hi.zUpBot + hi.upH, antD3, antEndB - antStartB, hi.antH, "B", "ant", pAnt3, "", vis0, antEndB, antStartB, antEndB);
+            boxes[boxes.length - 1].pick = pkUpB;
             boxes[boxes.length - 1].isUpperCornerAnt = isC;
             boxes[boxes.length - 1].isGlass = isAntGlass(it.upper, kObj);
             boxes[boxes.length - 1].doors = resolveKitchenDoors(it.upper.antDoors, uFront3B);
@@ -1498,6 +1535,7 @@ window.MebelApp = window.MebelApp || {};
         if (it.kind === "corner") {
           pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "C", "corner", pLow3, "Угл " + it.w + (it.sinkHere ? " · мойка" : ""), D_LOW, it.w, it.t, it.t + it.w);
           boxes[boxes.length - 1].isLowBase = true;
+          boxes[boxes.length - 1].pick = { wall: "C", tier: "low", kind: "corner", cornerNum: 2, id: "corner_2" };
           plinthSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
           ctSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
           if (it.sinkHere) {
@@ -1516,11 +1554,14 @@ window.MebelApp = window.MebelApp || {};
             var hInC = Math.max(100, it.w - (hasNearC ? sideT : 0) - (hasOuterC ? sideT : 0));
             if (hasNearC) pushBox(x, it.t, 0, D_LOW, sideT, hi.effH, "C", "fridge_side", pFalshSide3, "", 0, 0, it.t, it.t);
             if (hasOuterC) pushBox(x, it.t + it.w - sideT, 0, D_LOW, sideT, hi.effH, "C", "fridge_side", pFalshSide3, "", 0, 0, it.t, it.t);
+            var pkFrC = m.id ? { wall: "C", tier: "low", kind: "mod", id: m.id } : null;
             pushBox(x, yInC, 0, D_LOW, hInC, fh, "C", "fridge", pAppliance3, "ХЛ", yInC, yInC + hInC, yInC, yInC + hInC);
+            boxes[boxes.length - 1].pick = pkFrC;
             var hasFUpC = isFridgeHasUpper(m, kObj);
             var cabHC = hasFUpC ? (hi.zTopUsable - fh - FRIDGE_GAP) : 0;
             if (hasFUpC && cabHC >= 150) {
               pushBox(mapCX(D_FRIDGE_UP), yInC, fh + FRIDGE_GAP, D_FRIDGE_UP, hInC, cabHC, "C", "fridge_up", pFridgeUp3, String(cabHC), yInC, yInC + hInC, yInC, yInC + hInC);
+              boxes[boxes.length - 1].pick = pkFrC;
             }
             if (hi.hasFalsh && hasFUpC) {
               falshSegs3.C.push({ t0: yInC, t1: yInC + hInC, depth: D_FRIDGE_UP, pal: pFalshFridge3 });
@@ -1550,12 +1591,15 @@ window.MebelApp = window.MebelApp || {};
             bxPC.xlOpening = m.xlOpening || "handles";
             bxPC.xlInnerOnLeft = true;
             bxPC.sideExposed = isExposedC;
+            var pkPenC = m.id ? { wall: "C", tier: "low", kind: "mod", id: m.id } : null;
+            bxPC.pick = pkPenC;
             plinthSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: pDepthC, pal: pPlinthPenal3 });
             if (hi.hasAnt && hi.effH > 2700 && !isSG3C) {
               pushBox(pxC, it.t, pHC, pDepthC, it.w, hi.antH, "C", "ant", pAnt3, "Г9", it.t, it.t + it.w, it.t, it.t + it.w);
               boxes[boxes.length - 1].isGlass = !!(kObj && kObj.glassAntAll);
               boxes[boxes.length - 1].glassLed = (kObj && kObj.glassAntLed) || "none";
               boxes[boxes.length - 1].glassShelves = 1;
+              boxes[boxes.length - 1].pick = pkPenC;
             }
             if (hi.hasFalsh) {
               falshSegs3.C.push({ t0: it.t, t1: it.t + it.w, depth: pDepthC, pal: pFalshPenal3 });
@@ -1573,6 +1617,7 @@ window.MebelApp = window.MebelApp || {};
             boxes[boxes.length - 1].doors = m.type === "washer" ? resolveKitchenDoors(Number(m.doors) > 0 ? m.doors : 2, it.w) : ((canHaveDrawers(m.type) && dcC === 0) ? resolveKitchenDoors(m.doors, it.w) : 1);
             boxes[boxes.length - 1].customBands = bBandsC;
             boxes[boxes.length - 1].sideExposed = isExposedC;
+            boxes[boxes.length - 1].pick = m.id ? { wall: "C", tier: "low", kind: "mod", id: m.id } : null;
             plinthSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
             ctSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
             if (m.type === "cooktop" || m.type === "oven") wallHobs3.C.push({ t0: it.t, t1: it.t + it.w });
@@ -1595,6 +1640,8 @@ window.MebelApp = window.MebelApp || {};
         boxes[boxes.length - 1].doors = resolveKitchenDoors(it.upper.doors, uFront3C);
         boxes[boxes.length - 1].glassLed = getUpperGlassLed(it.upper, kObj);
         boxes[boxes.length - 1].glassShelves = hi.upH >= 850 ? 3 : 2;
+        var pkUpC = (it.upper && it.upper.id) ? { wall: "C", tier: "up", kind: isC ? "upper_corner" : "upper", cornerNum: isC ? 2 : 0, id: it.upper.id } : null;
+        boxes[boxes.length - 1].pick = pkUpC;
         boxes[boxes.length - 1].hasUpperMw = !!(it.upper && it.upper.mw && !isC);
         boxes[boxes.length - 1].upperMwH = getUpperMwHeightMm(hi.upH);
         if (hi.hasAnt) {
@@ -1602,6 +1649,7 @@ window.MebelApp = window.MebelApp || {};
           var antEndC = it.t + it.w;
           if (antEndC > antStartC + 10) {
             pushBox(mapCX(antD3), antStartC, hi.zUpBot + hi.upH, antD3, antEndC - antStartC, hi.antH, "C", "ant", pAnt3, "", vis0C, antEndC, antStartC, antEndC);
+            boxes[boxes.length - 1].pick = pkUpC;
             boxes[boxes.length - 1].isUpperCornerAnt = isC;
             boxes[boxes.length - 1].isGlass = isAntGlass(it.upper, kObj);
             boxes[boxes.length - 1].doors = resolveKitchenDoors(it.upper.antDoors, uFront3C);
@@ -1782,6 +1830,7 @@ window.MebelApp = window.MebelApp || {};
 
     var pts = [];
     var out = [];
+    var outSel = [];
     var textBounds = [];
     function regPt(q) { pts.push(q); return q; }
     function regTextBounds(x, y, txt, fs, anchor) {
@@ -1891,6 +1940,7 @@ window.MebelApp = window.MebelApp || {};
 
       if (bx.isUnifiedSheet) {
         // Единый лист (столешница / планка над кухней / цоколь): без швов между модулями и без линии стыка в углу!
+        out.push('<g pointer-events="none">');
         var shStroke = bx.sheetKind === "plinth_sheet" ? "0.6" : "0.75";
         out.push('<polygon points="' + polyStr(topPoly) + '" fill="' + bx.topC + '" stroke="' + (pal.topFlat || "#cbd5e1") + '" stroke-width="0.6" stroke-linejoin="round"/>');
         var zTopSh = bx.z + bx.dz;
@@ -1973,9 +2023,13 @@ window.MebelApp = window.MebelApp || {};
             out.push('<polyline points="' + polyStr([f0, f1, f2, f3]) + '" fill="none" stroke="#0f172a" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>');
           });
         }
+        out.push('</g>');
         return;
       }
 
+      var isSelBox = !!(selPick && bx.pick && same3DPick(bx.pick, selPick));
+      if (bx.pick) out.push(pickOpenTag3D(bx.pick, isSelBox));
+      else out.push('<g pointer-events="none">');
       out.push('<polygon points="' + polyStr(topPoly) + '" fill="' + bx.topC + '" stroke="' + stCol + '" stroke-width="0.85" stroke-linejoin="round"/>');
       out.push('<polygon points="' + polyStr(frontPoly) + '" fill="' + bx.frontC + '" stroke="' + stCol + '" stroke-width="0.85" stroke-linejoin="round"/>');
       out.push('<polygon points="' + polyStr(sidePoly) + '" fill="' + bx.sideC + '" stroke="' + stCol + '" stroke-width="0.85" stroke-linejoin="round"/>');
@@ -2380,7 +2434,16 @@ window.MebelApp = window.MebelApp || {};
           }
         }
       }
+      out.push('</g>');
+      if (isSelBox) {
+        outSel.push('<polygon points="' + polyStr(topPoly) + '" fill="#2563eb" fill-opacity="0.14" stroke="#2563eb" stroke-width="2.0" stroke-linejoin="round"/>');
+        outSel.push('<polygon points="' + polyStr(frontPoly) + '" fill="#2563eb" fill-opacity="0.14" stroke="#2563eb" stroke-width="2.0" stroke-linejoin="round"/>');
+        outSel.push('<polygon points="' + polyStr(sidePoly) + '" fill="#2563eb" fill-opacity="0.18" stroke="#2563eb" stroke-width="2.0" stroke-linejoin="round"/>');
+      }
     });
+    if (outSel.length) {
+      out.push('<g class="k3d-sel-overlay" pointer-events="none">' + outSel.join("") + '</g>');
+    }
 
     // 3. Инженерные размерные линии (отступы в экранных пикселях -> мм, без пересечений при любом масштабе)
     var mmPerPx = 1 / sc;

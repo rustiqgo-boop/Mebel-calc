@@ -422,8 +422,15 @@ window.MebelApp = window.MebelApp || {};
     k.upperCornerSize = (isFinite(nUcs) && nUcs >= 500) ? Math.min(1400, Math.round(nUcs)) : 0;
     var nUcsC = Number(k.upperCornerSizeC);
     k.upperCornerSizeC = (isFinite(nUcsC) && nUcsC >= 500) ? Math.min(1400, Math.round(nUcsC)) : 0;
+    if (!Array.isArray(k.modsA)) k.modsA = [];
+    if (!Array.isArray(k.modsB)) k.modsB = [];
     if (!Array.isArray(k.modsC)) k.modsC = [];
+    if (!Array.isArray(k.uppersA)) k.uppersA = [];
+    if (!Array.isArray(k.uppersB)) k.uppersB = [];
     if (!Array.isArray(k.uppersC)) k.uppersC = [];
+    [k.modsA, k.modsB, k.modsC, k.uppersA, k.uppersB, k.uppersC].forEach(function(arr) {
+      arr.forEach(function(item) { if (item && typeof item === "object" && !item.id) item.id = uid(); });
+    });
     if (!Array.isArray(k.upperGaps)) k.upperGaps = [];
     k.upperGaps = k.upperGaps.filter(function(g) { return g && typeof g === "object"; }).map(function(g) {
       var wKey = (g.wall === "B" || g.wall === "C") ? g.wall : "A";
