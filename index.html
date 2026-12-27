@@ -1073,7 +1073,13 @@
             <div class="k3d-color-bar svg-pane-hidden no-print" id="k3DColorBar">
               <div class="k3d-bar-head">
                 <div class="k3d-zone-tabs" id="k3DZoneTabs"></div>
-                <button class="btn btn-sm k3d-rot-btn" id="k3DRotateBtn" type="button" title="Повернуть камеру 3D (показывает стену В и обратный ракурс)">↻ Повернуть 3D</button>
+                <div class="k3d-tool-btns">
+                  <button class="btn btn-sm k3d-tool-btn" id="k3DBrushBtn" type="button" title="Режим кисти: клик по шкафу, столешнице или фартуку сразу красит зону (клавиша B)">🖌 Кисть</button>
+                  <button class="btn btn-sm k3d-tool-btn" id="k3DLinkUpBtn" type="button" title="Связка верхнего ряда с нижним при сдвиге варки (вытяжка) и мойки (сушка)">🔗 Верх</button>
+                  <button class="btn btn-sm k3d-tool-btn" id="k3DRebuildUpBtn" type="button" title="Перестроить верхний ряд по нижним модулям">⟳ Верх</button>
+                  <button class="btn btn-sm k3d-tool-btn" id="k3DEqualizeBtn" type="button" title="Выровнять свободные шкафы выбранного ряда по ширине стены">⇄ Выровн.</button>
+                  <button class="btn btn-sm k3d-rot-btn" id="k3DRotateBtn" type="button" title="Повернуть камеру 3D (показывает стену В и обратный ракурс)">↻ Повернуть 3D</button>
+                </div>
               </div>
               <div class="k3d-swatches" id="k3DSwatches"></div>
             </div>
