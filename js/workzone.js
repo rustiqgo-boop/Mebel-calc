@@ -1,5 +1,5 @@
 /* =====================================================================
-   MebelApp — js/workzone.js (v43 modular: Рабочая зона — у окна / у стены / Г-обр.)
+   MebelApp — js/workzone.js (v44 modular: Рабочая зона — единый раскрой по материалу и декору)
    - Опоры стола: Без опор / Боковина ЛДСП / Мебельные опоры / Опоры из металла под заказ
    - Усиливающая планка снизу столешницы (только ЛДСП 16 мм, с выбором высоты и позиции)
    - Отдельные цвета: Ящики в столешнице, Ящики тумбы под столом, Наружн. ящики шкафов
@@ -117,6 +117,17 @@ window.MebelApp = window.MebelApp || {};
   var wzActiveInteriorTarget = "side"; // "side" | "left" | "right"
 
   function getWzDecor(key) { return WZ_DECOR_COLORS[key] || WZ_DECOR_COLORS.white; }
+  function wzBrandOf(matKey) { return String(matKey || "").indexOf("egger") === 0 ? "egger" : "uvadrev"; }
+  function wzIsWoodMat(matKey) { return String(matKey || "").indexOf("_wood") >= 0; }
+  function wzResolveDrawerMat(baseFacMat, colKey) {
+    var br = wzBrandOf(baseFacMat);
+    return getWzDecor(colKey).wood ? (br + "_wood") : (br + "_plain");
+  }
+  function wzMergeMatKey(matA, matB, colKey) {
+    var br = wzBrandOf(matA);
+    var isWood = wzIsWoodMat(matA) || wzIsWoodMat(matB) || !!getWzDecor(colKey).wood;
+    return isWood ? (br + "_wood") : (br + "_plain");
+  }
   function getWzMetal(key) { return WZ_METAL_COLORS[key] || WZ_METAL_COLORS.black_metal; }
 
   function getWzPlinthLabel(z) {
@@ -810,13 +821,13 @@ window.MebelApp = window.MebelApp || {};
             pushPart(bodyParts, "Боковина нар. ящика (" + tag + ")", "Б.ня." + tag, boxD, 150, sp.drExt * 2, "drawer", "вдоль глубины");
             pushPart(bodyParts, "Стенка пер./зад. нар. ящ. (" + tag + ")", "С.ня." + tag, Math.max(80, extW - 32), 150, sp.drExt * 2, "drawer", "вдоль ширины");
             var extFacW = Math.max(110, Math.round(sp.wMm / sp.drCols) - 4);
-            pushPart(cabExtDrFacParts, "Фасад нар. ящика (" + tag + ")", "Ф.ня." + tag, 180, extFacW, sp.drExt, "facade", "вдоль ширины");
+            pushPart(cabExtDrFacParts, "Фасад нар. ящика (" + tag + ")", "Ф.ня." + tag, extFacW, 180, sp.drExt, "facade", "вдоль ширины");
           }
           if (sp.drInt > 0) {
             var intW = Math.max(100, colW - 50 - slideGap);
             pushPart(bodyParts, "Боковина внутр. ящика (" + tag + ")", "Б.вя." + tag, boxD, 140, sp.drInt * 2, "drawer", "вдоль глубины");
             pushPart(bodyParts, "Стенка пер./зад. внутр. ящ. (" + tag + ")", "С.вя." + tag, Math.max(80, intW - 32), 140, sp.drInt * 2, "drawer", "вдоль ширины");
-            pushPart(bodyParts, "Фасад внутр. ящика (" + tag + ")", "Ф.вя." + tag, 160, Math.max(100, colW - 54), sp.drInt, "drawer", "вдоль ширины");
+            pushPart(bodyParts, "Фасад внутр. ящика (" + tag + ")", "Ф.вя." + tag, Math.max(100, colW - 54), 160, sp.drInt, "drawer", "вдоль ширины");
             pushPart(bodyParts, "Фальш-планка под петли (" + tag + ")", "Ф.п." + tag, Math.max(180, Math.ceil(sp.drInt / sp.drCols) * 180), 50, 2, "filler", "вдоль высоты");
           }
         }
@@ -912,7 +923,7 @@ window.MebelApp = window.MebelApp || {};
         var dBoxD = Math.max(250, boxD - 40);
         pushPart(bodyParts, "Боковина ящика в столешн. " + tag, "Б.я.ст", dBoxD, innerDrH, sp.count * 2, "drawer", "вдоль глубины");
         pushPart(bodyParts, "Перед./задн. ст. ящ. в столешн. " + tag, "С.я.ст", Math.max(80, cellClearW - 26 - 32), innerDrH, sp.count * 2, "drawer", "вдоль ширины");
-        pushPart(deskDrFacParts, "Фасад ящика в столешнице " + tag, "Ф.я.ст", drH + 12, Math.max(100, cellW - 4), sp.count, "facade", "вдоль ширины");
+        pushPart(deskDrFacParts, "Фасад ящика в столешнице " + tag, "Ф.я.ст", Math.max(100, cellW - 4), drH + 12, sp.count, "facade", "вдоль ширины");
       });
     }
 
@@ -932,7 +943,7 @@ window.MebelApp = window.MebelApp || {};
       var drBoxH = Math.max(70, Math.min(180, drFacH - 40));
       pushPart(bodyParts, "Боковина ящика " + tag, "Б.я." + tag, drBoxD, drBoxH, drN * 2, "drawer", "вдоль глубины");
       pushPart(bodyParts, "Перед./задн. стенка ящ. " + tag, "С.я." + tag, Math.max(80, drBoxW - 32), drBoxH, drN * 2, "drawer", "вдоль ширины");
-      pushPart(pedDrFacParts, "Фасад ящика тумбы " + tag, "Ф.я." + tag, drFacH, Math.max(100, ped.w - 4), drN, "facade", "вдоль ширины");
+      pushPart(pedDrFacParts, "Фасад ящика тумбы " + tag, "Ф.я." + tag, Math.max(100, ped.w - 4), drFacH, drN, "facade", "вдоль ширины");
     });
 
     // 6. Верхний ярус (режим wall)
@@ -965,20 +976,19 @@ window.MebelApp = window.MebelApp || {};
     // 8. Столешница ЛДСП 16 мм или 32 мм
     var cMatKey = WZ_COUNTER32_MAP[z.counterType] || WZ_COUNTER16_MAP[z.counterType];
     var isC16 = !!WZ_COUNTER16_MAP[z.counterType];
-    var counter16InBody = isC16 && cMatKey === z.bodyMat && z.counterSyncBody && z.colorCounter === z.colorBody;
+    var counter16InBody = isC16 && wzBrandOf(cMatKey) === wzBrandOf(z.bodyMat) && z.colorCounter === z.colorBody;
     if (cMatKey && g.deskW > 0) {
       var cFmt = getSheetFormat(cMatKey, state.prices.wardrobe);
       var maxLen = Math.max(800, cFmt.L - 2 * Math.max(0, Number(z.cutTrim) || 10));
       var mainSegs = g.deskW > maxLen ? [Math.ceil(g.deskW / 2), Math.floor(g.deskW / 2)] : [g.deskW];
-      var targetArr = counter16InBody ? bodyParts : counterLayerParts;
       mainSegs.forEach(function(segL, si) {
         var lbl = mainSegs.length > 1 ? ("Столешница 16 мм (часть " + (si + 1) + "/2)") : "Столешница 16 мм (основная)";
-        pushPart(targetArr, lbl, mainSegs.length > 1 ? ("Ст." + (si + 1)) : "Столешн.", segL, g.deskD, 1, "counter32", "вдоль длины");
+        pushPart(counterLayerParts, lbl, mainSegs.length > 1 ? ("Ст." + (si + 1)) : "Столешн.", segL, g.deskD, 1, "counter32", "вдоль длины");
       });
       if (g.isWin && g.winSillDepth > 0 && g.sillInDeskW > 0) {
         var sillSegs = g.sillInDeskW > maxLen ? [Math.ceil(g.sillInDeskW / 2), Math.floor(g.sillInDeskW / 2)] : [g.sillInDeskW];
         sillSegs.forEach(function(sl, si) {
-          pushPart(targetArr, "Вставка в подоконник 16 мм" + (sillSegs.length > 1 ? (" (ч." + (si + 1) + ")") : ""), "Подок.", sl, g.winSillDepth, 1, "counter32", "вдоль длины");
+          pushPart(counterLayerParts, "Вставка в подоконник 16 мм" + (sillSegs.length > 1 ? (" (ч." + (si + 1) + ")") : ""), "Подок.", sl, g.winSillDepth, 1, "counter32", "вдоль длины");
         });
       }
     }
@@ -1015,59 +1025,13 @@ window.MebelApp = window.MebelApp || {};
     function sumA(arr) { return arr.reduce(function(s, p) { return s + (p.l * p.w) / 1e6; }, 0); }
 
     var facIsLdsp = ["uvadrev_plain", "uvadrev_wood", "egger_plain", "egger_wood"].indexOf(z.facadeMat) >= 0;
-    var bodyFmt = getSheetFormat(z.bodyMat, wp);
-    var facFmt = facIsLdsp ? getSheetFormat(z.facadeMat, wp) : null;
-    var combineBodyFac = facIsLdsp && z.sameColor && z.bodyMat === z.facadeMat && z.colorBody === z.colorFacade;
-
-    // Распределяем фасады ящиков по цвету:
-    // - совпадает с фасадом -> в mainFacParts
-    // - совпадает с корпусом (и ЛДСП того же материала) -> в effBodyParts
-    // - отличается от всего остального -> отдельная группа раскроя (от 1 целого листа за каждый уникальный цвет!)
-    var effBodyParts = pList.bodyParts.slice();
-    var effMainFacParts = pList.facParts.slice();
-    var extraFacByColor = {}; // colorKey -> { parts: [], labels: [] }
-
-    function routeDrawerFacs(partsArr, colKey, zoneLabel) {
-      if (!partsArr.length) return;
-      if (!facIsLdsp) {
-        effMainFacParts = effMainFacParts.concat(partsArr);
-        return;
-      }
-      if (colKey === z.colorFacade) {
-        effMainFacParts = effMainFacParts.concat(partsArr);
-      } else if (colKey === z.colorBody && z.bodyMat === z.facadeMat) {
-        effBodyParts = effBodyParts.concat(partsArr);
-      } else {
-        if (!extraFacByColor[colKey]) extraFacByColor[colKey] = { parts: [], labels: [] };
-        extraFacByColor[colKey].parts = extraFacByColor[colKey].parts.concat(partsArr);
-        if (extraFacByColor[colKey].labels.indexOf(zoneLabel) < 0) extraFacByColor[colKey].labels.push(zoneLabel);
-      }
-    }
-    routeDrawerFacs(pList.deskDrFacParts, z.colorDeskDrawers, "ящ. в столешн.");
-    routeDrawerFacs(pList.pedDrFacParts, z.colorPedDrawers, "ящ. тумбы");
-    routeDrawerFacs(pList.cabExtDrFacParts, z.colorCabExtDrawers, "нар. ящ. шкафов");
-
-    var effBodyArea = sumA(effBodyParts);
-    var effMainFacArea = sumA(effMainFacParts);
-    var cutGroups = [];
-
-    if (combineBodyFac) {
-      var combPack = packSheets2D(effBodyParts.concat(effMainFacParts), z.bodyMat, bodyFmt, kerf, trim, grainMode);
-      combPack.groupTitle = "Корпус + фасад (" + getWzDecor(z.colorBody).name + ")";
-      combPack.groupKey = "combined";
-      cutGroups.push(combPack);
-    } else {
-      var bodyPack = packSheets2D(effBodyParts, z.bodyMat, bodyFmt, kerf, trim, grainMode);
-      bodyPack.groupTitle = "Корпус ЛДСП (" + getWzDecor(z.colorBody).name + ")";
-      bodyPack.groupKey = "body";
-      cutGroups.push(bodyPack);
-      if (facIsLdsp && effMainFacParts.length > 0) {
-        var facPack = packSheets2D(effMainFacParts, z.facadeMat, facFmt, kerf, trim, grainMode);
-        facPack.groupTitle = "Фасад ЛДСП (" + getWzDecor(z.colorFacade).name + ")";
-        facPack.groupKey = "facade";
-        cutGroups.push(facPack);
-      }
-    }
+    var isCounter16 = !!WZ_COUNTER16_MAP[z.counterType];
+    var isCounter32 = !!WZ_COUNTER32_MAP[z.counterType];
+    var cMat16Key = isCounter16 ? WZ_COUNTER16_MAP[z.counterType] : null;
+    var cMat32Key = isCounter32 ? WZ_COUNTER32_MAP[z.counterType] : null;
+    var cBrand = (cMat16Key || cMat32Key) ? wzBrandOf(cMat16Key || cMat32Key) : null;
+    var bodyBrand = wzBrandOf(z.bodyMat);
+    var facBrand = facIsLdsp ? wzBrandOf(z.facadeMat) : null;
 
     function sheetsWhole(grp, theoArea, fmtInfo) {
       if (theoArea <= 0 && (!grp || grp.partsCount === 0)) return { theoSheets: 0, mapSheets: 0, used: 0 };
@@ -1076,75 +1040,176 @@ window.MebelApp = window.MebelApp || {};
       return { theoSheets: theoSheets, mapSheets: mapSheets, used: useCutInPrice ? mapSheets : theoSheets };
     }
 
-    // 1. Корпус и основные фасады (СТРОГО целые листы)
-    var c16Note = pList.counter16InBody ? ", вкл. столешн. 16 мм" : "";
-    if (combineBodyFac) {
-      var combArea = (effBodyArea + effMainFacArea) * wasteMult;
-      var sc = sheetsWhole(cutGroups[0], effBodyArea + effMainFacArea, bodyFmt);
-      add("ЛДСП корпус + фасад (" + bodyFmt.label + c16Note + ")", sc.used + " л. (" + combArea.toFixed(2) + " м²" + (useCutInPrice ? ", по раскрою" : ", раскрой: " + sc.mapSheets + " л.") + ")", sc.used * wp[z.bodyMat]);
-    } else {
-      var bAreaW = effBodyArea * wasteMult;
-      var sb = sheetsWhole(cutGroups[0], effBodyArea, bodyFmt);
-      add("ЛДСП корпус (" + bodyFmt.label + c16Note + ")", sb.used + " л. (" + bAreaW.toFixed(2) + " м²" + (useCutInPrice ? ", по раскрою" : ", раскрой: " + sb.mapSheets + " л.") + ")", sb.used * wp[z.bodyMat]);
-      if (effMainFacParts.length > 0) {
-        if (facIsLdsp) {
-          var fAreaW = effMainFacArea * wasteMult;
-          var sf = sheetsWhole(cutGroups[1], effMainFacArea, facFmt);
-          add("ЛДСП фасад (" + facFmt.label + ", " + getWzDecor(z.colorFacade).name + ")", sf.used + " л. (" + fAreaW.toFixed(2) + " м²" + (useCutInPrice ? ", по раскрою" : ", раскрой: " + sf.mapSheets + " л.") + ")", sf.used * wp[z.facadeMat]);
-        } else if (["film_plain", "film_milled", "enamel_plain", "enamel_milled"].indexOf(z.facadeMat) >= 0) {
-          add("Фасад (" + getWardrobeMatRu(z.facadeMat) + ")", effMainFacArea.toFixed(2) + " м²", Math.round(effMainFacArea * wp[z.facadeMat]));
-        } else if (z.facadeMat === "glass_plain" || z.facadeMat === "glass_rib") {
-          add("Фасад (" + getWardrobeMatRu(z.facadeMat) + ")", effMainFacArea.toFixed(2) + " м²", Math.round(effMainFacArea * wp[z.facadeMat]));
-          var perimM = effMainFacParts.reduce(function(s, pt) { return s + 2 * ((pt.l + pt.w) / 1000); }, 0);
-          add("Металл. профиль фасада", perimM.toFixed(2) + " м", Math.round(perimM * wp.profilePerM));
-        }
+    // Единое объединение всех деталей ЛДСП по фактическому листу (бренд + декор)
+    // Для древесных декоров (Дуб натуральный / тёмный) автоматически применяется *_wood,
+    // чтобы не допустить поворот поперёк текстуры и не плодить лишние листы!
+    var sheetPools = {};
+    var sheetPoolOrder = [];
+    var standalonePoolsCount = 0;
+    var standaloneSheetsSum = 0;
+    var warningsOut = g.warnings.slice();
+
+    function addPool(roleKey, roleLabel, brand, colKey, matKey, partsArr) {
+      if (!partsArr || !partsArr.length) return;
+      var pArea = sumA(partsArr);
+      var pFmt = getSheetFormat(matKey, wp);
+      standalonePoolsCount++;
+      var poolOwnSheets = Math.max(1, Math.ceil((pArea * wasteMult) / pFmt.area));
+      standaloneSheetsSum += poolOwnSheets;
+      var pk = brand + "::" + colKey;
+      if (!sheetPools[pk]) {
+        sheetPools[pk] = {
+          poolKey: pk, brand: brand, colKey: colKey, matKey: matKey,
+          parts: [], roleKeys: [], roleLabels: [], indSheetsSum: 0
+        };
+        sheetPoolOrder.push(pk);
+      } else {
+        sheetPools[pk].matKey = wzMergeMatKey(sheetPools[pk].matKey, matKey, colKey);
       }
+      sheetPools[pk].parts = sheetPools[pk].parts.concat(partsArr);
+      sheetPools[pk].indSheetsSum += poolOwnSheets;
+      if (sheetPools[pk].roleKeys.indexOf(roleKey) < 0) sheetPools[pk].roleKeys.push(roleKey);
+      if (sheetPools[pk].roleLabels.indexOf(roleLabel) < 0) sheetPools[pk].roleLabels.push(roleLabel);
     }
 
-    // 1b. Отдельные целые листы ЛДСП для ящиков, чей цвет отличается от корпуса и основных фасадов
+    // Корпус
+    addPool("body", "корпус", bodyBrand, z.colorBody, z.bodyMat, pList.bodyParts);
+    // Основные фасады (если ЛДСП)
+    var nonLdspFacParts = [];
+    if (facIsLdsp) {
+      addPool("facade", "фасад", facBrand, z.colorFacade, z.facadeMat, pList.facParts);
+    } else {
+      nonLdspFacParts = pList.facParts.slice();
+    }
+    // Столешница ЛДСП 16 мм (сразу участвует в общем пуле по бренду и цвету!)
+    if (isCounter16 && pList.counterLayerParts.length > 0) {
+      addPool("counter16", "столешн. 16 мм", cBrand, z.colorCounter, cMat16Key, pList.counterLayerParts);
+    }
+
+    // Фасады ящиков: сначала проверяем, совпадает ли цвет с корпусом/фасадом/столешницей 16 мм или 32 мм
+    var counter32DrawerExtras = [];
+    var counter32DrawerLabels = [];
+    function routeDrawerPool(roleKey, roleLabel, partsArr, colKey) {
+      if (!partsArr || !partsArr.length) return;
+      if (!facIsLdsp) { nonLdspFacParts = nonLdspFacParts.concat(partsArr); return; }
+      var dMat = wzResolveDrawerMat(z.facadeMat, colKey);
+      // Если совпадает с body/facade/counter16 по бренду+цвету -> в общий пул (автообъединение!)
+      var matchesPool = (bodyBrand === facBrand && colKey === z.colorBody) ||
+                        (colKey === z.colorFacade) ||
+                        (isCounter16 && cBrand === facBrand && colKey === z.colorCounter);
+      if (matchesPool) {
+        addPool(roleKey, roleLabel, facBrand, colKey, dMat, partsArr);
+      } else if (isCounter32 && cBrand === facBrand && colKey === z.colorCounter) {
+        // Совпадает со столешницей 32 мм: попробуем уложить в свободный деловой остаток листов 32 мм!
+        counter32DrawerExtras = counter32DrawerExtras.concat(partsArr);
+        if (counter32DrawerLabels.indexOf(roleLabel) < 0) counter32DrawerLabels.push(roleLabel);
+        standalonePoolsCount++;
+        standaloneSheetsSum += 1;
+      } else {
+        addPool(roleKey, roleLabel, facBrand, colKey, dMat, partsArr);
+      }
+    }
+    routeDrawerPool("desk_dr", "ящ. в столешн.", pList.deskDrFacParts, z.colorDeskDrawers);
+    routeDrawerPool("ped_dr", "ящ. тумбы", pList.pedDrFacParts, z.colorPedDrawers);
+    routeDrawerPool("cab_ext_dr", "нар. ящ. шкафов", pList.cabExtDrFacParts, z.colorCabExtDrawers);
+
+    // Предупреждение, если один и тот же цвет выбран в разных брендах ЛДСП (Увадрев vs Эггер)
+    var brandsByColor = {};
+    sheetPoolOrder.forEach(function(pk) {
+      var pl = sheetPools[pk];
+      if (!brandsByColor[pl.colKey]) brandsByColor[pl.colKey] = [];
+      if (brandsByColor[pl.colKey].indexOf(pl.brand) < 0) brandsByColor[pl.colKey].push(pl.brand);
+    });
+    if (isCounter32) {
+      if (!brandsByColor[z.colorCounter]) brandsByColor[z.colorCounter] = [];
+      if (brandsByColor[z.colorCounter].indexOf(cBrand) < 0) brandsByColor[z.colorCounter].push(cBrand);
+    }
+    Object.keys(brandsByColor).forEach(function(ck) {
+      if (brandsByColor[ck].length > 1) {
+        warningsOut.push({
+          level: "warn",
+          text: "Цвет «" + getWzDecor(ck).name + "» указан в разных брендах ЛДСП (Увадрев и Эггер) — листы разделены. Выберите один бренд, чтобы объединить раскрой и сэкономить лист."
+        });
+      }
+    });
+
+    var cutGroups = [];
     var extraDrawerColorSheets = 0;
-    Object.keys(extraFacByColor).forEach(function(colKey) {
-      var grpInfo = extraFacByColor[colKey];
-      var colName = getWzDecor(colKey).name;
-      var exArea = sumA(grpInfo.parts);
-      var exPack = packSheets2D(grpInfo.parts, z.facadeMat, facFmt, kerf, trim, grainMode);
-      exPack.groupTitle = "Фасады ящиков (" + grpInfo.labels.join(" + ") + " · " + colName + ")";
-      exPack.groupKey = "drfac_" + colKey;
-      cutGroups.push(exPack);
-      var sEx = sheetsWhole(exPack, exArea, facFmt);
-      extraDrawerColorSheets += sEx.used;
+    var counterSheets16 = 0, counterSheets32 = 0;
+    var counter16MergedIntoBody = false;
+
+    // 1. Раскрой и смета объединённых пулов ЛДСП (СТРОГО целые листы)
+    var actualSheetsSum = 0;
+    sheetPoolOrder.forEach(function(pk) {
+      var pl = sheetPools[pk];
+      var pFmt = getSheetFormat(pl.matKey, wp);
+      var pArea = sumA(pl.parts);
+      var colName = getWzDecor(pl.colKey).name;
+      var hasBody = pl.roleKeys.indexOf("body") >= 0;
+      var hasFac = pl.roleKeys.indexOf("facade") >= 0;
+      var hasC16 = pl.roleKeys.indexOf("counter16") >= 0;
+      var isPureDrawerExtra = !hasBody && !hasFac && !hasC16;
+      if (hasC16 && hasBody) counter16MergedIntoBody = true;
+
+      var packed = packSheets2D(pl.parts, pl.matKey, pFmt, kerf, trim, grainMode);
+      var titleParts = [];
+      if (hasBody) titleParts.push("Корпус");
+      if (hasFac) titleParts.push("фасад");
+      if (hasC16) titleParts.push("столешн. 16 мм");
+      pl.roleLabels.forEach(function(rl) {
+        if (rl !== "корпус" && rl !== "фасад" && rl !== "столешн. 16 мм") titleParts.push(rl);
+      });
+      var capTitle = titleParts.join(" + ");
+      capTitle = capTitle.charAt(0).toUpperCase() + capTitle.slice(1);
+      if (isPureDrawerExtra) capTitle = "Фасады ящиков (" + titleParts.join(" + ") + ")";
+      packed.groupTitle = capTitle + " (" + colName + ")";
+      packed.groupKey = hasBody && hasFac ? "combined" : (hasBody ? "body" : (hasC16 ? "counter16" : (hasFac ? "facade" : ("drfac_" + pl.colKey))));
+
+      var sObj = sheetsWhole(packed, pArea, pFmt);
+      actualSheetsSum += sObj.used;
+      if (pl.roleKeys.length > 1) {
+        var indSheets = pl.indSheetsSum || pl.roleKeys.length;
+        packed.mergedNote = "объединено (" + pl.roleKeys.length + " гр." + (indSheets > sObj.used ? (" · −" + (indSheets - sObj.used) + " л.") : "") + ")";
+      }
+      cutGroups.push(packed);
+
+      if (hasC16 && !hasBody && !hasFac) counterSheets16 = sObj.used;
+      if (isPureDrawerExtra) extraDrawerColorSheets += sObj.used;
+
+      var lineTitle;
+      if (isPureDrawerExtra) {
+        lineTitle = "ЛДСП фасады ящиков — отд. цвет «" + colName + "» (" + titleParts.join(", ") + ")";
+      } else if (hasC16 && !hasBody && !hasFac) {
+        lineTitle = "Столешница ЛДСП 16 мм" + (pl.roleKeys.length > 1 ? (" + " + titleParts.slice(1).join(", ")) : "") + " (" + pFmt.label + ", " + colName + ")";
+      } else if (hasBody && hasFac) {
+        lineTitle = "ЛДСП корпус + фасад" + (hasC16 ? " + столешн. 16 мм" : "") + " (" + pFmt.label + ", " + colName + ")";
+      } else if (hasBody) {
+        lineTitle = "ЛДСП корпус" + (pl.roleKeys.length > 1 ? (" + " + titleParts.slice(1).join(", ")) : "") + " (" + pFmt.label + ", " + colName + ")";
+      } else {
+        lineTitle = "ЛДСП фасад" + (pl.roleKeys.length > 1 ? (" + " + titleParts.slice(1).join(", ")) : "") + " (" + pFmt.label + ", " + colName + ")";
+      }
       add(
-        "ЛДСП фасады ящиков — отд. цвет «" + colName + "» (" + grpInfo.labels.join(", ") + ")",
-        sEx.used + " л. (" + (exArea * wasteMult).toFixed(2) + " м²" + (useCutInPrice ? ", по раскрою" : ", раскрой: " + sEx.mapSheets + " л.") + ")",
-        sEx.used * wp[z.facadeMat]
+        lineTitle,
+        sObj.used + " л. (" + (pArea * wasteMult).toFixed(2) + " м²" + (useCutInPrice ? ", по раскрою" : ", раскрой: " + sObj.mapSheets + " л.") + ")",
+        sObj.used * wp[pl.matKey]
       );
     });
 
-    // 2. Столешница: ЛДСП 16 мм / ЛДСП 32 мм (2×16 мм, минимум 2 целых листа) / Скиф / Компакт / Камень
-    var isCounter16 = !!WZ_COUNTER16_MAP[z.counterType];
-    var isCounter32 = !!WZ_COUNTER32_MAP[z.counterType];
-    var counterSheets16 = 0, counterSheets32 = 0;
-
-    if (isCounter16) {
-      var cMat16 = WZ_COUNTER16_MAP[z.counterType];
-      var cFmt16 = getSheetFormat(cMat16, wp);
-      if (pList.counter16InBody) {
-        add("↳ Столешница ЛДСП 16 мм (" + cFmt16.label + " · " + getWzDecor(z.colorCounter).name + "): в общем раскрое корпуса", g.deskW + "×" + g.effTopDepth + " мм", 0);
-      } else if (pList.counterLayerParts.length > 0) {
-        var cPack16 = packSheets2D(pList.counterLayerParts, cMat16, cFmt16, kerf, trim, grainMode);
-        cPack16.groupTitle = "Столешница ЛДСП 16 мм (" + getWzDecor(z.colorCounter).name + ")";
-        cPack16.groupKey = "counter16";
-        cutGroups.push(cPack16);
-        var s16 = sheetsWhole(cPack16, pList.counterLayerArea, cFmt16);
-        counterSheets16 = s16.used;
-        add(
-          "Столешница ЛДСП 16 мм (" + cFmt16.label + ", " + getWzDecor(z.colorCounter).name + ")",
-          s16.used + " л. (" + (pList.counterLayerArea * wasteMult).toFixed(2) + " м²" + (useCutInPrice ? ", по раскрою" : ", раскрой: " + s16.mapSheets + " л.") + ")",
-          s16.used * wp[cMat16]
-        );
+    // Не-ЛДСП фасады (плёнка / эмаль / стекло)
+    if (!facIsLdsp && nonLdspFacParts.length > 0) {
+      var nfArea = sumA(nonLdspFacParts);
+      if (["film_plain", "film_milled", "enamel_plain", "enamel_milled"].indexOf(z.facadeMat) >= 0) {
+        add("Фасад (" + getWardrobeMatRu(z.facadeMat) + ")", nfArea.toFixed(2) + " м²", Math.round(nfArea * wp[z.facadeMat]));
+      } else if (z.facadeMat === "glass_plain" || z.facadeMat === "glass_rib") {
+        add("Фасад (" + getWardrobeMatRu(z.facadeMat) + ")", nfArea.toFixed(2) + " м²", Math.round(nfArea * wp[z.facadeMat]));
+        var perimM = nonLdspFacParts.reduce(function(s, pt) { return s + 2 * ((pt.l + pt.w) / 1000); }, 0);
+        add("Металл. профиль фасада", perimM.toFixed(2) + " м", Math.round(perimM * wp.profilePerM));
       }
-    } else if (isCounter32) {
-      var cMatKey = WZ_COUNTER32_MAP[z.counterType];
+    }
+
+    // 2. Столешница ЛДСП 32 мм (2×16 мм, минимум 2 целых листа) + подкладка совпадающих по цвету ящиков в её остаток!
+    if (isCounter32) {
+      var cMatKey = cMat32Key;
       var cFmt = getSheetFormat(cMatKey, wp);
       var l1Parts = pList.counterLayerParts.map(function(pt) {
         return { name: pt.name + " [слой 1]", short: pt.short + ".1", l: pt.l, w: pt.w, cat: "counter32", grainNote: pt.grainNote };
@@ -1153,23 +1218,62 @@ window.MebelApp = window.MebelApp || {};
         return { name: pt.name + " [слой 2]", short: pt.short + ".2", l: pt.l, w: pt.w, cat: "counter32", grainNote: pt.grainNote };
       });
       var cPack1 = packSheets2D(l1Parts, cMatKey, cFmt, kerf, trim, grainMode);
-      cPack1.groupTitle = "Столешница 32 мм — слой 1 (верх, 16 мм)";
-      cPack1.groupKey = "counter32_1";
       var cPack2 = packSheets2D(l2Parts, cMatKey, cFmt, kerf, trim, grainMode);
-      cPack2.groupTitle = "Столешница 32 мм — слой 2 (низ, 16 мм)";
-      cPack2.groupKey = "counter32_2";
-      cutGroups.push(cPack1, cPack2);
-
       var layerTheoSh = Math.max(1, Math.ceil((pList.counterLayerArea * wasteMult) / cFmt.area));
       var layerMapSh = Math.max(1, cPack1.sheetCount + (cPack1.unplaced.length > 0 ? Math.ceil((cPack1.unplacedArea * wasteMult) / cFmt.area) : 0));
       var usedPerLayer = useCutInPrice ? layerMapSh : layerTheoSh;
       counterSheets32 = usedPerLayer * 2;
+      actualSheetsSum += counterSheets32;
+      standaloneSheetsSum += counterSheets32;
+
+      var cPack1Note = "";
+      var cPack2Note = "";
+      var overflowC32 = [];
+      if (counter32DrawerExtras.length > 0) {
+        var fit1 = tryPackPartsIntoExistingSheets(l1Parts, cPack1, counter32DrawerExtras, cMatKey, cFmt, kerf, trim, grainMode);
+        cPack1 = fit1.pack;
+        if (fit1.placedExtra.length > 0) cPack1Note = "в ост. доложены " + counter32DrawerLabels.join(", ") + " (" + fit1.placedExtra.length + " дет.)";
+        overflowC32 = fit1.overflow;
+        if (overflowC32.length > 0) {
+          var fit2 = tryPackPartsIntoExistingSheets(l2Parts, cPack2, overflowC32, cMatKey, cFmt, kerf, trim, grainMode);
+          cPack2 = fit2.pack;
+          if (fit2.placedExtra.length > 0) cPack2Note = "в ост. доложены ящ. (" + fit2.placedExtra.length + " дет.)";
+          overflowC32 = fit2.overflow;
+        }
+      }
+
+      cPack1.groupTitle = "Столешница 32 мм — слой 1 (верх, 16 мм)" + (cPack1Note ? " + ящ." : "");
+      cPack1.groupKey = "counter32_1";
+      if (cPack1Note) cPack1.mergedNote = cPack1Note;
+      cPack2.groupTitle = "Столешница 32 мм — слой 2 (низ, 16 мм)" + (cPack2Note ? " + ящ." : "");
+      cPack2.groupKey = "counter32_2";
+      if (cPack2Note) cPack2.mergedNote = cPack2Note;
+      cutGroups.push(cPack1, cPack2);
+
       add(
         "Столешница ЛДСП 32 мм (" + cFmt.label + ", склейка 2×16 мм)",
         counterSheets32 + " л. (2×" + usedPerLayer + " л., " + (pList.counterLayerArea * 2).toFixed(2) + " м²)",
         counterSheets32 * wp[cMatKey]
       );
       add("↳ Склейка 2 листов 16 мм → толщина 32 мм · " + getWzDecor(z.colorCounter).name, g.deskW + "×" + g.effTopDepth + " мм", 0);
+
+      if (counter32DrawerExtras.length > 0 && overflowC32.length === 0) {
+        add("↳ Фасады ящиков (" + counter32DrawerLabels.join(", ") + " · «" + getWzDecor(z.colorCounter).name + "»): в остаток столешницы 32 мм (экономия 1 л.)", counter32DrawerExtras.length + " дет.", 0);
+      } else if (overflowC32.length > 0) {
+        var ovArea = sumA(overflowC32);
+        var ovPack = packSheets2D(overflowC32, cMatKey, cFmt, kerf, trim, grainMode);
+        ovPack.groupTitle = "Фасады ящиков (не влезло в ост. 32 мм · " + getWzDecor(z.colorCounter).name + ")";
+        ovPack.groupKey = "drfac_c32_ov";
+        cutGroups.push(ovPack);
+        var sOv = sheetsWhole(ovPack, ovArea, cFmt);
+        extraDrawerColorSheets += sOv.used;
+        actualSheetsSum += sOv.used;
+        add(
+          "ЛДСП фасады ящиков — доп. к столешнице 32 мм «" + getWzDecor(z.colorCounter).name + "»",
+          sOv.used + " л. (" + (ovArea * wasteMult).toFixed(2) + " м²)",
+          sOv.used * wp[cMatKey]
+        );
+      }
     } else if (z.counterType === "skif38") {
       var topOpt = optimizeLinearCut([{ len: g.deskW }], kex.top1500, kex.top3000, kex.top4200, false);
       add("Столешница «Скиф» 38 мм (" + (g.deskW / 1000).toFixed(2) + " м)", topOpt.desc, topOpt.cost);
@@ -1292,6 +1396,7 @@ window.MebelApp = window.MebelApp || {};
     add("↳ Карта раскроя (ниже): " + cutBrief, cutGroups.reduce(function(s, cg) { return s + cg.partsCount; }, 0) + " дет.", 0);
 
     var adj = applyCustomExtrasDiscountMount(z, lines, total);
+    var savedSheets = Math.max(0, standaloneSheetsSum - actualSheetsSum);
     return {
       lines: lines,
       exact: adj.total,
@@ -1304,14 +1409,15 @@ window.MebelApp = window.MebelApp || {};
       deliverySum: adj.deliverySum,
       deliveryNote: adj.deliveryNote,
       geo: g,
-      warnings: g.warnings,
+      warnings: warningsOut,
       facIsLdsp: facIsLdsp,
       isCounter16: isCounter16,
       isCounter32: isCounter32,
       counterSheets16: counterSheets16,
       counterSheets32: counterSheets32,
-      counter16InBody: pList.counter16InBody,
+      counter16InBody: counter16MergedIntoBody,
       extraDrawerColorSheets: extraDrawerColorSheets,
+      savedSheets: savedSheets,
       totalDrawers: totalDrawers,
       drDeskTotal: drDeskTotal,
       drPedTotal: drPedTotal,
@@ -1337,7 +1443,7 @@ window.MebelApp = window.MebelApp || {};
     if (b && res.cutGroups) {
       var totSh = res.cutGroups.reduce(function(s, cg) { return s + cg.sheetCount; }, 0);
       var totPt = res.cutGroups.reduce(function(s, cg) { return s + cg.partsCount; }, 0);
-      b.textContent = totSh + " л. · " + totPt + " дет.";
+      b.textContent = totSh + " л. · " + totPt + " дет." + (res.savedSheets > 0 ? (" · экон. " + res.savedSheets + " л.") : "");
       b.className = "acc-badge on";
     }
   }
@@ -2122,7 +2228,8 @@ window.MebelApp = window.MebelApp || {};
       geoEl.textContent = "Стол: " + g.deskW + "×" + g.effTopDepth + " мм (толщ. " + g.topThick + " мм, под ноги " + g.kneeSpaceW + " мм" +
         (z.deskStiffener ? (", царга " + z.deskStiffenerH + " мм") : "") + ")" +
         (r.isCounter32 ? (" · 32 мм = " + r.counterSheets32 + " цел. л.") : (r.isCounter16 ? (r.counter16InBody ? " · 16 мм в корпусе" : (" · 16 мм = " + r.counterSheets16 + " л.")) : "")) +
-        (r.extraDrawerColorSheets > 0 ? (" · отд. цвета ящ.: +" + r.extraDrawerColorSheets + " л.") : "");
+        (r.extraDrawerColorSheets > 0 ? (" · отд. цвета ящ.: +" + r.extraDrawerColorSheets + " л.") : "") +
+        (r.savedSheets > 0 ? (" · объед. раскрой: −" + r.savedSheets + " л.") : "");
     }
     document.getElementById("zAlertsBox").innerHTML = (r.warnings || []).map(function(wr) {
       return '<div class="alert-item ' + wr.level + '">' + esc(wr.text) + '</div>';

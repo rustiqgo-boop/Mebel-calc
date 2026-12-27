@@ -5267,7 +5267,7 @@ window.MebelApp = window.MebelApp || {};
     toast("Индексация выполнена (" + sign + pct + "%, обновлено позиций: " + changed + ")");
   });
 
-  // 6. Встроенный самотест формул (40 эталонных проверок)
+  // 6. Встроенный самотест формул (44 эталонных проверок)
   function runFormulaSelfTest() {
     var savedPrices = state.prices;
     state.prices = defaultPrices();
@@ -5479,6 +5479,39 @@ window.MebelApp = window.MebelApp || {};
       var zIntMod = normalizeWorkzone(Object.assign(defaultWorkzone(), { sideCabEnabled: true, sideCabModules: [createWzCabSection(900, { doors: 2, rods: 1, shelves: 4, drawersExt: 0, drawersInt: 2, drawersPerRow: 2, shelvesUnderDrawers: 1, shelfSplitMode: "all", shelfSplitCols: 2 })] }));
       var rZIntMod = calcWorkzone(zIntMod);
       check("40. Раб. зона: редактор внутренностей (стойки деления полок + 2 ящика в ряду)", rZIntMod.partList.bodyParts.some(function(pt) { return pt.name.indexOf("Стойка деления полок") === 0; }) && rZIntMod.partList.bodyParts.some(function(pt) { return pt.name.indexOf("Стойка между ящиками") === 0; }), "stiles+drCols ok");
+      var zScr = normalizeWorkzone(Object.assign(defaultWorkzone(), {
+        zoneType: "window", wallWidth: 2000, leftCabEnabled: false, rightCabEnabled: false, pedestalMode: "none",
+        winWidth: 1500, winSillDepth: 200, deskDepth: 600, deskDrawers: 2, deskDrawerH: 120,
+        bodyMat: "uvadrev_plain", facadeMat: "uvadrev_plain", sameColor: false,
+        colorBody: "grey_silk", colorFacade: "grey_silk",
+        counterType: "ldsp16_uvadrev_wood", counterSyncBody: false, colorCounter: "oak_natural",
+        colorDeskDrawers: "oak_natural"
+      }));
+      var rZScr = calcWorkzone(zScr);
+      var cGrpOak = rZScr.cutGroups.find(function(cg) { return cg.fmt.key === "uvadrev_wood"; });
+      var drPartOak = cGrpOak && cGrpOak.sheets[0] && cGrpOak.sheets[0].placed.find(function(pl) { return pl.part.short.indexOf("Ф.я.ст") === 0; });
+      check("41. Раскрой (кейс скриншота): столешница 16 мм + ящики «Дуб натуральный» в 1 листе без поворота", cGrpOak && cGrpOak.sheetCount === 1 && cGrpOak.partsCount === 4 && !cGrpOak.allowRotate && drPartOak && !drPartOak.rot && rZScr.extraDrawerColorSheets === 0 && rZScr.savedSheets >= 1, cGrpOak ? (cGrpOak.sheetCount + " л., " + cGrpOak.partsCount + " дет., КИМ " + cGrpOak.avgUtilPct.toFixed(1) + "%") : "no grp");
+      var zC32Dr = normalizeWorkzone(Object.assign(defaultWorkzone(), {
+        zoneType: "window", wallWidth: 2000, leftCabEnabled: false, rightCabEnabled: false, pedestalMode: "none",
+        deskDrawers: 2, bodyMat: "uvadrev_plain", facadeMat: "uvadrev_plain", sameColor: false,
+        colorBody: "white", colorFacade: "grey_silk",
+        counterType: "ldsp32_uvadrev_wood", counterSyncBody: false, colorCounter: "oak_natural",
+        colorDeskDrawers: "oak_natural"
+      }));
+      var rZC32Dr = calcWorkzone(zC32Dr);
+      check("42. Раскрой: ящики в цвет столешницы 32 мм доложены в остаток (2 л. без доп. листа)", rZC32Dr.counterSheets32 === 2 && rZC32Dr.extraDrawerColorSheets === 0 && rZC32Dr.savedSheets >= 1, "sheets32=" + rZC32Dr.counterSheets32 + ", extra=" + rZC32Dr.extraDrawerColorSheets);
+      var zOri = normalizeWorkzone(Object.assign(defaultWorkzone(), { deskDrawers: 2, pedestalMode: "right", leftCabEnabled: true, leftCabModules: [createWzCabSection(500, { doors: 1, shelves: 3, drawersExt: 2, drawersInt: 0 })] }));
+      var rZOri = calcWorkzone(zOri);
+      var dFronts = rZOri.partList.deskDrFacParts.concat(rZOri.partList.pedDrFacParts, rZOri.partList.cabExtDrFacParts);
+      check("43. Ориентация текстуры: фасады ящиков имеют длину l вдоль ширины", dFronts.length > 0 && dFronts.every(function(pt) { return pt.grainNote === "вдоль ширины" && pt.l >= pt.w; }), "count=" + dFronts.length);
+      var pTest = [
+        { name: "Столешн.", short: "Ст.", l: 2000, w: 600, cat: "counter32", grainNote: "вдоль длины" },
+        { name: "Подок.", short: "Под.", l: 1500, w: 200, cat: "counter32", grainNote: "вдоль длины" },
+        { name: "Ф.я.ст", short: "Ф.я.", l: 771, w: 132, cat: "facade", grainNote: "вдоль ширины" },
+        { name: "Ф.я.ст", short: "Ф.я.", l: 771, w: 132, cat: "facade", grainNote: "вдоль ширины" }
+      ];
+      var pkOpt = packSheets2D(pTest, "uvadrev_wood", getSheetFormat("uvadrev_wood", defaultPrices().wardrobe), 4, 10, "auto");
+      check("44. Гильотина 2D: 2000×600 + 1500×200 + 2×(771×132) → 1 лист без поворота", pkOpt.sheetCount === 1 && pkOpt.unplaced.length === 0 && !pkOpt.allowRotate && pkOpt.avgUtilPct > 30, "sheets=" + pkOpt.sheetCount + ", КИМ=" + pkOpt.avgUtilPct.toFixed(1) + "%");
     } finally {
       state.prices = savedPrices;
     }

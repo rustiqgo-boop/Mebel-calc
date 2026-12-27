@@ -254,7 +254,7 @@ window.MebelApp = window.MebelApp || {};
         var boxW = Math.max(100, sp.clearW - slideGap);
         pushPart(bodyParts, "Боковина ящика " + tag, "Б.ящ." + tag, boxD, boxH, drN * 2, "drawer", "вдоль глубины");
         pushPart(bodyParts, "Перед./задн. стенка ящ. " + tag, "С.ящ." + tag, Math.max(80, boxW - 32), boxH, drN * 2, "drawer", "вдоль ширины");
-        pushPart(facParts, "Фасад ящика " + tag, "Ф.ящ." + tag, Math.max(60, Math.round(g.H / drN) - 4), Math.max(100, sp.wMm - 4), drN, "facade", "вдоль ширины");
+        pushPart(facParts, "Фасад ящика " + tag, "Ф.ящ." + tag, Math.max(100, sp.wMm - 4), Math.max(60, Math.round(g.H / drN) - 4), drN, "facade", "вдоль ширины");
       } else if (sp.type === "open" && sp.shelves > 0) {
         pushPart(bodyParts, "Полка ниши " + tag, "Пол." + tag, sp.clearW, g.shelfD, sp.shelves, "shelf", "вдоль ширины");
       }
