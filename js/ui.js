@@ -385,6 +385,9 @@ window.MebelApp = window.MebelApp || {};
         fh = '<select class="mod-d-input" style="width:104px !important;" data-edit-mod-opt="xlOpening" data-edit-wall="' + wallKey + '" data-edit-idx="' + idx + '" title="Способ открывания встроенного холодильника">' +
           '<option value="handles"' + (xlVal === "handles" ? ' selected' : '') + '>Ручки</option>' +
           '<option value="gola_vert"' + (xlVal === "gola_vert" ? ' selected' : '') + '>Верт. Gola</option></select>';
+      } else if (m.type === "washer") {
+        var wmDoorsCur = (Number(m.doors) > 0) ? m.doors : 2;
+        fh = '<select class="mod-d-input" style="width:80px !important;" data-edit-mod-doors="doors" data-edit-wall="' + wallKey + '" data-edit-idx="' + idx + '" title="Количество створок модуля под стиральную машину">' + buildDoorsSelectOpts(wmDoorsCur, m.width) + '</select>';
       }
       var drSel = "";
       if (canHaveDrawers(m.type)) {
@@ -431,10 +434,17 @@ window.MebelApp = window.MebelApp || {};
       var extraCtrl = "";
       if (!isGapRow) {
         var uGlVal = u.glass || "auto";
+        var uGlActive = isUpperGlass(u, state.curK);
+        var uLedVal = u.glassLed || "auto";
         var uGlSel = '<select class="mod-d-input" style="width:88px !important;" data-edit-up-glass-wall="' + wallKey + '" data-edit-up-glass-idx="' + idx + '" title="Фасад верхнего шкафа: глухой или стекло">' +
-          '<option value="auto"' + (uGlVal === "auto" ? ' selected' : '') + '>В: общ.</option>' +
-          '<option value="glass"' + (uGlVal === "glass" ? ' selected' : '') + '>В: стекло</option>' +
-          '<option value="solid"' + (uGlVal === "solid" ? ' selected' : '') + '>В: глух.</option></select>';
+          '<option value="auto"' + (uGlVal === "auto" ? ' selected' : '') + '>Общ.</option>' +
+          '<option value="glass"' + (uGlVal === "glass" ? ' selected' : '') + '>Стекло</option>' +
+          '<option value="solid"' + (uGlVal === "solid" ? ' selected' : '') + '>Глух.</option></select>' +
+          (uGlActive ? ('<select class="mod-d-input" style="width:90px !important;" data-edit-up-glassled-wall="' + wallKey + '" data-edit-up-glassled-idx="' + idx + '" title="Подсветка в этом стеклянном шкафу">' +
+            '<option value="auto"' + (uLedVal === "auto" ? ' selected' : '') + '>LED: общ.</option>' +
+            '<option value="none"' + (uLedVal === "none" ? ' selected' : '') + '>Без LED</option>' +
+            '<option value="vertical"' + (uLedVal === "vertical" ? ' selected' : '') + '>Верт. LED</option>' +
+            '<option value="shelves"' + (uLedVal === "shelves" ? ' selected' : '') + '>LED полки</option></select>') : '');
         var uAntGlVal = u.antGlass || "auto";
         var uAntGlSel = (heightInfo(state.curK).hasAnt && (uMetaRow.tier === "B" || uMetaRow.tier === "B9"))
           ? ('<select class="mod-d-input" style="width:94px !important;" data-edit-up-antglass-wall="' + wallKey + '" data-edit-up-antglass-idx="' + idx + '" title="Фасад антресоли: глухой или стекло">' +
@@ -450,13 +460,15 @@ window.MebelApp = window.MebelApp || {};
         extraCtrl = uGlSel + uDoorsSel + uAntGlSel + uAntDoorsSel;
       }
       var dryerBtn = (!isGapRow && !uMetaRow.isCorner)
-        ? ('<button class="btn btn-sm' + (u.note === "сушка" ? ' btn-primary' : '') + '" data-toggle-up-dryer-wall="' + wallKey + '" data-toggle-up-dryer-idx="' + idx + '" type="button" title="Поставить/убрать сушку (ровный размер 500–900)">Сушка</button>')
+        ? ('<button class="btn btn-sm' + (u.note === "сушка" ? ' btn-primary' : '') + '" data-toggle-up-dryer-wall="' + wallKey + '" data-toggle-up-dryer-idx="' + idx + '" type="button" title="Поставить/убрать сушку (ровный размер 500–900)">Сушка</button>' +
+           '<button class="btn btn-sm' + (u.mw ? ' btn-primary' : '') + '" data-toggle-up-mw-wall="' + wallKey + '" data-toggle-up-mw-idx="' + idx + '" type="button" title="Встроенная СВЧ в верхний модуль (стандарт 450 и 600 мм)">СВЧ</button>')
         : '';
       var mvBtns = '<button class="btn btn-sm" data-move-up-wall="' + wallKey + '" data-move-up-idx="' + idx + '" data-dir="-1" type="button" title="Ближе к углу">↑</button>' +
         '<button class="btn btn-sm" data-move-up-wall="' + wallKey + '" data-move-up-idx="' + idx + '" data-dir="1" type="button" title="Дальше от угла">↓</button>';
       var upCornerDoorMeta = uMetaRow.isCorner ? (' <span class="mod-meta">(дв. ' + Math.max(0, (Number(u.width) || 0) - D_UP) + ' мм)</span>') : '';
       var upListAttr = uMetaRow.isCorner ? ' list="kUpperCornerSizeList"' : '';
-      uHtml += '<div class="mod-item ' + (isGapRow ? 'gap-item' : 'upper-item') + '"><div>' + uSel + (!isGapRow && u.note ? ' <span class="pill' + (u.note === "сушка" ? ' blue' : '') + '">' + u.note + '</span>' : '') + upCornerDoorMeta + '</div><div class="mod-controls">' + dryerBtn + extraCtrl + '<input type="number" inputmode="numeric" class="mod-w-input"' + upListAttr + ' min="' + (uMetaRow.isCorner ? '500' : '50') + '" max="4000" step="10" data-edit-up-wall="' + wallKey + '" data-edit-up-idx="' + idx + '" value="' + u.width + '">' + mvBtns + '<button class="btn btn-sm btn-danger" data-del-up-wall="' + wallKey + '" data-del-up-idx="' + idx + '" type="button">×</button></div></div>';
+      var mwPill = (!isGapRow && u.mw) ? ' <span class="pill" style="background:#fef3c7;color:#92400e;">СВЧ</span>' : '';
+      uHtml += '<div class="mod-item ' + (isGapRow ? 'gap-item' : 'upper-item') + '"><div>' + uSel + (!isGapRow && u.note && !(u.mw && u.note === "СВЧ") ? ' <span class="pill' + (u.note === "сушка" ? ' blue' : '') + '">' + u.note + '</span>' : '') + mwPill + upCornerDoorMeta + '</div><div class="mod-controls">' + dryerBtn + extraCtrl + '<input type="number" inputmode="numeric" class="mod-w-input"' + upListAttr + ' min="' + (uMetaRow.isCorner ? '500' : '50') + '" max="4000" step="10" data-edit-up-wall="' + wallKey + '" data-edit-up-idx="' + idx + '" value="' + u.width + '">' + mvBtns + '<button class="btn btn-sm btn-danger" data-del-up-wall="' + wallKey + '" data-del-up-idx="' + idx + '" type="button">×</button></div></div>';
     });
     document.getElementById("kUpperList" + wallKey).innerHTML = uHtml;
   }
@@ -604,6 +616,11 @@ window.MebelApp = window.MebelApp || {};
     document.getElementById("apDw").value = ap.dw;
     var apDwWEl = document.getElementById("apDwWall");
     if (apDwWEl) apDwWEl.value = ap.dwWall || "auto";
+    var apWashEl = document.getElementById("apWasher");
+    if (apWashEl) apWashEl.value = (Number(ap.washer) > 0 || ap.washer === true) ? "1" : "0";
+    setValIfIdle("apWasherW", Number(ap.washerW) || 650);
+    var apWashWallEl = document.getElementById("apWasherWall");
+    if (apWashWallEl) apWashWallEl.value = ap.washerWall || "auto";
     document.getElementById("apBottle").value = ap.bottle;
     document.getElementById("apSinkPos").value = isL ? ap.sinkPos : "A";
     var apUdEl = document.getElementById("apUpperDryer");
@@ -671,7 +688,7 @@ window.MebelApp = window.MebelApp || {};
     document.getElementById("kCorner2Row").style.display = isU ? "flex" : "none";
     document.getElementById("kEditorBWrap").style.display = isL ? "block" : "none";
     document.getElementById("kEditorCWrap").style.display = isU ? "block" : "none";
-    ["apFridgeWall", "apCooktopWall", "apPenalWall", "apPenalStorageWall", "apPenalGlassSideWall", "apDwWall"].forEach(function(id) {
+    ["apFridgeWall", "apCooktopWall", "apPenalWall", "apPenalStorageWall", "apPenalGlassSideWall", "apDwWall", "apWasherWall"].forEach(function(id) {
       var sEl = document.getElementById(id);
       if (sEl && sEl.options.length >= 4) sEl.options[3].disabled = !isU;
     });
@@ -685,6 +702,11 @@ window.MebelApp = window.MebelApp || {};
     document.getElementById("apCooktopWallWrap").style.display = isL ? "flex" : "none";
     var apDwWrap = document.getElementById("apDwWallWrap");
     if (apDwWrap) apDwWrap.style.display = (isL && Number(ap.dw) > 0) ? "flex" : "none";
+    var hasWmOn = (Number(ap.washer) > 0 || ap.washer === true);
+    var apWmWWrap = document.getElementById("apWasherWWrap");
+    if (apWmWWrap) apWmWWrap.style.display = hasWmOn ? "flex" : "none";
+    var apWmWallWrap = document.getElementById("apWasherWallWrap");
+    if (apWmWallWrap) apWmWallWrap.style.display = (isL && hasWmOn) ? "flex" : "none";
     document.getElementById("apPenalWall").style.display = (isL && ap.penalOven) ? "block" : "none";
     document.getElementById("apPenalLowerWrap").style.display = ap.penalOven ? "flex" : "none";
     var apPTWrap = document.getElementById("apPenalTopWrap");
@@ -796,6 +818,49 @@ window.MebelApp = window.MebelApp || {};
     } else {
       setAccBadge("kGlassBadge", "Нет", false);
     }
+    var gUpQuickEl = document.getElementById("kGlassUppersQuickBox");
+    var mwQuickEl = document.getElementById("kUpperMwQuickBox");
+    var gUpCards = [], mwCards = [];
+    [["A", k.uppersA, "А"], ["B", isL ? k.uppersB : [], "Б"], ["C", isU ? k.uppersC : [], "В"]].forEach(function(pair) {
+      var wkQ = pair[0], uArrQ = pair[1] || [], wlQ = pair[2];
+      uArrQ.forEach(function(uQ, idxQ) {
+        var metaQ = UPPER_TYPES[uQ.type] || UPPER_TYPES.B;
+        if (metaQ.isGap) return;
+        var glOnQ = isUpperGlass(uQ, k);
+        var glValQ = uQ.glass || "auto";
+        var ledValQ = uQ.glassLed || "auto";
+        var lblQ = (metaQ.isCorner ? "В.Угл " : "Верх ") + uQ.width + " мм (" + wlQ + ")";
+        var noteQ = uQ.mw ? "встр. СВЧ" : (uQ.note || (glOnQ ? "стекло" : "глухой"));
+        gUpCards.push(
+          '<div class="drawer-card' + (glOnQ ? ' active' : '') + '"' + (glOnQ ? ' style="border-color:#f59e0b;background:#fffbeb;"' : '') + '>' +
+            '<div class="d-info"><span class="d-name">' + esc(lblQ) + '</span><span class="d-sub">' + esc(noteQ) + '</span></div>' +
+            '<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">' +
+              '<select class="mod-d-input" style="width:82px !important;" data-edit-up-glass-wall="' + wkQ + '" data-edit-up-glass-idx="' + idxQ + '">' +
+                '<option value="auto"' + (glValQ === "auto" ? ' selected' : '') + '>Общ.</option>' +
+                '<option value="glass"' + (glValQ === "glass" ? ' selected' : '') + '>Стекло</option>' +
+                '<option value="solid"' + (glValQ === "solid" ? ' selected' : '') + '>Глух.</option></select>' +
+              (glOnQ ? ('<select class="mod-d-input" style="width:82px !important;" data-edit-up-glassled-wall="' + wkQ + '" data-edit-up-glassled-idx="' + idxQ + '">' +
+                '<option value="auto"' + (ledValQ === "auto" ? ' selected' : '') + '>LED: общ.</option>' +
+                '<option value="none"' + (ledValQ === "none" ? ' selected' : '') + '>Без LED</option>' +
+                '<option value="vertical"' + (ledValQ === "vertical" ? ' selected' : '') + '>Верт.</option>' +
+                '<option value="shelves"' + (ledValQ === "shelves" ? ' selected' : '') + '>Полки</option></select>') : '') +
+            '</div>' +
+          '</div>'
+        );
+        if (!metaQ.isCorner) {
+          var stdMwQ = isStandardUpperMwSize(uQ.width);
+          var subMwQ = uQ.mw ? (stdMwQ ? "встроена (станд.)" : "нестанд. шир.!") : (stdMwQ ? "подходит под СВЧ" : "нестанд. (лучше 450/600)");
+          mwCards.push(
+            '<div class="drawer-card' + (uQ.mw ? ' active' : '') + '"' + (uQ.mw ? ' style="border-color:#d97706;background:#fffbeb;"' : '') + '>' +
+              '<div class="d-info"><span class="d-name">' + esc(lblQ) + '</span><span class="d-sub">' + esc(subMwQ) + '</span></div>' +
+              '<button class="btn btn-sm' + (uQ.mw ? ' btn-primary' : '') + '" type="button" data-toggle-up-mw-wall="' + wkQ + '" data-toggle-up-mw-idx="' + idxQ + '">' + (uQ.mw ? "✓ СВЧ" : "+ СВЧ") + '</button>' +
+            '</div>'
+          );
+        }
+      });
+    });
+    if (gUpQuickEl) gUpQuickEl.innerHTML = gUpCards.length ? gUpCards.join("") : '<div class="mod-meta">Верхних модулей пока нет.</div>';
+    if (mwQuickEl) mwQuickEl.innerHTML = mwCards.length ? mwCards.join("") : '<div class="mod-meta">Нет прямых верхних модулей (добавьте 450 или 600 мм).</div>';
     var fsParts = [];
     if (hi.hasFalsh) fsParts.push("Фальш " + hi.falshH);
     var sideSumK = (Number(k.sideLowQty) || 0) + (Number(k.sideUpQty) || 0) + (Number(k.sideTallQty) || 0);
@@ -1000,6 +1065,16 @@ window.MebelApp = window.MebelApp || {};
             sub: (pgGlC ? "стекло (2 яруса) · " : "глухой (2 яруса) · ") + dPg + " ств./ряд",
             selHtml: '<select class="mod-d-input" style="width:86px !important;" data-edit-mod-doors="doors" data-edit-wall="' + wKey + '" data-edit-idx="' + idx + '">' + buildDoorsSelectOpts(m.doors, m.width) + '</select>'
           });
+        } else if (m.type === "washer") {
+          var wmExp = (Number(m.doors) > 0) ? m.doors : 2;
+          var wmAct = resolveKitchenDoors(wmExp, m.width);
+          var wmH = wmAct * glassHingesPerDoor(hi.hCarcass);
+          doorCards.push({
+            active: true, isGlass: false,
+            title: "Стиралка " + m.width + " (" + wLbl + ")",
+            sub: "СМ · " + wmAct + " ств. · " + wmH + " пет.",
+            selHtml: '<select class="mod-d-input" style="width:86px !important;" data-edit-mod-doors="doors" data-edit-wall="' + wKey + '" data-edit-idx="' + idx + '">' + buildDoorsSelectOpts(wmExp, m.width) + '</select>'
+          });
         } else if (m.type === "penalGlassSide") {
           var sgOrC = getSideGlassOrient(m, k);
           var sgFW = (sgOrC === "side") ? D_LOW : Math.max(250, Number(m.width) || 300);
@@ -1021,11 +1096,15 @@ window.MebelApp = window.MebelApp || {};
         var dU = resolveKitchenDoors(u.doors, uFW);
         var hU = dU * glassHingesPerDoor(hi.upH);
         var uLbl = (metaU.isCorner ? "В.Угл " : "Верх ") + u.width + (u.note ? (" (" + u.note + ")") : "") + " (" + wLbl + ")";
+        var uGlSelCard = '<select class="mod-d-input" style="width:76px !important;" data-edit-up-glass-wall="' + wKey + '" data-edit-up-glass-idx="' + idx + '" title="Стекло или глухой фасад">' +
+          '<option value="auto"' + ((u.glass || "auto") === "auto" ? ' selected' : '') + '>Общ.</option>' +
+          '<option value="glass"' + (u.glass === "glass" ? ' selected' : '') + '>Стекло</option>' +
+          '<option value="solid"' + (u.glass === "solid" ? ' selected' : '') + '>Глух.</option></select>';
         doorCards.push({
           active: Number(u.doors) > 0 || uGl, isGlass: uGl,
           title: uLbl,
-          sub: (uGl ? "стекло · " : "глухой · ") + dU + " ств. · " + hU + " пет.",
-          selHtml: '<select class="mod-d-input" style="width:86px !important;" data-edit-up-doors-wall="' + wKey + '" data-edit-up-doors-idx="' + idx + '">' + buildDoorsSelectOpts(u.doors, uFW) + '</select>'
+          sub: (u.mw ? "СВЧ · " : "") + (uGl ? "стекло · " : "глухой · ") + dU + " ств. · " + hU + " пет.",
+          selHtml: '<div style="display:flex;gap:4px;align-items:center;">' + uGlSelCard + '<select class="mod-d-input" style="width:82px !important;" data-edit-up-doors-wall="' + wKey + '" data-edit-up-doors-idx="' + idx + '">' + buildDoorsSelectOpts(u.doors, uFW) + '</select></div>'
         });
         if (hi.hasAnt && (metaU.tier === "B" || metaU.tier === "B9")) {
           var aGl = isAntGlass(u, k);
@@ -1079,6 +1158,12 @@ window.MebelApp = window.MebelApp || {};
     }
     if (act.dryerInfo && act.dryerInfo.warnings.length) {
       act.dryerInfo.warnings.forEach(function(dw) { extraWarns.push(dw); });
+    }
+    if (act.upperMwInfo && act.upperMwInfo.warnings.length) {
+      act.upperMwInfo.warnings.forEach(function(mw) { extraWarns.push(mw); });
+    }
+    if (act.washerWarnings && act.washerWarnings.length) {
+      act.washerWarnings.forEach(function(ww) { extraWarns.push(ww); });
     }
     [["A", k.uppersA, "А"], ["B", isL ? k.uppersB : [], "Б"], ["C", isU ? k.uppersC : [], "В"]].forEach(function(pair) {
       var mismatchB = pair[1].some(function(u) {
@@ -2026,6 +2111,13 @@ window.MebelApp = window.MebelApp || {};
     ap.dw = Number(document.getElementById("apDw").value) || 0;
     var apDwWElS = document.getElementById("apDwWall");
     if (apDwWElS) ap.dwWall = apDwWElS.value || "auto";
+    var apWashElS = document.getElementById("apWasher");
+    if (apWashElS) ap.washer = Number(apWashElS.value) > 0 ? 1 : 0;
+    var nWashW = parseOptNum(document.getElementById("apWasherW"));
+    if (nWashW !== null && nWashW >= 500) ap.washerW = Math.min(1000, Math.round(nWashW));
+    var apWashWallS = document.getElementById("apWasherWall");
+    if (apWashWallS) ap.washerWall = apWashWallS.value || "auto";
+    if (k.layout === "L" && ap.washerWall === "C") ap.washerWall = "auto";
     if (k.layout === "L" && ap.dwWall === "C") ap.dwWall = "auto";
     ap.bottle = document.getElementById("apBottle").value;
     var switchedFromStraight = ((k.layout === "L" || k.layout === "U") && k._prevLayout === "straight");
@@ -2323,11 +2415,11 @@ window.MebelApp = window.MebelApp || {};
   // Размеры стен, геометрия угла и техника — при смене перестраивают кухню (с защитой ручных правок!)
   var AP_WALL_KEY_MAP = {
     apFridgeWall: "fridge", apPenalWall: "penalOven", apPenalStorageWall: "penalStorage",
-    apPenalGlassSideWall: "penalGlassSide", apDwWall: "dw", apCooktopWall: "cooktop", apSinkPos: "sink"
+    apPenalGlassSideWall: "penalGlassSide", apDwWall: "dw", apWasherWall: "washer", apCooktopWall: "cooktop", apSinkPos: "sink"
   };
   ["kLayout", "kWallA", "kWallB", "kWallC", "kWallBSide", "kCornerOwner", "kCornerSize", "kCornerOwnerC", "kCornerSizeC",
    "apFridge", "apFridgeWall", "apFridgeW", "apFridgeH", "apCooktop", "apCooktopW", "apCooktopWall",
-   "apPenalOven", "apPenalWall", "apPenalStorage", "apPenalStorageWall", "apPenalGlassSide", "apPenalGlassSideWall", "apPenalGlassSideDepth", "apPenalGlassSideWidth", "apPenalGlassSideOrient", "apDw", "apDwWall", "apBottle", "apSinkPos", "apUpperMode"].forEach(function(id) {
+   "apPenalOven", "apPenalWall", "apPenalStorage", "apPenalStorageWall", "apPenalGlassSide", "apPenalGlassSideWall", "apPenalGlassSideDepth", "apPenalGlassSideWidth", "apPenalGlassSideOrient", "apDw", "apDwWall", "apWasher", "apWasherW", "apWasherWall", "apBottle", "apSinkPos", "apUpperMode"].forEach(function(id) {
     var el = document.getElementById(id);
     el.addEventListener("change", function() {
       if (state.curK) state.curK._lastMovedAp = AP_WALL_KEY_MAP[id] || "";
@@ -2444,8 +2536,15 @@ window.MebelApp = window.MebelApp || {};
       m.glassLed = ap.penalGlassSideLed || "vertical"; m.shelves = ap.penalGlassSideShelves || 5;
     }
     if (t === "xl") m.xlOpening = ap.xlOpening || "handles";
+    if (t === "washer") { m.width = Number(w) || Number(ap.washerW) || 650; m.doors = 2; }
     return m;
   }
+  [["kAddTypeA", "kAddWidthA"], ["kAddTypeB", "kAddWidthB"], ["kAddTypeC", "kAddWidthC"]].forEach(function(pair) {
+    var selT = document.getElementById(pair[0]), inpW = document.getElementById(pair[1]);
+    if (selT && inpW) selT.addEventListener("change", function() {
+      if (selT.value === "washer") inpW.value = String((state.curK && state.curK.appliances && Number(state.curK.appliances.washerW)) || 650);
+    });
+  });
   document.getElementById("kAddBtnA").addEventListener("click", function() {
     state.curK.modsA.push(createManualMod(document.getElementById("kAddTypeA").value, document.getElementById("kAddWidthA").value)); state.curK._manualEdited = true;
     state.curK.drawers = sumModuleDrawers(state.curK);
@@ -2622,6 +2721,15 @@ window.MebelApp = window.MebelApp || {};
         renderKitchen();
       }
     }
+    var euglw = e.target.getAttribute("data-edit-up-glassled-wall");
+    if (euglw) {
+      var ulgl = getUppersByWall(state.curK, euglw);
+      var uigl = ulgl[Number(e.target.getAttribute("data-edit-up-glassled-idx"))];
+      if (uigl) {
+        uigl.glassLed = e.target.value; state.curK._manualEdited = true;
+        renderKitchen();
+      }
+    }
     var euagw = e.target.getAttribute("data-edit-up-antglass-wall");
     if (euagw) {
       var ulag = getUppersByWall(state.curK, euagw);
@@ -2671,6 +2779,28 @@ window.MebelApp = window.MebelApp || {};
       var uItT = uldT[Number(e.target.getAttribute("data-toggle-up-dryer-idx"))];
       if (uItT) {
         uItT.note = (uItT.note === "сушка") ? "" : "сушка";
+        if (uItT.note === "сушка") uItT.mw = false;
+        state.curK._manualEdited = true;
+        renderKitchen();
+      }
+      return;
+    }
+    var tumww = e.target.getAttribute("data-toggle-up-mw-wall");
+    if (tumww) {
+      var ulmwT = getUppersByWall(state.curK, tumww);
+      var uItMw = ulmwT[Number(e.target.getAttribute("data-toggle-up-mw-idx"))];
+      if (uItMw) {
+        uItMw.mw = !uItMw.mw;
+        if (uItMw.mw) {
+          if (uItMw.note === "сушка" || uItMw.note === "вытяжка") uItMw.note = "";
+          if (!isStandardUpperMwSize(uItMw.width)) {
+            toast("СВЧ добавлена в шкаф " + uItMw.width + " мм (стандарт: 450 и 600 мм)");
+          } else {
+            toast("Встроенная СВЧ добавлена в верхний модуль " + uItMw.width + " мм");
+          }
+        } else {
+          toast("СВЧ убрана из верхнего модуля " + uItMw.width + " мм");
+        }
         state.curK._manualEdited = true;
         renderKitchen();
       }
@@ -5267,7 +5397,7 @@ window.MebelApp = window.MebelApp || {};
     toast("Индексация выполнена (" + sign + pct + "%, обновлено позиций: " + changed + ")");
   });
 
-  // 6. Встроенный самотест формул (44 эталонных проверок)
+  // 6. Встроенный самотест формул (48 эталонных проверок)
   function runFormulaSelfTest() {
     var savedPrices = state.prices;
     state.prices = defaultPrices();
@@ -5512,6 +5642,20 @@ window.MebelApp = window.MebelApp || {};
       ];
       var pkOpt = packSheets2D(pTest, "uvadrev_wood", getSheetFormat("uvadrev_wood", defaultPrices().wardrobe), 4, 10, "auto");
       check("44. Гильотина 2D: 2000×600 + 1500×200 + 2×(771×132) → 1 лист без поворота", pkOpt.sheetCount === 1 && pkOpt.unplaced.length === 0 && !pkOpt.allowRotate && pkOpt.avgUtilPct > 30, "sheets=" + pkOpt.sheetCount + ", КИМ=" + pkOpt.avgUtilPct.toFixed(1) + "%");
+      var kWm = normalizeKitchen({ layout: "straight", wallA: 2400, ceiling: 2600, facade: "egger", modsA: [{ id: "w1", type: "washer", width: 650, doors: 2 }, { id: "b1", type: "base", width: 600 }] });
+      var rKWm = calcKitchen(kWm);
+      var wmLine = rKWm.lines.find(function(l) { return l.name.indexOf("Стиральная машина 650") === 0; });
+      check("45. Кухня: стиральная машина 650 мм (2 ств., полбазы H/2)", !!wmLine && wmLine.name.indexOf("2 ств.") >= 0 && wmLine.sum === Math.round(lookupPrice(defaultPrices().kitchen.egger.H, 650).price / 2), wmLine ? (wmLine.name + " = " + wmLine.sum) : "none");
+      var kWmEdit = normalizeKitchen({ layout: "straight", wallA: 2400, ceiling: 2600, facade: "egger", appliances: Object.assign(defaultAppliances(), { washer: 1, washerW: 700, dw: 0, cooktop: false }), modsA: [{ id: "w2", type: "washer", width: 700, doors: 2 }] });
+      var rKWmE = calcKitchen(kWmEdit);
+      var wmLineE = rKWmE.lines.find(function(l) { return l.name.indexOf("Стиральная машина 700") === 0; });
+      check("46. Кухня: стиральная машина с изменённой шириной 700 мм", !!wmLineE && wmLineE.sum === Math.round(lookupPrice(defaultPrices().kitchen.egger.H, 700).price / 2), wmLineE ? wmLineE.name : "none");
+      var kUpGl = normalizeKitchen({ layout: "straight", wallA: 1200, ceiling: 2500, facade: "egger", glassUpperAll: false, glassUpperLed: "none", modsA: [{ id: "b1", type: "base", width: 600 }, { id: "b2", type: "base", width: 600 }], uppersA: [{ id: "u1", type: "B", width: 600, glass: "glass", glassLed: "vertical" }, { id: "u2", type: "B", width: 600, glass: "solid" }] });
+      var rKUpGl = calcKitchen(kUpGl);
+      check("47. Кухня: стекло и LED отдельно на один верхний модуль", rKUpGl.glassAcc && rKUpGl.glassAcc.count === 1 && rKUpGl.glassAcc.ledM > 0 && rKUpGl.lines.some(function(l) { return l.name.indexOf("Подсветка в стеклянных шкафах") === 0; }), "glassCnt=" + (rKUpGl.glassAcc ? rKUpGl.glassAcc.count : 0) + ", ledM=" + (rKUpGl.glassAcc ? rKUpGl.glassAcc.ledM.toFixed(2) : 0));
+      var kUpMw = normalizeKitchen({ layout: "straight", wallA: 1650, ceiling: 2600, facade: "egger", modsA: [{ id: "b1", type: "base", width: 600 }, { id: "b2", type: "base", width: 600 }, { id: "b3", type: "base", width: 450 }], uppersA: [{ id: "u1", type: "B", width: 600, mw: true }, { id: "u2", type: "B", width: 450, mw: true }, { id: "u3", type: "B", width: 500, mw: true }] });
+      var rKUpMw = calcKitchen(kUpMw);
+      check("48. Кухня: встроенная СВЧ в верхние модули 450/600 мм (+ предупрежд. для 500)", rKUpMw.upperMwInfo && rKUpMw.upperMwInfo.list.length === 3 && rKUpMw.upperMwInfo.list.filter(function(x) { return x.stdOk; }).length === 2 && rKUpMw.upperMwInfo.warnings.some(function(w) { return w.text.indexOf("500") >= 0; }), "mwCount=" + (rKUpMw.upperMwInfo ? rKUpMw.upperMwInfo.list.length : 0));
     } finally {
       state.prices = savedPrices;
     }

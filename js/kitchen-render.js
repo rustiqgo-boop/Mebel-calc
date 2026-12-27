@@ -95,7 +95,7 @@ window.MebelApp = window.MebelApp || {};
         p.push('<rect x="' + bx.toFixed(1) + '" y="' + yWall + '" width="' + (D_LOW * scale).toFixed(1) + '" height="' + rh.toFixed(1) + '" fill="#cbd5e1" fill-opacity="0.45" stroke="#64748b" stroke-dasharray="3,2"/>');
         p.push('<text x="' + (rx + rw / 2).toFixed(1) + '" y="' + (yWall + rh - 6).toFixed(1) + '" font-size="8" font-weight="700" text-anchor="middle" fill="#0369a1">Угл.Н ' + it.w + ' ↓</text>');
       } else {
-        var dPlanA = (it.mod && canHaveDrawers(it.mod.type) && Number(it.mod.drawers) > 0) ? (" " + it.mod.drawers + "я") : "";
+        var dPlanA = (it.mod && canHaveDrawers(it.mod.type) && Number(it.mod.drawers) > 0) ? (" " + it.mod.drawers + "я") : ((it.mod && it.mod.type === "washer") ? " СМ" : "");
         p.push('<text x="' + (rx + rw / 2).toFixed(1) + '" y="' + (yWall + rh - 6).toFixed(1) + '" font-size="7.2" text-anchor="middle" fill="#334155">' + it.w + dPlanA + '</text>');
       }
     });
@@ -123,7 +123,7 @@ window.MebelApp = window.MebelApp || {};
           var arr = lay.bRight ? "←" : "→";
           p.push('<text x="' + tx.toFixed(1) + '" y="' + (ry + rh - 8).toFixed(1) + '" font-size="8" font-weight="700" text-anchor="' + (lay.bRight ? "start" : "end") + '" fill="#0369a1">' + arr + ' Угл.Н</text>');
         } else {
-          var dPlanB = (it.mod && canHaveDrawers(it.mod.type) && Number(it.mod.drawers) > 0) ? (" " + it.mod.drawers + "я") : "";
+          var dPlanB = (it.mod && canHaveDrawers(it.mod.type) && Number(it.mod.drawers) > 0) ? (" " + it.mod.drawers + "я") : ((it.mod && it.mod.type === "washer") ? " СМ" : "");
           p.push('<text x="' + (rx + rw / 2).toFixed(1) + '" y="' + (ry + rh / 2 + 3).toFixed(1) + '" font-size="7.2" text-anchor="middle" fill="#334155">' + it.w + dPlanB + '</text>');
         }
       });
@@ -142,7 +142,8 @@ window.MebelApp = window.MebelApp || {};
         var doorMid = blindAtRightA ? (rx + (rw - D_UP * scale) / 2) : (rx + D_UP * scale + (rw - D_UP * scale) / 2);
         p.push('<text x="' + doorMid.toFixed(1) + '" y="' + (yWall + rh / 2 + 3).toFixed(1) + '" font-size="7.5" font-weight="800" text-anchor="middle" fill="#1e3a8a">В.Угл ↓</text>');
       } else {
-        p.push('<text x="' + (rx + rw / 2).toFixed(1) + '" y="' + (yWall + rh / 2 + 3).toFixed(1) + '" font-size="7" font-weight="700" text-anchor="middle" fill="#1e40af">' + it.w + '</text>');
+        var uPlTxtA = (it.upper && it.upper.mw) ? ("СВЧ " + it.w) : String(it.w);
+        p.push('<text x="' + (rx + rw / 2).toFixed(1) + '" y="' + (yWall + rh / 2 + 3).toFixed(1) + '" font-size="7" font-weight="700" text-anchor="middle" fill="#1e40af">' + uPlTxtA + '</text>');
       }
     });
 
@@ -157,7 +158,8 @@ window.MebelApp = window.MebelApp || {};
           p.push('<rect x="' + rx.toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + (D_UP * scale).toFixed(1) + '" fill="#93c5fd" fill-opacity="0.55" stroke="#1d4ed8" stroke-dasharray="2,2"/>');
           p.push('<text x="' + (rx + rw / 2).toFixed(1) + '" y="' + (ry + D_UP * scale + (rh - D_UP * scale) / 2 + 3).toFixed(1) + '" font-size="7.5" font-weight="800" text-anchor="middle" fill="#1e3a8a">' + (lay.bRight ? "←" : "→") + '</text>');
         } else {
-          p.push('<text x="' + (rx + rw / 2).toFixed(1) + '" y="' + (ry + rh / 2 + 3).toFixed(1) + '" font-size="7" font-weight="700" text-anchor="middle" fill="#1e40af">' + it.w + '</text>');
+          var uPlTxtB = (it.upper && it.upper.mw) ? ("СВЧ " + it.w) : String(it.w);
+          p.push('<text x="' + (rx + rw / 2).toFixed(1) + '" y="' + (ry + rh / 2 + 3).toFixed(1) + '" font-size="7" font-weight="700" text-anchor="middle" fill="#1e40af">' + uPlTxtB + '</text>');
         }
       });
     }
@@ -280,7 +282,7 @@ window.MebelApp = window.MebelApp || {};
           var txC = cOnLeft ? (rx + rw - 10) : (rx + 10);
           p.push('<text x="' + txC.toFixed(1) + '" y="' + (ry + rh - 8).toFixed(1) + '" font-size="8" font-weight="700" text-anchor="' + (cOnLeft ? "end" : "start") + '" fill="#0369a1">' + (cOnLeft ? "→" : "←") + ' Угл.Н</text>');
         } else {
-          var dPlanC = (it.mod && canHaveDrawers(it.mod.type) && Number(it.mod.drawers) > 0) ? (" " + it.mod.drawers + "я") : "";
+          var dPlanC = (it.mod && canHaveDrawers(it.mod.type) && Number(it.mod.drawers) > 0) ? (" " + it.mod.drawers + "я") : ((it.mod && it.mod.type === "washer") ? " СМ" : "");
           p.push('<text x="' + (rx + rw / 2).toFixed(1) + '" y="' + (ry + rh / 2 + 3).toFixed(1) + '" font-size="7.2" text-anchor="middle" fill="#334155">' + it.w + dPlanC + '</text>');
         }
         if (it.kind === "mod" && it.mod.type === "fridge") {
@@ -310,7 +312,8 @@ window.MebelApp = window.MebelApp || {};
           p.push('<rect x="' + rx.toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + (D_UP * scale).toFixed(1) + '" fill="#93c5fd" fill-opacity="0.55" stroke="#1d4ed8" stroke-dasharray="2,2"/>');
           p.push('<text x="' + (rx + rw / 2).toFixed(1) + '" y="' + (ry + D_UP * scale + (rh - D_UP * scale) / 2 + 3).toFixed(1) + '" font-size="7.5" font-weight="800" text-anchor="middle" fill="#1e3a8a">' + (cOnLeft ? "→" : "←") + '</text>');
         } else {
-          p.push('<text x="' + (rx + rw / 2).toFixed(1) + '" y="' + (ry + rh / 2 + 3).toFixed(1) + '" font-size="7" font-weight="700" text-anchor="middle" fill="#1e40af">' + it.w + '</text>');
+          var uPlTxtC = (it.upper && it.upper.mw) ? ("СВЧ " + it.w) : String(it.w);
+          p.push('<text x="' + (rx + rw / 2).toFixed(1) + '" y="' + (ry + rh / 2 + 3).toFixed(1) + '" font-size="7" font-weight="700" text-anchor="middle" fill="#1e40af">' + uPlTxtC + '</text>');
         }
       });
     }
@@ -833,8 +836,13 @@ window.MebelApp = window.MebelApp || {};
                 }
               } else {
                 p.push('<rect x="' + x.toFixed(1) + '" y="' + bTop.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + bH.toFixed(1) + '" fill="' + fillL + '" stroke="#334155" stroke-width="1"/>');
-                if (canHaveDrawers(m.type) && dCount === 0) {
-                  drawDoorSeams2D(x, bTop, rw, bH, resolveKitchenDoors(m.doors, it.w), "#475569");
+                if ((canHaveDrawers(m.type) && dCount === 0) || m.type === "washer") {
+                  var wDoors2D = m.type === "washer" ? resolveKitchenDoors(Number(m.doors) > 0 ? m.doors : 2, it.w) : resolveKitchenDoors(m.doors, it.w);
+                  drawDoorSeams2D(x, bTop, rw, bH, wDoors2D, "#475569");
+                }
+                if (m.type === "washer" && rw >= 22 && bH >= 22) {
+                  var wmR = Math.min(rw * 0.27, bH * 0.28, 12);
+                  p.push('<circle cx="' + (x + rw / 2).toFixed(1) + '" cy="' + (bTop + bH * 0.52).toFixed(1) + '" r="' + wmR.toFixed(1) + '" fill="#e0f2fe" fill-opacity="0.55" stroke="#64748b" stroke-width="0.8" stroke-dasharray="2.5,2"/>');
                 }
                 if (m.type === "oven" && rw >= 24 && bH >= 24) {
                   p.push('<rect x="' + (x + rw * 0.14).toFixed(1) + '" y="' + (bTop + bH * 0.22).toFixed(1) + '" width="' + (rw * 0.72).toFixed(1) + '" height="' + (bH * 0.52).toFixed(1) + '" fill="#e2e8f0" stroke="#475569" stroke-width="0.7" rx="1"/>');
@@ -927,21 +935,43 @@ window.MebelApp = window.MebelApp || {};
         var haloAttr = ' stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round" style="paint-order:stroke;"';
         var upFrontW2 = isC ? Math.max(0, it.w - D_UP) : it.w;
         var uDoors2 = resolveKitchenDoors(it.upper.doors, upFrontW2);
+        var hasUpMw2 = !!(it.upper && it.upper.mw && !isC);
+        var upMwH2 = hasUpMw2 ? getUpperMwHeightMm(hi.upH) : 0;
+        var upMwPx2 = hasUpMw2 ? zToPx(upMwH2) : 0;
+        var upDoorPx2 = hasUpMw2 ? Math.max(0, uhPx - upMwPx2) : (uhPx - gUpPx);
+        var uLed2 = getUpperGlassLed(it.upper, kObj);
         if (upIsGl2) {
-          var uLed2 = (kObj && kObj.glassUpperLed) || "none";
           if (isC) {
             var blXg = cOnRight2 ? (x + rw - blindPx2) : x;
             p.push('<rect x="' + blXg.toFixed(1) + '" y="' + uyTop.toFixed(1) + '" width="' + blindPx2.toFixed(1) + '" height="' + uhPx.toFixed(1) + '" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>');
-            if (visW2 > 2) drawGlassDoors2D(visX2, uyTop, visW2, uhPx - gUpPx, uDoors2, uLed2, hi.upH >= 850 ? 3 : 2);
-          } else {
-            drawGlassDoors2D(x, uyTop, rw, uhPx - gUpPx, uDoors2, uLed2, hi.upH >= 850 ? 3 : 2);
+            if (visW2 > 2) drawGlassDoors2D(visX2, uyTop, visW2, upDoorPx2, uDoors2, uLed2, hi.upH >= 850 ? 3 : 2);
+          } else if (upDoorPx2 >= 6) {
+            drawGlassDoors2D(x, uyTop, rw, upDoorPx2, uDoors2, uLed2, (hi.upH - upMwH2) >= 520 ? 2 : 1);
           }
         } else {
           var fillU = isC ? "#dbeafe" : (it.upper.note === "вытяжка" ? "#fef9c3" : "#eff6ff");
-          p.push('<rect x="' + x.toFixed(1) + '" y="' + uyTop.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + uhPx.toFixed(1) + '" fill="' + fillU + '" stroke="#2563eb" stroke-width="1.1"/>');
-          drawDoorSeams2D(visX2, uyTop, visW2, uhPx - gUpPx, uDoors2, "#2563eb");
+          if (hasUpMw2) {
+            if (upDoorPx2 >= 6) {
+              p.push('<rect x="' + x.toFixed(1) + '" y="' + uyTop.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + upDoorPx2.toFixed(1) + '" fill="' + fillU + '" stroke="#2563eb" stroke-width="1.1"/>');
+              drawDoorSeams2D(visX2, uyTop, visW2, upDoorPx2, uDoors2, "#2563eb");
+            }
+          } else {
+            p.push('<rect x="' + x.toFixed(1) + '" y="' + uyTop.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + uhPx.toFixed(1) + '" fill="' + fillU + '" stroke="#2563eb" stroke-width="1.1"/>');
+            drawDoorSeams2D(visX2, uyTop, visW2, uhPx - gUpPx, uDoors2, "#2563eb");
+          }
         }
-        if (gUpPx > 0) {
+        if (hasUpMw2) {
+          var yMw2 = uyTop + upDoorPx2;
+          p.push('<rect x="' + x.toFixed(1) + '" y="' + yMw2.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + upMwPx2.toFixed(1) + '" fill="#f8fafc" stroke="#334155" stroke-width="1.0"/>');
+          p.push('<rect x="' + (x + rw * 0.10).toFixed(1) + '" y="' + (yMw2 + upMwPx2 * 0.18).toFixed(1) + '" width="' + (rw * 0.62).toFixed(1) + '" height="' + (upMwPx2 * 0.64).toFixed(1) + '" fill="#cbd5e1" stroke="#475569" stroke-width="0.7" rx="1"/>');
+          if (rw >= 22 && upMwPx2 >= 14) {
+            p.push('<text x="' + (x + rw * 0.41).toFixed(1) + '" y="' + (yMw2 + upMwPx2 * 0.57).toFixed(1) + '" font-size="6.2" font-weight="700" text-anchor="middle" fill="#0f172a">СВЧ</text>');
+          }
+          if (rw >= 32) {
+            p.push('<circle cx="' + (x + rw * 0.85).toFixed(1) + '" cy="' + (yMw2 + upMwPx2 * 0.42).toFixed(1) + '" r="1.4" fill="#475569"/>');
+            p.push('<circle cx="' + (x + rw * 0.85).toFixed(1) + '" cy="' + (yMw2 + upMwPx2 * 0.62).toFixed(1) + '" r="1.4" fill="#475569"/>');
+          }
+        } else if (gUpPx > 0) {
           p.push('<rect x="' + x.toFixed(1) + '" y="' + (uyTop + uhPx - gUpPx).toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + gUpPx.toFixed(1) + '" fill="#1e293b"/>');
         }
         if (isC) {
@@ -950,6 +980,10 @@ window.MebelApp = window.MebelApp || {};
           var lblCX = upIsGl2 && visW2 >= 30 ? (visX2 + visW2 / 2) : (x + rw / 2);
           p.push('<text x="' + lblCX.toFixed(1) + '" y="' + (uyTop + uhPx / 2 - 2).toFixed(1) + '" font-size="7.2" font-weight="700" text-anchor="middle" fill="#1e3a8a"' + (upIsGl2 ? haloAttr : '') + '>В.Угл ' + it.w + '</text>');
           p.push('<text x="' + lblCX.toFixed(1) + '" y="' + (uyTop + uhPx / 2 + 8).toFixed(1) + '" font-size="6.8" text-anchor="middle" fill="#1e40af"' + (upIsGl2 ? haloAttr : '') + '>дв. ' + (it.w - D_UP) + ' / гл. 340</text>');
+        } else if (hasUpMw2) {
+          if (rw >= 26 && upDoorPx2 >= 14) {
+            p.push('<text x="' + (x + rw / 2).toFixed(1) + '" y="' + (uyTop + upDoorPx2 / 2 + 2.5).toFixed(1) + '" font-size="6.5" font-weight="700" text-anchor="middle" fill="#1e40af"' + (upIsGl2 ? haloAttr : '') + '>' + it.w + '</text>');
+          }
         } else if (rw >= 42) {
           var uMetaT = UPPER_TYPES[it.upper.type] || UPPER_TYPES.B;
           var topTxtU = it.upper.note ? (it.upper.note + " (" + uMetaT.tier + ")") : uMetaT.tier;
@@ -1268,12 +1302,12 @@ window.MebelApp = window.MebelApp || {};
           var bBandsA = m.type === "bottle"
             ? buildBottleBands(lay.wallA.lowItems, lowIdx, H_PLINTH, hLowBody3, hi.useGola)
             : (m.type === "oven" ? buildOvenBaseBands(H_PLINTH, hLowBody3, m.ovenDrawer || "bottom", hi.useGola) : null);
-          var lLbl = (dcA > 0 || m.type === "oven") ? "" : (meta.hood ? meta.short : (m.type === "dw" ? "ПММ" : (m.type === "bottle" ? "Бут" : (m.note === "мойка" ? "мойка" : (m.type === "dobor" ? "доб." : "")))));
+          var lLbl = (dcA > 0 || m.type === "oven") ? "" : (meta.hood ? meta.short : (m.type === "dw" ? "ПММ" : (m.type === "washer" ? "СМ" : (m.type === "bottle" ? "Бут" : (m.note === "мойка" ? "мойка" : (m.type === "dobor" ? "доб." : ""))))));
           var lowPalA = (m.type === "dobor") ? pFalshLow3 : pLow3;
           pushBox(x, 0, H_PLINTH, it.w, D_LOW, hLowBody3 - H_PLINTH, "A", m.type, lowPalA, lLbl, it.t, it.t + it.w, it.t, it.t + it.w);
           boxes[boxes.length - 1].isLowBase = true;
           boxes[boxes.length - 1].drawers = dcA;
-          boxes[boxes.length - 1].doors = (canHaveDrawers(m.type) && dcA === 0) ? resolveKitchenDoors(m.doors, it.w) : 1;
+          boxes[boxes.length - 1].doors = m.type === "washer" ? resolveKitchenDoors(Number(m.doors) > 0 ? m.doors : 2, it.w) : ((canHaveDrawers(m.type) && dcA === 0) ? resolveKitchenDoors(m.doors, it.w) : 1);
           boxes[boxes.length - 1].customBands = bBandsA;
           boxes[boxes.length - 1].sideExposed = isExposedA;
           plinthSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
@@ -1299,8 +1333,10 @@ window.MebelApp = window.MebelApp || {};
       var uFront3A = isC ? Math.max(0, it.w - D_UP) : it.w;
       boxes[boxes.length - 1].isGlass = isUpperGlass(it.upper, kObj);
       boxes[boxes.length - 1].doors = resolveKitchenDoors(it.upper.doors, uFront3A);
-      boxes[boxes.length - 1].glassLed = (kObj && kObj.glassUpperLed) || "none";
+      boxes[boxes.length - 1].glassLed = getUpperGlassLed(it.upper, kObj);
       boxes[boxes.length - 1].glassShelves = hi.upH >= 850 ? 3 : 2;
+      boxes[boxes.length - 1].hasUpperMw = !!(it.upper && it.upper.mw && !isC);
+      boxes[boxes.length - 1].upperMwH = getUpperMwHeightMm(hi.upH);
       if (hi.hasAnt) {
         var antStartA = (antD3 === 600 && lay.bothUp && !lay.wallA.isUpperOwner && it.t < D_LOW) ? D_LOW : it.t;
         var antEndA = (antD3 === 600 && lay.bothUpAC && !lay.wallA.isUpperOwnerC && (it.t + it.w) > (wA - D_LOW)) ? (wA - D_LOW) : (it.t + it.w);
@@ -1400,12 +1436,12 @@ window.MebelApp = window.MebelApp || {};
             var bBandsB = m.type === "bottle"
               ? buildBottleBands(lay.wallB.lowItems, lowIdx, H_PLINTH, hLowBody3, hi.useGola)
               : (m.type === "oven" ? buildOvenBaseBands(H_PLINTH, hLowBody3, m.ovenDrawer || "bottom", hi.useGola) : null);
-            var lLblB = (dcB > 0 || m.type === "oven") ? "" : (meta.hood ? meta.short : (m.type === "dw" ? "ПММ" : (m.type === "bottle" ? "Бут" : (m.note === "мойка" ? "мойка" : (m.type === "dobor" ? "доб." : "")))));
+            var lLblB = (dcB > 0 || m.type === "oven") ? "" : (meta.hood ? meta.short : (m.type === "dw" ? "ПММ" : (m.type === "washer" ? "СМ" : (m.type === "bottle" ? "Бут" : (m.note === "мойка" ? "мойка" : (m.type === "dobor" ? "доб." : ""))))));
             var lowPalB = (m.type === "dobor") ? pFalshLow3 : pLow3;
             pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "B", m.type, lowPalB, lLblB, it.t, it.t + it.w, it.t, it.t + it.w);
             boxes[boxes.length - 1].isLowBase = true;
             boxes[boxes.length - 1].drawers = dcB;
-            boxes[boxes.length - 1].doors = (canHaveDrawers(m.type) && dcB === 0) ? resolveKitchenDoors(m.doors, it.w) : 1;
+            boxes[boxes.length - 1].doors = m.type === "washer" ? resolveKitchenDoors(Number(m.doors) > 0 ? m.doors : 2, it.w) : ((canHaveDrawers(m.type) && dcB === 0) ? resolveKitchenDoors(m.doors, it.w) : 1);
             boxes[boxes.length - 1].customBands = bBandsB;
             boxes[boxes.length - 1].sideExposed = isExposedB;
             plinthSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
@@ -1428,8 +1464,10 @@ window.MebelApp = window.MebelApp || {};
         var uFront3B = isC ? Math.max(0, it.w - D_UP) : it.w;
         boxes[boxes.length - 1].isGlass = isUpperGlass(it.upper, kObj);
         boxes[boxes.length - 1].doors = resolveKitchenDoors(it.upper.doors, uFront3B);
-        boxes[boxes.length - 1].glassLed = (kObj && kObj.glassUpperLed) || "none";
+        boxes[boxes.length - 1].glassLed = getUpperGlassLed(it.upper, kObj);
         boxes[boxes.length - 1].glassShelves = hi.upH >= 850 ? 3 : 2;
+        boxes[boxes.length - 1].hasUpperMw = !!(it.upper && it.upper.mw && !isC);
+        boxes[boxes.length - 1].upperMwH = getUpperMwHeightMm(hi.upH);
         if (hi.hasAnt) {
           var antStartB = (antD3 === 600 && lay.bothUp && !lay.wallB.isUpperOwner && it.t < D_LOW) ? D_LOW : it.t;
           var antEndB = it.t + it.w;
@@ -1527,12 +1565,12 @@ window.MebelApp = window.MebelApp || {};
             var bBandsC = m.type === "bottle"
               ? buildBottleBands(lay.wallC.lowItems, lowIdx, H_PLINTH, hLowBody3, hi.useGola)
               : (m.type === "oven" ? buildOvenBaseBands(H_PLINTH, hLowBody3, m.ovenDrawer || "bottom", hi.useGola) : null);
-            var lLblC = (dcC > 0 || m.type === "oven") ? "" : (meta.hood ? meta.short : (m.type === "dw" ? "ПММ" : (m.type === "bottle" ? "Бут" : (m.note === "мойка" ? "мойка" : (m.type === "dobor" ? "доб." : "")))));
+            var lLblC = (dcC > 0 || m.type === "oven") ? "" : (meta.hood ? meta.short : (m.type === "dw" ? "ПММ" : (m.type === "washer" ? "СМ" : (m.type === "bottle" ? "Бут" : (m.note === "мойка" ? "мойка" : (m.type === "dobor" ? "доб." : ""))))));
             var lowPalC = (m.type === "dobor") ? pFalshLow3 : pLow3;
             pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "C", m.type, lowPalC, lLblC, it.t, it.t + it.w, it.t, it.t + it.w);
             boxes[boxes.length - 1].isLowBase = true;
             boxes[boxes.length - 1].drawers = dcC;
-            boxes[boxes.length - 1].doors = (canHaveDrawers(m.type) && dcC === 0) ? resolveKitchenDoors(m.doors, it.w) : 1;
+            boxes[boxes.length - 1].doors = m.type === "washer" ? resolveKitchenDoors(Number(m.doors) > 0 ? m.doors : 2, it.w) : ((canHaveDrawers(m.type) && dcC === 0) ? resolveKitchenDoors(m.doors, it.w) : 1);
             boxes[boxes.length - 1].customBands = bBandsC;
             boxes[boxes.length - 1].sideExposed = isExposedC;
             plinthSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
@@ -1555,8 +1593,10 @@ window.MebelApp = window.MebelApp || {};
         var uFront3C = isC ? Math.max(0, it.w - D_UP) : it.w;
         boxes[boxes.length - 1].isGlass = isUpperGlass(it.upper, kObj);
         boxes[boxes.length - 1].doors = resolveKitchenDoors(it.upper.doors, uFront3C);
-        boxes[boxes.length - 1].glassLed = (kObj && kObj.glassUpperLed) || "none";
+        boxes[boxes.length - 1].glassLed = getUpperGlassLed(it.upper, kObj);
         boxes[boxes.length - 1].glassShelves = hi.upH >= 850 ? 3 : 2;
+        boxes[boxes.length - 1].hasUpperMw = !!(it.upper && it.upper.mw && !isC);
+        boxes[boxes.length - 1].upperMwH = getUpperMwHeightMm(hi.upH);
         if (hi.hasAnt) {
           var antStartC = (antD3 === 600 && lay.bothUpAC && !lay.wallC.isUpperOwner && it.t < D_LOW) ? D_LOW : it.t;
           var antEndC = it.t + it.w;
@@ -2252,11 +2292,23 @@ window.MebelApp = window.MebelApp || {};
         }
       }
 
-      // Стеклянные и глухие створки на верхних шкафах и антресолях (3D)
+      // Стеклянные и глухие створки на верхних шкафах и антресолях (3D) + встроенная СВЧ
       if (frontVis && (bx.kind === "upper" || bx.kind === "upper_corner" || bx.kind === "ant")) {
-        var gBaseZ0 = (hi.useGolaUpper && (bx.kind === "upper" || bx.kind === "upper_corner"))
-          ? (bx.z + Math.min(H_GOLA_UP, bx.dz * 0.14))
-          : bx.z;
+        var hasMwUp3 = (bx.kind === "upper" && !!bx.hasUpperMw);
+        var mwTopZ3 = hasMwUp3 ? Math.min(bxTopZ, bx.z + (bx.upperMwH || 380)) : bx.z;
+        if (hasMwUp3) {
+          var qMwUp = doorBandPoly(bx.z, mwTopZ3);
+          out.push('<polygon points="' + polyStr(qMwUp) + '" fill="#f8fafc" stroke="#0f172a" stroke-width="0.8"/>');
+          var mgUp = doorSubRectPoly(0.10, 0.72, bx.z + (mwTopZ3 - bx.z) * 0.18, bx.z + (mwTopZ3 - bx.z) * 0.82);
+          out.push('<polygon points="' + polyStr(mgUp) + '" fill="#cbd5e1" stroke="#334155" stroke-width="0.6"/>');
+          var mpMUp = bandMidPt(bx.z, mwTopZ3, 0.41);
+          if ((mwTopZ3 - bx.z) * sc >= 12) haloText(mpMUp[0], mpMUp[1] + 2.0, "СВЧ", 5.6, "#0f172a", "700", "middle");
+        }
+        var gBaseZ0 = hasMwUp3
+          ? mwTopZ3
+          : ((hi.useGolaUpper && (bx.kind === "upper" || bx.kind === "upper_corner"))
+              ? (bx.z + Math.min(H_GOLA_UP, bx.dz * 0.14))
+              : bx.z);
         var spanMm3 = (bx.wall === "A") ? bx.dx : bx.dy;
         var uStart3 = 0, uEnd3 = 1;
         if ((bx.kind === "upper_corner" || bx.isUpperCornerAnt) && spanMm3 > D_UP + 40) {
@@ -2267,24 +2319,26 @@ window.MebelApp = window.MebelApp || {};
         }
         var visMm3 = spanMm3 * (uEnd3 - uStart3);
         var uDoors3 = Math.max(1, Math.min(3, Math.floor(Number(bx.doors) || (visMm3 > 600 ? 2 : 1))));
-        if (bx.isGlass) {
-          var uSpan3 = uEnd3 - uStart3;
-          for (var udi = 0; udi < uDoors3; udi++) {
-            var ud0 = uStart3 + (uSpan3 * udi) / uDoors3 + (udi > 0 ? 0.008 : 0);
-            var ud1 = uStart3 + (uSpan3 * (udi + 1)) / uDoors3 - (udi < uDoors3 - 1 ? 0.008 : 0);
-            drawGlassFace3D(false, ud0, ud1, gBaseZ0, bxTopZ, bx.glassLed, bx.glassShelves);
-          }
-        } else if (uDoors3 > 1) {
-          for (var sud = 1; sud < uDoors3; sud++) {
-            var uSeam = uStart3 + ((uEnd3 - uStart3) * sud) / uDoors3;
-            var uSeg = doorSubRectPoly(uSeam, uSeam, gBaseZ0, bxTopZ);
-            out.push('<line x1="' + uSeg[0][0].toFixed(1) + '" y1="' + uSeg[0][1].toFixed(1) + '" x2="' + uSeg[3][0].toFixed(1) + '" y2="' + uSeg[3][1].toFixed(1) + '" stroke="' + seamCol + '" stroke-width="0.7"/>');
+        if (bxTopZ - gBaseZ0 >= 100) {
+          if (bx.isGlass) {
+            var uSpan3 = uEnd3 - uStart3;
+            for (var udi = 0; udi < uDoors3; udi++) {
+              var ud0 = uStart3 + (uSpan3 * udi) / uDoors3 + (udi > 0 ? 0.008 : 0);
+              var ud1 = uStart3 + (uSpan3 * (udi + 1)) / uDoors3 - (udi < uDoors3 - 1 ? 0.008 : 0);
+              drawGlassFace3D(false, ud0, ud1, gBaseZ0, bxTopZ, bx.glassLed, hasMwUp3 ? ((bxTopZ - gBaseZ0) >= 520 ? 2 : 1) : bx.glassShelves);
+            }
+          } else if (uDoors3 > 1) {
+            for (var sud = 1; sud < uDoors3; sud++) {
+              var uSeam = uStart3 + ((uEnd3 - uStart3) * sud) / uDoors3;
+              var uSeg = doorSubRectPoly(uSeam, uSeam, gBaseZ0, bxTopZ);
+              out.push('<line x1="' + uSeg[0][0].toFixed(1) + '" y1="' + uSeg[0][1].toFixed(1) + '" x2="' + uSeg[3][0].toFixed(1) + '" y2="' + uSeg[3][1].toFixed(1) + '" stroke="' + seamCol + '" stroke-width="0.7"/>');
+            }
           }
         }
       }
 
       // Профиль Gola по нижнему краю верхних баз (3D)
-      if (hi.useGolaUpper && frontVis && (bx.kind === "upper" || bx.kind === "upper_corner")) {
+      if (hi.useGolaUpper && frontVis && (bx.kind === "upper" || bx.kind === "upper_corner") && !bx.hasUpperMw) {
         var gUpH3 = Math.min(H_GOLA_UP, bx.dz * 0.14);
         var qUpG = doorBandPoly(bx.z, bx.z + gUpH3);
         out.push('<polygon points="' + polyStr(qUpG) + '" fill="' + golaFill + '" stroke="' + golaStroke + '" stroke-width="0.35"/>');

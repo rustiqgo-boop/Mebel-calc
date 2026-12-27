@@ -443,6 +443,12 @@ window.MebelApp = window.MebelApp || {};
       var dwWVal = String(k.appliances.dwWall || "auto");
       if (["auto", "A", "B", "C"].indexOf(dwWVal) < 0) dwWVal = "auto";
       k.appliances.dwWall = dwWVal;
+      k.appliances.washer = (Number(k.appliances.washer) > 0 || k.appliances.washer === true) ? 1 : 0;
+      var washWN = Number(k.appliances.washerW);
+      k.appliances.washerW = (isFinite(washWN) && washWN >= 500) ? Math.min(1000, Math.round(washWN)) : 650;
+      var washWVal = String(k.appliances.washerWall || "auto");
+      if (["auto", "A", "B", "C"].indexOf(washWVal) < 0) washWVal = "auto";
+      k.appliances.washerWall = washWVal;
     }
     k.colors3d = normalizeColors3D(k.colors3d);
     k.cam3dFlip = !!k.cam3dFlip;
@@ -534,6 +540,7 @@ window.MebelApp = window.MebelApp || {};
     cooktop: { label: "Варочная без духовки (H)", short: "Варка", hasUpper: true, hood: true, isTall: false, isPenal: false },
     oven:    { label: "Варочная + духовка (H/2)", short: "ДХ+варка", hasUpper: true, hood: true, isTall: false, isPenal: false },
     dw:      { label: "ПММ (полбазы H/2)", short: "ПММ", hasUpper: true, isTall: false, isPenal: false },
+    washer:  { label: "Стиральная машина (650, 2 ств., H/2)", short: "СМ", hasUpper: true, isTall: false, isPenal: false },
     bottle:  { label: "Бутылочница (база H-150/200 + 5 000)", short: "Бут", hasUpper: true, isTall: false, isPenal: false },
     penal:   { label: "Пенал П+ДХ+СВ (600)", short: "П+ДХ+СВ", hasUpper: false, isTall: true, isPenal: true },
     penalG:  { label: "Пенал 600 (глухой / стекло)", short: "Пенал", hasUpper: false, isTall: true, isPenal: true },
@@ -563,6 +570,7 @@ window.MebelApp = window.MebelApp || {};
       penalGlassSideOrient: "side", penalGlassSideLed: "vertical", penalGlassSideShelves: 5,
       cooktop: true, cooktopW: 600, cooktopWall: "auto", ovenDrawer: "bottom",
       dw: 600, dwWall: "auto",
+      washer: 0, washerW: 650, washerWall: "auto",
       bottle: "none",
       sinkPos: "corner",
       upperDryer: "none",

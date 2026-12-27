@@ -33,6 +33,18 @@ window.MebelApp = window.MebelApp || {};
   function hasDishwasher(k) {
     return getAllKitchenMods(k).some(function(m) { return m.type === "dw"; });
   }
+  function hasWasher(k) {
+    return getAllKitchenMods(k).some(function(m) { return m.type === "washer"; });
+  }
+  var UPPER_MW_SIZES = [450, 600];
+  function isStandardUpperMwSize(w) {
+    return UPPER_MW_SIZES.indexOf(Math.round(Number(w) || 0)) >= 0;
+  }
+  function getUpperMwHeightMm(upH) {
+    var h = Math.max(300, Number(upH) || 720);
+    if (h < 420) return Math.round(h * 0.75);
+    return Math.min(380, Math.max(280, Math.round(h * 0.54)));
+  }
 
   var K_FALSH_PRESETS = [50, 60, 80, 100, 120, 150];
   var SIDE_PANEL_T = 16;   // Толщина боковины холодильника (мм)
@@ -703,6 +715,12 @@ window.MebelApp = window.MebelApp || {};
     if (u.glass === "glass") return true;
     if (u.glass === "solid") return false;
     return !!(k && k.glassUpperAll);
+  }
+  function getUpperGlassLed(u, k) {
+    if (u && u.glassLed && u.glassLed !== "auto" && ["none", "vertical", "shelves"].indexOf(u.glassLed) >= 0) {
+      return u.glassLed;
+    }
+    return (k && k.glassUpperLed) || "none";
   }
 
   function isAntGlass(u, k) {
@@ -1525,6 +1543,14 @@ window.MebelApp = window.MebelApp || {};
         makeMod: function() { return { id: uid(), type: "dw", width: dwW }; }
       });
     }
+    if (Number(ap.washer) > 0 || ap.washer === true) {
+      var washW = Math.max(500, Math.min(1000, Math.round(Number(ap.washerW) || 650)));
+      reqs.push({
+        key: "washer", cat: "washer", width: washW, minW: Math.min(500, washW), label: "Стиральная машина " + washW,
+        pref: ap.washerWall || "auto", wallProp: "washerWall",
+        makeMod: function() { return { id: uid(), type: "washer", width: washW, doors: 2 }; }
+      });
+    }
     if (ap.cooktop) {
       var cW = Number(ap.cooktopW) || 600;
       var cType = ap.penalOven ? "cooktop" : "oven";
@@ -1551,7 +1577,7 @@ window.MebelApp = window.MebelApp || {};
 
     function chooseAutoWall(req) {
       if (!isL) return "A";
-      if (req.cat === "dw") {
+      if (req.cat === "dw" || req.cat === "washer") {
         if (rem[sinkWall] >= req.width) return sinkWall;
       } else if (req.cat === "cook") {
         var nonSinks = activeWalls.filter(function(x) { return x !== sinkWall; }).sort(function(x, y) { return rem[y] - rem[x]; });
@@ -1671,6 +1697,7 @@ window.MebelApp = window.MebelApp || {};
     var tallEnds = { A: [], B: [], C: [] };
     var sinkBase = { A: null, B: null, C: null };
     var dwMod = { A: null, B: null, C: null };
+    var washerMod = { A: null, B: null, C: null };
     var cookGroup = { A: [], B: [], C: [] };
 
     activeWalls.forEach(function(wk) {
@@ -1680,6 +1707,7 @@ window.MebelApp = window.MebelApp || {};
         else if (r.cat === "tall_end") tallEnds[wk].push(mod);
         else if (r.cat === "sink") { sinkBase[wk] = mod; sinkWall = wk; }
         else if (r.cat === "dw") dwMod[wk] = mod;
+        else if (r.cat === "washer") washerMod[wk] = mod;
         else if (r.cat === "cook") {
           var placedB = [];
           bottleList.forEach(function(bw) {
@@ -1710,6 +1738,7 @@ window.MebelApp = window.MebelApp || {};
       var seq = [];
       if (sinkBase[wKey]) seq.push(sinkBase[wKey]);
       if (dwMod[wKey]) seq.push(dwMod[wKey]);
+      if (washerMod[wKey]) seq.push(washerMod[wKey]);
 
       var fillerWidths = splitSpan(rem[wKey], 200, 800);
       var fillers = fillerWidths.map(function(fw) {
@@ -1886,7 +1915,7 @@ window.MebelApp = window.MebelApp || {};
     }
 
     if (needTo > 0) {
-      var swapPriority = { base: 1, bottle: 2, dw: 3, cooktop: 4, oven: 4, penalG: 5, penal: 5, penalGlassSide: 5, fridge: 6, xl: 6 };
+      var swapPriority = { base: 1, bottle: 2, dw: 3, washer: 3, cooktop: 4, oven: 4, penalG: 5, penal: 5, penalGlassSide: 5, fridge: 6, xl: 6 };
       var guard = 0;
       while (needTo > 0 && guard++ < 10) {
         var freeFromNow = availFrom - sumW(modsFrom);
@@ -1927,7 +1956,7 @@ window.MebelApp = window.MebelApp || {};
       modsTo.push(mod);
     } else {
       var ftTo = modsTo.findIndex(function(m) { return MODULE_TYPES[m.type] && MODULE_TYPES[m.type].isTall; });
-      if (mod.type === "dw") modsTo.unshift(mod);
+      if (mod.type === "dw" || mod.type === "washer") modsTo.unshift(mod);
       else modsTo.splice(ftTo >= 0 ? ftTo : modsTo.length, 0, mod);
     }
 
@@ -2240,6 +2269,8 @@ window.MebelApp = window.MebelApp || {};
     var backLen = 0;
     var falshSegs = []; // { lenMm, matKey }
     var hoodCount = 0;
+    var washerWarnings = [];
+    var upperMwInfo = { list: [], warnings: [] };
     var walls = lay.walls || (lay.isL ? [lay.wallA, lay.wallB] : [lay.wallA]);
 
     walls.forEach(function(wObj) {
@@ -2300,6 +2331,17 @@ window.MebelApp = window.MebelApp || {};
           var resDw = applyMatPrice(Math.round(dp.price / 2), fullFrontArea, mLow);
           add("Фасад ПММ " + w + " (полбазы H-" + dp.label + ", " + wLbl + resDw.tag + ")", "1 шт", resDw.sum);
           frontEdgeLen += w;
+        } else if (m.type === "washer") {
+          var wpM = lookupPrice(pSet(mLow).H, w);
+          var wDoorsExp = (Number(m.doors) > 0) ? m.doors : 2;
+          var wDoorsAct = regSolidDoors(w, hi.hCarcass, wDoorsExp);
+          var resWm = applyMatPrice(Math.round(wpM.price / 2), fullFrontArea, mLow);
+          add("Стиральная машина " + w + " (полбазы H-" + wpM.label + "/2, " + wDoorsAct + " ств., " + wLbl + resWm.tag + ")", "1 шт", resWm.sum);
+          frontEdgeLen += w;
+          var underCounterH = hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER);
+          if (underCounterH < 825) {
+            washerWarnings.push({ level: "warn", text: "Стена " + wLbl + ": стиральная машина " + w + " мм — высота под столешницей сейчас " + underCounterH + " мм (встраиваемые обычно от 820 мм, отдельностоящие ~850 мм). Проверьте высоту цоколя/корпуса." });
+          }
         } else if (m.type === "bottle") {
           var pBt = pSet(mLow);
           var btp;
@@ -2448,23 +2490,40 @@ window.MebelApp = window.MebelApp || {};
       wObj.upItems.forEach(function(it) {
         var meta = UPPER_TYPES[it.upper.type] || UPPER_TYPES.B;
         var upFrontW = meta.isCorner ? Math.max(0, it.w - D_UP) : it.w;
+        var hasUpMw = !!(it.upper && it.upper.mw && !meta.isCorner && !meta.isGap);
+        var upMwH = hasUpMw ? getUpperMwHeightMm(hi.upH) : 0;
+        var upDoorH = hasUpMw ? Math.max(0, hi.upH - upMwH) : hi.upH;
         var upIsGl = isUpperGlass(it.upper, k);
+        var uGlassLed = getUpperGlassLed(it.upper, k);
         var pU = upIsGl ? kp.egger : pSet(mUp);
         var up = lookupPrice(pU[meta.tier], it.w);
-        var resU = applyMatPrice(up.price, upIsGl ? 0 : ((upFrontW * hi.upH) / 1e6), upIsGl ? "egger" : mUp);
+        var solidMatArea = upIsGl ? 0 : ((upFrontW * upDoorH) / 1e6);
+        var resU = applyMatPrice(up.price, solidMatArea, upIsGl ? "egger" : mUp);
         var uDoors = resolveKitchenDoors(it.upper.doors, upFrontW);
         var uDoorTag = (Number(it.upper.doors) > 0) ? (", " + uDoors + " ств.") : "";
+        var mwTag = hasUpMw ? ", встр. СВЧ" : "";
+        var noteClean = (it.upper.note && !(hasUpMw && it.upper.note === "СВЧ")) ? (", " + it.upper.note) : "";
         var nm = meta.isCorner
           ? "Верх угловой " + meta.tier + "-" + up.label + " (дв. " + upFrontW + ", гл. 340, " + wLbl + uDoorTag + (upIsGl ? ", стекло" : "") + resU.tag + ")"
-          : "Верх " + meta.tier + "-" + up.label + " (гл. 340, " + wLbl + (it.upper.note ? ", " + it.upper.note : "") + uDoorTag + (upIsGl ? ", стекло" : "") + resU.tag + ")";
+          : "Верх " + meta.tier + "-" + up.label + " (гл. 340, " + wLbl + noteClean + mwTag + uDoorTag + (upIsGl ? ", стекло" : "") + resU.tag + ")";
         add(nm, "1 шт", resU.sum);
-        if (upIsGl) {
-          var uShCnt = hi.upH >= 850 ? 3 : 2;
-          regGlass(upFrontW, hi.upH, uDoors, k.glassUpperLed || "none", uShCnt, "верх " + upFrontW);
-        } else {
-          regSolidDoors(upFrontW, hi.upH, it.upper.doors);
+        if (hasUpMw) {
+          var stdMwOk = isStandardUpperMwSize(it.w);
+          upperMwInfo.list.push({ wall: wObj.key, wallLbl: wLbl, w: Math.round(it.w), mwH: upMwH, stdOk: stdMwOk });
+          if (!stdMwOk) {
+            upperMwInfo.warnings.push({ level: "warn", text: "Стена " + wLbl + ": встроенная СВЧ добавлена в верхний модуль " + it.w + " мм — стандартные верхние модули под СВЧ: 450 и 600 мм." });
+          }
+          if (hi.upH < 520) {
+            upperMwInfo.warnings.push({ level: "warn", text: "Стена " + wLbl + ": высота верхнего ряда (" + hi.upH + " мм) мала для ниши под СВЧ и фасада сверху." });
+          }
         }
-        backLen += upFrontW;
+        if (upIsGl && upDoorH >= 140) {
+          var uShCnt = upDoorH >= 850 ? 3 : (upDoorH >= 520 ? 2 : 1);
+          regGlass(upFrontW, upDoorH, uDoors, uGlassLed, uShCnt, (hasUpMw ? "верх над СВЧ " : "верх ") + upFrontW);
+        } else if (!upIsGl && upDoorH >= 140) {
+          regSolidDoors(upFrontW, upDoorH, it.upper.doors);
+        }
+        if (!hasUpMw) backLen += upFrontW;
         falshSegs.push({
           lenMm: upFrontW,
           matKey: mFalshPref !== "auto" ? mFalshPref : (hi.hasAnt ? mAnt : mUp)
@@ -2833,7 +2892,7 @@ window.MebelApp = window.MebelApp || {};
       lines: lines, exact: adj.total, rounded: adj.rounded,
       furnitureExact: adj.furnitureExact, furnitureRounded: adj.furnitureRounded, extrasSum: adj.extrasSum,
       lay: lay, hasPenal: hasPenal,
-      falshLenMm: totalFalshLenMm, falshArea: totalFalshArea, isCombo: isCombo, glassAcc: glassAcc, solidHingeAcc: solidHingeAcc, dryerInfo: dryerInfo,
+      falshLenMm: totalFalshLenMm, falshArea: totalFalshArea, isCombo: isCombo, glassAcc: glassAcc, solidHingeAcc: solidHingeAcc, dryerInfo: dryerInfo, upperMwInfo: upperMwInfo, washerWarnings: washerWarnings,
       mountSum: adj.mountSum, mountNote: adj.mountNote, deliverySum: adj.deliverySum, deliveryNote: adj.deliveryNote
     };
   }
