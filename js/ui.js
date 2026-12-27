@@ -1198,7 +1198,8 @@ window.MebelApp = window.MebelApp || {};
     renderKitchen3DColorsUI(k);
     syncK3DSelectionForProject(k);
     var activeK3DSel = resolveK3DSelection(k);
-    render3DSvg(act.lay, !!k.wallPanel, frSideT, k, activeK3DSel ? activeK3DSel.sel : null);
+    render3DSvg(act.lay, !!k.wallPanel, frSideT, k, activeK3DSel ? activeK3DSel.sel : null, { brushMode: !!k3DBrushMode });
+    syncK3DToolButtons();
     renderK3DEditBar(k, act.lay, false);
     renderKitchenPrintHeader(k, act);
     updateKitchenMobileSummaries(k, act);
@@ -3064,6 +3065,9 @@ window.MebelApp = window.MebelApp || {};
       if (!btn) return;
       var val = btn.getAttribute("data-c3d-val");
       var k = normalizeKitchen(state.curK);
+      if (active3DColorZone === "counter") k3DBrushCounterColor = val;
+      else if (active3DColorZone === "apron") k3DBrushApronColor = val;
+      else if (val !== "auto") k3DBrushColor = val;
       if (active3DColorZone === "all") {
         if (KITCHEN_3D_COLORS[val]) {
           k.colors3d = { lower: val, upper: val, fridgeUp: "auto", antresol: "auto", penal: "auto", falsh: "auto", falshFridge: "auto", falshPenal: "auto", plinth: "auto", plinthPenal: "auto", counter: k.colors3d.counter || "auto", apron: k.colors3d.apron || "auto" };
@@ -3089,6 +3093,251 @@ window.MebelApp = window.MebelApp || {};
      ===================================================================== */
   var k3DSelection = null;
   var k3DSelectionProjId = "";
+  var k3DBrushMode = false;
+  var k3DBrushColor = "cashmere";
+  var k3DBrushCounterColor = "white_marble";
+  var k3DBrushApronColor = "white_marble";
+  var LS_K3D_LINK_KEY = "mebel_calc_2026_k3d_link_v1";
+  var k3DLinkUpper = true;
+  try {
+    var savedLink = window.localStorage.getItem(LS_K3D_LINK_KEY);
+    if (savedLink === "0") k3DLinkUpper = false;
+  } catch (e) {}
+  var k3DDrag = null;
+  var k3DSuppressNextClick = false;
+  var K3D_STD_WIDTHS = [150, 200, 250, 300, 350, 400, 450, 500, 600, 650, 700, 800, 900, 1000, 1200];
+
+  function syncK3DToolButtons() {
+    var brBtn = document.getElementById("k3DBrushBtn");
+    if (brBtn) {
+      brBtn.classList.toggle("active", !!k3DBrushMode);
+      brBtn.textContent = k3DBrushMode ? "🖌 Кисть: ВКЛ" : "🖌 Кисть";
+    }
+    var box3 = document.getElementById("kSvg3DBox");
+    if (box3) box3.classList.toggle("k3d-brush-active", !!k3DBrushMode);
+    var lkBtn = document.getElementById("k3DLinkUpBtn");
+    if (lkBtn) {
+      lkBtn.classList.toggle("active", !!k3DLinkUpper);
+      lkBtn.textContent = k3DLinkUpper ? "🔗 Верх: ВКЛ" : "🔗 Верх";
+    }
+    var eqBtn = document.getElementById("k3DEqualizeBtn");
+    if (eqBtn) eqBtn.disabled = !k3DSelection || (k3DSelection && k3DSelection.kind === "corner");
+  }
+
+  function getK3DWidthPresets(res) {
+    if (!res) return [300, 400, 450, 500, 600, 700, 800, 900];
+    if (res.kind === "corner") return [900, 1000, 1100, 1200];
+    if (res.kind === "upper_corner") return [640, 740, 840, 940, 1040];
+    if (res.tier === "up") return [300, 400, 450, 500, 600, 700, 800, 900];
+    var tp = res.item && res.item.type;
+    if (tp === "bottle") return [150, 200, 300];
+    if (tp === "dobor") return [50, 100, 150, 200];
+    if (tp === "dw") return [450, 600];
+    if (tp === "washer") return [600, 650, 700];
+    if (tp === "penalGlassSide") return (res.item.orient === "front") ? [300, 350, 400, 450, 500, 600] : [200, 250, 300, 350, 400];
+    return [300, 400, 450, 500, 600, 700, 800, 900];
+  }
+
+  function snapK3DWidth(rawW, fineMode) {
+    if (fineMode) return Math.round(rawW / 10) * 10;
+    for (var i = 0; i < K3D_STD_WIDTHS.length; i++) {
+      if (Math.abs(rawW - K3D_STD_WIDTHS[i]) <= 14) return K3D_STD_WIDTHS[i];
+    }
+    return Math.round(rawW / 50) * 50;
+  }
+
+  function duplicateSelected3DModule(silent) {
+    var k = normalizeKitchen(state.curK);
+    var res = resolveK3DSelection(k);
+    if (!res || !res.arr || res.kind === "corner") return false;
+    var copy = clone(res.item);
+    copy.id = uid();
+    if (res.tier === "up") {
+      delete copy.t;
+      if (copy.note === "сушка") copy.note = "";
+      if (copy.note === "вытяжка") copy.note = "";
+    }
+    res.arr.splice(res.idx + 1, 0, copy);
+    if (res.tier === "up") res.arr.forEach(function(u) { if (u) delete u.t; });
+    else k.drawers = sumModuleDrawers(k);
+    k._manualEdited = true;
+    k3DSelection = { wall: res.wall, tier: res.tier, kind: res.kind, id: copy.id, cornerNum: res.cornerNum || 0 };
+    if (!silent) { renderKitchen(); toast("Модуль скопирован (" + (copy.width || 600) + " мм)"); }
+    return true;
+  }
+
+  function fillSelected3DRemainder(silent) {
+    var k = normalizeKitchen(state.curK);
+    var res = resolveK3DSelection(k);
+    if (!res) return false;
+    var lay = computeLayout(k);
+    var rem = getK3DWallRemInfo(k, lay, res.wall, res.tier);
+    if (!rem || rem.diff === 0) return false;
+    var targetW = (Number(res.item.width) || 600) + rem.diff;
+    var ok = applyK3DWidth(k, res, targetW, true);
+    if (ok && !silent) {
+      renderKitchen();
+      toast("Ширина изменена: " + res.item.width + " мм");
+    }
+    return ok;
+  }
+
+  function changeSelected3DType(newType, silent) {
+    var k = normalizeKitchen(state.curK);
+    var res = resolveK3DSelection(k);
+    if (!res || !res.arr || res.kind === "corner") return false;
+    var it = res.item;
+    if (res.tier === "up") {
+      if (!UPPER_TYPES[newType] || it.type === newType) return false;
+      var wasCorner = !!(UPPER_TYPES[it.type] && UPPER_TYPES[it.type].isCorner);
+      var willCorner = !!UPPER_TYPES[newType].isCorner;
+      it.type = newType;
+      if (UPPER_TYPES[newType].isGap) { it.note = ""; it.mw = false; it.glass = "solid"; }
+      if (willCorner && !wasCorner) { it.width = Math.max(500, Math.min(1400, (Number(it.width) || 600) + D_UP)); it.mw = false; it.note = ""; }
+      else if (wasCorner && !willCorner) { it.width = Math.max(300, Math.min(1000, (Number(it.width) || 900) - D_UP)); }
+      res.arr.forEach(function(u) { if (u) delete u.t; });
+      k3DSelection.kind = willCorner ? "upper_corner" : "upper";
+    } else {
+      if (!MODULE_TYPES[newType] || it.type === newType) return false;
+      var oldId = it.id;
+      var oldW = Number(it.width) || 600;
+      it.type = newType;
+      if (Array.isArray(k.lowerDryers) && !canHaveDrawers(newType)) {
+        k.lowerDryers = k.lowerDryers.filter(function(ld) { return !ld || ld.modId !== oldId; });
+      }
+      if (!canHaveDrawers(newType)) it.drawers = 0;
+      if (newType === "washer") { it.width = 650; it.doors = 2; it.note = ""; }
+      else if (newType === "dw") { it.width = (oldW === 450 || oldW === 600) ? oldW : 600; it.note = ""; }
+      else if (newType === "bottle") { it.width = (oldW <= 300 && oldW >= 150) ? oldW : 200; it.note = ""; }
+      else if (newType === "oven") { it.width = 600; it.ovenDrawer = it.ovenDrawer || (k.appliances && k.appliances.ovenDrawer) || "bottom"; it.note = ""; }
+      else if (newType === "cooktop") { it.width = oldW >= 450 ? oldW : 600; it.note = ""; }
+      else if (newType === "penal") { it.width = 600; it.penalLower = it.penalLower || "1drawer"; it.hasMw = (it.hasMw !== false); it.note = ""; }
+      else if (newType === "penalG") { it.width = 600; it.penalGlass = it.penalGlass || "solid"; it.shelves = it.shelves || 5; it.note = ""; }
+      else if (newType === "penalGlassSide") { it.orient = it.orient || "side"; it.depth = it.depth || 300; it.width = it.orient === "front" ? 400 : it.depth; it.shelves = it.shelves || 5; it.note = ""; }
+      else if (newType === "xl") { it.width = 600; it.xlOpening = it.xlOpening || "handles"; it.note = ""; }
+      else if (newType === "fridge") { it.width = oldW >= 550 ? oldW : 600; it.height = it.height || 2000; it.hasUpper = (it.hasUpper !== false); it.note = ""; }
+      else if (newType === "dobor") { it.width = Math.min(300, Math.max(50, oldW)); it.note = ""; }
+      k.drawers = sumModuleDrawers(k);
+    }
+    k._manualEdited = true;
+    if (!silent) { renderKitchen(); toast("Тип модуля изменён"); }
+    return true;
+  }
+
+  function equalizeK3DRow(k, wallKey, tier, silent) {
+    var lay = computeLayout(k);
+    var rem = getK3DWallRemInfo(k, lay, wallKey, tier);
+    if (!rem) return false;
+    var arr = (tier === "up") ? getUppersByWall(k, wallKey) : getModsByWall(k, wallKey);
+    if (!Array.isArray(arr) || !arr.length) return false;
+    var flex = [];
+    if (tier === "up") {
+      flex = arr.filter(function(u) {
+        var mt = UPPER_TYPES[u.type];
+        return mt && !mt.isCorner && !mt.isGap && u.note !== "вытяжка" && u.note !== "сушка" && !u.mw;
+      });
+      if (!flex.length) {
+        flex = arr.filter(function(u) {
+          var mt = UPPER_TYPES[u.type];
+          return mt && !mt.isCorner && !mt.isGap;
+        });
+      }
+    } else {
+      flex = arr.filter(function(m) { return m.type === "base"; });
+    }
+    if (!flex.length) {
+      if (!silent) toast("На стене " + wallLabelRu(wallKey) + " нет свободных базовых шкафов для выравнивания");
+      return false;
+    }
+    var curFlexSum = flex.reduce(function(s, x) { return s + (Number(x.width) || 0); }, 0);
+    var targetTotal = curFlexSum + rem.diff;
+    var minUnit = 200;
+    if (targetTotal < flex.length * minUnit) {
+      if (!silent) toast("Места не хватает для выравнивания (нужно от " + (flex.length * minUnit) + " мм)");
+      return false;
+    }
+    var n = flex.length;
+    var each = Math.floor(targetTotal / n / 10) * 10;
+    var leftMm = targetTotal - each * n;
+    for (var i = 0; i < n; i++) flex[i].width = each;
+    var ix = 0;
+    while (leftMm >= 10) { flex[ix].width += 10; leftMm -= 10; ix = (ix + 1) % n; }
+    if (leftMm > 0) flex[0].width += leftMm;
+    if (tier === "up") arr.forEach(function(u) { if (u) delete u.t; });
+    k._manualEdited = true;
+    if (!silent) {
+      renderKitchen();
+      toast("Выровнено " + n + " шк. на стене " + wallLabelRu(wallKey) + " (по ~" + each + " мм)");
+    }
+    return true;
+  }
+
+  function add3DModuleAtWallEnd(wallKey, tier, silent) {
+    var k = normalizeKitchen(state.curK);
+    var lay = computeLayout(k);
+    var rem = getK3DWallRemInfo(k, lay, wallKey, tier);
+    var wDef = 600;
+    if (rem && rem.diff >= 150 && rem.diff <= 900) wDef = Math.round(rem.diff / 10) * 10;
+    if (tier === "up") {
+      var upArr = getUppersByWall(k, wallKey);
+      var hiU = heightInfo(k);
+      var nu = { id: uid(), type: hiU.upTier || "B", width: wDef };
+      upArr.push(nu);
+      upArr.forEach(function(u) { if (u) delete u.t; });
+      k3DSelection = { wall: wallKey, tier: "up", kind: "upper", id: nu.id, cornerNum: 0 };
+    } else {
+      var lowArr = getModsByWall(k, wallKey);
+      var nm = createManualMod("base", wDef);
+      lowArr.push(nm);
+      k.drawers = sumModuleDrawers(k);
+      k3DSelection = { wall: wallKey, tier: "low", kind: "mod", id: nm.id, cornerNum: 0 };
+    }
+    k._manualEdited = true;
+    k3DSelectionProjId = (k.id ? String(k.id) : "");
+    if (!silent) {
+      renderKitchen();
+      toast("Добавлен модуль " + wDef + " мм (" + wallLabelRu(wallKey) + " · " + (tier === "up" ? "верх" : "низ") + ")");
+    }
+    return true;
+  }
+
+  function cycleSelected3DModule(step) {
+    var k = normalizeKitchen(state.curK);
+    var res = resolveK3DSelection(k);
+    if (!res || !res.arr || !res.arr.length) return false;
+    var n = res.arr.length;
+    var ni = (res.idx + (step > 0 ? 1 : -1) + n) % n;
+    var tgt = res.arr[ni];
+    var isUpC = (res.tier === "up" && UPPER_TYPES[tgt.type] && UPPER_TYPES[tgt.type].isCorner);
+    k3DSelection = { wall: res.wall, tier: res.tier, kind: isUpC ? "upper_corner" : (res.tier === "up" ? "upper" : "mod"), id: tgt.id, cornerNum: isUpC ? (tgt.atEnd ? 2 : 1) : 0 };
+    renderKitchen();
+    return true;
+  }
+
+  function paint3DZoneWithBrush(zoneKey, silent) {
+    if (!zoneKey) return false;
+    var k = normalizeKitchen(state.curK);
+    if (!k.colors3d) k.colors3d = defaultColors3D();
+    if (zoneKey === "counter") {
+      var useCt = (active3DColorZone === "counter") ? k3DBrushCounterColor : (KITCHEN_3D_COUNTER_COLORS[k3DBrushColor] ? k3DBrushColor : k3DBrushCounterColor);
+      k.colors3d.counter = useCt;
+      if (!silent) { renderKitchen(); toast("Столешница: " + KITCHEN_3D_COUNTER_COLORS[useCt].name); }
+      return true;
+    }
+    if (zoneKey === "apron") {
+      var useAp = (active3DColorZone === "apron") ? k3DBrushApronColor : (KITCHEN_3D_APRON_COLORS[k3DBrushColor] ? k3DBrushColor : k3DBrushApronColor);
+      k.colors3d.apron = useAp;
+      if (!silent) { renderKitchen(); toast("Фартук: " + KITCHEN_3D_APRON_COLORS[useAp].name); }
+      return true;
+    }
+    if (KITCHEN_3D_COLORS[k3DBrushColor]) {
+      k.colors3d[zoneKey] = k3DBrushColor;
+      var zRu = { lower: "Низ", upper: "Верх", antresol: "Антресоль", penal: "Пеналы", fridgeUp: "Над ХЛ", falsh: "Фальш-панель", falshFridge: "Планка над ХЛ", falshPenal: "Планка пенала", plinth: "Цоколь", plinthPenal: "Цоколь пенала" }[zoneKey] || zoneKey;
+      if (!silent) { renderKitchen(); toast("Кисть: " + zRu + " → " + KITCHEN_3D_COLORS[k3DBrushColor].name); }
+      return true;
+    }
+    return false;
+  }
 
   function syncK3DSelectionForProject(k) {
     var pid = (k && k.id) ? String(k.id) : "";
@@ -3151,12 +3400,78 @@ window.MebelApp = window.MebelApp || {};
     var delta = (visualDir > 0 ? 1 : -1) * dtDir;
     var targetIdx = res.idx + delta;
     if (targetIdx < 0 || targetIdx >= res.arr.length) return false;
-    var tmp = res.arr[res.idx];
+    var moved = res.arr[res.idx];
     res.arr[res.idx] = res.arr[targetIdx];
-    res.arr[targetIdx] = tmp;
-    if (res.tier === "up") res.arr.forEach(function(u) { if (u) delete u.t; });
+    res.arr[targetIdx] = moved;
+    if (res.tier === "up") {
+      res.arr.forEach(function(u) { if (u) delete u.t; });
+    } else if (k3DLinkUpper && moved) {
+      var targetNote = (moved.type === "cooktop" || moved.type === "oven") ? "вытяжка" : (moved.note === "мойка" ? "сушка" : "");
+      if (targetNote) {
+        var uArrL = getUppersByWall(k, res.wall);
+        var uIdxL = uArrL.findIndex(function(u) { return u && u.note === targetNote; });
+        var uTgtL = uIdxL + delta;
+        if (uIdxL >= 0 && uTgtL >= 0 && uTgtL < uArrL.length) {
+          var tmpU = uArrL[uIdxL];
+          uArrL[uIdxL] = uArrL[uTgtL];
+          uArrL[uTgtL] = tmpU;
+          uArrL.forEach(function(u) { if (u) delete u.t; });
+        }
+      }
+    }
     k._manualEdited = true;
     renderKitchen();
+    return true;
+  }
+
+  function buildK3DDoorPillsHtml(prop, explicitVal, frontW, label, fixedAuto) {
+    var cur = Math.max(0, Math.min(3, Math.floor(Number(explicitVal) || 0)));
+    var defD = fixedAuto ? fixedAuto : getDefaultKitchenDoors(frontW);
+    var opts = [
+      { v: 0, l: "Авто (" + defD + ")" },
+      { v: 1, l: "1" },
+      { v: 2, l: "2" },
+      { v: 3, l: "3" }
+    ];
+    return '<div class="k3d-door-pills" role="group" aria-label="' + esc(label || "Створки") + '">' +
+      '<span class="k3d-door-lbl">' + esc(label || "Створки") + ':</span>' +
+      opts.map(function(o) {
+        return '<button type="button" class="k3d-door-pill' + (cur === o.v ? ' active' : '') + '" data-k3d-door-prop="' + esc(prop) + '" data-k3d-door-val="' + o.v + '">' + esc(o.l) + '</button>';
+      }).join("") +
+    '</div>';
+  }
+
+  function applyK3DDoorCount(k, res, prop, rawVal) {
+    if (!k || !res || !res.item || res.kind === "corner") return false;
+    if (["doors", "topDoors", "antDoors"].indexOf(prop) < 0) return false;
+    var nv = Math.max(0, Math.min(3, Math.floor(Number(rawVal) || 0)));
+    res.item[prop] = nv;
+    k._manualEdited = true;
+    return true;
+  }
+
+  function deleteSelected3DModule(silent) {
+    var k = normalizeKitchen(state.curK);
+    var rD = resolveK3DSelection(k);
+    if (!rD || !rD.arr || rD.kind === "corner") return false;
+    var remItem = rD.arr.splice(rD.idx, 1)[0];
+    var prunedDryers = 0;
+    if (rD.tier === "up") {
+      rD.arr.forEach(function(u) { if (u) delete u.t; });
+    } else {
+      k.drawers = sumModuleDrawers(k);
+      if (remItem && remItem.id && Array.isArray(k.lowerDryers)) {
+        var beforeD = k.lowerDryers.length;
+        k.lowerDryers = k.lowerDryers.filter(function(ld) { return !ld || ld.modId !== remItem.id; });
+        prunedDryers = beforeD - k.lowerDryers.length;
+      }
+    }
+    k._manualEdited = true;
+    k3DSelection = null;
+    if (!silent) {
+      renderKitchen();
+      toast("Модуль удалён" + (prunedDryers > 0 ? " (+ привяз. сушка)" : "") + " · отмена: Ctrl+Z");
+    }
     return true;
   }
 
@@ -3181,7 +3496,7 @@ window.MebelApp = window.MebelApp || {};
     if (!res) {
       bar.classList.remove("has-sel");
       bar.setAttribute("data-k3d-sig", "");
-      bar.innerHTML = '<div class="k3d-edit-hint"><span>👆 Нажмите на любой модуль на 3D-схеме — можно двигать его стрелками ← → и менять размеры прямо здесь.</span></div>';
+      bar.innerHTML = '<div class="k3d-edit-hint"><span>' + (k3DBrushMode ? '🖌 Режим кисти активен: выберите цвет выше и нажмите на шкафы, столешницу, цоколь или фартук на 3D (Esc — выйти).' : '👆 Нажмите на любой модуль на 3D — можно двигать стрелками или мышкой, тянуть за синее ребро, менять тип, ширину, створки и удалять.') + '</span></div>';
       return;
     }
     bar.classList.add("has-sel");
@@ -3217,7 +3532,8 @@ window.MebelApp = window.MebelApp || {};
     var canLeft = !!(res.arr && res.kind !== "corner" && (res.idx - dtDir) >= 0 && (res.idx - dtDir) < res.arr.length);
     var canRight = !!(res.arr && res.kind !== "corner" && (res.idx + dtDir) >= 0 && (res.idx + dtDir) < res.arr.length);
 
-    var uiSig = [res.wall, res.tier, res.kind, res.sel.id, it.type || "", it.orient || "", it.drawers || 0, it.glass || "", it.mw ? 1 : 0, isL ? 1 : 0, isU ? 1 : 0, k.wallBSide || "right", k.cam3dFlip ? 1 : 0].join("|");
+    var hiBar = heightInfo(k);
+    var uiSig = [res.wall, res.tier, res.kind, res.sel.id, it.type || "", it.orient || "", it.drawers || 0, it.doors || 0, it.topDoors || 0, it.antDoors || 0, it.glass || "", it.antGlass || "", it.topGlass || "", it.penalGlass || "", it.mw ? 1 : 0, hiBar.hasAnt ? 1 : 0, hiBar.effH > 2700 ? 1 : 0, isL ? 1 : 0, isU ? 1 : 0, k.wallBSide || "right", k.cam3dFlip ? 1 : 0].join("|");
     var existingW = bar.querySelector("#k3dEditWidth");
     var isFocusedHere = !!(document.activeElement && bar.contains(document.activeElement) && document.activeElement.tagName === "INPUT");
 
@@ -3259,10 +3575,10 @@ window.MebelApp = window.MebelApp || {};
         optsHtml += '<select class="mod-d-input" style="width:88px !important;" data-k3d-opt="drawers" title="Ящики">' +
           [0, 1, 2, 3, 4].map(function(v) { return '<option value="' + v + '"' + (dc === v ? ' selected' : '') + '>' + (v === 0 ? 'Дверца' : v + ' ящ.') + '</option>'; }).join("") + '</select>';
         if (dc === 0) {
-          optsHtml += '<select class="mod-d-input" style="width:84px !important;" data-k3d-opt="doors" title="Створки">' + buildDoorsSelectOpts(it.doors, curW) + '</select>';
+          optsHtml += buildK3DDoorPillsHtml("doors", it.doors, curW, "Створки");
         }
       } else if (it.type === "washer") {
-        optsHtml += '<select class="mod-d-input" style="width:84px !important;" data-k3d-opt="doors" title="Створки СМ">' + buildDoorsSelectOpts(Number(it.doors) > 0 ? it.doors : 2, curW) + '</select>';
+        optsHtml += buildK3DDoorPillsHtml("doors", it.doors, curW, "Створки СМ", 2);
       } else if (it.type === "oven") {
         var od = it.ovenDrawer || "bottom";
         optsHtml += '<select class="mod-d-input" style="width:102px !important;" data-k3d-opt="ovenDrawer">' +
@@ -3280,25 +3596,71 @@ window.MebelApp = window.MebelApp || {};
           '<select class="mod-d-input" style="width:86px !important;" data-k3d-opt="topGlass">' +
           '<option value="auto"' + ((!it.topGlass || it.topGlass === "auto") ? ' selected' : '') + '>Общ.</option>' +
           '<option value="glass"' + (it.topGlass === "glass" ? ' selected' : '') + '>Стекло</option>' +
-          '<option value="solid"' + (it.topGlass === "solid" ? ' selected' : '') + '>Глух.</option></select>';
+          '<option value="solid"' + (it.topGlass === "solid" ? ' selected' : '') + '>Глух.</option></select>' +
+          buildK3DDoorPillsHtml("topDoors", it.topDoors, curW, "Створок верха");
+        if (hiBar.hasAnt && hiBar.effH > 2700) {
+          optsHtml += buildK3DDoorPillsHtml("antDoors", it.antDoors, curW, "Антр.");
+        }
       } else if (it.type === "penalG") {
         optsHtml += '<select class="mod-d-input" style="width:88px !important;" data-k3d-opt="penalGlass">' +
           '<option value="solid"' + ((it.penalGlass || "solid") === "solid" ? ' selected' : '') + '>Глухой</option>' +
-          '<option value="glass"' + (it.penalGlass === "glass" ? ' selected' : '') + '>Стекло</option></select>';
+          '<option value="glass"' + (it.penalGlass === "glass" ? ' selected' : '') + '>Стекло</option></select>' +
+          buildK3DDoorPillsHtml("doors", it.doors, curW, "Створки");
+        if (hiBar.hasAnt && hiBar.effH > 2700) {
+          optsHtml += buildK3DDoorPillsHtml("antDoors", it.antDoors, curW, "Антр.");
+        }
+      } else if (it.type === "penalGlassSide") {
+        var sgFrontWBar = (getSideGlassOrient(it, k) === "side") ? D_LOW : curW;
+        optsHtml += buildK3DDoorPillsHtml("doors", it.doors, sgFrontWBar, "Створки витр.");
+      } else if (it.type === "xl" && hiBar.hasAnt && hiBar.effH > 2700) {
+        optsHtml += buildK3DDoorPillsHtml("antDoors", it.antDoors, curW, "Антр.");
       }
-    } else if (res.tier === "up" && !res.isCorner && UPPER_TYPES[it.type] && !UPPER_TYPES[it.type].isGap) {
+    } else if (res.tier === "up" && UPPER_TYPES[it.type] && !UPPER_TYPES[it.type].isGap) {
+      var uMetaBar = UPPER_TYPES[it.type];
+      var uFrontWBar = res.isCorner ? Math.max(0, curW - D_UP) : curW;
       var uGl = it.glass || "auto";
       optsHtml += '<select class="mod-d-input" style="width:82px !important;" data-k3d-opt="glass" title="Стекло">' +
         '<option value="auto"' + (uGl === "auto" ? ' selected' : '') + '>Общ.</option>' +
         '<option value="glass"' + (uGl === "glass" ? ' selected' : '') + '>Стекло</option>' +
         '<option value="solid"' + (uGl === "solid" ? ' selected' : '') + '>Глух.</option></select>' +
-        '<select class="mod-d-input" style="width:82px !important;" data-k3d-opt="doors" title="Створки">' + buildDoorsSelectOpts(it.doors, curW) + '</select>' +
-        '<button class="btn btn-sm' + (it.note === "сушка" ? ' btn-primary' : '') + '" type="button" data-k3d-toggle-up="dryer">Сушка</button>' +
-        '<button class="btn btn-sm' + (it.mw ? ' btn-primary' : '') + '" type="button" data-k3d-toggle-up="mw">СВЧ</button>';
+        buildK3DDoorPillsHtml("doors", it.doors, uFrontWBar, "Створки");
+      if (!res.isCorner) {
+        optsHtml += '<button class="btn btn-sm' + (it.note === "сушка" ? ' btn-primary' : '') + '" type="button" data-k3d-toggle-up="dryer">Сушка</button>' +
+          '<button class="btn btn-sm' + (it.mw ? ' btn-primary' : '') + '" type="button" data-k3d-toggle-up="mw">СВЧ</button>';
+      }
+      if (hiBar.hasAnt && (uMetaBar.tier === "B" || uMetaBar.tier === "B9")) {
+        var uAGl = it.antGlass || "auto";
+        optsHtml += '<select class="mod-d-input" style="width:94px !important;" data-k3d-opt="antGlass" title="Фасад антресоли">' +
+          '<option value="auto"' + (uAGl === "auto" ? ' selected' : '') + '>Ант: общ.</option>' +
+          '<option value="glass"' + (uAGl === "glass" ? ' selected' : '') + '>Ант: стекло</option>' +
+          '<option value="solid"' + (uAGl === "solid" ? ' selected' : '') + '>Ант: глух.</option></select>' +
+          buildK3DDoorPillsHtml("antDoors", it.antDoors, uFrontWBar, "Антр.");
+      }
     }
 
-    var delHtml = (res.kind !== "corner")
-      ? '<button class="btn btn-sm btn-danger" type="button" data-k3d-del="1" title="Удалить модуль">Удалить</button>'
+    var typeSelHtml = "";
+    if (res.kind !== "corner") {
+      if (res.tier === "up") {
+        typeSelHtml = '<select class="k3d-type-sel" data-k3d-change-type="1" title="Сменить тип верхнего модуля">' +
+          Object.keys(UPPER_TYPES).map(function(uk) { return '<option value="' + uk + '"' + (it.type === uk ? ' selected' : '') + '>' + esc(UPPER_TYPES[uk].label) + '</option>'; }).join("") + '</select>';
+      } else {
+        typeSelHtml = '<select class="k3d-type-sel" data-k3d-change-type="1" title="Сменить тип нижнего модуля">' +
+          Object.keys(MODULE_TYPES).map(function(mk) { return '<option value="' + mk + '"' + (it.type === mk ? ' selected' : '') + '>' + esc(MODULE_TYPES[mk].label) + '</option>'; }).join("") + '</select>';
+      }
+    }
+    var fillRemBtn = (rem && rem.diff !== 0)
+      ? '<button class="btn btn-sm" type="button" data-k3d-fill-rem="1" style="border-color:#16a34a;color:#166534;font-weight:700;" title="Подогнать ширину выбранного модуля точно под остаток стены">Добить (' + (rem.diff > 0 ? "+" : "") + rem.diff + ')</button>'
+      : '';
+    var wChips = getK3DWidthPresets(res);
+    var wChipsHtml = '<div class="k3d-width-chips">' + wChips.map(function(wv) {
+      return '<button type="button" class="k3d-width-chip' + (curW === wv ? ' active' : '') + '" data-k3d-setw="' + wv + '">' + wv + '</button>';
+    }).join("") + '</div>';
+
+    var actionsHtml = (res.kind !== "corner")
+      ? ('<div class="k3d-edit-grp">' +
+          '<button class="btn btn-sm" type="button" data-k3d-dup="1" title="Дублировать модуль рядом (Ctrl+D)">Копия</button>' +
+          '<button class="btn btn-sm btn-danger" type="button" data-k3d-del="1" title="Удалить модуль (Del)">Удалить</button>' +
+        '</div>')
       : '';
 
     bar.setAttribute("data-k3d-sig", uiSig);
@@ -3312,17 +3674,20 @@ window.MebelApp = window.MebelApp || {};
         '<button class="btn btn-sm" type="button" data-k3d-close="1" title="Снять выделение (Esc)">×</button>' +
       '</div>' +
       '<div class="k3d-edit-row">' +
-        '<div class="k3d-edit-grp">' + moveHtml + '</div>' +
+        '<div class="k3d-edit-grp">' + moveHtml + typeSelHtml + '</div>' +
         '<div class="k3d-edit-grp">' +
           '<button class="btn btn-sm" type="button" data-k3d-dw="-50">−50</button>' +
           '<button class="btn btn-sm" type="button" data-k3d-dw="-10">−10</button>' +
           '<input type="number" inputmode="numeric" class="k3d-edit-w-input" id="k3dEditWidth" min="' + minW + '" max="' + maxW + '" step="10" value="' + curW + '" title="Ширина (мм)">' +
           '<button class="btn btn-sm" type="button" data-k3d-dw="10">+10</button>' +
           '<button class="btn btn-sm" type="button" data-k3d-dw="50">+50</button>' +
+          fillRemBtn +
           extraDimsHtml +
         '</div>' +
       '</div>' +
-      ((optsHtml || delHtml) ? ('<div class="k3d-edit-row" style="justify-content:space-between;"><div class="k3d-edit-grp">' + optsHtml + '</div>' + delHtml + '</div>') : '');
+      '<div class="k3d-edit-row">' + wChipsHtml + '</div>' +
+      ((optsHtml || actionsHtml) ? ('<div class="k3d-edit-row" style="justify-content:space-between;"><div class="k3d-edit-grp">' + optsHtml + '</div>' + actionsHtml + '</div>') : '') +
+      '<div class="k3d-kbd-hint">Клавиши: <b>←/→</b> двигать · <b>[ / ]</b> ширина ±50 · <b>1/2/3/0</b> створки · <b>G</b> стекло · <b>M</b> СВЧ · <b>Ctrl+D</b> копия · <b>Tab</b> след. · <b>Del</b> удалить · <b>B</b> кисть</div>';
   }
 
   function applyK3DWidth(k, res, rawVal, clampAlways) {
@@ -3355,23 +3720,169 @@ window.MebelApp = window.MebelApp || {};
     return true;
   }
 
+  function getSvgPointX(svgEl, clientX, clientY) {
+    try {
+      var pt = svgEl.createSVGPoint();
+      pt.x = clientX; pt.y = clientY;
+      var ctm = svgEl.getScreenCTM();
+      if (ctm) return pt.matrixTransform(ctm.inverse()).x;
+    } catch (e) {}
+    return clientX;
+  }
+
+  var k3DBrushBtn = document.getElementById("k3DBrushBtn");
+  if (k3DBrushBtn) {
+    k3DBrushBtn.addEventListener("click", function() {
+      k3DBrushMode = !k3DBrushMode;
+      renderKitchen();
+      toast(k3DBrushMode ? "Кисть включена: кликайте по зонам на 3D" : "Кисть выключена");
+    });
+  }
+  var k3DLinkUpBtn = document.getElementById("k3DLinkUpBtn");
+  if (k3DLinkUpBtn) {
+    k3DLinkUpBtn.addEventListener("click", function() {
+      k3DLinkUpper = !k3DLinkUpper;
+      try { window.localStorage.setItem(LS_K3D_LINK_KEY, k3DLinkUpper ? "1" : "0"); } catch (e) {}
+      syncK3DToolButtons();
+      toast(k3DLinkUpper ? "Связка верх↔низ включена" : "Связка верх↔низ выключена");
+    });
+  }
+  var k3DRebuildUpBtn = document.getElementById("k3DRebuildUpBtn");
+  if (k3DRebuildUpBtn) {
+    k3DRebuildUpBtn.addEventListener("click", function() {
+      rebuildUppersOnly(state.curK);
+      renderKitchen();
+      toast("Верхний ряд перестроен по нижнему");
+    });
+  }
+  var k3DEqualizeBtn = document.getElementById("k3DEqualizeBtn");
+  if (k3DEqualizeBtn) {
+    k3DEqualizeBtn.addEventListener("click", function() {
+      var k = normalizeKitchen(state.curK);
+      var res = resolveK3DSelection(k);
+      if (!res) { toast("Сначала выберите модуль на 3D"); return; }
+      equalizeK3DRow(k, res.wall, res.tier);
+    });
+  }
+
   var kSvg3DBoxEl = document.getElementById("kSvg3DBox");
   if (kSvg3DBoxEl) {
+    kSvg3DBoxEl.addEventListener("pointerdown", function(e) {
+      if (k3DBrushMode || e.button > 0) return;
+      var svgEl = kSvg3DBoxEl.querySelector("svg");
+      if (!svgEl) return;
+      var rh = e.target && e.target.closest ? e.target.closest("[data-k3d-resize]") : null;
+      if (rh) {
+        var rS = resolveK3DSelection(normalizeKitchen(state.curK));
+        if (!rS || rS.kind === "corner") return;
+        e.preventDefault();
+        k3DDrag = {
+          mode: "resize",
+          svg: svgEl,
+          startX: getSvgPointX(svgEl, e.clientX, e.clientY),
+          startW: Number(rS.item.width) || 600,
+          edgeDir: Number(rh.getAttribute("data-k3d-edge-dir")) || 1,
+          scale: Math.max(0.02, Number(rh.getAttribute("data-k3d-scale")) || 0.08),
+          lastW: Number(rS.item.width) || 600,
+          moved: false
+        };
+        kSvg3DBoxEl.classList.add("k3d-resizing");
+        return;
+      }
+      var grp = e.target && e.target.closest ? e.target.closest("[data-k3d-pick]") : null;
+      if (!grp || grp.getAttribute("data-k3d-kind") === "corner") return;
+      if (e.target.closest("[data-k3d-svg-del]") || e.target.closest("[data-k3d-add-wall]")) return;
+      k3DSelectionProjId = (state.curK && state.curK.id) ? String(state.curK.id) : "";
+      k3DDrag = {
+        mode: "reorder",
+        svg: svgEl,
+        startX: getSvgPointX(svgEl, e.clientX, e.clientY),
+        clientStartX: e.clientX,
+        wall: grp.getAttribute("data-k3d-wall") || "A",
+        tier: grp.getAttribute("data-k3d-tier") || "low",
+        kind: grp.getAttribute("data-k3d-kind") || "mod",
+        id: grp.getAttribute("data-k3d-id") || "",
+        moved: false
+      };
+    });
+
+    window.addEventListener("pointermove", function(e) {
+      if (!k3DDrag) return;
+      var k = normalizeKitchen(state.curK);
+      var svgEl = kSvg3DBoxEl.querySelector("svg") || k3DDrag.svg;
+      if (!svgEl) return;
+      var curX = getSvgPointX(svgEl, e.clientX, e.clientY);
+      if (k3DDrag.mode === "resize") {
+        var deltaW = ((curX - k3DDrag.startX) * k3DDrag.edgeDir) / k3DDrag.scale;
+        var rawNext = k3DDrag.startW + deltaW;
+        var snapped = snapK3DWidth(rawNext, !!e.shiftKey);
+        if (snapped !== k3DDrag.lastW) {
+          var rCur = resolveK3DSelection(k);
+          if (rCur && applyK3DWidth(k, rCur, snapped, true)) {
+            k3DDrag.lastW = Number(rCur.item.width) || snapped;
+            k3DDrag.moved = true;
+            renderKitchen();
+          }
+        }
+      } else if (k3DDrag.mode === "reorder") {
+        var dPx = e.clientX - k3DDrag.clientStartX;
+        if (!k3DDrag.moved && Math.abs(dPx) > 14) {
+          k3DDrag.moved = true;
+          k3DSelection = { wall: k3DDrag.wall, tier: k3DDrag.tier, kind: k3DDrag.kind, id: k3DDrag.id, cornerNum: 0 };
+          kSvg3DBoxEl.classList.add("k3d-dragging");
+        }
+        if (k3DDrag.moved && Math.abs(curX - k3DDrag.startX) >= 34) {
+          var dirMove = (curX > k3DDrag.startX) ? 1 : -1;
+          if (moveSelected3DModule(dirMove)) {
+            k3DDrag.startX = curX;
+          }
+        }
+      }
+    });
+
+    function endK3DDrag() {
+      if (!k3DDrag) return;
+      if (k3DDrag.moved) k3DSuppressNextClick = true;
+      k3DDrag = null;
+      kSvg3DBoxEl.classList.remove("k3d-dragging", "k3d-resizing");
+    }
+    window.addEventListener("pointerup", endK3DDrag);
+    window.addEventListener("pointercancel", endK3DDrag);
+
     kSvg3DBoxEl.addEventListener("click", function(e) {
+      if (k3DSuppressNextClick) { k3DSuppressNextClick = false; return; }
+      if (k3DBrushMode) {
+        var zEl = e.target && e.target.closest ? e.target.closest("[data-k3d-zone]") : null;
+        if (zEl) {
+          e.stopPropagation();
+          paint3DZoneWithBrush(zEl.getAttribute("data-k3d-zone"));
+        }
+        return;
+      }
+      if (e.target && e.target.closest && e.target.closest("[data-k3d-svg-del]")) {
+        e.stopPropagation();
+        deleteSelected3DModule();
+        return;
+      }
+      var addBtn = e.target && e.target.closest ? e.target.closest("[data-k3d-add-wall]") : null;
+      if (addBtn) {
+        e.stopPropagation();
+        add3DModuleAtWallEnd(addBtn.getAttribute("data-k3d-add-wall") || "A", addBtn.getAttribute("data-k3d-add-tier") || "low");
+        return;
+      }
       var grp = e.target && e.target.closest ? e.target.closest("[data-k3d-pick]") : null;
       if (!grp) {
         if (k3DSelection) { k3DSelection = null; renderKitchen(); }
         return;
       }
       k3DSelectionProjId = (state.curK && state.curK.id) ? String(state.curK.id) : "";
-      var nextSel = {
+      k3DSelection = {
         wall: grp.getAttribute("data-k3d-wall") || "A",
         tier: grp.getAttribute("data-k3d-tier") || "low",
         kind: grp.getAttribute("data-k3d-kind") || "mod",
         id: grp.getAttribute("data-k3d-id") || "",
         cornerNum: Number(grp.getAttribute("data-k3d-cnum")) || 0
       };
-      k3DSelection = nextSel;
       renderKitchen();
     });
   }
@@ -3384,6 +3895,14 @@ window.MebelApp = window.MebelApp || {};
       var k = normalizeKitchen(state.curK);
       if (btn.getAttribute("data-k3d-close")) {
         k3DSelection = null; renderKitchen(); return;
+      }
+      var dProp = btn.getAttribute("data-k3d-door-prop");
+      if (dProp) {
+        var rDr = resolveK3DSelection(k);
+        if (rDr && applyK3DDoorCount(k, rDr, dProp, btn.getAttribute("data-k3d-door-val"))) {
+          renderKitchen();
+        }
+        return;
       }
       var mv = btn.getAttribute("data-k3d-move");
       if (mv != null) {
@@ -3450,17 +3969,22 @@ window.MebelApp = window.MebelApp || {};
         }
         return;
       }
+      if (btn.getAttribute("data-k3d-fill-rem")) {
+        fillSelected3DRemainder();
+        return;
+      }
+      var setWVal = btn.getAttribute("data-k3d-setw");
+      if (setWVal != null) {
+        var rSw = resolveK3DSelection(k);
+        if (rSw && applyK3DWidth(k, rSw, Number(setWVal), true)) renderKitchen();
+        return;
+      }
+      if (btn.getAttribute("data-k3d-dup")) {
+        duplicateSelected3DModule();
+        return;
+      }
       if (btn.getAttribute("data-k3d-del")) {
-        var rD = resolveK3DSelection(k);
-        if (rD && rD.arr && rD.kind !== "corner") {
-          rD.arr.splice(rD.idx, 1);
-          if (rD.tier === "up") rD.arr.forEach(function(u) { if (u) delete u.t; });
-          else k.drawers = sumModuleDrawers(k);
-          k._manualEdited = true;
-          k3DSelection = null;
-          renderKitchen();
-          toast("Модуль удалён");
-        }
+        deleteSelected3DModule();
       }
     });
 
@@ -3510,6 +4034,10 @@ window.MebelApp = window.MebelApp || {};
         if (r.item.orient !== "front") r.item.width = dpC;
         k._manualEdited = true; renderKitchen(); return;
       }
+      if (e.target.getAttribute("data-k3d-change-type")) {
+        changeSelected3DType(e.target.value);
+        return;
+      }
       var opt = e.target.getAttribute("data-k3d-opt");
       if (!opt) return;
       if (opt === "drawers") {
@@ -3527,15 +4055,75 @@ window.MebelApp = window.MebelApp || {};
   }
 
   document.addEventListener("keydown", function(e) {
-    if (state.tab !== "calc" || state.mode !== "kitchen" || !k3DSelection) return;
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (state.tab !== "calc" || state.mode !== "kitchen") return;
     var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
     var box3 = document.getElementById("kSvg3DBox");
     if (!box3 || box3.classList.contains("svg-pane-hidden")) return;
+    var key = String(e.key || "").toLowerCase();
+
+    // Ctrl+D / Cmd+D — дублировать выбранный модуль
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (key === "d" || key === "в" || e.code === "KeyD") && k3DSelection) {
+      e.preventDefault();
+      duplicateSelected3DModule();
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    if (key === "b" || key === "и") {
+      k3DBrushMode = !k3DBrushMode;
+      renderKitchen();
+      toast(k3DBrushMode ? "Кисть включена" : "Кисть выключена");
+      return;
+    }
+    if (e.key === "Escape") {
+      if (k3DBrushMode) { k3DBrushMode = false; renderKitchen(); return; }
+      if (k3DSelection) { k3DSelection = null; renderKitchen(); return; }
+      return;
+    }
+    if (!k3DSelection) return;
+
+    var k = normalizeKitchen(state.curK);
+    var r = resolveK3DSelection(k);
+    if (!r) return;
+
     if (e.key === "ArrowLeft") { e.preventDefault(); moveSelected3DModule(-1); }
     else if (e.key === "ArrowRight") { e.preventDefault(); moveSelected3DModule(1); }
-    else if (e.key === "Escape") { k3DSelection = null; renderKitchen(); }
+    else if (e.key === "Tab") { e.preventDefault(); cycleSelected3DModule(e.shiftKey ? -1 : 1); }
+    else if (e.key === "Delete" || e.key === "Backspace") { if (deleteSelected3DModule()) e.preventDefault(); }
+    else if (e.key === "[" || e.key === "{" || key === "х" || e.code === "BracketLeft") {
+      e.preventDefault();
+      applyK3DWidth(k, r, (Number(r.item.width) || 600) - (e.shiftKey ? 10 : 50), true);
+      renderKitchen();
+    } else if (e.key === "]" || e.key === "}" || key === "ъ" || e.code === "BracketRight") {
+      e.preventDefault();
+      applyK3DWidth(k, r, (Number(r.item.width) || 600) + (e.shiftKey ? 10 : 50), true);
+      renderKitchen();
+    } else if (["0", "1", "2", "3"].indexOf(e.key) >= 0) {
+      var targetProp = (r.tier === "low" && r.item.type === "penal") ? "topDoors" : "doors";
+      if (applyK3DDoorCount(k, r, targetProp, Number(e.key))) renderKitchen();
+    } else if (key === "g" || key === "п") {
+      if (r.tier === "up" && !r.isCorner) {
+        r.item.glass = isUpperGlass(r.item, k) ? "solid" : "glass";
+        k._manualEdited = true; renderKitchen();
+      } else if (r.item.type === "penal") {
+        r.item.topGlass = isPenalOvenTopGlass(r.item, k) ? "solid" : "glass";
+        k._manualEdited = true; renderKitchen();
+      } else if (r.item.type === "penalG") {
+        r.item.penalGlass = isPenalStorageGlass(r.item, k) ? "solid" : "glass";
+        k._manualEdited = true; renderKitchen();
+      }
+    } else if (key === "m" || key === "ь") {
+      if (r.tier === "up" && !r.isCorner && UPPER_TYPES[r.item.type] && !UPPER_TYPES[r.item.type].isGap) {
+        r.item.mw = !r.item.mw;
+        if (r.item.mw && (r.item.note === "сушка" || r.item.note === "вытяжка")) r.item.note = "";
+        k._manualEdited = true; renderKitchen();
+      } else if (r.item.type === "penal") {
+        r.item.hasMw = !isPenalOvenHasMw(r.item, k);
+        if (k.appliances) k.appliances.penalHasMw = r.item.hasMw;
+        k._manualEdited = true; renderKitchen();
+      }
+    }
   });
 
   var wSchemeTabs = document.getElementById("wSchemeTabs");
@@ -5485,7 +6073,7 @@ window.MebelApp = window.MebelApp || {};
   ["kSvgPlanBox", "kSvgElevBox", "kSvg3DBox"].forEach(function(id) {
     var box = document.getElementById(id);
     if (box) box.addEventListener("dblclick", function(e) {
-      if (id === "kSvg3DBox" && e && e.target && e.target.closest && e.target.closest("[data-k3d-pick]")) return;
+      if (id === "kSvg3DBox" && e && e.target && e.target.closest && (e.target.closest("[data-k3d-pick]") || e.target.closest("[data-k3d-svg-del]") || e.target.closest("[data-k3d-add-wall]") || e.target.closest("[data-k3d-resize]") || k3DBrushMode)) return;
       openSvgZoomModal("kitchen");
     });
   });
@@ -5862,7 +6450,7 @@ window.MebelApp = window.MebelApp || {};
     toast("Индексация выполнена (" + sign + pct + "%, обновлено позиций: " + changed + ")");
   });
 
-  // 6. Встроенный самотест формул (52 эталонных проверок)
+  // 6. Встроенный самотест формул (64 эталонных проверок)
   function runFormulaSelfTest() {
     var savedPrices = state.prices;
     state.prices = defaultPrices();
@@ -6140,6 +6728,72 @@ window.MebelApp = window.MebelApp || {};
         check("51. Кухня: normalizeKitchen проставляет id старым модулям без id", !!(kUpId.modsA[0].id && kUpId.uppersA[0].id), "ids generated");
         var sameOk = same3DPick({ wall: "A", tier: "low", kind: "mod", id: "x1" }, { wall: "A", tier: "low", kind: "mod", id: "x1" }) && !same3DPick({ wall: "A", tier: "low", kind: "mod", id: "x1" }, { wall: "B", tier: "low", kind: "mod", id: "x1" });
         check("52. Кухня 3D: точное сравнение выделенного модуля same3DPick", sameOk && pickOpenTag3D({ wall: "A", tier: "low", kind: "mod", id: "x1" }, true).indexOf("is-selected") >= 0, "ok");
+        var kDelT = normalizeKitchen({ id: "t3d_del", layout: "straight", wallA: 1800, modsA: [{ id: "dm1", type: "base", width: 600, drawers: 2 }, { id: "dm2", type: "base", width: 600 }], lowerDryers: [{ id: "ld1", size: 600, modId: "dm1" }] });
+        state.curK = kDelT; k3DSelectionProjId = "t3d_del";
+        k3DSelection = { wall: "A", tier: "low", kind: "mod", id: "dm1", cornerNum: 0 };
+        var delOk = deleteSelected3DModule(true);
+        var kCornKeep = normalizeKitchen({ id: "t3d_ck", layout: "L", wallA: 2400, wallB: 1800 });
+        state.curK = kCornKeep; k3DSelectionProjId = "t3d_ck";
+        k3DSelection = { wall: "B", tier: "low", kind: "corner", id: "corner_1", cornerNum: 1 };
+        var cornerBlocked = !deleteSelected3DModule(true);
+        check("53. Кухня 3D: удаление модуля + очистка сушки + защита нижн. угла", delOk && cornerBlocked && kDelT.modsA.length === 1 && kDelT.modsA[0].id === "dm2" && kDelT.lowerDryers.length === 0, "left=" + kDelT.modsA.length + ", cornerProtected=" + cornerBlocked);
+        var kDrT = normalizeKitchen({ id: "t3d_dr", layout: "L", wallA: 2400, wallB: 1600, ceiling: 2800, modsA: [{ id: "p1", type: "penalG", width: 600, doors: 1 }, { id: "p2", type: "penal", width: 600, topDoors: 1 }], uppersA: [{ id: "uc1", type: "U_B", width: 900, doors: 1 }] });
+        state.curK = kDrT; k3DSelectionProjId = "t3d_dr";
+        k3DSelection = { wall: "A", tier: "low", kind: "mod", id: "p1", cornerNum: 0 };
+        var d1 = applyK3DDoorCount(kDrT, resolveK3DSelection(kDrT), "doors", 2);
+        k3DSelection = { wall: "A", tier: "low", kind: "mod", id: "p2", cornerNum: 0 };
+        var d2 = applyK3DDoorCount(kDrT, resolveK3DSelection(kDrT), "topDoors", 2);
+        var d3 = applyK3DDoorCount(kDrT, resolveK3DSelection(kDrT), "antDoors", 2);
+        k3DSelection = { wall: "A", tier: "up", kind: "upper_corner", id: "uc1", cornerNum: 1 };
+        var d4 = applyK3DDoorCount(kDrT, resolveK3DSelection(kDrT), "doors", 2);
+        check("54. Кухня 3D: смена створок на пенале, ДХ+СВ, антресоли и угловом верхе", d1 && d2 && d3 && d4 && kDrT.modsA[0].doors === 2 && kDrT.modsA[1].topDoors === 2 && kDrT.modsA[1].antDoors === 2 && kDrT.uppersA[0].doors === 2, "doors=2/2/2/2");
+        var kSvgCheck = normalizeKitchen({ id: "t3d_svg", layout: "straight", wallA: 1200, modsA: [{ id: "sv1", type: "penalG", width: 600, doors: 2 }, { id: "sv2", type: "base", width: 600 }] });
+        var oldSvgHtml = document.getElementById("kSvg3DBox").innerHTML;
+        render3DSvg(computeLayout(kSvgCheck), false, 16, kSvgCheck, { wall: "A", tier: "low", kind: "mod", id: "sv1", cornerNum: 0 });
+        var svgWithDel = document.getElementById("kSvg3DBox").innerHTML;
+        render3DSvg(computeLayout(kSvgCheck), false, 16, kSvgCheck, null);
+        var svgNoDel = document.getElementById("kSvg3DBox").innerHTML;
+        document.getElementById("kSvg3DBox").innerHTML = oldSvgHtml;
+        check("55. Кухня 3D: плавающая кнопка × есть при выборе и отсутствует без выбора", svgWithDel.indexOf("data-k3d-svg-del") >= 0 && svgNoDel.indexOf("data-k3d-svg-del") < 0, "svg overlay ok");
+        var pillsH = buildK3DDoorPillsHtml("doors", 2, 600, "Створки");
+        check("56. Кухня 3D: кнопки створок Авто/1/2/3 выделяют выбранное число", pillsH.indexOf('data-k3d-door-val="2"') >= 0 && pillsH.indexOf('k3d-door-pill active" data-k3d-door-prop="doors" data-k3d-door-val="2"') >= 0, "pills ok");
+        // v48 checks #57-#64
+        var kDup = normalizeKitchen({ id: "t48_dup", layout: "straight", wallA: 2400, modsA: [{ id: "dp1", type: "base", width: 600, drawers: 2 }] });
+        state.curK = kDup; k3DSelectionProjId = "t48_dup";
+        k3DSelection = { wall: "A", tier: "low", kind: "mod", id: "dp1", cornerNum: 0 };
+        var dupOk = duplicateSelected3DModule(true);
+        check("57. Кухня 3D: дублирование модуля (Копия / Ctrl+D) даёт новый id и пересчитывает ящики", dupOk && kDup.modsA.length === 2 && kDup.modsA[1].id !== "dp1" && kDup.drawers === 4, "len=" + kDup.modsA.length + ", dr=" + kDup.drawers);
+        var kAddEnd = normalizeKitchen({ id: "t48_add", layout: "straight", wallA: 1700, modsA: [{ id: "ae1", type: "base", width: 1200 }] });
+        state.curK = kAddEnd; k3DSelectionProjId = "t48_add";
+        var addEndOk = add3DModuleAtWallEnd("A", "low", true);
+        check("58. Кухня 3D: кнопка + Низ добавляет модуль ровно под остаток (500 мм)", addEndOk && kAddEnd.modsA.length === 2 && kAddEnd.modsA[1].width === 500, "w=" + kAddEnd.modsA[1].width);
+        var kFill = normalizeKitchen({ id: "t48_fill", layout: "straight", wallA: 1800, modsA: [{ id: "fl1", type: "base", width: 600 }, { id: "fl2", type: "base", width: 850 }] });
+        state.curK = kFill; k3DSelectionProjId = "t48_fill";
+        k3DSelection = { wall: "A", tier: "low", kind: "mod", id: "fl1", cornerNum: 0 };
+        var fillOk = fillSelected3DRemainder(true);
+        check("59. Кухня 3D: «Добить остаток» расширяет выбранный модуль ровно до стены", fillOk && kFill.modsA[0].width === 950, "w=" + kFill.modsA[0].width);
+        var kChg = normalizeKitchen({ id: "t48_chg", layout: "straight", wallA: 1800, modsA: [{ id: "ch1", type: "base", width: 600, drawers: 3 }], lowerDryers: [{ id: "ldc", size: 600, modId: "ch1" }] });
+        state.curK = kChg; k3DSelectionProjId = "t48_chg";
+        k3DSelection = { wall: "A", tier: "low", kind: "mod", id: "ch1", cornerNum: 0 };
+        var chgOk = changeSelected3DType("washer", true);
+        check("60. Кухня 3D: смена типа Base → Стиральная машина (650 мм, 2 ств., сброс ящ./сушки)", chgOk && kChg.modsA[0].type === "washer" && kChg.modsA[0].width === 650 && kChg.modsA[0].doors === 2 && kChg.drawers === 0 && kChg.lowerDryers.length === 0, "type=" + kChg.modsA[0].type);
+        var kEq = normalizeKitchen({ id: "t48_eq", layout: "straight", wallA: 2400, modsA: [{ id: "e1", type: "base", width: 400 }, { id: "e2", type: "dw", width: 600 }, { id: "e3", type: "base", width: 500 }] });
+        state.curK = kEq;
+        var eqOk = equalizeK3DRow(kEq, "A", "low", true);
+        check("61. Кухня 3D: «Выровнять ряд» делит остаток только между base, не трогая ПММ", eqOk && kEq.modsA[1].width === 600 && (kEq.modsA[0].width + kEq.modsA[2].width) === 1800 && kEq.modsA[0].width === 900, "w=" + kEq.modsA[0].width + "/" + kEq.modsA[1].width + "/" + kEq.modsA[2].width);
+        var kSnapOk = snapK3DWidth(592, false) === 600 && snapK3DWidth(442, false) === 450 && snapK3DWidth(523, true) === 520;
+        check("62. Кухня 3D: магнитное прилипание ширины (592→600, 442→450, Shift: 523→520)", kSnapOk, "snap ok");
+        var kBr = normalizeKitchen({ id: "t48_br", layout: "straight", wallA: 1200, modsA: [{ id: "br1", type: "base", width: 600 }, { id: "br2", type: "base", width: 600 }] });
+        state.curK = kBr;
+        var savedBrCol = k3DBrushColor; k3DBrushColor = "cashmere";
+        var brOk = paint3DZoneWithBrush("upper", true);
+        k3DBrushColor = savedBrCol;
+        check("63. Кухня 3D: режим «Кисть» красит зону верхних фасадов выбранным цветом", brOk && kBr.colors3d.upper === "cashmere", "upper=" + kBr.colors3d.upper);
+        var oldSvg48 = document.getElementById("kSvg3DBox").innerHTML;
+        render3DSvg(computeLayout(kFill), false, 16, kFill, { wall: "A", tier: "low", kind: "mod", id: "fl1", cornerNum: 0 }, { brushMode: false });
+        var h48 = document.getElementById("kSvg3DBox").innerHTML;
+        document.getElementById("kSvg3DBox").innerHTML = oldSvg48;
+        check("64. Кухня 3D: ручка ресайза и кнопка + в торце стены отображаются в оверлее", h48.indexOf("data-k3d-resize") >= 0 && h48.indexOf("data-k3d-add-wall") >= 0 && h48.indexOf("data-k3d-zone=") >= 0, "overlays ok");
       } finally {
         state.curK = savedCurK3; k3DSelection = savedSel3; k3DSelectionProjId = savedSelP3;
       }
@@ -6212,7 +6866,7 @@ window.MebelApp = window.MebelApp || {};
 
 /* Экспорт публичного API в единое пространство имён window.MebelApp */
 window.MebelApp = Object.assign(window.MebelApp || {}, {
-  version: "40.1-modular",
+  version: "48.0-modular",
   openBundleKpModal: openBundleKpModal,
   openKpCompareModal: openKpCompareModal,
   renderClientCard: renderClientCard,

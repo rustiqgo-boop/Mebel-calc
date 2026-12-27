@@ -1107,7 +1107,7 @@ window.MebelApp = window.MebelApp || {};
     if (!a || !b) return false;
     return a.wall === b.wall && a.tier === b.tier && a.kind === b.kind && String(a.id) === String(b.id);
   }
-  function pickOpenTag3D(pk, isSel) {
+  function pickOpenTag3D(pk, isSel, zoneKey) {
     if (!pk) return "";
     return '<g class="k3d-pick-box' + (isSel ? ' is-selected' : '') + '"' +
       ' data-k3d-pick="1"' +
@@ -1115,10 +1115,30 @@ window.MebelApp = window.MebelApp || {};
       ' data-k3d-tier="' + esc(pk.tier) + '"' +
       ' data-k3d-kind="' + esc(pk.kind) + '"' +
       ' data-k3d-id="' + esc(String(pk.id)) + '"' +
+      (zoneKey ? (' data-k3d-zone="' + esc(zoneKey) + '"') : '') +
       (pk.cornerNum ? (' data-k3d-cnum="' + pk.cornerNum + '"') : '') + '>';
   }
 
-  function render3DSvg(lay, hasWallPanel, fridgeSideThick, kObj, selPick) {
+  function resolve3DBoxColorZone(bx) {
+    if (!bx) return "";
+    if (bx.isUnifiedSheet) {
+      if (bx.sheetKind === "counter_sheet") return "counter";
+      if (bx.sheetKind === "plinth_sheet") return (bx.cPal && bx.cPal.key && bx.cPal === bx.penalPlinthPal) ? "plinthPenal" : "plinth";
+      if (bx.sheetKind === "falsh_sheet") return bx.falshZone || "falsh";
+      return "";
+    }
+    if (bx.kind === "ant") return "antresol";
+    if (bx.kind === "upper" || bx.kind === "upper_corner") return "upper";
+    if (bx.kind === "fridge_up") return "fridgeUp";
+    if (bx.kind === "penal" || bx.kind === "penalG" || bx.kind === "penalGlassSide" || bx.kind === "xl") return "penal";
+    if (bx.kind === "dobor" || bx.kind === "fridge_side") return "falsh";
+    if (bx.isLowBase || bx.kind === "corner" || bx.isIslandBody) return "lower";
+    if (bx.isIslandTop) return "counter";
+    return "";
+  }
+
+  function render3DSvg(lay, hasWallPanel, fridgeSideThick, kObj, selPick, opts3D) {
+    var brushMode3D = !!(opts3D && opts3D.brushMode);
     var gType3D = (kObj && kObj.glassType) || "plain";
     var sideT = fridgeSideThick || SIDE_PANEL_T;
     var hi = lay.hi;
@@ -1312,6 +1332,7 @@ window.MebelApp = window.MebelApp || {};
           if (hi.hasAnt && hi.effH > 2700 && !isSG3A) {
             pushBox(x, 0, pH, it.w, pDepthA, hi.antH, "A", "ant", pAnt3, "Г9", it.t, it.t + it.w, it.t, it.t + it.w);
             boxes[boxes.length - 1].isGlass = !!(kObj && kObj.glassAntAll);
+            boxes[boxes.length - 1].doors = resolveKitchenDoors(m.antDoors, it.w);
             boxes[boxes.length - 1].glassLed = (kObj && kObj.glassAntLed) || "none";
             boxes[boxes.length - 1].glassShelves = 1;
             boxes[boxes.length - 1].pick = pkPenA;
@@ -1457,6 +1478,7 @@ window.MebelApp = window.MebelApp || {};
             if (hi.hasAnt && hi.effH > 2700 && !isSG3B) {
               pushBox(pxB, it.t, pH, pDepthB, it.w, hi.antH, "B", "ant", pAnt3, "Г9", it.t, it.t + it.w, it.t, it.t + it.w);
               boxes[boxes.length - 1].isGlass = !!(kObj && kObj.glassAntAll);
+              boxes[boxes.length - 1].doors = resolveKitchenDoors(m.antDoors, it.w);
               boxes[boxes.length - 1].glassLed = (kObj && kObj.glassAntLed) || "none";
               boxes[boxes.length - 1].glassShelves = 1;
               boxes[boxes.length - 1].pick = pkPenB;
@@ -1597,6 +1619,7 @@ window.MebelApp = window.MebelApp || {};
             if (hi.hasAnt && hi.effH > 2700 && !isSG3C) {
               pushBox(pxC, it.t, pHC, pDepthC, it.w, hi.antH, "C", "ant", pAnt3, "Г9", it.t, it.t + it.w, it.t, it.t + it.w);
               boxes[boxes.length - 1].isGlass = !!(kObj && kObj.glassAntAll);
+              boxes[boxes.length - 1].doors = resolveKitchenDoors(m.antDoors, it.w);
               boxes[boxes.length - 1].glassLed = (kObj && kObj.glassAntLed) || "none";
               boxes[boxes.length - 1].glassShelves = 1;
               boxes[boxes.length - 1].pick = pkPenC;
@@ -1684,6 +1707,12 @@ window.MebelApp = window.MebelApp || {};
         bxObj.isUnifiedSheet = true;
         bxObj.sheetKind = kindName;
         bxObj.sheetDepth = r.depth;
+        if (kindName === "plinth_sheet" && r.pal === pPlinthPenal3 && pPlinthPenal3 !== pPlinth3) bxObj.penalPlinthPal = pPlinthPenal3;
+        if (kindName === "falsh_sheet") {
+          if (r.pal === pFalshFridge3 && pFalshFridge3 !== pFalshTop3) bxObj.falshZone = "falshFridge";
+          else if (r.pal === pFalshPenal3 && pFalshPenal3 !== pFalshTop3) bxObj.falshZone = "falshPenal";
+          else bxObj.falshZone = "falsh";
+        }
         if (attachDecor) {
           bxObj.hobs = (wallHobs3[wKey] || []).filter(function(h) { return h.t0 >= r.t0 - 2 && h.t1 <= r.t1 + 2; });
           bxObj.sinks = (wallSinks3[wKey] || []).filter(function(sp) { return sp[0] >= r.t0 - 20 && sp[1] <= r.t1 + 20; });
@@ -1831,6 +1860,8 @@ window.MebelApp = window.MebelApp || {};
     var pts = [];
     var out = [];
     var outSel = [];
+    var selAnchor = null;
+    var resizeAnchor = null;
     var textBounds = [];
     function regPt(q) { pts.push(q); return q; }
     function regTextBounds(x, y, txt, fs, anchor) {
@@ -1857,15 +1888,16 @@ window.MebelApp = window.MebelApp || {};
     var apronDash = (c3dRaw.apron && c3dRaw.apron !== "auto") ? '' : ' stroke-dasharray="3,2"';
 
     // Задняя стена А: фартук 600 мм (z = hLow..zUpBot)
+    var apAttr = brushMode3D ? ' class="k3d-brush-target" data-k3d-zone="apron" pointer-events="all"' : ' pointer-events="none"';
     var aAp = [regPt(proj(0, 0, hi.hLow)), regPt(proj(wA, 0, hi.hLow)), regPt(proj(wA, 0, hi.zUpBot)), regPt(proj(0, 0, hi.zUpBot))];
-    out.push('<polygon points="' + polyStr(aAp) + '" fill="' + apronSt.fill + '" stroke="' + apronSt.stroke + '" stroke-width="0.65"' + apronDash + '/>');
+    out.push('<polygon' + apAttr + ' points="' + polyStr(aAp) + '" fill="' + apronSt.fill + '" stroke="' + apronSt.stroke + '" stroke-width="0.65"' + apronDash + '/>');
     if (lay.isL && !camFlip) {
       var bAp = [regPt(proj(cX, 0, hi.hLow)), regPt(proj(cX, wB, hi.hLow)), regPt(proj(cX, wB, hi.zUpBot)), regPt(proj(cX, 0, hi.zUpBot))];
-      out.push('<polygon points="' + polyStr(bAp) + '" fill="' + apronSt.fill + '" stroke="' + apronSt.stroke + '" stroke-width="0.65"' + apronDash + '/>');
+      out.push('<polygon' + apAttr + ' points="' + polyStr(bAp) + '" fill="' + apronSt.fill + '" stroke="' + apronSt.stroke + '" stroke-width="0.65"' + apronDash + '/>');
     }
     if (lay.isU && camFlip) {
       var cAp = [regPt(proj(eX, 0, hi.hLow)), regPt(proj(eX, wC, hi.hLow)), regPt(proj(eX, wC, hi.zUpBot)), regPt(proj(eX, 0, hi.zUpBot))];
-      out.push('<polygon points="' + polyStr(cAp) + '" fill="' + apronSt.fill + '" stroke="' + apronSt.stroke + '" stroke-width="0.65"' + apronDash + '/>');
+      out.push('<polygon' + apAttr + ' points="' + polyStr(cAp) + '" fill="' + apronSt.fill + '" stroke="' + apronSt.stroke + '" stroke-width="0.65"' + apronDash + '/>');
     }
 
     function roomLine(p1, p2) {
@@ -1938,9 +1970,10 @@ window.MebelApp = window.MebelApp || {};
       var lblCol = isDarkBox ? "#f8fafc" : "#0f172a";
       var lblHalo = isDarkBox ? "#0f172a" : "#ffffff";
 
+      var bxZoneKey = resolve3DBoxColorZone(bx);
       if (bx.isUnifiedSheet) {
         // Единый лист (столешница / планка над кухней / цоколь): без швов между модулями и без линии стыка в углу!
-        out.push('<g pointer-events="none">');
+        out.push(brushMode3D && bxZoneKey ? ('<g class="k3d-brush-target" data-k3d-zone="' + bxZoneKey + '" pointer-events="all">') : '<g pointer-events="none">');
         var shStroke = bx.sheetKind === "plinth_sheet" ? "0.6" : "0.75";
         out.push('<polygon points="' + polyStr(topPoly) + '" fill="' + bx.topC + '" stroke="' + (pal.topFlat || "#cbd5e1") + '" stroke-width="0.6" stroke-linejoin="round"/>');
         var zTopSh = bx.z + bx.dz;
@@ -2027,8 +2060,9 @@ window.MebelApp = window.MebelApp || {};
         return;
       }
 
-      var isSelBox = !!(selPick && bx.pick && same3DPick(bx.pick, selPick));
-      if (bx.pick) out.push(pickOpenTag3D(bx.pick, isSelBox));
+      var isSelBox = !!(!brushMode3D && selPick && bx.pick && same3DPick(bx.pick, selPick));
+      if (bx.pick) out.push(pickOpenTag3D(bx.pick, isSelBox, bxZoneKey));
+      else if (brushMode3D && bxZoneKey) out.push('<g class="k3d-brush-target" data-k3d-zone="' + bxZoneKey + '" pointer-events="all">');
       else out.push('<g pointer-events="none">');
       out.push('<polygon points="' + polyStr(topPoly) + '" fill="' + bx.topC + '" stroke="' + stCol + '" stroke-width="0.85" stroke-linejoin="round"/>');
       out.push('<polygon points="' + polyStr(frontPoly) + '" fill="' + bx.frontC + '" stroke="' + stCol + '" stroke-width="0.85" stroke-linejoin="round"/>');
@@ -2137,6 +2171,17 @@ window.MebelApp = window.MebelApp || {};
           var pu1 = (pdi + 1) / pDoors3 - (pdi < pDoors3 - 1 ? 0.008 : 0);
           drawGlassFace3D(onSide3, pu0, pu1, H_PLINTH, zDiv3 - 8, bx.glassLed, shL3);
           drawGlassFace3D(onSide3, pu0, pu1, zDiv3 + 8, bxTopZ, bx.glassLed, shU3);
+        }
+      }
+
+      // Глухой пенал 600 (penalG): вертикальные швы створок при doors > 1
+      if (bx.kind === "penalG" && !bx.isGlassPenalFront && frontVis) {
+        var pgD3 = Math.max(1, Math.min(3, Math.floor(Number(bx.doors) || 1)));
+        if (pgD3 > 1) {
+          for (var spg = 1; spg < pgD3; spg++) {
+            var spgSeg = doorSubRectPoly(spg / pgD3, spg / pgD3, bx.z, bxTopZ);
+            out.push('<line x1="' + spgSeg[0][0].toFixed(1) + '" y1="' + spgSeg[0][1].toFixed(1) + '" x2="' + spgSeg[3][0].toFixed(1) + '" y2="' + spgSeg[3][1].toFixed(1) + '" stroke="' + seamCol + '" stroke-width="0.75"/>');
+          }
         }
       }
 
@@ -2439,6 +2484,24 @@ window.MebelApp = window.MebelApp || {};
         outSel.push('<polygon points="' + polyStr(topPoly) + '" fill="#2563eb" fill-opacity="0.14" stroke="#2563eb" stroke-width="2.0" stroke-linejoin="round"/>');
         outSel.push('<polygon points="' + polyStr(frontPoly) + '" fill="#2563eb" fill-opacity="0.14" stroke="#2563eb" stroke-width="2.0" stroke-linejoin="round"/>');
         outSel.push('<polygon points="' + polyStr(sidePoly) + '" fill="#2563eb" fill-opacity="0.18" stroke="#2563eb" stroke-width="2.0" stroke-linejoin="round"/>');
+        var topRightPt = topPoly.reduce(function(bestPt, q) {
+          return (!bestPt || q[1] < bestPt[1] - 0.5 || (Math.abs(q[1] - bestPt[1]) <= 0.5 && q[0] > bestPt[0])) ? q : bestPt;
+        }, null);
+        if (topRightPt && (!selAnchor || topRightPt[1] < selAnchor.y - 0.5 || (Math.abs(topRightPt[1] - selAnchor.y) <= 0.5 && topRightPt[0] > selAnchor.x))) {
+          selAnchor = { x: topRightPt[0], y: topRightPt[1] };
+        }
+        if (bx.pick.kind !== "corner" && (!resizeAnchor || bx.z < resizeAnchor.z)) {
+          var rhPt;
+          var eDir = (bx.wall === "A") ? (bRight ? -1 : 1) : (camLeft ? 1 : -1);
+          if (bx.wall === "A") {
+            var rxE = bRight ? bx.x : (bx.x + bx.dx);
+            rhPt = proj(rxE, bx.y + bx.dy, bx.z + bx.dz * 0.5);
+          } else {
+            var fxE = camLeft ? bx.x : (bx.x + bx.dx);
+            rhPt = proj(fxE, bx.y + bx.dy, bx.z + bx.dz * 0.5);
+          }
+          resizeAnchor = { x: rhPt[0], y: rhPt[1], z: bx.z, edgeDir: eDir, wall: bx.wall };
+        }
       }
     });
     if (outSel.length) {
@@ -2805,6 +2868,75 @@ window.MebelApp = window.MebelApp || {};
       '<pattern id="k3dConcreteTop" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#959da8"/><circle cx="3" cy="4" r="0.8" fill="#64748b" fill-opacity="0.35"/><circle cx="11" cy="7" r="1.1" fill="#e2e8f0" fill-opacity="0.22"/><circle cx="7" cy="13" r="0.9" fill="#475569" fill-opacity="0.28"/><circle cx="14" cy="12" r="0.7" fill="#cbd5e1" fill-opacity="0.25"/></pattern>' +
       '<pattern id="k3dTileW" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#ffffff"/><path d="M0 5 H14 M0 10 H14 M7 0 V5 M0 5 V10" stroke="#cbd5e1" stroke-width="0.6" fill="none"/></pattern>' +
       '</defs>';
+    if (!brushMode3D && selAnchor && selPick && selPick.kind !== "corner") {
+      var dxBtn = Math.max(vbX + 10, Math.min(vbX + vbW - 10, selAnchor.x + 2));
+      var dyBtn = Math.max(vbY + 10, Math.min(vbY + vbH - 10, selAnchor.y - 2));
+      out.push(
+        '<g class="k3d-sel-overlay k3d-svg-del-btn" data-k3d-svg-del="1" pointer-events="all" style="cursor:pointer;">' +
+          '<title>Удалить выбранный модуль (Del)</title>' +
+          '<circle cx="' + dxBtn.toFixed(1) + '" cy="' + dyBtn.toFixed(1) + '" r="8.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.6"/>' +
+          '<line x1="' + (dxBtn - 3.0).toFixed(1) + '" y1="' + (dyBtn - 3.0).toFixed(1) + '" x2="' + (dxBtn + 3.0).toFixed(1) + '" y2="' + (dyBtn + 3.0).toFixed(1) + '" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>' +
+          '<line x1="' + (dxBtn + 3.0).toFixed(1) + '" y1="' + (dyBtn - 3.0).toFixed(1) + '" x2="' + (dxBtn - 3.0).toFixed(1) + '" y2="' + (dyBtn + 3.0).toFixed(1) + '" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>' +
+        '</g>'
+      );
+    }
+    if (!brushMode3D && resizeAnchor && selPick && selPick.kind !== "corner") {
+      var rhX = Math.max(vbX + 7, Math.min(vbX + vbW - 7, resizeAnchor.x));
+      var rhY = Math.max(vbY + 14, Math.min(vbY + vbH - 14, resizeAnchor.y));
+      out.push(
+        '<g class="k3d-sel-overlay k3d-resize-handle" data-k3d-resize="1" data-k3d-edge-dir="' + resizeAnchor.edgeDir + '" data-k3d-scale="' + (cosA * sc).toFixed(5) + '" pointer-events="all">' +
+          '<title>Потяните за ребро, чтобы изменить ширину (шаг 50 мм, с Shift — 10 мм)</title>' +
+          '<rect x="' + (rhX - 5.5).toFixed(1) + '" y="' + (rhY - 12).toFixed(1) + '" width="11" height="24" rx="5" fill="#2563eb" stroke="#ffffff" stroke-width="1.4"/>' +
+          '<line x1="' + (rhX - 1.6).toFixed(1) + '" y1="' + (rhY - 5).toFixed(1) + '" x2="' + (rhX - 1.6).toFixed(1) + '" y2="' + (rhY + 5).toFixed(1) + '" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round"/>' +
+          '<line x1="' + (rhX + 1.6).toFixed(1) + '" y1="' + (rhY - 5).toFixed(1) + '" x2="' + (rhX + 1.6).toFixed(1) + '" y2="' + (rhY + 5).toFixed(1) + '" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round"/>' +
+        '</g>'
+      );
+    }
+    // Быстрые кнопки «+ Низ» и «+ Верх» на свободных торцах видимых стен (скрываются в PNG и при печати)
+    if (!brushMode3D) {
+      function drawWallAddPill(pt3, wKey, tier, lbl, offX) {
+        var qp = proj(pt3[0], pt3[1], pt3[2]);
+        var pillW = lbl.length * 4.4 + 10;
+        var px = Math.max(vbX + pillW / 2 + 2, Math.min(vbX + vbW - pillW / 2 - 2, qp[0] + (offX || 0)));
+        var py = Math.max(vbY + 26, Math.min(vbY + vbH - 9, qp[1]));
+        var fillC = tier === "up" ? "#eff6ff" : "#f0fdf4";
+        var strkC = tier === "up" ? "#2563eb" : "#16a34a";
+        var txtC = tier === "up" ? "#1d4ed8" : "#166534";
+        out.push(
+          '<g class="k3d-sel-overlay k3d-svg-add-btn" data-k3d-add-wall="' + wKey + '" data-k3d-add-tier="' + tier + '" pointer-events="all">' +
+            '<title>Добавить модуль (' + (tier === "up" ? "верх" : "низ") + ', стена ' + wallLabelRu(wKey) + ')</title>' +
+            '<rect x="' + (px - pillW / 2).toFixed(1) + '" y="' + (py - 7).toFixed(1) + '" width="' + pillW.toFixed(1) + '" height="14" rx="7" fill="' + fillC + '" stroke="' + strkC + '" stroke-width="1.1"/>' +
+            '<text x="' + px.toFixed(1) + '" y="' + (py + 2.7).toFixed(1) + '" font-size="6.4" font-weight="800" text-anchor="middle" fill="' + txtC + '">' + lbl + '</text>' +
+          '</g>'
+        );
+      }
+      var hasFreeEndA = !lay.isU && !(lay.isL && camFlip);
+      if (!lay.isL) {
+        var aOutX = eX + aDir * 140;
+        drawWallAddPill([aOutX, D_LOW * 0.55, hi.hLow * 0.48], "A", "low", "+ Низ", aDir * 10);
+        if ((kObj && kObj.appliances && kObj.appliances.upperMode) !== "none") {
+          drawWallAddPill([aOutX, D_UP * 0.55, hi.zUpBot + hi.upH * 0.5], "A", "up", "+ Верх", aDir * 10);
+        }
+      } else {
+        if (!camFlip && lay.wallB) {
+          var bxEnd = mapBX(D_LOW * 0.5);
+          var upEndB = mapBX(D_UP * 0.5);
+          drawWallAddPill([bxEnd, wB + 120, hi.hLow * 0.48], "B", "low", "+ Низ Б", 0);
+          if (hi.upH >= 200) drawWallAddPill([upEndB, wB + 120, hi.zUpBot + hi.upH * 0.5], "B", "up", "+ Верх Б", 0);
+        } else if (camFlip && lay.isU && lay.wallC) {
+          var cxEnd = mapCX(D_LOW * 0.5);
+          var upEndC = mapCX(D_UP * 0.5);
+          drawWallAddPill([cxEnd, wC + 120, hi.hLow * 0.48], "C", "low", "+ Низ В", 0);
+          if (hi.upH >= 200) drawWallAddPill([upEndC, wC + 120, hi.zUpBot + hi.upH * 0.5], "C", "up", "+ Верх В", 0);
+        }
+        if (hasFreeEndA) {
+          drawWallAddPill([eX + aDir * 120, D_LOW * 0.5, hi.hLow * 0.48], "A", "low", "+ Низ А", aDir * 8);
+          if (hi.upH >= 200 && (kObj && kObj.appliances && kObj.appliances.upperMode) !== "none") {
+            drawWallAddPill([eX + aDir * 120, D_UP * 0.5, hi.zUpBot + hi.upH * 0.5], "A", "up", "+ Верх А", aDir * 8);
+          }
+        }
+      }
+    }
     var title3DSvg = useTwoLines3D
       ? ('<text x="' + (vbX + 4).toFixed(1) + '" y="' + (vbY + 11).toFixed(1) + '" font-size="' + titleFs1.toFixed(1) + '" font-weight="700" fill="#0f172a">' + title3DMain + '</text>' +
          '<text x="' + (vbX + 4).toFixed(1) + '" y="' + (vbY + 21).toFixed(1) + '" font-size="' + titleFs2.toFixed(1) + '" font-weight="600" fill="#475569">' + title3DSub + '</text>')
