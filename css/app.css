@@ -1735,3 +1735,64 @@
   @media print {
     .k3d-sel-overlay, .k3d-edit-bar { display: none !important; }
   }
+
+  /* v47-1: Удаление прямо на 3D-схеме и кнопки створок [Авто/1/2/3] */
+  .k3d-svg-del-btn:hover circle { fill: #b91c1c; }
+  .k3d-door-pills { display: inline-flex; align-items: center; gap: 3px; flex-wrap: nowrap; }
+  .k3d-door-lbl { font-size: 11px; font-weight: 700; color: var(--muted); margin-right: 1px; white-space: nowrap; }
+  .k3d-door-pill {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: #334155;
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .k3d-door-pill:hover { border-color: #2563eb; color: #1d4ed8; }
+  .k3d-door-pill.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+  body.ui-mobile .k3d-door-pill { min-height: 32px; padding: 4px 8px; font-size: 12px; }
+
+  /* v48-1: Ускорители проектирования на 3D-аксонометрии */
+  .k3d-tool-btns { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .k3d-tool-btn { flex-shrink: 0; white-space: nowrap; }
+  .k3d-tool-btn.active { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; font-weight: 700; }
+  #k3DBrushBtn.active { border-color: #d97706; background: #fffbeb; color: #b45309; }
+  #kSvg3DBox.k3d-brush-active { outline: 2px dashed #f59e0b; outline-offset: -2px; }
+  #kSvg3DBox.k3d-brush-active .k3d-pick-box,
+  #kSvg3DBox.k3d-brush-active .k3d-brush-target { cursor: crosshair; }
+  .k3d-brush-target { cursor: default; }
+  #kSvg3DBox.k3d-dragging { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+  #kSvg3DBox.k3d-resizing { cursor: ew-resize !important; user-select: none; -webkit-user-select: none; }
+  .k3d-pick-box { touch-action: pan-y; }
+  .k3d-resize-handle { cursor: ew-resize; touch-action: none; }
+  .k3d-resize-handle:hover rect { fill: #1d4ed8; }
+  .k3d-svg-add-btn { cursor: pointer; opacity: 0.88; transition: opacity 0.12s; }
+  .k3d-svg-add-btn:hover { opacity: 1; }
+  .k3d-width-chips { display: inline-flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+  .k3d-width-chip {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: #334155;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.3;
+  }
+  .k3d-width-chip:hover { border-color: #2563eb; color: #1d4ed8; }
+  .k3d-width-chip.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .k3d-type-sel { max-width: 170px; width: auto !important; padding: 3px 6px !important; font-size: 11.5px !important; font-weight: 600; }
+  .k3d-kbd-hint { font-size: 10.5px; color: var(--muted); margin-top: 4px; line-height: 1.3; }
+  body.ui-mobile .k3d-tool-btns { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 62%; }
+  body.ui-mobile .k3d-tool-btns::-webkit-scrollbar { display: none; }
+  body.ui-mobile .k3d-tool-btn { min-height: 34px; padding: 5px 8px; font-size: 12px; }
+  body.ui-mobile .k3d-width-chip { min-height: 28px; padding: 3px 7px; font-size: 11.5px; }
+  body.ui-mobile .k3d-kbd-hint { display: none; }
+  @media print {
+    .k3d-svg-add-btn, .k3d-resize-handle { display: none !important; }
+  }
