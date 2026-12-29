@@ -17,33 +17,38 @@
 </head>
 <body class="mode-kitchen">
 
-<header class="no-print">
+<header class="no-print" id="appHeader">
   <div class="brand">
     <span class="brand-main">
       <span class="brand-logo-mark" aria-hidden="true">М</span>
       <span class="brand-title-text">МебельПро 2026</span>
       <span class="brand-badge" id="brandBadge">Кухни</span>
     </span>
-    <button class="theme-mob-btn" id="themeMobBtn" type="button" title="Сменить тему (Светлая / Тёмная)">🌙</button>
+    <button class="sb-collapse-btn" id="sidebarCollapseBtn" type="button" title="Свернуть боковое меню">◀</button>
+    <span class="mob-hdr-actions">
+      <button class="mob-hdr-btn" id="clientMobBtn" type="button" title="Режим показа клиенту">👁</button>
+      <button class="theme-mob-btn" id="themeMobBtn" type="button" title="Сменить тему (Светлая / Тёмная)">🌙</button>
+      <button class="mob-hdr-btn" id="mobToolsBtn" type="button" title="Настройки вида, облако и тема" aria-expanded="false">⚙</button>
+    </span>
   </div>
   <div class="sb-sec-lbl">Калькуляторы</div>
   <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="Тип мебели">
     <span class="oui-pill-indicator" id="modePillIndicator" aria-hidden="true"></span>
-    <button class="mode-btn active" id="modeKitchenBtn" type="button" role="tab" aria-selected="true"><i class="mode-dot" style="background:#d4944c;"></i>Кухни</button>
-    <button class="mode-btn" id="modeWardrobeBtn" type="button" role="tab" aria-selected="false"><i class="mode-dot" style="background:#4ead7b;"></i>Шкафы</button>
-    <button class="mode-btn" id="modeCabinetBtn" type="button" role="tab" aria-selected="false"><i class="mode-dot" style="background:#857ad1;"></i>Тумбы</button>
-    <button class="mode-btn" id="modeInstBtn" type="button" role="tab" aria-selected="false"><i class="mode-dot" style="background:#3da8a0;"></i><span class="mb-full">Инсталляция</span><span class="mb-short">Инст.</span></button>
-    <button class="mode-btn" id="modeWorkzoneBtn" type="button" role="tab" aria-selected="false"><i class="mode-dot" style="background:#d99026;"></i><span class="mb-full">Раб. зона</span><span class="mb-short">Зона</span></button>
+    <button class="mode-btn active" id="modeKitchenBtn" type="button" role="tab" aria-selected="true" title="Кухни"><i class="mode-dot" style="background:#d4944c;"></i><span class="sb-lbl">Кухни</span><span class="sb-mini">Кх</span></button>
+    <button class="mode-btn" id="modeWardrobeBtn" type="button" role="tab" aria-selected="false" title="Шкафы"><i class="mode-dot" style="background:#4ead7b;"></i><span class="sb-lbl">Шкафы</span><span class="sb-mini">Шк</span></button>
+    <button class="mode-btn" id="modeCabinetBtn" type="button" role="tab" aria-selected="false" title="Тумбы"><i class="mode-dot" style="background:#857ad1;"></i><span class="sb-lbl">Тумбы</span><span class="sb-mini">Тб</span></button>
+    <button class="mode-btn" id="modeInstBtn" type="button" role="tab" aria-selected="false" title="Инсталляция"><i class="mode-dot" style="background:#3da8a0;"></i><span class="sb-lbl"><span class="mb-full">Инсталляция</span><span class="mb-short">Инст.</span></span><span class="sb-mini">Ин</span></button>
+    <button class="mode-btn" id="modeWorkzoneBtn" type="button" role="tab" aria-selected="false" title="Рабочая зона"><i class="mode-dot" style="background:#d99026;"></i><span class="sb-lbl"><span class="mb-full">Раб. зона</span><span class="mb-short">Зона</span></span><span class="sb-mini">Зн</span></button>
   </div>
   <div class="sb-sec-lbl">Разделы</div>
   <div class="nav-tabs" id="navTabs" role="tablist" aria-label="Разделы калькулятора">
     <span class="oui-pill-indicator" id="navPillIndicator" aria-hidden="true"></span>
-    <button class="tab-btn active" data-tab="calc" type="button" role="tab" aria-selected="true">Расчёт</button>
-    <button class="tab-btn" data-tab="leads" type="button" role="tab" aria-selected="false">Заявки<span class="tab-count empty" id="leadsTabBadge">0</span></button>
-    <button class="tab-btn" data-tab="projects" type="button" role="tab" aria-selected="false">Проекты</button>
-    <button class="tab-btn" data-tab="prices" type="button" role="tab" aria-selected="false">Прайс-лист</button>
+    <button class="tab-btn active" data-tab="calc" type="button" role="tab" aria-selected="true" title="Расчёт"><span class="sb-tab-ico" aria-hidden="true">⊞</span><span class="sb-tab-lbl">Расчёт</span></button>
+    <button class="tab-btn" data-tab="leads" type="button" role="tab" aria-selected="false" title="Заявки"><span class="sb-tab-ico" aria-hidden="true">✎</span><span class="sb-tab-lbl">Заявки</span><span class="tab-count empty" id="leadsTabBadge">0</span></button>
+    <button class="tab-btn" data-tab="projects" type="button" role="tab" aria-selected="false" title="Проекты"><span class="sb-tab-ico" aria-hidden="true">▤</span><span class="sb-tab-lbl">Проекты</span></button>
+    <button class="tab-btn" data-tab="prices" type="button" role="tab" aria-selected="false" title="Прайс-лист"><span class="sb-tab-ico" aria-hidden="true">₽</span><span class="sb-tab-lbl">Прайс-лист</span></button>
   </div>
-  <div class="hdr-tools">
+  <div class="hdr-tools" id="hdrToolsBox">
     <div class="theme-switch" id="themeSwitch" role="group" aria-label="Тема оформления">
       <button class="theme-sw-btn active" type="button" data-theme-val="light" title="Светлая тема (1б)">☀️ Светлая</button>
       <button class="theme-sw-btn" type="button" data-theme-val="dark" title="Тёмная тема (Тёплый графит)">🌙 Тёмная</button>
@@ -975,6 +980,7 @@
               </div>
               </div>
             </details>
+            <details class="sub-acc workshop-notes-acc no-print" id="kWorkshopNotesAcc" style="margin-top:8px;"><summary><span>Заметки для цеха и монтажа</span><span class="acc-right"><span class="acc-badge" id="kWorkshopNotesBadge">Нет</span><span class="acc-chev">▾</span></span></summary><div class="sub-acc-body"><textarea class="cl-notes wn-textarea" id="kWorkshopNotes" rows="2" placeholder="Этаж, лифт, кривизна стен, розетки, газовый счётчик, нюансы замера и монтажа..."></textarea><div class="extra-chips" style="margin-top:6px;"><button class="extra-chip" type="button" data-wn-target="k" data-wn-chip="Этаж: , лифт: ">+ Этаж/лифт</button><button class="extra-chip" type="button" data-wn-target="k" data-wn-chip="Стены неровные (учесть добор)">+ Кривые стены</button><button class="extra-chip" type="button" data-wn-target="k" data-wn-chip="Проверить розетки и выводы">+ Розетки</button><button class="extra-chip" type="button" data-wn-target="k" data-wn-chip="Газовая труба / счётчик">+ Газ/трубы</button></div><div class="mod-meta" style="margin-top:5px;">Скрыто в режиме «👁 Клиент» и в клиентском КП; печатается в цеховом бланке и копируется в деталировку.</div></div></details>
             </div>
           </div>
 
@@ -1415,6 +1421,7 @@
               </div>
               </div>
             </details>
+            <details class="sub-acc workshop-notes-acc no-print" id="wWorkshopNotesAcc" style="margin-top:8px;"><summary><span>Заметки для цеха и монтажа</span><span class="acc-right"><span class="acc-badge" id="wWorkshopNotesBadge">Нет</span><span class="acc-chev">▾</span></span></summary><div class="sub-acc-body"><textarea class="cl-notes wn-textarea" id="wWorkshopNotes" rows="2" placeholder="Этаж, лифт, кривизна стен, розетки, газовый счётчик, нюансы замера и монтажа..."></textarea><div class="extra-chips" style="margin-top:6px;"><button class="extra-chip" type="button" data-wn-target="w" data-wn-chip="Этаж: , лифт: ">+ Этаж/лифт</button><button class="extra-chip" type="button" data-wn-target="w" data-wn-chip="Стены неровные (учесть добор)">+ Кривые стены</button><button class="extra-chip" type="button" data-wn-target="w" data-wn-chip="Проверить розетки и выводы">+ Розетки</button><button class="extra-chip" type="button" data-wn-target="w" data-wn-chip="Газовая труба / счётчик">+ Газ/трубы</button></div><div class="mod-meta" style="margin-top:5px;">Скрыто в режиме «👁 Клиент» и в клиентском КП; печатается в цеховом бланке и копируется в деталировку.</div></div></details>
             <div class="alerts" id="wAlertsBox"></div>
             <div class="notice" id="wManualNote" style="display:none;">Для выбранного фасада стоимость фасада считается вручную (в сумме учтены корпус, ХДФ и фурнитура).</div>
             </div>
@@ -1501,6 +1508,7 @@
             <input type="checkbox" id="wUseCutInPrice"> Брать кол-во листов в смету из раскроя
           </label>
         </div>
+        <div class="workshop-notes-print" id="wWorkshopNotesPrint"></div>
         <div class="cut-kpis" id="wCutKpis"></div>
         <div class="alerts" id="wCutAlerts"></div>
         <details class="sub-acc" id="wCutMapsAcc">
@@ -1598,7 +1606,7 @@
                   <input type="number" inputmode="numeric" id="cLegsHeight" min="120" max="150" step="5" value="140">
                 </div>
               </div>
-              <div class="row" id="cPlinthCfg" style="display:none;background:var(--accent-soft);border:1px solid #c7d2fe;border-radius:8px;padding:7px 9px;margin:4px 0 8px;">
+              <div class="row" id="cPlinthCfg" style="display:none;background:var(--accent-soft);border:1px solid var(--accent-border);border-radius:10px;padding:7px 9px;margin:4px 0 8px;">
                 <div class="field">
                   <label>Высота цоколя (выбор)</label>
                   <select id="cPlinthPreset">
@@ -1614,7 +1622,7 @@
                 <div class="field sm"><label>Глубина (мм)</label><input type="number" inputmode="numeric" id="cDepth" min="250" max="650" step="10"></div>
                 <div class="field xs"><label>Запас %</label><input type="number" inputmode="numeric" id="cWaste" min="0" max="50" value="15"></div>
               </div>
-              <div class="mob-quick-bar no-print">
+              <div class="mob-quick-bar no-print" id="cDimSteppers">
                 <div class="mq-row">
                   <span class="mq-lbl">Ширина:</span>
                   <button class="mq-btn" type="button" data-step-target="cWidth" data-step-delta="-100">−100</button>
@@ -1764,6 +1772,7 @@
                   </div>
                 </div>
               </details>
+              <details class="sub-acc workshop-notes-acc no-print" id="cWorkshopNotesAcc" style="margin-top:8px;"><summary><span>Заметки для цеха и монтажа</span><span class="acc-right"><span class="acc-badge" id="cWorkshopNotesBadge">Нет</span><span class="acc-chev">▾</span></span></summary><div class="sub-acc-body"><textarea class="cl-notes wn-textarea" id="cWorkshopNotes" rows="2" placeholder="Этаж, лифт, кривизна стен, розетки, газовый счётчик, нюансы замера и монтажа..."></textarea><div class="extra-chips" style="margin-top:6px;"><button class="extra-chip" type="button" data-wn-target="c" data-wn-chip="Этаж: , лифт: ">+ Этаж/лифт</button><button class="extra-chip" type="button" data-wn-target="c" data-wn-chip="Стены неровные (учесть добор)">+ Кривые стены</button><button class="extra-chip" type="button" data-wn-target="c" data-wn-chip="Проверить розетки и выводы">+ Розетки</button><button class="extra-chip" type="button" data-wn-target="c" data-wn-chip="Газовая труба / счётчик">+ Газ/трубы</button></div><div class="mod-meta" style="margin-top:5px;">Скрыто в режиме «👁 Клиент» и в клиентском КП; печатается в цеховом бланке и копируется в деталировку.</div></div></details>
               <div class="alerts" id="cAlertsBox"></div>
             </div>
           </div>
@@ -1815,6 +1824,7 @@
           <div class="field" style="max-width:260px;"><label>Направление текстуры (поворот на 90°)</label><select id="cCutGrainMode"><option value="auto">Авто (однотон — вращать, дерево — вдоль листа)</option><option value="allow">Разрешить поворот всех деталей</option><option value="lock">Строго без поворота (по текстуре)</option></select></div>
           <label class="check-label" style="margin-bottom:5px;"><input type="checkbox" id="cUseCutInPrice"> Брать кол-во листов в смету из раскроя</label>
         </div>
+        <div class="workshop-notes-print" id="cWorkshopNotesPrint"></div>
         <div class="cut-kpis" id="cCutKpis"></div>
         <div class="alerts" id="cCutAlerts"></div>
         <details class="sub-acc" id="cCutMapsAcc">
@@ -1876,7 +1886,7 @@
                 <div class="field" id="iOverBoxBottomWrap"><label>Дно шкафа (над коробом)</label><select id="iHasBottom"><option value="1">С дном</option><option value="0">Без дна (на короб/боковины)</option></select></div>
                 <div class="field" id="iPlinthModeWrap" style="display:none;"><label>Цоколь / низ пенала</label><select id="iPlinthMode"><option value="with_plinth">С цоколем</option><option value="no_plinth_bottom">Без цоколя (полка над коробом)</option><option value="no_plinth_no_bottom">Без цоколя (без дна)</option></select></div>
               </div>
-              <div class="row" id="iPlinthCfg" style="display:none;background:var(--accent-soft);border:1px solid #99f6e4;border-radius:8px;padding:7px 9px;margin:4px 0 8px;">
+              <div class="row" id="iPlinthCfg" style="display:none;background:var(--accent-soft);border:1px solid var(--accent-border);border-radius:10px;padding:7px 9px;margin:4px 0 8px;">
                 <div class="field"><label>Высота цоколя</label><select id="iPlinthPreset"><option value="50">50 мм</option><option value="60">60 мм</option><option value="80">80 мм</option><option value="100" selected>100 мм</option><option value="120">120 мм</option><option value="150">150 мм</option><option value="custom">Свой</option></select></div>
                 <div class="field sm"><label>Точно (мм)</label><input type="number" inputmode="numeric" id="iPlinthH" min="30" max="250" step="5" value="100"></div>
               </div>
@@ -1899,6 +1909,29 @@
                 <div class="field sm"><label>Правый (мм)</label><input type="number" inputmode="numeric" id="iFillerRight" min="0" max="200" step="5" value="0"></div>
                 <div class="field sm"><label>Верхний (мм)</label><input type="number" inputmode="numeric" id="iFillerTop" min="0" max="250" step="5" value="0"></div>
                 <div class="field xs"><label>Запас %</label><input type="number" inputmode="numeric" id="iWaste" min="0" max="50" value="15"></div>
+              </div>
+              <div class="mob-quick-bar no-print" id="iDimSteppers">
+                <div class="mq-row">
+                  <span class="mq-lbl">Ширина:</span>
+                  <button class="mq-btn" type="button" data-step-target="iWidth" data-step-delta="-100">−100</button>
+                  <button class="mq-btn" type="button" data-step-target="iWidth" data-step-delta="-50">−50</button>
+                  <button class="mq-btn" type="button" data-step-target="iWidth" data-step-delta="50">+50</button>
+                  <button class="mq-btn" type="button" data-step-target="iWidth" data-step-delta="100">+100</button>
+                </div>
+                <div class="mq-row">
+                  <span class="mq-lbl">Потолок:</span>
+                  <button class="mq-btn" type="button" data-preset-target="iCeiling" data-preset-val="2400">2400</button>
+                  <button class="mq-btn" type="button" data-preset-target="iCeiling" data-preset-val="2500">2500</button>
+                  <button class="mq-btn" type="button" data-preset-target="iCeiling" data-preset-val="2600">2600</button>
+                  <button class="mq-btn" type="button" data-preset-target="iCeiling" data-preset-val="2700">2700</button>
+                </div>
+                <div class="mq-row">
+                  <span class="mq-lbl">Глубина:</span>
+                  <button class="mq-btn" type="button" data-preset-target="iDepth" data-preset-val="180">180</button>
+                  <button class="mq-btn" type="button" data-preset-target="iDepth" data-preset-val="220">220</button>
+                  <button class="mq-btn" type="button" data-preset-target="iDepth" data-preset-val="260">260</button>
+                  <button class="mq-btn" type="button" data-preset-target="iDepth" data-preset-val="300">300</button>
+                </div>
               </div>
               <div class="notice" id="iGeoSummary"></div>
             </div>
@@ -1954,6 +1987,7 @@
                   <div class="row" style="margin-top:8px;margin-bottom:0;"><div class="field"><label>Монтаж</label><select id="iMountMode"><option value="separate_10">+10% (оплачивается отдельно)</option><option value="include_10">Включить +10% в итог</option><option value="include_fix">Включить фикс (₽) в итог</option><option value="none">Без монтажа</option></select></div><div class="field xs" id="iMountFixWrap" style="display:none;"><label>Монтаж ₽</label><input type="number" inputmode="numeric" id="iMountFix" min="0" step="1000" value="5000"></div></div>
                 </div>
               </details>
+              <details class="sub-acc workshop-notes-acc no-print" id="iWorkshopNotesAcc" style="margin-top:8px;"><summary><span>Заметки для цеха и монтажа</span><span class="acc-right"><span class="acc-badge" id="iWorkshopNotesBadge">Нет</span><span class="acc-chev">▾</span></span></summary><div class="sub-acc-body"><textarea class="cl-notes wn-textarea" id="iWorkshopNotes" rows="2" placeholder="Этаж, лифт, кривизна стен, розетки, газовый счётчик, нюансы замера и монтажа..."></textarea><div class="extra-chips" style="margin-top:6px;"><button class="extra-chip" type="button" data-wn-target="i" data-wn-chip="Этаж: , лифт: ">+ Этаж/лифт</button><button class="extra-chip" type="button" data-wn-target="i" data-wn-chip="Стены неровные (учесть добор)">+ Кривые стены</button><button class="extra-chip" type="button" data-wn-target="i" data-wn-chip="Проверить розетки и выводы">+ Розетки</button><button class="extra-chip" type="button" data-wn-target="i" data-wn-chip="Газовая труба / счётчик">+ Газ/трубы</button></div><div class="mod-meta" style="margin-top:5px;">Скрыто в режиме «👁 Клиент» и в клиентском КП; печатается в цеховом бланке и копируется в деталировку.</div></div></details>
               <div class="alerts" id="iAlertsBox"></div>
             </div>
           </div>
@@ -2011,6 +2045,7 @@
           <div class="field" style="max-width:260px;"><label>Направление текстуры (поворот на 90°)</label><select id="iCutGrainMode"><option value="auto">Авто (однотон — вращать, дерево — вдоль листа)</option><option value="allow">Разрешить поворот всех деталей</option><option value="lock">Строго без поворота (по текстуре)</option></select></div>
           <label class="check-label" style="margin-bottom:5px;"><input type="checkbox" id="iUseCutInPrice"> Брать кол-во листов в смету из раскроя</label>
         </div>
+        <div class="workshop-notes-print" id="iWorkshopNotesPrint"></div>
         <div class="cut-kpis" id="iCutKpis"></div>
         <div class="alerts" id="iCutAlerts"></div>
         <details class="sub-acc" id="iCutMapsAcc">
@@ -2118,6 +2153,29 @@
                 </div>
               </div>
 
+              <div class="mob-quick-bar no-print" id="zDimSteppers">
+                <div class="mq-row">
+                  <span class="mq-lbl">Стена:</span>
+                  <button class="mq-btn" type="button" data-step-target="zWallWidth" data-step-delta="-100">−100</button>
+                  <button class="mq-btn" type="button" data-step-target="zWallWidth" data-step-delta="-50">−50</button>
+                  <button class="mq-btn" type="button" data-step-target="zWallWidth" data-step-delta="50">+50</button>
+                  <button class="mq-btn" type="button" data-step-target="zWallWidth" data-step-delta="100">+100</button>
+                </div>
+                <div class="mq-row">
+                  <span class="mq-lbl">Потолок:</span>
+                  <button class="mq-btn" type="button" data-preset-target="zCeiling" data-preset-val="2500">2500</button>
+                  <button class="mq-btn" type="button" data-preset-target="zCeiling" data-preset-val="2600">2600</button>
+                  <button class="mq-btn" type="button" data-preset-target="zCeiling" data-preset-val="2700">2700</button>
+                  <button class="mq-btn" type="button" data-preset-target="zCeiling" data-preset-val="2800">2800</button>
+                </div>
+                <div class="mq-row">
+                  <span class="mq-lbl">Стол гл.:</span>
+                  <button class="mq-btn" type="button" data-preset-target="zDeskDepth" data-preset-val="500">500</button>
+                  <button class="mq-btn" type="button" data-preset-target="zDeskDepth" data-preset-val="550">550</button>
+                  <button class="mq-btn" type="button" data-preset-target="zDeskDepth" data-preset-val="600">600</button>
+                  <button class="mq-btn" type="button" data-preset-target="zDeskDepth" data-preset-val="650">650</button>
+                </div>
+              </div>
               <div class="notice" id="zGeoSummary"></div>
             </div>
           </div>
@@ -2227,7 +2285,7 @@
 
               <div id="zIntEditorWrap" class="wz-subbox" style="margin-top:10px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-                  <strong style="font-size:12.5px;color:#92400e;">Редактор внутренностей шкафов (из «Шкафов»)</strong>
+                  <strong class="wz-int-title">Редактор внутренностей шкафов (из «Шкафов»)</strong>
                   <div class="scheme-seg" id="zIntTabs"></div>
                 </div>
                 <div class="bar-wrap" style="margin-bottom:6px;">
@@ -2281,6 +2339,7 @@
                   <div class="row" style="margin-top:8px;margin-bottom:0;"><div class="field"><label>Монтаж</label><select id="zMountMode"><option value="separate_10">+10% (оплачивается отдельно)</option><option value="include_10">Включить +10% в итог</option><option value="include_fix">Включить фикс (₽) в итог</option><option value="none">Без монтажа</option></select></div><div class="field xs" id="zMountFixWrap" style="display:none;"><label>Монтаж ₽</label><input type="number" inputmode="numeric" id="zMountFix" min="0" step="1000" value="10000"></div></div>
                 </div>
               </details>
+              <details class="sub-acc workshop-notes-acc no-print" id="zWorkshopNotesAcc" style="margin-top:8px;"><summary><span>Заметки для цеха и монтажа</span><span class="acc-right"><span class="acc-badge" id="zWorkshopNotesBadge">Нет</span><span class="acc-chev">▾</span></span></summary><div class="sub-acc-body"><textarea class="cl-notes wn-textarea" id="zWorkshopNotes" rows="2" placeholder="Этаж, лифт, кривизна стен, розетки, газовый счётчик, нюансы замера и монтажа..."></textarea><div class="extra-chips" style="margin-top:6px;"><button class="extra-chip" type="button" data-wn-target="z" data-wn-chip="Этаж: , лифт: ">+ Этаж/лифт</button><button class="extra-chip" type="button" data-wn-target="z" data-wn-chip="Стены неровные (учесть добор)">+ Кривые стены</button><button class="extra-chip" type="button" data-wn-target="z" data-wn-chip="Проверить розетки и выводы">+ Розетки</button><button class="extra-chip" type="button" data-wn-target="z" data-wn-chip="Газовая труба / счётчик">+ Газ/трубы</button></div><div class="mod-meta" style="margin-top:5px;">Скрыто в режиме «👁 Клиент» и в клиентском КП; печатается в цеховом бланке и копируется в деталировку.</div></div></details>
               <div class="alerts" id="zAlertsBox"></div>
             </div>
           </div>
@@ -2345,6 +2404,7 @@
           <div class="field" style="max-width:260px;"><label>Направление текстуры (поворот на 90°)</label><select id="zCutGrainMode"><option value="auto">Авто (однотон — вращать, дерево — вдоль листа)</option><option value="allow">Разрешить поворот всех деталей</option><option value="lock">Строго без поворота (по текстуре)</option></select></div>
           <label class="check-label" style="margin-bottom:5px;"><input type="checkbox" id="zUseCutInPrice"> Брать кол-во листов в смету из раскроя</label>
         </div>
+        <div class="workshop-notes-print" id="zWorkshopNotesPrint"></div>
         <div class="cut-kpis" id="zCutKpis"></div>
         <div class="alerts" id="zCutAlerts"></div>
         <details class="sub-acc" id="zCutMapsAcc">
@@ -2864,9 +2924,10 @@
     </div>
     <div class="card">
       <h2>
-        <span>Сохранённые проекты</span>
+        <span style="display:inline-flex;align-items:center;gap:8px;"><span>Сохранённые проекты</span><span class="pill" id="projCountPill">0</span></span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn btn-sm btn-primary" id="pFilterAll" type="button">Все</button>
+          <button class="btn btn-sm" id="pFilterTemplates" type="button" title="Закреплённые шаблоны">★ Шаблоны</button>
           <button class="btn btn-sm" id="pFilterKitchen" type="button">Кухни</button>
           <button class="btn btn-sm" id="pFilterWardrobe" type="button">Шкафы</button>
           <button class="btn btn-sm" id="pFilterCabinet" type="button">Тумбы</button>
@@ -2877,7 +2938,7 @@
         </div>
       </h2>
       <div class="proj-toolbar">
-        <input type="search" id="pSearchInput" placeholder="Поиск проекта по названию..." autocomplete="off">
+        <input type="search" id="pSearchInput" placeholder="Поиск по названию, клиенту, телефону или заметкам..." autocomplete="off">
         <select id="pSortSelect" title="Сортировка проектов">
           <option value="updated_desc">Сначала новые</option>
           <option value="name_asc">По названию (А–Я)</option>
@@ -2924,7 +2985,7 @@
         </div>
         <button class="btn btn-sm btn-primary" id="prIdxApplyBtn" type="button" title="Умножить выбранную категорию на процент с округлением до 100 ₽">Применить (±%)</button>
         <div style="margin-left:auto;display:flex;gap:6px;align-items:center;">
-          <button class="btn btn-sm" id="prSelfTestBtn" type="button" title="Проверить 25 эталонных формул расчёта">✓ Самотест формул</button>
+          <button class="btn btn-sm" id="prSelfTestBtn" type="button" title="Проверить эталонные формулы и функции расчёта">✓ Самотест формул</button>
         </div>
       </div>
       <div class="selftest-box" id="prSelfTestOut"></div>
