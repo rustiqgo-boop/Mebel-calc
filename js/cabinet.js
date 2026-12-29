@@ -1,5 +1,5 @@
 /* =====================================================================
-   MebelApp — js/cabinet.js (v39 modular: Тумбы / Корпусная мебель)
+   MebelApp — js/cabinet.js (v51 modular: Тумбы — горизонтальные и вертикальные ящики)
    ===================================================================== */
 window.MebelApp = window.MebelApp || {};
 
@@ -45,9 +45,10 @@ window.MebelApp = window.MebelApp || {};
     return {
       id: opts.id || uid(),
       type: t,
-      width: Math.max(200, Math.min(2000, Math.round(Number(width) || 600))),
+      width: Math.max(200, Math.min(4500, Math.round(Number(width) || 600))),
       doors: Math.max(1, Math.min(2, Math.floor(Number(opts.doors) || (width >= 700 ? 2 : 1)))),
       drawers: Math.max(1, Math.min(4, Math.floor(Number(opts.drawers) || 2))),
+      drawerCols: Math.max(1, Math.min(6, Math.floor(Number(opts.drawerCols) || 1))),
       flapKind: (opts.flapKind === "bar") ? "bar" : "gaslift",
       shelves: Math.max(0, Math.min(4, Math.floor(Number(opts.shelves != null ? opts.shelves : (t === "open" ? 1 : 0)))))
     };
@@ -99,7 +100,7 @@ window.MebelApp = window.MebelApp || {};
     else c.plinthHeight = Math.max(30, Math.min(250, Math.round(Number(c.plinthHeight))));
     c.legsHeight = Math.max(120, Math.min(150, Math.round(Number(c.legsHeight) || 140)));
     c.width = Math.max(400, Math.min(4500, Math.round(Number(c.width) || 1800)));
-    c.height = Math.max(250, Math.min(1200, Math.round(Number(c.height) || 450)));
+    c.height = Math.max(180, Math.min(1200, Math.round(Number(c.height) || 450)));
     c.depth = Math.max(250, Math.min(650, Math.round(Number(c.depth) || 420)));
     if (!CABINET_COUNTER_LABELS[c.counterType]) c.counterType = "none";
     c.sinkCutout = !!c.sinkCutout;
@@ -194,12 +195,15 @@ window.MebelApp = window.MebelApp || {};
         glassArea += secFacArea;
         glassPerimM += 2 * ((sc.width + H) / 1000);
       } else if (sc.type === "drawers") {
-        totalDrawers += sc.drawers;
+        var scCols = Math.max(1, Math.min(6, Math.floor(Number(sc.drawerCols) || 1)));
+        totalDrawers += sc.drawers * scCols;
       } else if (sc.type === "open") {
         openCount++;
         if (sc.shelves > 0) totalShelves += sc.shelves;
       }
-      var item = { idx: idx, xMm: curX, wMm: sc.width, clearW: clearW, shelfD: shelfD, type: sc.type, doors: sc.doors, drawers: sc.drawers, flapKind: sc.flapKind, shelves: sc.shelves };
+      var dCols = (sc.type === "drawers") ? Math.max(1, Math.min(6, Math.floor(Number(sc.drawerCols) || 1))) : 1;
+      var colClearW = (sc.type === "drawers" && dCols > 1) ? Math.max(80, Math.round((clearW - (dCols - 1) * CAB_THICK) / dCols)) : clearW;
+      var item = { idx: idx, xMm: curX, wMm: sc.width, clearW: clearW, colClearW: colClearW, shelfD: shelfD, type: sc.type, doors: sc.doors, drawers: sc.drawers, drawerCols: dCols, drawerTotal: sc.type === "drawers" ? (sc.drawers * dCols) : 0, flapKind: sc.flapKind, shelves: sc.shelves };
       curX += sc.width;
       return item;
     });
@@ -210,6 +214,14 @@ window.MebelApp = window.MebelApp || {};
     if (c.mountType === "no_plinth_no_bottom" && totalDrawers > 0) warnings.push({ level: "warn", text: "Тумба без дна с выдвижными ящиками — оставьте нижний зазор фасада до пола (~10–15 мм), чтобы ящик не задевал пол." });
     if (c.sinkCutout && D < 380) warnings.push({ level: "warn", text: "Глубина " + D + " мм маловата под раковину и сифон (обычно от 400–500 мм)." });
     if (c.sinkCutout && totalDrawers > 0) warnings.push({ level: "warn", text: "Вырез под сифон в тумбе с ящиками — верхний ящик потребуется с П-образным вырезом." });
+    secPlan.forEach(function(sp) {
+      if (sp.type === "drawers" && sp.drawerCols > 1 && sp.colClearW < 180) {
+        warnings.push({ level: "warn", text: "Секция С" + (sp.idx + 1) + ": узкие ящики по горизонтали (" + sp.colClearW + " мм в проёме) — увеличьте ширину или уменьшите кол-во в ряд." });
+      }
+      if (sp.type === "drawers" && sp.drawers > 1 && (innerH / sp.drawers) < 110) {
+        warnings.push({ level: "warn", text: "Секция С" + (sp.idx + 1) + ": малая высота ряда ящиков (~" + Math.round(innerH / sp.drawers) + " мм) — уменьшите число рядов по вертикали или поднимите корпус." });
+      }
+    });
 
     return {
       W: W, H: H, D: D, baseH: baseH, plinthH: plinthH, hasPlinth: hasPlinth, hasBottom: hasBottom,
@@ -248,14 +260,21 @@ window.MebelApp = window.MebelApp || {};
       } else if (sp.type === "flap") {
         pushPart(facParts, "Фасад откид. " + tag, "Отк." + tag, Math.max(100, g.H - 4), Math.max(100, sp.wMm - 4), 1, "facade", "вдоль ширины");
       } else if (sp.type === "drawers") {
-        var drN = sp.drawers;
+        var drRows = sp.drawers;
+        var drCols = sp.drawerCols || 1;
+        var drTot = drRows * drCols;
+        if (drCols > 1) {
+          pushPart(bodyParts, "Перегородка между ящ. " + tag, "Пер.я." + tag, g.innerH, g.D, drCols - 1, "divider", "вдоль высоты");
+        }
         var boxD = Math.max(200, Math.min(500, Math.round((g.D - 70) / 10) * 10));
-        var boxH = Math.max(90, Math.min(180, Math.round((g.innerH / Math.max(1, drN)) - 35)));
+        var boxH = Math.max(70, Math.min(180, Math.round((g.innerH / Math.max(1, drRows)) - 35)));
         var slideGap = c.drawerBrand === "ball" ? 26 : 42;
-        var boxW = Math.max(100, sp.clearW - slideGap);
-        pushPart(bodyParts, "Боковина ящика " + tag, "Б.ящ." + tag, boxD, boxH, drN * 2, "drawer", "вдоль глубины");
-        pushPart(bodyParts, "Перед./задн. стенка ящ. " + tag, "С.ящ." + tag, Math.max(80, boxW - 32), boxH, drN * 2, "drawer", "вдоль ширины");
-        pushPart(facParts, "Фасад ящика " + tag, "Ф.ящ." + tag, Math.max(100, sp.wMm - 4), Math.max(60, Math.round(g.H / drN) - 4), drN, "facade", "вдоль ширины");
+        var boxW = Math.max(80, (sp.colClearW || sp.clearW) - slideGap);
+        pushPart(bodyParts, "Боковина ящика " + tag, "Б.ящ." + tag, boxD, boxH, drTot * 2, "drawer", "вдоль глубины");
+        pushPart(bodyParts, "Перед./задн. стенка ящ. " + tag, "С.ящ." + tag, Math.max(60, boxW - 32), boxH, drTot * 2, "drawer", "вдоль ширины");
+        var facW = Math.max(100, Math.round(sp.wMm / drCols) - 4);
+        var facH = Math.max(60, Math.round(g.H / drRows) - 4);
+        pushPart(facParts, "Фасад ящика " + tag, "Ф.ящ." + tag, facW, facH, drTot, "facade", "вдоль ширины");
       } else if (sp.type === "open" && sp.shelves > 0) {
         pushPart(bodyParts, "Полка ниши " + tag, "Пол." + tag, sp.clearW, g.shelfD, sp.shelves, "shelf", "вдоль ширины");
       }
@@ -481,18 +500,31 @@ window.MebelApp = window.MebelApp || {};
           s.push('<text x="' + (sx + swPx / 2).toFixed(1) + '" y="' + (yBody + bodyPx / 2 + 2.5).toFixed(1) + '" font-size="6.8" font-weight="700" text-anchor="middle" fill="#64748b">ниша</text>');
         }
       } else if (sp.type === "drawers") {
-        var drN = sp.drawers;
-        var dH = bodyPx / drN;
-        for (var di = 0; di < drN; di++) {
-          var dy = yBody + di * dH;
-          s.push('<rect x="' + (sx + 0.8).toFixed(1) + '" y="' + (dy + 0.8).toFixed(1) + '" width="' + Math.max(4, swPx - 1.6).toFixed(1) + '" height="' + Math.max(5, dH - 1.6).toFixed(1) + '" fill="#eef2ff" stroke="#4338ca" stroke-width="1.1"/>');
-          if (swPx >= 18 && dH >= 10) {
-            var hw = Math.min(swPx * 0.34, 18);
-            var hy = dy + Math.min(6, dH * 0.28);
-            s.push('<line x1="' + (sx + (swPx - hw) / 2).toFixed(1) + '" y1="' + hy.toFixed(1) + '" x2="' + (sx + (swPx + hw) / 2).toFixed(1) + '" y2="' + hy.toFixed(1) + '" stroke="#312e81" stroke-width="1.4" stroke-linecap="round"/>');
+        var drRows = sp.drawers;
+        var drCols = sp.drawerCols || 1;
+        var dW = swPx / drCols;
+        var dH = bodyPx / drRows;
+        var drIdxNum = 0;
+        for (var ri = 0; ri < drRows; ri++) {
+          var dy = yBody + ri * dH;
+          for (var ci = 0; ci < drCols; ci++) {
+            drIdxNum++;
+            var dx = sx + ci * dW;
+            s.push('<rect x="' + (dx + 0.8).toFixed(1) + '" y="' + (dy + 0.8).toFixed(1) + '" width="' + Math.max(4, dW - 1.6).toFixed(1) + '" height="' + Math.max(5, dH - 1.6).toFixed(1) + '" fill="#eef2ff" stroke="#4338ca" stroke-width="1.1"/>');
+            if (dW >= 16 && dH >= 10) {
+              var hw = Math.min(dW * 0.34, 18);
+              var hy = dy + Math.min(6, dH * 0.28);
+              s.push('<line x1="' + (dx + (dW - hw) / 2).toFixed(1) + '" y1="' + hy.toFixed(1) + '" x2="' + (dx + (dW + hw) / 2).toFixed(1) + '" y2="' + hy.toFixed(1) + '" stroke="#312e81" stroke-width="1.4" stroke-linecap="round"/>');
+            }
+            if (dW >= 24 && dH >= 14) {
+              s.push('<text x="' + (dx + dW / 2).toFixed(1) + '" y="' + (dy + dH * 0.68 + 2).toFixed(1) + '" font-size="6.3" font-weight="700" text-anchor="middle" fill="#4338ca">ящ. ' + drIdxNum + '</text>');
+            }
           }
-          if (swPx >= 24 && dH >= 14) {
-            s.push('<text x="' + (sx + swPx / 2).toFixed(1) + '" y="' + (dy + dH * 0.68 + 2).toFixed(1) + '" font-size="6.5" font-weight="700" text-anchor="middle" fill="#4338ca">ящ. ' + (di + 1) + '</text>');
+        }
+        if (drCols > 1 && swPx >= 36) {
+          for (var dv = 1; dv < drCols; dv++) {
+            var dvX = sx + dv * dW;
+            s.push('<line x1="' + dvX.toFixed(1) + '" y1="' + (yBody + 1).toFixed(1) + '" x2="' + dvX.toFixed(1) + '" y2="' + (yBase - 1).toFixed(1) + '" stroke="#312e81" stroke-width="1.1" stroke-dasharray="2,2"/>');
           }
         }
       } else if (sp.type === "flap") {
@@ -576,7 +608,7 @@ window.MebelApp = window.MebelApp || {};
     var g = r.geo;
     var mDesc = getCabinetMountLabel(c);
     var secDesc = g.secPlan.map(function(sp) {
-      if (sp.type === "drawers") return sp.drawers + " ящ.";
+      if (sp.type === "drawers") return (sp.drawerCols > 1 ? (sp.drawers === 1 ? (sp.drawerCols + " ящ. в ряд") : ((sp.drawers * sp.drawerCols) + " ящ. (" + sp.drawers + "×" + sp.drawerCols + ")")) : (sp.drawers + " ящ."));
       if (sp.type === "flap") return "откидн. (" + (sp.flapKind === "bar" ? "барн." : "газлифт") + ")";
       if (sp.type === "open") return "ниша" + (sp.shelves ? (" " + sp.shelves + " пол.") : "");
       return "расп. " + sp.doors + " ств.";
@@ -643,13 +675,16 @@ window.MebelApp = window.MebelApp || {};
             '<option value="flap"' + (isF ? ' selected' : '') + '>Откидная дверь</option>' +
             '<option value="open"' + (isO ? ' selected' : '') + '>Открытая ниша</option>' +
           '</select></div>' +
-          '<div class="field"><label>Ширина (мм)</label><input type="number" inputmode="numeric" min="200" max="2000" step="10" data-cs-idx="' + idx + '" data-cs-field="width" value="' + sc.width + '"></div>' +
+          '<div class="field"><label>Ширина (мм)</label><input type="number" inputmode="numeric" min="200" max="4500" step="10" data-cs-idx="' + idx + '" data-cs-field="width" value="' + sc.width + '"></div>' +
           '<div class="field" data-cs-doors-w="' + idx + '" style="display:' + (isH ? 'flex' : 'none') + ';"><label>Створок</label><select data-cs-idx="' + idx + '" data-cs-field="doors">' +
             '<option value="1"' + (sc.doors === 1 ? ' selected' : '') + '>1 створка</option>' +
             '<option value="2"' + (sc.doors === 2 ? ' selected' : '') + '>2 створки</option>' +
           '</select></div>' +
-          '<div class="field" data-cs-drawers-w="' + idx + '" style="display:' + (isD ? 'flex' : 'none') + ';"><label>Ящиков</label><select data-cs-idx="' + idx + '" data-cs-field="drawers">' +
-            [1, 2, 3, 4].map(function(n) { return '<option value="' + n + '"' + (sc.drawers === n ? ' selected' : '') + '>' + n + ' шт</option>'; }).join("") +
+          '<div class="field" data-cs-drawers-w="' + idx + '" style="display:' + (isD ? 'flex' : 'none') + ';"><label>Рядов (верт.)</label><select data-cs-idx="' + idx + '" data-cs-field="drawers">' +
+            [1, 2, 3, 4].map(function(n) { return '<option value="' + n + '"' + (sc.drawers === n ? ' selected' : '') + '>' + n + (n === 1 ? ' ряд' : ' ряда') + '</option>'; }).join("") +
+          '</select></div>' +
+          '<div class="field" data-cs-drcols-w="' + idx + '" style="display:' + (isD ? 'flex' : 'none') + ';"><label>В ряд (гориз.)</label><select data-cs-idx="' + idx + '" data-cs-field="drawerCols">' +
+            [1, 2, 3, 4, 5, 6].map(function(n) { return '<option value="' + n + '"' + ((sc.drawerCols || 1) === n ? ' selected' : '') + '>' + n + ' в ряд</option>'; }).join("") +
           '</select></div>' +
           '<div class="field" data-cs-flap-w="' + idx + '" style="display:' + (isF ? 'flex' : 'none') + ';"><label>Механизм</label><select data-cs-idx="' + idx + '" data-cs-field="flapKind">' +
             '<option value="gaslift"' + (sc.flapKind !== "bar" ? ' selected' : '') + '>Газлифт</option>' +
@@ -782,7 +817,7 @@ window.MebelApp = window.MebelApp || {};
     var wN = parseOptNum(document.getElementById("cWidth"));
     if (wN !== null && wN >= 400) c.width = Math.min(4500, Math.round(wN));
     var hN = parseOptNum(document.getElementById("cHeight"));
-    if (hN !== null && hN >= 250) c.height = Math.min(1200, Math.round(hN));
+    if (hN !== null && hN >= 180) c.height = Math.min(1200, Math.round(hN));
     var dN = parseOptNum(document.getElementById("cDepth"));
     if (dN !== null && dN >= 250) c.depth = Math.min(650, Math.round(dN));
     c.counterType = document.getElementById("cCounterType").value || "none";
@@ -846,7 +881,7 @@ window.MebelApp = window.MebelApp || {};
 
     var C_BLUR_RULES = {
       cWidth:      { prop: "width",      def: 1800, min: 400, max: 4500, isInt: true },
-      cHeight:     { prop: "height",     def: 450,  min: 250, max: 1200, isInt: true },
+      cHeight:     { prop: "height",     def: 450,  min: 180, max: 1200, isInt: true },
       cDepth:      { prop: "depth",      def: 420,  min: 250, max: 650,  isInt: true },
       cPlinthHeight:{ prop: "plinthHeight", def: 100, min: 30, max: 250, isInt: true },
       cLegsHeight: { prop: "legsHeight", def: 140,  min: 120, max: 150,  isInt: true },
@@ -887,6 +922,16 @@ window.MebelApp = window.MebelApp || {};
         toast("Ширина тумбы установлена: " + state.curC.width + " мм");
       }
     });
+    var horizBtn = document.getElementById("cHorizDrawersBtn");
+    if (horizBtn) {
+      horizBtn.addEventListener("click", function() {
+        var c = normalizeCabinet(state.curC);
+        var cols = Math.max(2, Math.min(6, Math.round(c.width / 600)));
+        c.sections = [createCabinetSection("drawers", c.width, { drawers: 1, drawerCols: cols })];
+        renderCabinet(true);
+        toast("Установлено " + cols + " ящ. горизонтально в 1 ряд (" + c.width + " мм)");
+      });
+    }
 
     var secListEl = document.getElementById("cSectionsList");
     secListEl.addEventListener("input", function(e) {
@@ -897,7 +942,7 @@ window.MebelApp = window.MebelApp || {};
       if (!sc) return;
       var num = parseOptNum(e.target);
       if (num !== null) {
-        if (fld === "width" && num >= 200) sc.width = Math.min(2000, Math.round(num));
+        if (fld === "width" && num >= 200) sc.width = Math.min(4500, Math.round(num));
         else if (fld === "shelves") sc.shelves = Math.max(0, Math.min(4, Math.floor(num)));
       }
       updateCabinetOutputs(state.curC);
@@ -915,12 +960,14 @@ window.MebelApp = window.MebelApp || {};
         return;
       } else if (fld === "width") {
         var nw = parseOptNum(e.target);
-        sc.width = Math.max(200, Math.min(2000, Math.round(nw === null ? sc.width : nw)));
+        sc.width = Math.max(200, Math.min(4500, Math.round(nw === null ? sc.width : nw)));
         e.target.value = sc.width;
       } else if (fld === "doors") {
         sc.doors = Number(e.target.value) === 2 ? 2 : 1;
       } else if (fld === "drawers") {
-        sc.drawers = Math.max(1, Math.min(4, Math.floor(Number(e.target.value) || 2)));
+        sc.drawers = Math.max(1, Math.min(4, Math.floor(Number(e.target.value) || 1)));
+      } else if (fld === "drawerCols") {
+        sc.drawerCols = Math.max(1, Math.min(6, Math.floor(Number(e.target.value) || 1)));
       } else if (fld === "flapKind") {
         sc.flapKind = e.target.value === "bar" ? "bar" : "gaslift";
       } else if (fld === "shelves") {

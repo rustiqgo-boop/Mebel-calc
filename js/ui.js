@@ -386,8 +386,12 @@ window.MebelApp = window.MebelApp || {};
           '<option value="handles"' + (xlVal === "handles" ? ' selected' : '') + '>Ручки</option>' +
           '<option value="gola_vert"' + (xlVal === "gola_vert" ? ' selected' : '') + '>Верт. Gola</option></select>';
       } else if (m.type === "washer") {
+        var wmNoF = !!m.noFacade;
         var wmDoorsCur = (Number(m.doors) > 0) ? m.doors : 2;
-        fh = '<select class="mod-d-input" style="width:80px !important;" data-edit-mod-doors="doors" data-edit-wall="' + wallKey + '" data-edit-idx="' + idx + '" title="Количество створок модуля под стиральную машину">' + buildDoorsSelectOpts(wmDoorsCur, m.width) + '</select>';
+        fh = '<select class="mod-d-input" style="width:108px !important;" data-edit-mod-bool="noFacade" data-edit-wall="' + wallKey + '" data-edit-idx="' + idx + '" title="С фасадами (полбазы H/2) или без фасадов (корпус не считается)">' +
+          '<option value="0"' + (!wmNoF ? ' selected' : '') + '>С фасадами</option>' +
+          '<option value="1"' + (wmNoF ? ' selected' : '') + '>Без фас. (0 ₽)</option></select>' +
+          (!wmNoF ? ('<select class="mod-d-input" style="width:80px !important;" data-edit-mod-doors="doors" data-edit-wall="' + wallKey + '" data-edit-idx="' + idx + '" title="Количество створок модуля под стиральную машину">' + buildDoorsSelectOpts(wmDoorsCur, m.width) + '</select>') : '');
       }
       var drSel = "";
       if (canHaveDrawers(m.type)) {
@@ -617,7 +621,7 @@ window.MebelApp = window.MebelApp || {};
     var apDwWEl = document.getElementById("apDwWall");
     if (apDwWEl) apDwWEl.value = ap.dwWall || "auto";
     var apWashEl = document.getElementById("apWasher");
-    if (apWashEl) apWashEl.value = (Number(ap.washer) > 0 || ap.washer === true) ? "1" : "0";
+    if (apWashEl) apWashEl.value = (Number(ap.washer) === 2) ? "2" : ((Number(ap.washer) > 0 || ap.washer === true) ? "1" : "0");
     setValIfIdle("apWasherW", Number(ap.washerW) || 650);
     var apWashWallEl = document.getElementById("apWasherWall");
     if (apWashWallEl) apWashWallEl.value = ap.washerWall || "auto";
@@ -1065,7 +1069,7 @@ window.MebelApp = window.MebelApp || {};
             sub: (pgGlC ? "стекло (2 яруса) · " : "глухой (2 яруса) · ") + dPg + " ств./ряд",
             selHtml: '<select class="mod-d-input" style="width:86px !important;" data-edit-mod-doors="doors" data-edit-wall="' + wKey + '" data-edit-idx="' + idx + '">' + buildDoorsSelectOpts(m.doors, m.width) + '</select>'
           });
-        } else if (m.type === "washer") {
+        } else if (m.type === "washer" && !m.noFacade) {
           var wmExp = (Number(m.doors) > 0) ? m.doors : 2;
           var wmAct = resolveKitchenDoors(wmExp, m.width);
           var wmH = wmAct * glassHingesPerDoor(hi.hCarcass);
@@ -2150,7 +2154,7 @@ window.MebelApp = window.MebelApp || {};
     var apDwWElS = document.getElementById("apDwWall");
     if (apDwWElS) ap.dwWall = apDwWElS.value || "auto";
     var apWashElS = document.getElementById("apWasher");
-    if (apWashElS) ap.washer = Number(apWashElS.value) > 0 ? 1 : 0;
+    if (apWashElS) { var wvS = Number(apWashElS.value) || 0; ap.washer = (wvS === 2) ? 2 : (wvS > 0 ? 1 : 0); }
     var nWashW = parseOptNum(document.getElementById("apWasherW"));
     if (nWashW !== null && nWashW >= 500) ap.washerW = Math.min(1000, Math.round(nWashW));
     var apWashWallS = document.getElementById("apWasherWall");
@@ -2574,7 +2578,7 @@ window.MebelApp = window.MebelApp || {};
       m.glassLed = ap.penalGlassSideLed || "vertical"; m.shelves = ap.penalGlassSideShelves || 5;
     }
     if (t === "xl") m.xlOpening = ap.xlOpening || "handles";
-    if (t === "washer") { m.width = Number(w) || Number(ap.washerW) || 650; m.doors = 2; }
+    if (t === "washer") { var wmNF = (Number(ap.washer) === 2); m.width = Number(w) || Number(ap.washerW) || 650; m.noFacade = wmNF; m.doors = wmNF ? 0 : 2; }
     return m;
   }
   [["kAddTypeA", "kAddWidthA"], ["kAddTypeB", "kAddWidthB"], ["kAddTypeC", "kAddWidthC"]].forEach(function(pair) {
@@ -2653,6 +2657,10 @@ window.MebelApp = window.MebelApp || {};
         bItem[modBool] = (e.target.value === "1");
         if (modBool === "hasUpper" && state.curK.appliances) state.curK.appliances.fridgeUpper = bItem[modBool];
         if (modBool === "hasMw" && state.curK.appliances) state.curK.appliances.penalHasMw = bItem[modBool];
+        if (modBool === "noFacade" && bItem.type === "washer") {
+          bItem.doors = bItem.noFacade ? 0 : (bItem.doors || 2);
+          if (state.curK.appliances && Number(state.curK.appliances.washer) > 0) state.curK.appliances.washer = bItem.noFacade ? 2 : 1;
+        }
         renderKitchen();
       }
       return;
@@ -3240,7 +3248,7 @@ window.MebelApp = window.MebelApp || {};
         k.lowerDryers = k.lowerDryers.filter(function(ld) { return !ld || ld.modId !== oldId; });
       }
       if (!canHaveDrawers(newType)) it.drawers = 0;
-      if (newType === "washer") { it.width = 650; it.doors = 2; it.note = ""; }
+      if (newType === "washer") { it.width = 650; it.doors = 2; it.noFacade = false; it.note = ""; }
       else if (newType === "dw") { it.width = (oldW === 450 || oldW === 600) ? oldW : 600; it.note = ""; }
       else if (newType === "bottle") { it.width = (oldW <= 300 && oldW >= 150) ? oldW : 200; it.note = ""; }
       else if (newType === "oven") { it.width = 600; it.ovenDrawer = it.ovenDrawer || (k.appliances && k.appliances.ovenDrawer) || "bottom"; it.note = ""; }
@@ -3567,7 +3575,7 @@ window.MebelApp = window.MebelApp || {};
     var canRight = !!(res.arr && res.kind !== "corner" && (res.idx + dtDir) >= 0 && (res.idx + dtDir) < res.arr.length);
 
     var hiBar = heightInfo(k);
-    var uiSig = [res.wall, res.tier, res.kind, res.sel.id, it.type || "", it.orient || "", it.drawers || 0, it.doors || 0, it.topDoors || 0, it.antDoors || 0, it.glass || "", it.antGlass || "", it.topGlass || "", it.penalGlass || "", it.mw ? 1 : 0, hiBar.hasAnt ? 1 : 0, hiBar.effH > 2700 ? 1 : 0, isL ? 1 : 0, isU ? 1 : 0, k.wallBSide || "right", k.cam3dFlip ? 1 : 0].join("|");
+    var uiSig = [res.wall, res.tier, res.kind, res.sel.id, it.type || "", it.orient || "", it.drawers || 0, it.doors || 0, it.topDoors || 0, it.antDoors || 0, it.glass || "", it.antGlass || "", it.topGlass || "", it.penalGlass || "", it.mw ? 1 : 0, it.noFacade ? 1 : 0, hiBar.hasAnt ? 1 : 0, hiBar.effH > 2700 ? 1 : 0, isL ? 1 : 0, isU ? 1 : 0, k.wallBSide || "right", k.cam3dFlip ? 1 : 0].join("|");
     var existingW = bar.querySelector("#k3dEditWidth");
     var isFocusedHere = !!(document.activeElement && bar.contains(document.activeElement) && document.activeElement.tagName === "INPUT");
 
@@ -3612,7 +3620,10 @@ window.MebelApp = window.MebelApp || {};
           optsHtml += buildK3DDoorPillsHtml("doors", it.doors, curW, "Створки");
         }
       } else if (it.type === "washer") {
-        optsHtml += buildK3DDoorPillsHtml("doors", it.doors, curW, "Створки СМ", 2);
+        optsHtml += '<button class="btn btn-sm' + (it.noFacade ? ' btn-primary' : '') + '" type="button" data-k3d-toggle-washfac="1" title="Переключить: с фасадами (полбазы H/2) или без фасадов (корпус 0 ₽)">' + (it.noFacade ? '✓ Без фасадов (0 ₽)' : 'С фасадами') + '</button>';
+        if (!it.noFacade) {
+          optsHtml += buildK3DDoorPillsHtml("doors", it.doors, curW, "Створки СМ", 2);
+        }
       } else if (it.type === "oven") {
         var od = it.ovenDrawer || "bottom";
         optsHtml += '<select class="mod-d-input" style="width:102px !important;" data-k3d-opt="ovenDrawer">' +
@@ -3974,6 +3985,18 @@ window.MebelApp = window.MebelApp || {};
           var nextW = (Number(rW.item.width) || 600) + Number(dw);
           applyK3DWidth(k, rW, nextW, true);
           renderKitchen();
+        }
+        return;
+      }
+      if (btn.getAttribute("data-k3d-toggle-washfac")) {
+        var rWm = resolveK3DSelection(k);
+        if (rWm && rWm.item && rWm.item.type === "washer") {
+          rWm.item.noFacade = !rWm.item.noFacade;
+          rWm.item.doors = rWm.item.noFacade ? 0 : (rWm.item.doors || 2);
+          if (k.appliances && Number(k.appliances.washer) > 0) k.appliances.washer = rWm.item.noFacade ? 2 : 1;
+          k._manualEdited = true;
+          renderKitchen();
+          toast(rWm.item.noFacade ? "СМ без фасадов (корпус не считается)" : "СМ с фасадами (полбазы H/2)");
         }
         return;
       }
@@ -5797,6 +5820,7 @@ window.MebelApp = window.MebelApp || {};
       if (ap.cooktop) p2.push("Варка " + (ap.cooktopW || 600));
       if (ap.penalOven) p2.push("Пенал ДХ");
       if (Number(ap.dw) > 0) p2.push("ПММ " + ap.dw);
+      if (Number(ap.washer) > 0) p2.push("СМ " + (ap.washerW || 650) + (Number(ap.washer) === 2 ? " б/ф" : ""));
       if (ap.penalStorage) p2.push("Пенал 600");
       if (ap.penalGlassSide) p2.push("Витр. бок");
       var gCnt = (k.upperGaps || []).length;
@@ -6739,7 +6763,7 @@ window.MebelApp = window.MebelApp || {};
     toast("Индексация выполнена (" + sign + pct + "%, обновлено позиций: " + changed + ")");
   });
 
-  // 6. Встроенный самотест формул (72 эталонных проверок)
+  // 6. Встроенный самотест формул (76 эталонных проверок)
   function runFormulaSelfTest() {
     var savedPrices = state.prices;
     state.prices = defaultPrices();
@@ -7113,6 +7137,30 @@ window.MebelApp = window.MebelApp || {};
         check("71. Мобильный v50: быстрые степперы размеров во всех 5 режимах", hasAllSteppers50, "5/5 steppers");
         var hasAllWn50 = ["k", "w", "c", "i", "z"].every(function(p) { return !!document.getElementById(p + "WorkshopNotes"); });
         check("72. Цех v50: поле заметок подключено во всех 5 калькуляторах", hasAllWn50 && !!document.getElementById("mobToolsBtn") && !!document.getElementById("pFilterTemplates"), "5/5 notes + ⚙ + ★");
+        // v51 checks #73-#76
+        var cHoriz = normalizeCabinet(Object.assign(defaultCabinet(), {
+          mountType: "wall", width: 1800, height: 240, depth: 420,
+          sections: [createCabinetSection("drawers", 1800, { drawers: 1, drawerCols: 3 })]
+        }));
+        var rCHoriz = calcCabinet(cHoriz);
+        var hasDivHoriz = rCHoriz.partList.bodyParts.filter(function(pt) { return pt.name.indexOf("Перегородка между ящ.") === 0; }).length === 2;
+        var hasFacHoriz = rCHoriz.partList.facParts.filter(function(pt) { return pt.name.indexOf("Фасад ящика") === 0 && pt.l === 596; }).length === 3;
+        check("73. Подвесная тумба v51: 3 ящика горизонтально в 1 ряд (2 перегородки + 3 ящ. 596 мм)", rCHoriz.geo.totalDrawers === 3 && hasDivHoriz && hasFacHoriz, "dr=" + rCHoriz.geo.totalDrawers + ", divs=2");
+        var cGrid2x2 = normalizeCabinet(Object.assign(defaultCabinet(), {
+          mountType: "wall", width: 1200, height: 450, depth: 420,
+          sections: [createCabinetSection("drawers", 1200, { drawers: 2, drawerCols: 2 })]
+        }));
+        var rCGrid = calcCabinet(cGrid2x2);
+        check("74. Подвесная тумба v51: сетка ящиков 2×2 (4 ящика + 1 перегородка)", rCGrid.geo.totalDrawers === 4 && rCGrid.partList.facParts.length === 4, "dr=" + rCGrid.geo.totalDrawers);
+        var kWmOpen = normalizeKitchen({ layout: "straight", wallA: 1850, ceiling: 2600, facade: "egger", gola: true, modsA: [{ id: "wo1", type: "washer", width: 650, doors: 0, noFacade: true }, { id: "wb1", type: "base", width: 600 }, { id: "wb2", type: "base", width: 600 }] });
+        var rKWmOpen = calcKitchen(kWmOpen);
+        var wmOpenLine = rKWmOpen.lines.find(function(l) { return l.name.indexOf("Стиральная машина 650 (без фасадов") === 0; });
+        var ctPcsWm = collectCountertopPieces(rKWmOpen.lay);
+        check("75. Кухня v51: стиральная машина без фасадов — корпус 0 ₽, столешница 1850 мм, петли не добавлены", !!wmOpenLine && wmOpenLine.sum === 0 && ctPcsWm.length === 1 && ctPcsWm[0].len === 1850 && rKWmOpen.solidHingeAcc.totalDoors === 2, "sum=" + (wmOpenLine ? wmOpenLine.sum : -1) + ", top=" + (ctPcsWm[0] ? ctPcsWm[0].len : 0));
+        var kWmAuto2 = normalizeKitchen({ layout: "straight", wallA: 2400, ceiling: 2600, appliances: Object.assign(defaultAppliances(), { washer: 2, washerW: 620, dw: 0, cooktop: false, fridge: "none" }) });
+        autoBuildKitchen(kWmAuto2);
+        var wmAutoMod = kWmAuto2.modsA.find(function(m) { return m.type === "washer"; });
+        check("76. Кухня v51: авторасстановка стиральной машины без фасадов (ap.washer=2, 620 мм)", !!(wmAutoMod && wmAutoMod.noFacade && wmAutoMod.width === 620 && wmAutoMod.doors === 0), wmAutoMod ? ("w=" + wmAutoMod.width + ", noFac=" + wmAutoMod.noFacade) : "none");
       } finally {
         state.curK = savedCurK3; k3DSelection = savedSel3; k3DSelectionProjId = savedSelP3;
       }
@@ -7185,7 +7233,7 @@ window.MebelApp = window.MebelApp || {};
 
 /* Экспорт публичного API в единое пространство имён window.MebelApp */
 window.MebelApp = Object.assign(window.MebelApp || {}, {
-  version: "50.0-modular",
+  version: "51.0-modular",
   openBundleKpModal: openBundleKpModal,
   openKpCompareModal: openKpCompareModal,
   renderClientCard: renderClientCard,

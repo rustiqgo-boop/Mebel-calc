@@ -337,7 +337,7 @@ window.MebelApp = window.MebelApp || {};
       }
       sorted.forEach(function(it) {
         var hasTop = (it.kind === "corner" && it.isOwner) ||
-          (it.kind === "mod" && ["base", "cooktop", "oven", "dw", "bottle"].indexOf(it.mod.type) >= 0);
+          (it.kind === "mod" && ["base", "cooktop", "oven", "dw", "washer", "bottle"].indexOf(it.mod.type) >= 0);
         if (!hasTop) { flush(); return; }
         var s = it.t, e = it.t + (Number(it.w) || 0);
         if (runStart === null) {
@@ -1543,12 +1543,14 @@ window.MebelApp = window.MebelApp || {};
         makeMod: function() { return { id: uid(), type: "dw", width: dwW }; }
       });
     }
-    if (Number(ap.washer) > 0 || ap.washer === true) {
+    var washModeA = (Number(ap.washer) === 2) ? 2 : ((Number(ap.washer) > 0 || ap.washer === true) ? 1 : 0);
+    if (washModeA > 0) {
       var washW = Math.max(500, Math.min(1000, Math.round(Number(ap.washerW) || 650)));
+      var washNoFacA = (washModeA === 2);
       reqs.push({
-        key: "washer", cat: "washer", width: washW, minW: Math.min(500, washW), label: "Стиральная машина " + washW,
+        key: "washer", cat: "washer", width: washW, minW: Math.min(500, washW), label: "Стиральная машина " + washW + (washNoFacA ? " (без фас.)" : ""),
         pref: ap.washerWall || "auto", wallProp: "washerWall",
-        makeMod: function() { return { id: uid(), type: "washer", width: washW, doors: 2 }; }
+        makeMod: function() { return { id: uid(), type: "washer", width: washW, doors: washNoFacA ? 0 : 2, noFacade: washNoFacA }; }
       });
     }
     if (ap.cooktop) {
@@ -2332,15 +2334,21 @@ window.MebelApp = window.MebelApp || {};
           add("Фасад ПММ " + w + " (полбазы H-" + dp.label + ", " + wLbl + resDw.tag + ")", "1 шт", resDw.sum);
           frontEdgeLen += w;
         } else if (m.type === "washer") {
-          var wpM = lookupPrice(pSet(mLow).H, w);
-          var wDoorsExp = (Number(m.doors) > 0) ? m.doors : 2;
-          var wDoorsAct = regSolidDoors(w, hi.hCarcass, wDoorsExp);
-          var resWm = applyMatPrice(Math.round(wpM.price / 2), fullFrontArea, mLow);
-          add("Стиральная машина " + w + " (полбазы H-" + wpM.label + "/2, " + wDoorsAct + " ств., " + wLbl + resWm.tag + ")", "1 шт", resWm.sum);
-          frontEdgeLen += w;
+          var wmNoFac = !!m.noFacade;
+          if (wmNoFac) {
+            add("Стиральная машина " + w + " (без фасадов — корпус не считается, " + wLbl + ")", "1 шт", 0);
+          } else {
+            var wpM = lookupPrice(pSet(mLow).H, w);
+            var wDoorsExp = (Number(m.doors) > 0) ? m.doors : 2;
+            var wDoorsAct = regSolidDoors(w, hi.hCarcass, wDoorsExp);
+            var resWm = applyMatPrice(Math.round(wpM.price / 2), fullFrontArea, mLow);
+            add("Стиральная машина " + w + " (полбазы H-" + wpM.label + "/2, " + wDoorsAct + " ств., " + wLbl + resWm.tag + ")", "1 шт", resWm.sum);
+            frontEdgeLen += w;
+          }
           var underCounterH = hi.hLow - (hi.hCounter != null ? hi.hCounter : H_COUNTER);
-          if (underCounterH < 825) {
-            washerWarnings.push({ level: "warn", text: "Стена " + wLbl + ": стиральная машина " + w + " мм — высота под столешницей сейчас " + underCounterH + " мм (встраиваемые обычно от 820 мм, отдельностоящие ~850 мм). Проверьте высоту цоколя/корпуса." });
+          var minNeedWmH = wmNoFac ? 850 : 825;
+          if (underCounterH < minNeedWmH) {
+            washerWarnings.push({ level: "warn", text: "Стена " + wLbl + ": стиральная машина " + w + " мм" + (wmNoFac ? " (без фасадов)" : "") + " — высота под столешницей сейчас " + underCounterH + " мм (" + (wmNoFac ? "отдельностоящие обычно ~850 мм, со снятой крышкой ~820 мм" : "встраиваемые обычно от 820 мм") + "). Проверьте высоту цоколя/корпуса." });
           }
         } else if (m.type === "bottle") {
           var pBt = pSet(mLow);

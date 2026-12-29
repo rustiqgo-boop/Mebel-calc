@@ -95,7 +95,7 @@ window.MebelApp = window.MebelApp || {};
         p.push('<rect x="' + bx.toFixed(1) + '" y="' + yWall + '" width="' + (D_LOW * scale).toFixed(1) + '" height="' + rh.toFixed(1) + '" fill="#cbd5e1" fill-opacity="0.45" stroke="#64748b" stroke-dasharray="3,2"/>');
         p.push('<text x="' + (rx + rw / 2).toFixed(1) + '" y="' + (yWall + rh - 6).toFixed(1) + '" font-size="8" font-weight="700" text-anchor="middle" fill="#0369a1">Угл.Н ' + it.w + ' ↓</text>');
       } else {
-        var dPlanA = (it.mod && canHaveDrawers(it.mod.type) && Number(it.mod.drawers) > 0) ? (" " + it.mod.drawers + "я") : ((it.mod && it.mod.type === "washer") ? " СМ" : "");
+        var dPlanA = (it.mod && canHaveDrawers(it.mod.type) && Number(it.mod.drawers) > 0) ? (" " + it.mod.drawers + "я") : ((it.mod && it.mod.type === "washer") ? (it.mod.noFacade ? " СМ б/ф" : " СМ") : "");
         p.push('<text x="' + (rx + rw / 2).toFixed(1) + '" y="' + (yWall + rh - 6).toFixed(1) + '" font-size="7.2" text-anchor="middle" fill="#334155">' + it.w + dPlanA + '</text>');
       }
     });
@@ -123,7 +123,7 @@ window.MebelApp = window.MebelApp || {};
           var arr = lay.bRight ? "←" : "→";
           p.push('<text x="' + tx.toFixed(1) + '" y="' + (ry + rh - 8).toFixed(1) + '" font-size="8" font-weight="700" text-anchor="' + (lay.bRight ? "start" : "end") + '" fill="#0369a1">' + arr + ' Угл.Н</text>');
         } else {
-          var dPlanB = (it.mod && canHaveDrawers(it.mod.type) && Number(it.mod.drawers) > 0) ? (" " + it.mod.drawers + "я") : ((it.mod && it.mod.type === "washer") ? " СМ" : "");
+          var dPlanB = (it.mod && canHaveDrawers(it.mod.type) && Number(it.mod.drawers) > 0) ? (" " + it.mod.drawers + "я") : ((it.mod && it.mod.type === "washer") ? (it.mod.noFacade ? " СМ б/ф" : " СМ") : "");
           p.push('<text x="' + (rx + rw / 2).toFixed(1) + '" y="' + (ry + rh / 2 + 3).toFixed(1) + '" font-size="7.2" text-anchor="middle" fill="#334155">' + it.w + dPlanB + '</text>');
         }
       });
@@ -282,7 +282,7 @@ window.MebelApp = window.MebelApp || {};
           var txC = cOnLeft ? (rx + rw - 10) : (rx + 10);
           p.push('<text x="' + txC.toFixed(1) + '" y="' + (ry + rh - 8).toFixed(1) + '" font-size="8" font-weight="700" text-anchor="' + (cOnLeft ? "end" : "start") + '" fill="#0369a1">' + (cOnLeft ? "→" : "←") + ' Угл.Н</text>');
         } else {
-          var dPlanC = (it.mod && canHaveDrawers(it.mod.type) && Number(it.mod.drawers) > 0) ? (" " + it.mod.drawers + "я") : ((it.mod && it.mod.type === "washer") ? " СМ" : "");
+          var dPlanC = (it.mod && canHaveDrawers(it.mod.type) && Number(it.mod.drawers) > 0) ? (" " + it.mod.drawers + "я") : ((it.mod && it.mod.type === "washer") ? (it.mod.noFacade ? " СМ б/ф" : " СМ") : "");
           p.push('<text x="' + (rx + rw / 2).toFixed(1) + '" y="' + (ry + rh / 2 + 3).toFixed(1) + '" font-size="7.2" text-anchor="middle" fill="#334155">' + it.w + dPlanC + '</text>');
         }
         if (it.kind === "mod" && it.mod.type === "fridge") {
@@ -802,9 +802,31 @@ window.MebelApp = window.MebelApp || {};
           var fillL = meta.hood ? "#fef3c7" : (m.type === "dobor" ? "#f1f5f9" : "#f8fafc");
           var dCount = canHaveDrawers(m.type) ? Math.max(0, Math.min(4, Math.floor(Number(m.drawers) || 0))) : 0;
           var isDob = (m.type === "dobor");
-          p.push('<rect x="' + x.toFixed(1) + '" y="' + (floorY - hPlinthPx).toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + hPlinthPx.toFixed(1) + '" fill="#94a3b8"/>');
+          var isOpenWm2D = (m.type === "washer" && !!m.noFacade);
+          if (!isOpenWm2D) {
+            p.push('<rect x="' + x.toFixed(1) + '" y="' + (floorY - hPlinthPx).toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + hPlinthPx.toFixed(1) + '" fill="#94a3b8"/>');
+          }
           if (isDob) {
             p.push('<rect x="' + x.toFixed(1) + '" y="' + (by + hCounterPx).toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + (hLowPx - hPlinthPx - hCounterPx).toFixed(1) + '" fill="' + fillL + '" stroke="#334155" stroke-width="1" stroke-dasharray="2,2"/>');
+          } else if (isOpenWm2D) {
+            var wmTopY = by + hCounterPx;
+            var wmH2D = Math.max(12, floorY - wmTopY);
+            p.push('<rect x="' + (x + 1).toFixed(1) + '" y="' + wmTopY.toFixed(1) + '" width="' + Math.max(6, rw - 2).toFixed(1) + '" height="' + wmH2D.toFixed(1) + '" fill="#f8fafc" stroke="#475569" stroke-width="1.1"/>');
+            var panelH = Math.max(5, wmH2D * 0.17);
+            p.push('<rect x="' + (x + 1).toFixed(1) + '" y="' + wmTopY.toFixed(1) + '" width="' + Math.max(6, rw - 2).toFixed(1) + '" height="' + panelH.toFixed(1) + '" fill="#e2e8f0" stroke="#475569" stroke-width="0.8"/>');
+            if (rw >= 24) {
+              p.push('<rect x="' + (x + 3.5).toFixed(1) + '" y="' + (wmTopY + panelH * 0.25).toFixed(1) + '" width="' + (rw * 0.28).toFixed(1) + '" height="' + (panelH * 0.5).toFixed(1) + '" fill="#ffffff" stroke="#64748b" stroke-width="0.6"/>');
+              p.push('<circle cx="' + (x + rw * 0.62).toFixed(1) + '" cy="' + (wmTopY + panelH * 0.5).toFixed(1) + '" r="1.8" fill="#475569"/>');
+              p.push('<circle cx="' + (x + rw * 0.80).toFixed(1) + '" cy="' + (wmTopY + panelH * 0.5).toFixed(1) + '" r="1.3" fill="#64748b"/>');
+            }
+            if (rw >= 18 && wmH2D >= 22) {
+              var drR = Math.min(rw * 0.30, (wmH2D - panelH) * 0.34, 15);
+              var drCy = wmTopY + panelH + (wmH2D - panelH) * 0.48;
+              p.push('<circle cx="' + (x + rw / 2).toFixed(1) + '" cy="' + drCy.toFixed(1) + '" r="' + drR.toFixed(1) + '" fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/>');
+              p.push('<circle cx="' + (x + rw / 2).toFixed(1) + '" cy="' + drCy.toFixed(1) + '" r="' + Math.max(2, drR * 0.68).toFixed(1) + '" fill="#e0f2fe" stroke="#64748b" stroke-width="0.7"/>');
+              if (rw >= 24) p.push('<text x="' + (x + rw / 2).toFixed(1) + '" y="' + (drCy + 2.3).toFixed(1) + '" font-size="6.4" font-weight="700" text-anchor="middle" fill="#0f172a">СМ</text>');
+            }
+            p.push('<rect x="' + x.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + hCounterPx.toFixed(1) + '" fill="#334155"/>');
           } else {
             // Отрисовка фасадов, выдвижных ящиков и пазов профиля Gola из единой модели buildFrontBands
             var bands = m.type === "bottle"
@@ -882,6 +904,8 @@ window.MebelApp = window.MebelApp || {};
             } else if (m.type === "oven") {
               var odL = (m.ovenDrawer || "bottom") === "bottom" ? "ДХ + ящ.↓" : ((m.ovenDrawer || "bottom") === "top" ? "ящ.↑ + ДХ" : "ДХ");
               p.push('<text x="' + (x + rw / 2).toFixed(1) + '" y="' + (floorY + 18.5).toFixed(1) + '" font-size="5.9" text-anchor="middle" fill="#475569">' + odL + '</text>');
+            } else if (m.type === "washer" && m.noFacade) {
+              p.push('<text x="' + (x + rw / 2).toFixed(1) + '" y="' + (floorY + 18.5).toFixed(1) + '" font-size="5.9" text-anchor="middle" fill="#64748b">СМ (б/ф)</text>');
             }
           } else if (rw >= 15) {
             p.push('<text x="' + (x + rw / 2).toFixed(1) + '" y="' + (floorY + 10.5).toFixed(1) + '" font-size="6.0" font-weight="700" text-anchor="middle" fill="#2563eb">' + it.w + '</text>');
@@ -1132,6 +1156,7 @@ window.MebelApp = window.MebelApp || {};
     if (bx.kind === "fridge_up") return "fridgeUp";
     if (bx.kind === "penal" || bx.kind === "penalG" || bx.kind === "penalGlassSide" || bx.kind === "xl") return "penal";
     if (bx.kind === "dobor" || bx.kind === "fridge_side") return "falsh";
+    if (bx.isOpenWasher) return "";
     if (bx.isLowBase || bx.kind === "corner" || bx.isIslandBody) return "lower";
     if (bx.isIslandTop) return "counter";
     return "";
@@ -1346,15 +1371,22 @@ window.MebelApp = window.MebelApp || {};
             ? buildBottleBands(lay.wallA.lowItems, lowIdx, H_PLINTH, hLowBody3, hi.useGola)
             : (m.type === "oven" ? buildOvenBaseBands(H_PLINTH, hLowBody3, m.ovenDrawer || "bottom", hi.useGola) : null);
           var lLbl = (dcA > 0 || m.type === "oven") ? "" : (meta.hood ? meta.short : (m.type === "dw" ? "ПММ" : (m.type === "washer" ? "СМ" : (m.type === "bottle" ? "Бут" : (m.note === "мойка" ? "мойка" : (m.type === "dobor" ? "доб." : ""))))));
-          var lowPalA = (m.type === "dobor") ? pFalshLow3 : pLow3;
-          pushBox(x, 0, H_PLINTH, it.w, D_LOW, hLowBody3 - H_PLINTH, "A", m.type, lowPalA, lLbl, it.t, it.t + it.w, it.t, it.t + it.w);
-          boxes[boxes.length - 1].isLowBase = true;
-          boxes[boxes.length - 1].drawers = dcA;
-          boxes[boxes.length - 1].doors = m.type === "washer" ? resolveKitchenDoors(Number(m.doors) > 0 ? m.doors : 2, it.w) : ((canHaveDrawers(m.type) && dcA === 0) ? resolveKitchenDoors(m.doors, it.w) : 1);
-          boxes[boxes.length - 1].customBands = bBandsA;
-          boxes[boxes.length - 1].sideExposed = isExposedA;
-          boxes[boxes.length - 1].pick = m.id ? { wall: "A", tier: "low", kind: "mod", id: m.id } : null;
-          plinthSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
+          var isOpenWmA = (m.type === "washer" && !!m.noFacade);
+          if (isOpenWmA) {
+            pushBox(x, 0, 0, it.w, D_LOW - 15, hLowBody3, "A", "washer", pAppliance3, "", it.t, it.t + it.w, it.t, it.t + it.w);
+            boxes[boxes.length - 1].isOpenWasher = true;
+            boxes[boxes.length - 1].pick = m.id ? { wall: "A", tier: "low", kind: "mod", id: m.id } : null;
+          } else {
+            var lowPalA = (m.type === "dobor") ? pFalshLow3 : pLow3;
+            pushBox(x, 0, H_PLINTH, it.w, D_LOW, hLowBody3 - H_PLINTH, "A", m.type, lowPalA, lLbl, it.t, it.t + it.w, it.t, it.t + it.w);
+            boxes[boxes.length - 1].isLowBase = true;
+            boxes[boxes.length - 1].drawers = dcA;
+            boxes[boxes.length - 1].doors = m.type === "washer" ? resolveKitchenDoors(Number(m.doors) > 0 ? m.doors : 2, it.w) : ((canHaveDrawers(m.type) && dcA === 0) ? resolveKitchenDoors(m.doors, it.w) : 1);
+            boxes[boxes.length - 1].customBands = bBandsA;
+            boxes[boxes.length - 1].sideExposed = isExposedA;
+            boxes[boxes.length - 1].pick = m.id ? { wall: "A", tier: "low", kind: "mod", id: m.id } : null;
+            plinthSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
+          }
           ctSegs.A.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
           if (m.type === "cooktop" || m.type === "oven") wallHobs3.A.push({ t0: it.t, t1: it.t + it.w });
           if (m.note === "мойка") {
@@ -1492,15 +1524,22 @@ window.MebelApp = window.MebelApp || {};
               ? buildBottleBands(lay.wallB.lowItems, lowIdx, H_PLINTH, hLowBody3, hi.useGola)
               : (m.type === "oven" ? buildOvenBaseBands(H_PLINTH, hLowBody3, m.ovenDrawer || "bottom", hi.useGola) : null);
             var lLblB = (dcB > 0 || m.type === "oven") ? "" : (meta.hood ? meta.short : (m.type === "dw" ? "ПММ" : (m.type === "washer" ? "СМ" : (m.type === "bottle" ? "Бут" : (m.note === "мойка" ? "мойка" : (m.type === "dobor" ? "доб." : ""))))));
-            var lowPalB = (m.type === "dobor") ? pFalshLow3 : pLow3;
-            pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "B", m.type, lowPalB, lLblB, it.t, it.t + it.w, it.t, it.t + it.w);
-            boxes[boxes.length - 1].isLowBase = true;
-            boxes[boxes.length - 1].drawers = dcB;
-            boxes[boxes.length - 1].doors = m.type === "washer" ? resolveKitchenDoors(Number(m.doors) > 0 ? m.doors : 2, it.w) : ((canHaveDrawers(m.type) && dcB === 0) ? resolveKitchenDoors(m.doors, it.w) : 1);
-            boxes[boxes.length - 1].customBands = bBandsB;
-            boxes[boxes.length - 1].sideExposed = isExposedB;
-            boxes[boxes.length - 1].pick = m.id ? { wall: "B", tier: "low", kind: "mod", id: m.id } : null;
-            plinthSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
+            var isOpenWmB = (m.type === "washer" && !!m.noFacade);
+            if (isOpenWmB) {
+              pushBox(mapBX(D_LOW - 15), it.t, 0, D_LOW - 15, it.w, hLowBody3, "B", "washer", pAppliance3, "", it.t, it.t + it.w, it.t, it.t + it.w);
+              boxes[boxes.length - 1].isOpenWasher = true;
+              boxes[boxes.length - 1].pick = m.id ? { wall: "B", tier: "low", kind: "mod", id: m.id } : null;
+            } else {
+              var lowPalB = (m.type === "dobor") ? pFalshLow3 : pLow3;
+              pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "B", m.type, lowPalB, lLblB, it.t, it.t + it.w, it.t, it.t + it.w);
+              boxes[boxes.length - 1].isLowBase = true;
+              boxes[boxes.length - 1].drawers = dcB;
+              boxes[boxes.length - 1].doors = m.type === "washer" ? resolveKitchenDoors(Number(m.doors) > 0 ? m.doors : 2, it.w) : ((canHaveDrawers(m.type) && dcB === 0) ? resolveKitchenDoors(m.doors, it.w) : 1);
+              boxes[boxes.length - 1].customBands = bBandsB;
+              boxes[boxes.length - 1].sideExposed = isExposedB;
+              boxes[boxes.length - 1].pick = m.id ? { wall: "B", tier: "low", kind: "mod", id: m.id } : null;
+              plinthSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
+            }
             ctSegs.B.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
             if (m.type === "cooktop" || m.type === "oven") wallHobs3.B.push({ t0: it.t, t1: it.t + it.w });
             if (m.note === "мойка") {
@@ -1633,15 +1672,22 @@ window.MebelApp = window.MebelApp || {};
               ? buildBottleBands(lay.wallC.lowItems, lowIdx, H_PLINTH, hLowBody3, hi.useGola)
               : (m.type === "oven" ? buildOvenBaseBands(H_PLINTH, hLowBody3, m.ovenDrawer || "bottom", hi.useGola) : null);
             var lLblC = (dcC > 0 || m.type === "oven") ? "" : (meta.hood ? meta.short : (m.type === "dw" ? "ПММ" : (m.type === "washer" ? "СМ" : (m.type === "bottle" ? "Бут" : (m.note === "мойка" ? "мойка" : (m.type === "dobor" ? "доб." : ""))))));
-            var lowPalC = (m.type === "dobor") ? pFalshLow3 : pLow3;
-            pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "C", m.type, lowPalC, lLblC, it.t, it.t + it.w, it.t, it.t + it.w);
-            boxes[boxes.length - 1].isLowBase = true;
-            boxes[boxes.length - 1].drawers = dcC;
-            boxes[boxes.length - 1].doors = m.type === "washer" ? resolveKitchenDoors(Number(m.doors) > 0 ? m.doors : 2, it.w) : ((canHaveDrawers(m.type) && dcC === 0) ? resolveKitchenDoors(m.doors, it.w) : 1);
-            boxes[boxes.length - 1].customBands = bBandsC;
-            boxes[boxes.length - 1].sideExposed = isExposedC;
-            boxes[boxes.length - 1].pick = m.id ? { wall: "C", tier: "low", kind: "mod", id: m.id } : null;
-            plinthSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
+            var isOpenWmC = (m.type === "washer" && !!m.noFacade);
+            if (isOpenWmC) {
+              pushBox(mapCX(D_LOW - 15), it.t, 0, D_LOW - 15, it.w, hLowBody3, "C", "washer", pAppliance3, "", it.t, it.t + it.w, it.t, it.t + it.w);
+              boxes[boxes.length - 1].isOpenWasher = true;
+              boxes[boxes.length - 1].pick = m.id ? { wall: "C", tier: "low", kind: "mod", id: m.id } : null;
+            } else {
+              var lowPalC = (m.type === "dobor") ? pFalshLow3 : pLow3;
+              pushBox(x, it.t, H_PLINTH, D_LOW, it.w, hLowBody3 - H_PLINTH, "C", m.type, lowPalC, lLblC, it.t, it.t + it.w, it.t, it.t + it.w);
+              boxes[boxes.length - 1].isLowBase = true;
+              boxes[boxes.length - 1].drawers = dcC;
+              boxes[boxes.length - 1].doors = m.type === "washer" ? resolveKitchenDoors(Number(m.doors) > 0 ? m.doors : 2, it.w) : ((canHaveDrawers(m.type) && dcC === 0) ? resolveKitchenDoors(m.doors, it.w) : 1);
+              boxes[boxes.length - 1].customBands = bBandsC;
+              boxes[boxes.length - 1].sideExposed = isExposedC;
+              boxes[boxes.length - 1].pick = m.id ? { wall: "C", tier: "low", kind: "mod", id: m.id } : null;
+              plinthSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW, pal: pPlinth3 });
+            }
             ctSegs.C.push({ t0: it.t, t1: it.t + it.w, depth: D_LOW });
             if (m.type === "cooktop" || m.type === "oven") wallHobs3.C.push({ t0: it.t, t1: it.t + it.w });
             if (m.note === "мойка") {
@@ -2328,6 +2374,32 @@ window.MebelApp = window.MebelApp || {};
             }
           }
         });
+      }
+
+      // Стиральная машина без фасадов (открытая под столешницей — панель управления + люк барабана в 3D)
+      if (bx.isOpenWasher && frontVis) {
+        var wmPanZ0 = Math.max(bx.z + 200, bxTopZ - Math.round(bx.dz * 0.18));
+        var wmPanPoly = doorBandPoly(wmPanZ0, bxTopZ);
+        out.push('<polygon points="' + polyStr(wmPanPoly) + '" fill="#e2e8f0" stroke="#334155" stroke-width="0.75"/>');
+        var wmTray = doorSubRectPoly(0.08, 0.36, wmPanZ0 + (bxTopZ - wmPanZ0) * 0.22, bxTopZ - (bxTopZ - wmPanZ0) * 0.22);
+        out.push('<polygon points="' + polyStr(wmTray) + '" fill="#ffffff" stroke="#64748b" stroke-width="0.55"/>');
+        var wmKnob = bandMidPt(wmPanZ0, bxTopZ, 0.56);
+        out.push('<circle cx="' + wmKnob[0].toFixed(1) + '" cy="' + wmKnob[1].toFixed(1) + '" r="1.8" fill="#334155"/>');
+        var wmSpan = (bx.wall === "A") ? bx.dx : bx.dy;
+        var wmZMid = bx.z + (wmPanZ0 - bx.z) * 0.52;
+        var wmRad = Math.min(wmSpan * 0.30, (wmPanZ0 - bx.z) * 0.32, 210);
+        var drumOuter = [], drumInner = [];
+        for (var ai = 0; ai < 12; ai++) {
+          var ang = (Math.PI * 2 * ai) / 12;
+          var du = (Math.cos(ang) * wmRad) / Math.max(100, wmSpan);
+          var dzD = Math.sin(ang) * wmRad;
+          drumOuter.push(bandMidPt(wmZMid + dzD, wmZMid + dzD, 0.5 + du));
+          drumInner.push(bandMidPt(wmZMid + dzD * 0.70, wmZMid + dzD * 0.70, 0.5 + du * 0.70));
+        }
+        out.push('<polygon points="' + polyStr(drumOuter) + '" fill="#cbd5e1" stroke="#334155" stroke-width="1.0"/>');
+        out.push('<polygon points="' + polyStr(drumInner) + '" fill="#dbeafe" stroke="#64748b" stroke-width="0.65"/>');
+        var wmLblPt = bandMidPt(wmZMid, wmZMid, 0.5);
+        haloText(wmLblPt[0], wmLblPt[1] + 2.0, "СМ", 6.0, "#0f172a", "700", "middle");
       }
 
       // Ящики, створки и профиль Gola на нижних базах (цоколь и столешница уже отрисованы единым листом!)
