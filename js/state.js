@@ -461,6 +461,7 @@ window.MebelApp = window.MebelApp || {};
     k.cam3dFlip = !!k.cam3dFlip;
     k.antresolDepth = (Number(k.antresolDepth) === 600) ? 600 : 340;
     k.island = normalizeIsland(k.island);
+    if (typeof k.workshopNotes !== "string") k.workshopNotes = "";
     return k;
   }
 
@@ -539,6 +540,7 @@ window.MebelApp = window.MebelApp || {};
 
     if (["separate_10", "include_10", "include_fix", "none"].indexOf(w.mountMode) < 0) w.mountMode = "separate_10";
     if (!isFinite(Number(w.mountFix))) w.mountFix = 10000;
+    if (typeof w.workshopNotes !== "string") w.workshopNotes = "";
     return w;
   }
 

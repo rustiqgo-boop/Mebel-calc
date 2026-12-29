@@ -1328,11 +1328,13 @@ window.MebelApp = window.MebelApp || {};
     };
   }
 
-  function formatCutPartsText(title, dimsStr, res) {
+  function formatCutPartsText(title, dimsStr, res, notes) {
     var out = [
       "Деталировка: " + title + (dimsStr ? (" (" + dimsStr + ")") : ""),
       "Пропил: " + res.kerf + " мм, опиловка: " + res.trim + " мм"
     ];
+    var wnTrim = String(notes || "").trim();
+    if (wnTrim) out.push("Заметки цеха/монтажа: " + wnTrim);
     (res.cutGroups || []).forEach(function(cg) {
       out.push("");
       out.push("[" + cg.groupTitle + " — " + cg.fmt.label + " " + cg.fmt.L + "×" + cg.fmt.W + " мм: " + cg.sheetCount + " л., КИМ " + cg.avgUtilPct.toFixed(1) + "%]");

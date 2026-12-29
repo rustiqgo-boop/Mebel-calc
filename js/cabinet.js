@@ -130,6 +130,7 @@ window.MebelApp = window.MebelApp || {};
     if (!Array.isArray(c.customExtras)) c.customExtras = [];
     if (["separate_10", "include_10", "include_fix", "none"].indexOf(c.mountMode) < 0) c.mountMode = "separate_10";
     if (!isFinite(Number(c.mountFix))) c.mountFix = 5000;
+    if (typeof c.workshopNotes !== "string") c.workshopNotes = "";
     return c;
   }
 
@@ -718,6 +719,10 @@ window.MebelApp = window.MebelApp || {};
     var s2 = document.getElementById("cStep2Sum");
     if (s2) s2.textContent = g.secPlan.length + " секц. · ящ. " + g.totalDrawers + " · ств. " + g.totalDoors + (c.counterType !== "none" ? " · столешн." : "");
 
+    if (typeof syncWorkshopNotesUI === "function") syncWorkshopNotesUI("c", c);
+    document.querySelectorAll('#cDimSteppers [data-preset-target="cHeight"]').forEach(function(b) {
+      b.classList.toggle("active", Number(b.getAttribute("data-preset-val")) === Number(c.height));
+    });
     if (state.mode === "cabinet") {
       updateMobileStickyBar(fmt(r.rounded), g.W + "×" + g.H + " мм ▾");
     }
@@ -1022,7 +1027,7 @@ window.MebelApp = window.MebelApp || {};
     document.getElementById("cPrintBtn").addEventListener("click", function() { printWithClass("print-client"); });
     document.getElementById("cCopyPartsBtn").addEventListener("click", function() {
       var r = calcCabinet(state.curC);
-      copyText(formatCutPartsText(state.curC.name || "Тумба", r.geo.W + "×" + r.geo.H + "×" + r.geo.D + " мм", r), "Деталировка и раскрой тумбы скопированы");
+      copyText(formatCutPartsText(state.curC.name || "Тумба", r.geo.W + "×" + r.geo.H + "×" + r.geo.D + " мм", r, state.curC.workshopNotes), "Деталировка и раскрой тумбы скопированы");
     });
     document.getElementById("cPrintCutBtn").addEventListener("click", function() {
       var det = document.getElementById("cPartsDetails"); if (det) det.open = true;

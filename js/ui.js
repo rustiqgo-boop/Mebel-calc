@@ -1218,6 +1218,7 @@ window.MebelApp = window.MebelApp || {};
       }
       pb.classList.toggle("active", isMatch);
     });
+    syncWorkshopNotesUI("k", k);
     renderCalcLeadBrief("kitchen");
     recordHistorySnapshot("kitchen", k);
     updateDirtyIndicators();
@@ -1570,14 +1571,24 @@ window.MebelApp = window.MebelApp || {};
       }
     }
 
+    syncWorkshopNotesUI("w", w);
     updateWardrobeOutputs(w);
   }
 
   var armedDeleteProjId = null;
 
+  function getProjectSearchHaystack(p) {
+    var parts = [String(p.name || ""), String(p.workshopNotes || "")];
+    if (p.leadId && typeof getLeadById === "function") {
+      var ld = getLeadById(p.leadId);
+      if (ld) parts.push(ld.clientName || "", ld.phone || "", ld.address || "");
+    }
+    return parts.join(" ").toLowerCase();
+  }
+
   function renderProjects() {
     updateSyncUI();
-    ["All", "Kitchen", "Wardrobe", "Cabinet", "Installation", "Workzone"].forEach(function(k) {
+    ["All", "Templates", "Kitchen", "Wardrobe", "Cabinet", "Installation", "Workzone"].forEach(function(k) {
       var btn = document.getElementById("pFilter" + k);
       if (btn) btn.classList.toggle("btn-primary", state.projFilter === k.toLowerCase());
     });
@@ -1585,18 +1596,25 @@ window.MebelApp = window.MebelApp || {};
     var q = qEl ? String(qEl.value || "").trim().toLowerCase() : "";
     var sortEl = document.getElementById("pSortSelect");
     var sortBy = sortEl ? sortEl.value : "updated_desc";
-    var list = state.projects.filter(function(p) {
-      if (p.kind === "lead") return false;
-      if (state.projFilter !== "all" && p.kind !== state.projFilter) return false;
-      if (q && String(p.name || "").toLowerCase().indexOf(q) < 0) return false;
+    var allNonLead = state.projects.filter(function(p) { return p.kind !== "lead"; });
+    var list = allNonLead.filter(function(p) {
+      if (state.projFilter === "templates") { if (!p.isTemplate) return false; }
+      else if (state.projFilter !== "all" && p.kind !== state.projFilter) return false;
+      if (q && getProjectSearchHaystack(p).indexOf(q) < 0) return false;
       return true;
     }).slice();
     list.sort(function(a, b) {
+      var ta = a.isTemplate ? 1 : 0, tb = b.isTemplate ? 1 : 0;
+      if (ta !== tb && sortBy === "updated_desc") return tb - ta;
       if (sortBy === "name_asc") return String(a.name || "").localeCompare(String(b.name || ""), "ru");
       if (sortBy === "sum_desc") return calcProjectSum(b) - calcProjectSum(a);
       if (sortBy === "sum_asc") return calcProjectSum(a) - calcProjectSum(b);
       return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0);
     });
+    var cntPill = document.getElementById("projCountPill");
+    if (cntPill) {
+      cntPill.textContent = (list.length === allNonLead.length) ? String(allNonLead.length) : (list.length + " из " + allNonLead.length);
+    }
     if (armedDeleteProjId && !list.some(function(p) { return p.id === armedDeleteProjId; })) {
       armedDeleteProjId = null;
     }
@@ -1606,7 +1624,15 @@ window.MebelApp = window.MebelApp || {};
     updateCompareButtonUI();
     document.getElementById("projList").innerHTML = list.map(function(p) {
       var sum = calcProjectSum(p);
-      var upd = (p.updatedAt && Number(p.updatedAt) > 1000) ? ('<div class="proj-meta">изменён: ' + formatShortTime(Number(p.updatedAt)) + '</div>') : '<div class="proj-meta">шаблон</div>';
+      var ldRef = (p.leadId && typeof getLeadById === "function") ? getLeadById(p.leadId) : null;
+      var metaParts = [];
+      if (p.isTemplate) metaParts.push("★ шаблон");
+      if (ldRef && ldRef.clientName) metaParts.push("клиент: " + ldRef.clientName);
+      if (p.updatedAt && Number(p.updatedAt) > 1000) metaParts.push(formatShortTime(Number(p.updatedAt)));
+      else if (!p.isTemplate) metaParts.push("базовый");
+      var upd = '<div class="proj-meta">' + esc(metaParts.join(" · ")) + '</div>';
+      var wnPreview = String(p.workshopNotes || "").trim();
+      var wnHtml = wnPreview ? ('<div class="proj-wn-note">📝 ' + esc(wnPreview.length > 72 ? (wnPreview.slice(0, 72) + "…") : wnPreview) + '</div>') : '';
       var isArmed = (armedDeleteProjId === p.id);
       var isCmp = compareSelectedIds.indexOf(p.id) >= 0;
       var delCtrl = isArmed
@@ -1615,15 +1641,15 @@ window.MebelApp = window.MebelApp || {};
             '<button class="oui-del-cancel-btn" data-del-cancel-id="' + p.id + '" type="button" title="Отмена">Отмена</button>' +
           '</span>')
         : ('<button class="btn btn-sm btn-danger" data-del-arm-id="' + p.id + '" type="button">Удалить</button>');
-      return '<div class="proj-card' + (isArmed ? ' oui-armed' : '') + (isCmp ? ' cmp-selected' : '') + '">' +
+      return '<div class="proj-card' + (isArmed ? ' oui-armed' : '') + (isCmp ? ' cmp-selected' : '') + (p.isTemplate ? ' is-template' : '') + '">' +
         '<div class="head">' +
           '<label class="proj-cmp-chk" title="Выбрать для сравнения (2–3) или комплектного КП (2+)"><input type="checkbox" data-cmp-id="' + esc(p.id) + '"' + (isCmp ? ' checked' : '') + '><span>' + esc(p.name) + '</span></label>' +
           '<span class="pill ' + (p.kind === "kitchen" ? "blue" : (p.kind === "cabinet" ? "indigo" : (p.kind === "installation" ? "teal" : (p.kind === "workzone" ? "amber" : "ok")))) + '">' + (p.kind === "kitchen" ? "Кухня" : (p.kind === "cabinet" ? "Тумба" : (p.kind === "installation" ? "Инст." : (p.kind === "workzone" ? "Раб. зона" : "Шкаф")))) + '</span>' +
         '</div>' +
-        '<div style="font-size:18px;font-weight:800;">' + fmt(sum) + '</div>' + upd +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><button class="btn btn-sm btn-primary" data-open-id="' + p.id + '" type="button">Открыть</button><button class="btn btn-sm" data-dup-id="' + p.id + '" type="button">Копия</button><span class="oui-del-wrap">' + delCtrl + '</span></div>' +
+        '<div style="font-size:18px;font-weight:800;">' + fmt(sum) + '</div>' + upd + wnHtml +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><button class="btn btn-sm btn-primary" data-open-id="' + p.id + '" type="button">Открыть</button><button class="btn btn-sm" data-dup-id="' + p.id + '" type="button">Копия</button><button class="btn btn-sm' + (p.isTemplate ? ' btn-primary' : '') + '" data-tpl-id="' + p.id + '" type="button" title="' + (p.isTemplate ? 'Убрать из шаблонов' : 'Закрепить как шаблон вверху списка') + '">' + (p.isTemplate ? '★' : '☆') + '</button><span class="oui-del-wrap">' + delCtrl + '</span></div>' +
       '</div>';
-    }).join("") || '<div class="notice">Проектов пока нет.</div>';
+    }).join("") || '<div class="notice">Подходящих проектов не найдено.</div>';
   }
 
   function filterPriceRows(containerId, query) {
@@ -5202,7 +5228,7 @@ window.MebelApp = window.MebelApp || {};
   document.getElementById("wCopyPartsBtn").addEventListener("click", function() {
     var r = calcWardrobe(state.curW);
     var g = r.geo;
-    copyText(formatCutPartsText(state.curW.name || "Шкаф", g.W + "×" + r.effH + "×" + g.D + " мм" + (g.isModular ? " · " + g.sec + " мод." : ""), r), "Деталировка и раскрой скопированы");
+    copyText(formatCutPartsText(state.curW.name || "Шкаф", g.W + "×" + r.effH + "×" + g.D + " мм" + (g.isModular ? " · " + g.sec + " мод." : ""), r, state.curW.workshopNotes), "Деталировка и раскрой скопированы");
   });
   document.getElementById("wCopyBtn").addEventListener("click", function() {
     copyText(buildWardrobeWaText(state.curW), "Оффер клиенту скопирован для WA/TG");
@@ -5256,6 +5282,7 @@ window.MebelApp = window.MebelApp || {};
 
   // Проекты
   document.getElementById("pFilterAll").addEventListener("click", function() { state.projFilter = "all"; renderProjects(); });
+  var pFTpl = document.getElementById("pFilterTemplates"); if (pFTpl) pFTpl.addEventListener("click", function() { state.projFilter = "templates"; renderProjects(); });
   document.getElementById("pFilterKitchen").addEventListener("click", function() { state.projFilter = "kitchen"; renderProjects(); });
   document.getElementById("pFilterWardrobe").addEventListener("click", function() { state.projFilter = "wardrobe"; renderProjects(); });
   document.getElementById("pFilterCabinet").addEventListener("click", function() { state.projFilter = "cabinet"; renderProjects(); });
@@ -5303,6 +5330,17 @@ window.MebelApp = window.MebelApp || {};
         hideCloudUpdateBanner();
         setTab("calc");
       }
+    }
+    var tplId = e.target.getAttribute("data-tpl-id");
+    if (tplId) {
+      var tp = state.projects.find(function(x) { return x.id === tplId; });
+      if (tp) {
+        tp.isTemplate = !tp.isTemplate;
+        persist({ dirty: true, autoSync: true, debounceMs: 300 });
+        renderProjects();
+        toast(tp.isTemplate ? "Закреплено в «★ Шаблоны»" : "Убрано из шаблонов");
+      }
+      return;
     }
     var cid = e.target.getAttribute("data-dup-id");
     if (cid) {
@@ -5640,7 +5678,7 @@ window.MebelApp = window.MebelApp || {};
     document.body.classList.toggle("ui-mobile", isMob);
     document.body.classList.toggle("ui-desktop", !isMob);
     var hdr = document.querySelector("header");
-    if (hdr && !isMob) hdr.classList.remove("mob-hidden");
+    if (hdr && !isMob) { hdr.classList.remove("mob-hidden"); document.body.classList.remove("mob-hdr-hidden"); }
     var sw = document.getElementById("uiModeSwitch");
     if (sw) {
       sw.querySelectorAll("[data-ui-mode]").forEach(function(b) {
@@ -5674,6 +5712,7 @@ window.MebelApp = window.MebelApp || {};
     if (doScroll) {
       var hdr = document.querySelector("header");
       if (hdr) hdr.classList.remove("mob-hidden");
+      document.body.classList.remove("mob-hdr-hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }
@@ -5716,14 +5755,18 @@ window.MebelApp = window.MebelApp || {};
     if (!hdr) return;
     var matOpen = document.getElementById("matSheetOverlay").classList.contains("open");
     var zoomOpen = document.getElementById("svgZoomModal").classList.contains("open");
-    if (matOpen || zoomOpen) { hdr.classList.remove("mob-hidden"); return; }
+    var toolsOpen = !!(document.getElementById("hdrToolsBox") && document.getElementById("hdrToolsBox").classList.contains("mob-open"));
+    if (matOpen || zoomOpen || toolsOpen) { hdr.classList.remove("mob-hidden"); return; }
     var y = window.scrollY || window.pageYOffset || 0;
     if (y < 60) {
       hdr.classList.remove("mob-hidden");
+      document.body.classList.remove("mob-hdr-hidden");
     } else if (y - _lastScrollY > 14 && y > 90) {
       hdr.classList.add("mob-hidden");
+      document.body.classList.add("mob-hdr-hidden");
     } else if (_lastScrollY - y > 10) {
       hdr.classList.remove("mob-hidden");
+      document.body.classList.remove("mob-hdr-hidden");
     }
     _lastScrollY = y;
   }, { passive: true });
@@ -6298,6 +6341,11 @@ window.MebelApp = window.MebelApp || {};
       btn.classList.toggle("active", on);
       btn.textContent = on ? "👁 Клиент: ВКЛ" : "👁 Клиент";
     }
+    var mBtn = document.getElementById("clientMobBtn");
+    if (mBtn) {
+      mBtn.classList.toggle("active", on);
+      mBtn.title = on ? "Выйти из режима показа клиенту" : "Режим показа клиенту";
+    }
     try { window.localStorage.setItem(LS_CLIENT_VIEW_KEY, on ? "1" : "0"); } catch (e) {}
   }
   document.getElementById("clientViewBtn").addEventListener("click", function() {
@@ -6308,6 +6356,159 @@ window.MebelApp = window.MebelApp || {};
   try {
     if (window.localStorage.getItem(LS_CLIENT_VIEW_KEY) === "1") setClientViewMode(true);
   } catch (e) {}
+
+
+  // v50: Сворачиваемый сайдбар ПК, мобильное меню ⚙, свайпы (Ввод↔Схема↔Смета) и заметки цеха
+  var LS_SB_COLLAPSED_KEY = "mebel_calc_2026_sb_collapsed_v1";
+  var sidebarCollapsed = false;
+  try { sidebarCollapsed = (window.localStorage.getItem(LS_SB_COLLAPSED_KEY) === "1"); } catch (e) {}
+
+  function applySidebarCollapsed(collapsed, showToast) {
+    sidebarCollapsed = !!collapsed;
+    document.body.classList.toggle("sidebar-collapsed", sidebarCollapsed);
+    var sbBtn = document.getElementById("sidebarCollapseBtn");
+    if (sbBtn) {
+      sbBtn.textContent = sidebarCollapsed ? "▶" : "◀";
+      sbBtn.title = sidebarCollapsed ? "Развернуть боковое меню" : "Свернуть боковое меню";
+    }
+    try { window.localStorage.setItem(LS_SB_COLLAPSED_KEY, sidebarCollapsed ? "1" : "0"); } catch (e) {}
+    setTimeout(ouiSyncAllPills, 230);
+    if (showToast) toast(sidebarCollapsed ? "Меню свёрнуто (шире 3D и смета)" : "Боковое меню развёрнуто");
+  }
+  var sbColBtn = document.getElementById("sidebarCollapseBtn");
+  if (sbColBtn) sbColBtn.addEventListener("click", function() { applySidebarCollapsed(!sidebarCollapsed, true); });
+  applySidebarCollapsed(sidebarCollapsed, false);
+
+  var clientMobBtnEl = document.getElementById("clientMobBtn");
+  if (clientMobBtnEl) {
+    clientMobBtnEl.addEventListener("click", function() {
+      var next = !document.body.classList.contains("client-view");
+      setClientViewMode(next);
+      toast(next ? "Режим «Показ клиенту» включён" : "Обычный режим редактирования");
+    });
+  }
+
+  function setMobToolsOpen(open) {
+    var box = document.getElementById("hdrToolsBox");
+    var btn = document.getElementById("mobToolsBtn");
+    if (!box || !btn) return;
+    var on = !!open;
+    box.classList.toggle("mob-open", on);
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-expanded", on ? "true" : "false");
+    if (on) {
+      var hdr = document.querySelector("header");
+      if (hdr) hdr.classList.remove("mob-hidden");
+      document.body.classList.remove("mob-hdr-hidden");
+    }
+  }
+  var mobToolsBtnEl = document.getElementById("mobToolsBtn");
+  if (mobToolsBtnEl) {
+    mobToolsBtnEl.addEventListener("click", function(e) {
+      e.stopPropagation();
+      var box = document.getElementById("hdrToolsBox");
+      setMobToolsOpen(!(box && box.classList.contains("mob-open")));
+    });
+  }
+  document.addEventListener("click", function(e) {
+    var box = document.getElementById("hdrToolsBox");
+    if (!box || !box.classList.contains("mob-open")) return;
+    if (e.target && e.target.closest && (e.target.closest("#hdrToolsBox") || e.target.closest("#mobToolsBtn"))) return;
+    setMobToolsOpen(false);
+  });
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") setMobToolsOpen(false);
+  });
+
+  // Свайпы влево/вправо на телефоне для переключения Ввод ↔ Схема ↔ Смета
+  var _mobSwipe = null;
+  var panelCalcEl = document.getElementById("panel-calc");
+  if (panelCalcEl) {
+    panelCalcEl.addEventListener("touchstart", function(e) {
+      if (!document.body.classList.contains("ui-mobile")) return;
+      if (!e.touches || e.touches.length !== 1) { _mobSwipe = null; return; }
+      var tgt = e.target;
+      if (tgt && tgt.closest && tgt.closest(".svg-box, .mq-row, .k3d-swatches, .k3d-zone-tabs, .k3d-tool-btns, table, input, select, textarea, [data-k3d-pick], [data-k3d-resize]")) {
+        _mobSwipe = null; return;
+      }
+      _mobSwipe = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+    }, { passive: true });
+    panelCalcEl.addEventListener("touchend", function(e) {
+      if (!_mobSwipe || !e.changedTouches || !e.changedTouches.length) { _mobSwipe = null; return; }
+      var dx = e.changedTouches[0].clientX - _mobSwipe.x;
+      var dy = e.changedTouches[0].clientY - _mobSwipe.y;
+      var dt = Date.now() - _mobSwipe.t;
+      _mobSwipe = null;
+      if (dt > 550 || Math.abs(dx) < 68 || Math.abs(dx) < Math.abs(dy) * 1.65) return;
+      var order = ["input", "scheme", "estimate"];
+      var curI = order.indexOf(activeMobView);
+      if (curI < 0) curI = 0;
+      var nextI = dx < 0 ? Math.min(order.length - 1, curI + 1) : Math.max(0, curI - 1);
+      if (nextI !== curI) applyMobileView(order[nextI], true);
+    }, { passive: true });
+  }
+
+  // Заметки для цеха и монтажа (единая логика для всех 5 режимов)
+  function getCurObjByPrefix(pref) {
+    if (pref === "k") return state.curK;
+    if (pref === "w") return state.curW;
+    if (pref === "c") return state.curC;
+    if (pref === "i") return state.curI;
+    if (pref === "z") return state.curZ;
+    return null;
+  }
+
+  function syncWorkshopNotesUI(pref, obj) {
+    var txt = (obj && typeof obj.workshopNotes === "string") ? obj.workshopNotes : "";
+    var ta = document.getElementById(pref + "WorkshopNotes");
+    if (ta && document.activeElement !== ta && ta.value !== txt) ta.value = txt;
+    var trimmed = txt.trim();
+    var badge = document.getElementById(pref + "WorkshopNotesBadge");
+    if (badge) {
+      badge.textContent = trimmed ? "Есть" : "Нет";
+      badge.className = "acc-badge" + (trimmed ? " on" : "");
+    }
+    var prBox = document.getElementById(pref + "WorkshopNotesPrint");
+    if (prBox) {
+      if (trimmed) {
+        prBox.innerHTML = '<strong>Заметки для цеха и монтажа:</strong> ' + esc(trimmed).replace(/\n/g, "<br>");
+        prBox.classList.add("has-notes");
+      } else {
+        prBox.innerHTML = "";
+        prBox.classList.remove("has-notes");
+      }
+    }
+  }
+
+  ["k", "w", "c", "i", "z"].forEach(function(pref) {
+    var ta = document.getElementById(pref + "WorkshopNotes");
+    if (!ta) return;
+    ta.addEventListener("input", function() {
+      var obj = getCurObjByPrefix(pref);
+      if (!obj) return;
+      obj.workshopNotes = ta.value;
+      syncWorkshopNotesUI(pref, obj);
+      updateDirtyIndicators();
+      saveDraftDebounced();
+    });
+  });
+
+  document.addEventListener("click", function(e) {
+    var chip = e.target && e.target.closest ? e.target.closest("[data-wn-chip]") : null;
+    if (!chip) return;
+    var pref = chip.getAttribute("data-wn-target");
+    var addTxt = chip.getAttribute("data-wn-chip") || "";
+    var obj = getCurObjByPrefix(pref);
+    var ta = document.getElementById(pref + "WorkshopNotes");
+    if (!obj || !ta || !addTxt) return;
+    var cur = String(ta.value || "").trim();
+    ta.value = cur ? (cur + (cur.slice(-1) === "." ? " " : "; ") + addTxt) : addTxt;
+    obj.workshopNotes = ta.value;
+    syncWorkshopNotesUI(pref, obj);
+    updateDirtyIndicators();
+    saveDraftDebounced();
+    ta.focus();
+  });
 
   // 3. Переключение вида внутри полноэкранного зума
   var szmViewSw = document.getElementById("szmViewSwitch");
@@ -6538,7 +6739,7 @@ window.MebelApp = window.MebelApp || {};
     toast("Индексация выполнена (" + sign + pct + "%, обновлено позиций: " + changed + ")");
   });
 
-  // 6. Встроенный самотест формул (67 эталонных проверок)
+  // 6. Встроенный самотест формул (72 эталонных проверок)
   function runFormulaSelfTest() {
     var savedPrices = state.prices;
     state.prices = defaultPrices();
@@ -6896,6 +7097,22 @@ window.MebelApp = window.MebelApp || {};
         applyDensity(prevDn49, false);
         check("66. Дизайн v49: переключение плотности Комфорт ↔ Компакт", compOn && compOff, "density ok");
         check("67. Дизайн v49: 3D-выделение и ресайз-ручка в тёплом карамельном цвете", h48.indexOf("#c48035") >= 0 && h48.indexOf("#2563eb") < 0, "amber 3D ok");
+        var prevSb50 = sidebarCollapsed;
+        applySidebarCollapsed(true, false);
+        var sbColOk = document.body.classList.contains("sidebar-collapsed");
+        applySidebarCollapsed(false, false);
+        var sbExpOk = !document.body.classList.contains("sidebar-collapsed");
+        applySidebarCollapsed(prevSb50, false);
+        check("68. Полировка v50: сворачиваемый сайдбар ПК (◀/▶)", sbColOk && sbExpOk, "collapse=" + sbColOk + ", expand=" + sbExpOk);
+        var wCutTxt50 = formatCutPartsText("Шкаф тест", "2000×2400×600 мм", calcWardrobe(normalizeWardrobe(clone(presets()[3]))), "5 этаж, грузовой лифт");
+        check("69. Цех v50: заметки для цеха/монтажа попадают в деталировку", wCutTxt50.indexOf("5 этаж, грузовой лифт") >= 0, "notes in cut text");
+        var kWn50 = normalizeKitchen({ name: "Тест цех", workshopNotes: "газовый счётчик справа" });
+        var hay50 = getProjectSearchHaystack(kWn50);
+        check("70. Проекты v50: поиск находит проекты по заметкам для цеха", hay50.indexOf("газовый счётчик") >= 0, "haystack ok");
+        var hasAllSteppers50 = !!(document.getElementById("kDimSteppers") && document.getElementById("wDimSteppers") && document.getElementById("cDimSteppers") && document.getElementById("iDimSteppers") && document.getElementById("zDimSteppers"));
+        check("71. Мобильный v50: быстрые степперы размеров во всех 5 режимах", hasAllSteppers50, "5/5 steppers");
+        var hasAllWn50 = ["k", "w", "c", "i", "z"].every(function(p) { return !!document.getElementById(p + "WorkshopNotes"); });
+        check("72. Цех v50: поле заметок подключено во всех 5 калькуляторах", hasAllWn50 && !!document.getElementById("mobToolsBtn") && !!document.getElementById("pFilterTemplates"), "5/5 notes + ⚙ + ★");
       } finally {
         state.curK = savedCurK3; k3DSelection = savedSel3; k3DSelectionProjId = savedSelP3;
       }
@@ -6968,7 +7185,7 @@ window.MebelApp = window.MebelApp || {};
 
 /* Экспорт публичного API в единое пространство имён window.MebelApp */
 window.MebelApp = Object.assign(window.MebelApp || {}, {
-  version: "49.0-modular",
+  version: "50.0-modular",
   openBundleKpModal: openBundleKpModal,
   openKpCompareModal: openKpCompareModal,
   renderClientCard: renderClientCard,

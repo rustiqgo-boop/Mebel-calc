@@ -491,6 +491,7 @@ window.MebelApp = window.MebelApp || {};
     if (!Array.isArray(z.customExtras)) z.customExtras = [];
     if (["separate_10", "include_10", "include_fix", "none"].indexOf(z.mountMode) < 0) z.mountMode = "separate_10";
     if (!isFinite(Number(z.mountFix))) z.mountFix = 10000;
+    if (typeof z.workshopNotes !== "string") z.workshopNotes = "";
 
     if (z.counterSyncBody) {
       if (WZ_COUNTER32_MAP[z.counterType]) z.counterType = "ldsp32_" + z.bodyMat;
@@ -2275,6 +2276,13 @@ window.MebelApp = window.MebelApp || {};
     var s2 = document.getElementById("zStep2Sum");
     if (s2) s2.textContent = g.topThick + " мм · " + WZ_SUPPORT_LABELS[z.deskSupportType] + (z.deskStiffener ? " · царга" : "");
 
+    if (typeof syncWorkshopNotesUI === "function") syncWorkshopNotesUI("z", z);
+    document.querySelectorAll('#zDimSteppers [data-preset-target="zCeiling"]').forEach(function(b) {
+      b.classList.toggle("active", Number(b.getAttribute("data-preset-val")) === Number(z.ceiling));
+    });
+    document.querySelectorAll('#zDimSteppers [data-preset-target="zDeskDepth"]').forEach(function(b) {
+      b.classList.toggle("active", Number(b.getAttribute("data-preset-val")) === Number(z.deskDepth));
+    });
     if (state.mode === "workzone") updateMobileStickyBar(fmt(r.rounded), g.deskW + " мм · " + g.topThick + " мм ▾");
     renderCalcLeadBrief("workzone");
     recordHistorySnapshot("workzone", z);
@@ -2890,7 +2898,7 @@ window.MebelApp = window.MebelApp || {};
     document.getElementById("zPrintBtn").addEventListener("click", function() { printWithClass("print-client"); });
     document.getElementById("zCopyPartsBtn").addEventListener("click", function() {
       var r = calcWorkzone(state.curZ);
-      copyText(formatCutPartsText(state.curZ.name || "Рабочая зона", r.geo.W + "×" + r.geo.effH + " мм", r), "Деталировка и раскрой скопированы");
+      copyText(formatCutPartsText(state.curZ.name || "Рабочая зона", r.geo.W + "×" + r.geo.effH + " мм", r, state.curZ.workshopNotes), "Деталировка и раскрой скопированы");
     });
     document.getElementById("zPrintCutBtn").addEventListener("click", function() {
       var det = document.getElementById("zPartsDetails"); if (det) det.open = true;

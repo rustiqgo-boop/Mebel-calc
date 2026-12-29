@@ -123,6 +123,7 @@ window.MebelApp = window.MebelApp || {};
     if (!Array.isArray(inst.customExtras)) inst.customExtras = [];
     if (["separate_10", "include_10", "include_fix", "none"].indexOf(inst.mountMode) < 0) inst.mountMode = "separate_10";
     if (!isFinite(Number(inst.mountFix))) inst.mountFix = 5000;
+    if (typeof inst.workshopNotes !== "string") inst.workshopNotes = "";
     return inst;
   }
 
@@ -852,6 +853,13 @@ window.MebelApp = window.MebelApp || {};
     var s2 = document.getElementById("iStep2Sum");
     if (s2) s2.textContent = g.doors + " ств. · " + INST_OPENING_LABELS[g.opening] + " · " + inst.shelves + " пол.";
 
+    if (typeof syncWorkshopNotesUI === "function") syncWorkshopNotesUI("i", inst);
+    document.querySelectorAll('#iDimSteppers [data-preset-target="iCeiling"]').forEach(function(b) {
+      b.classList.toggle("active", Number(b.getAttribute("data-preset-val")) === Number(inst.ceiling));
+    });
+    document.querySelectorAll('#iDimSteppers [data-preset-target="iDepth"]').forEach(function(b) {
+      b.classList.toggle("active", Number(b.getAttribute("data-preset-val")) === Number(inst.depth));
+    });
     if (state.mode === "installation") {
       updateMobileStickyBar(fmt(r.rounded), g.cabW + "×" + g.totalCabH + " мм ▾");
     }
@@ -1165,7 +1173,7 @@ window.MebelApp = window.MebelApp || {};
     document.getElementById("iPrintBtn").addEventListener("click", function() { printWithClass("print-client"); });
     document.getElementById("iCopyPartsBtn").addEventListener("click", function() {
       var r = calcInstallation(state.curI);
-      copyText(formatCutPartsText(state.curI.name || "Шкаф над инсталляцией", r.geo.cabW + "×" + r.geo.totalCabH + "×" + r.geo.D + " мм", r), "Деталировка и раскрой скопированы");
+      copyText(formatCutPartsText(state.curI.name || "Шкаф над инсталляцией", r.geo.cabW + "×" + r.geo.totalCabH + "×" + r.geo.D + " мм", r, state.curI.workshopNotes), "Деталировка и раскрой скопированы");
     });
     document.getElementById("iPrintCutBtn").addEventListener("click", function() {
       var det = document.getElementById("iPartsDetails");
