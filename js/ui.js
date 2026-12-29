@@ -1846,8 +1846,17 @@ window.MebelApp = window.MebelApp || {};
     if (!box || !pill) return;
     var active = box.querySelector("button.active");
     if (!active || active.offsetWidth <= 0) return;
-    pill.style.width = active.offsetWidth + "px";
-    pill.style.transform = "translate3d(" + active.offsetLeft + "px, 0, 0)";
+    var isVert = false;
+    try { isVert = window.getComputedStyle(box).flexDirection === "column"; } catch (e) {}
+    if (isVert) {
+      pill.style.width = active.offsetWidth + "px";
+      pill.style.height = active.offsetHeight + "px";
+      pill.style.transform = "translate3d(" + active.offsetLeft + "px, " + active.offsetTop + "px, 0)";
+    } else {
+      pill.style.height = "";
+      pill.style.width = active.offsetWidth + "px";
+      pill.style.transform = "translate3d(" + active.offsetLeft + "px, 0, 0)";
+    }
     if (!box.classList.contains("oui-ready")) {
       requestAnimationFrame(function() { box.classList.add("oui-ready"); });
     }
@@ -1880,8 +1889,7 @@ window.MebelApp = window.MebelApp || {};
     document.body.classList.toggle("mode-cabinet", m === "cabinet");
     document.body.classList.toggle("mode-installation", m === "installation");
     document.body.classList.toggle("mode-workzone", m === "workzone");
-    var tcMeta = document.getElementById("metaThemeColor");
-    if (tcMeta) tcMeta.setAttribute("content", m === "wardrobe" ? "#059669" : (m === "cabinet" ? "#4f46e5" : (m === "installation" ? "#0d9488" : (m === "workzone" ? "#d97706" : "#2563eb"))));
+    updateThemeMetaColor(m);
     document.getElementById("brandBadge").textContent = m === "wardrobe" ? "Шкафы" : (m === "cabinet" ? "Тумбы" : (m === "installation" ? "Инсталляция" : (m === "workzone" ? "Раб. зона" : "Кухни")));
     var kb = document.getElementById("modeKitchenBtn"), wb = document.getElementById("modeWardrobeBtn"), cb = document.getElementById("modeCabinetBtn"), ib = document.getElementById("modeInstBtn"), zb = document.getElementById("modeWorkzoneBtn");
     kb.classList.toggle("active", m === "kitchen");
@@ -6200,6 +6208,86 @@ window.MebelApp = window.MebelApp || {};
     toast("Оставлена текущая локальная версия");
   });
 
+  // 1b. Тема оформления (☀️ Светлая 1б с карамельным акцентом / 🌙 Тёмная «Тёплый графит») и плотность
+  var LS_THEME_KEY = "mebel_calc_2026_theme_v1";
+  var LS_DENSITY_KEY = "mebel_calc_2026_density_v1";
+  var uiThemeMode = "light";
+  var uiDensityMode = "comfort";
+  try {
+    var stTh = window.localStorage.getItem(LS_THEME_KEY);
+    if (stTh === "dark" || stTh === "light") uiThemeMode = stTh;
+    var stDn = window.localStorage.getItem(LS_DENSITY_KEY);
+    if (stDn === "compact" || stDn === "comfort") uiDensityMode = stDn;
+  } catch (e) {}
+
+  function updateThemeMetaColor(modeKey) {
+    var tcMeta = document.getElementById("metaThemeColor");
+    if (!tcMeta) return;
+    if (document.body.classList.contains("theme-dark")) {
+      tcMeta.setAttribute("content", "#161513");
+      return;
+    }
+    var m = modeKey || state.mode || "kitchen";
+    tcMeta.setAttribute("content", m === "wardrobe" ? "#3a855c" : (m === "cabinet" ? "#6f63ab" : (m === "installation" ? "#2d867e" : (m === "workzone" ? "#be7418" : "#c48035"))));
+  }
+
+  function applyTheme(theme, showToast) {
+    uiThemeMode = (theme === "dark") ? "dark" : "light";
+    var isDark = (uiThemeMode === "dark");
+    document.body.classList.toggle("theme-dark", isDark);
+    var sw = document.getElementById("themeSwitch");
+    if (sw) {
+      sw.querySelectorAll("[data-theme-val]").forEach(function(b) {
+        b.classList.toggle("active", b.getAttribute("data-theme-val") === uiThemeMode);
+      });
+    }
+    var mb = document.getElementById("themeMobBtn");
+    if (mb) {
+      mb.textContent = isDark ? "☀️" : "🌙";
+      mb.title = isDark ? "Включить светлую тему" : "Включить тёмную тему";
+    }
+    updateThemeMetaColor(state.mode);
+    try { window.localStorage.setItem(LS_THEME_KEY, uiThemeMode); } catch (e) {}
+    if (showToast) toast(isDark ? "Тёмная тема «Тёплый графит»" : "Светлая тема «Спокойный минимализм»");
+  }
+
+  function applyDensity(mode, showToast) {
+    uiDensityMode = (mode === "compact") ? "compact" : "comfort";
+    var isComp = (uiDensityMode === "compact");
+    document.body.classList.toggle("ui-compact", isComp);
+    var dBtn = document.getElementById("densityBtn");
+    if (dBtn) {
+      dBtn.classList.toggle("active", isComp);
+      dBtn.textContent = isComp ? "Компакт: ВКЛ" : "Компакт";
+    }
+    try { window.localStorage.setItem(LS_DENSITY_KEY, uiDensityMode); } catch (e) {}
+    requestAnimationFrame(ouiSyncAllPills);
+    if (showToast) toast(isComp ? "Компактный режим (больше полей на экране)" : "Комфортный режим (больше воздуха)");
+  }
+
+  var themeSwEl = document.getElementById("themeSwitch");
+  if (themeSwEl) {
+    themeSwEl.addEventListener("click", function(e) {
+      var b = e.target.closest("[data-theme-val]");
+      if (!b) return;
+      applyTheme(b.getAttribute("data-theme-val"), true);
+    });
+  }
+  var themeMobEl = document.getElementById("themeMobBtn");
+  if (themeMobEl) {
+    themeMobEl.addEventListener("click", function() {
+      applyTheme(uiThemeMode === "dark" ? "light" : "dark", true);
+    });
+  }
+  var densityBtnEl = document.getElementById("densityBtn");
+  if (densityBtnEl) {
+    densityBtnEl.addEventListener("click", function() {
+      applyDensity(uiDensityMode === "compact" ? "comfort" : "compact", true);
+    });
+  }
+  applyTheme(uiThemeMode, false);
+  applyDensity(uiDensityMode, false);
+
   // 2. Режим «Показ клиенту» (👁 Клиент)
   var LS_CLIENT_VIEW_KEY = "mebel_calc_2026_client_view_v1";
   function setClientViewMode(enabled) {
@@ -6450,7 +6538,7 @@ window.MebelApp = window.MebelApp || {};
     toast("Индексация выполнена (" + sign + pct + "%, обновлено позиций: " + changed + ")");
   });
 
-  // 6. Встроенный самотест формул (64 эталонных проверок)
+  // 6. Встроенный самотест формул (67 эталонных проверок)
   function runFormulaSelfTest() {
     var savedPrices = state.prices;
     state.prices = defaultPrices();
@@ -6794,6 +6882,20 @@ window.MebelApp = window.MebelApp || {};
         var h48 = document.getElementById("kSvg3DBox").innerHTML;
         document.getElementById("kSvg3DBox").innerHTML = oldSvg48;
         check("64. Кухня 3D: ручка ресайза и кнопка + в торце стены отображаются в оверлее", h48.indexOf("data-k3d-resize") >= 0 && h48.indexOf("data-k3d-add-wall") >= 0 && h48.indexOf("data-k3d-zone=") >= 0, "overlays ok");
+        var prevTh49 = uiThemeMode, prevDn49 = uiDensityMode;
+        applyTheme("dark", false);
+        var darkOk = document.body.classList.contains("theme-dark") && document.getElementById("metaThemeColor").getAttribute("content") === "#161513";
+        applyTheme("light", false);
+        var lightOk = !document.body.classList.contains("theme-dark") && document.getElementById("metaThemeColor").getAttribute("content") !== "#2563eb";
+        applyTheme(prevTh49, false);
+        check("65. Дизайн v49: переключение Светлая (1б карамель) ↔ Тёмная (1а графит)", darkOk && lightOk, "dark=" + darkOk + ", light=" + lightOk);
+        applyDensity("compact", false);
+        var compOn = document.body.classList.contains("ui-compact");
+        applyDensity("comfort", false);
+        var compOff = !document.body.classList.contains("ui-compact");
+        applyDensity(prevDn49, false);
+        check("66. Дизайн v49: переключение плотности Комфорт ↔ Компакт", compOn && compOff, "density ok");
+        check("67. Дизайн v49: 3D-выделение и ресайз-ручка в тёплом карамельном цвете", h48.indexOf("#c48035") >= 0 && h48.indexOf("#2563eb") < 0, "amber 3D ok");
       } finally {
         state.curK = savedCurK3; k3DSelection = savedSel3; k3DSelectionProjId = savedSelP3;
       }
@@ -6866,7 +6968,7 @@ window.MebelApp = window.MebelApp || {};
 
 /* Экспорт публичного API в единое пространство имён window.MebelApp */
 window.MebelApp = Object.assign(window.MebelApp || {}, {
-  version: "48.0-modular",
+  version: "49.0-modular",
   openBundleKpModal: openBundleKpModal,
   openKpCompareModal: openKpCompareModal,
   renderClientCard: renderClientCard,

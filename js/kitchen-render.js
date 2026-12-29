@@ -2481,9 +2481,9 @@ window.MebelApp = window.MebelApp || {};
       }
       out.push('</g>');
       if (isSelBox) {
-        outSel.push('<polygon points="' + polyStr(topPoly) + '" fill="#2563eb" fill-opacity="0.14" stroke="#2563eb" stroke-width="2.0" stroke-linejoin="round"/>');
-        outSel.push('<polygon points="' + polyStr(frontPoly) + '" fill="#2563eb" fill-opacity="0.14" stroke="#2563eb" stroke-width="2.0" stroke-linejoin="round"/>');
-        outSel.push('<polygon points="' + polyStr(sidePoly) + '" fill="#2563eb" fill-opacity="0.18" stroke="#2563eb" stroke-width="2.0" stroke-linejoin="round"/>');
+        outSel.push('<polygon points="' + polyStr(topPoly) + '" fill="#c48035" fill-opacity="0.16" stroke="#c48035" stroke-width="2.1" stroke-linejoin="round"/>');
+        outSel.push('<polygon points="' + polyStr(frontPoly) + '" fill="#c48035" fill-opacity="0.16" stroke="#c48035" stroke-width="2.1" stroke-linejoin="round"/>');
+        outSel.push('<polygon points="' + polyStr(sidePoly) + '" fill="#c48035" fill-opacity="0.20" stroke="#c48035" stroke-width="2.1" stroke-linejoin="round"/>');
         var topRightPt = topPoly.reduce(function(bestPt, q) {
           return (!bestPt || q[1] < bestPt[1] - 0.5 || (Math.abs(q[1] - bestPt[1]) <= 0.5 && q[0] > bestPt[0])) ? q : bestPt;
         }, null);
@@ -2886,7 +2886,7 @@ window.MebelApp = window.MebelApp || {};
       out.push(
         '<g class="k3d-sel-overlay k3d-resize-handle" data-k3d-resize="1" data-k3d-edge-dir="' + resizeAnchor.edgeDir + '" data-k3d-scale="' + (cosA * sc).toFixed(5) + '" pointer-events="all">' +
           '<title>Потяните за ребро, чтобы изменить ширину (шаг 50 мм, с Shift — 10 мм)</title>' +
-          '<rect x="' + (rhX - 5.5).toFixed(1) + '" y="' + (rhY - 12).toFixed(1) + '" width="11" height="24" rx="5" fill="#2563eb" stroke="#ffffff" stroke-width="1.4"/>' +
+          '<rect x="' + (rhX - 5.5).toFixed(1) + '" y="' + (rhY - 12).toFixed(1) + '" width="11" height="24" rx="5" fill="#c48035" stroke="#ffffff" stroke-width="1.4"/>' +
           '<line x1="' + (rhX - 1.6).toFixed(1) + '" y1="' + (rhY - 5).toFixed(1) + '" x2="' + (rhX - 1.6).toFixed(1) + '" y2="' + (rhY + 5).toFixed(1) + '" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round"/>' +
           '<line x1="' + (rhX + 1.6).toFixed(1) + '" y1="' + (rhY - 5).toFixed(1) + '" x2="' + (rhX + 1.6).toFixed(1) + '" y2="' + (rhY + 5).toFixed(1) + '" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round"/>' +
         '</g>'
@@ -2899,9 +2899,9 @@ window.MebelApp = window.MebelApp || {};
         var pillW = lbl.length * 4.4 + 10;
         var px = Math.max(vbX + pillW / 2 + 2, Math.min(vbX + vbW - pillW / 2 - 2, qp[0] + (offX || 0)));
         var py = Math.max(vbY + 26, Math.min(vbY + vbH - 9, qp[1]));
-        var fillC = tier === "up" ? "#eff6ff" : "#f0fdf4";
-        var strkC = tier === "up" ? "#2563eb" : "#16a34a";
-        var txtC = tier === "up" ? "#1d4ed8" : "#166534";
+        var fillC = tier === "up" ? "#fdf4e8" : "#f0fdf4";
+        var strkC = tier === "up" ? "#c48035" : "#2f855a";
+        var txtC = tier === "up" ? "#9a5b32" : "#166534";
         out.push(
           '<g class="k3d-sel-overlay k3d-svg-add-btn" data-k3d-add-wall="' + wKey + '" data-k3d-add-tier="' + tier + '" pointer-events="all">' +
             '<title>Добавить модуль (' + (tier === "up" ? "верх" : "низ") + ', стена ' + wallLabelRu(wKey) + ')</title>' +
