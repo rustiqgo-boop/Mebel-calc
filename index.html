@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Калькулятор мебели 2026 — Кухни и Шкафы</title>
 <meta name="description" content="Калькулятор стоимости, 2D/3D-схемы кухонь и шкафов, карты раскроя ЛДСП. Работает офлайн.">
-<meta name="theme-color" content="#2563eb" id="metaThemeColor">
+<meta name="theme-color" content="#c48035" id="metaThemeColor">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,36 +19,49 @@
 
 <header class="no-print">
   <div class="brand">
-    <span style="display:inline-flex;align-items:center;gap:7px;">
-      <span class="brand-title-text">Калькулятор мебели 2026</span>
+    <span class="brand-main">
+      <span class="brand-logo-mark" aria-hidden="true">М</span>
+      <span class="brand-title-text">МебельПро 2026</span>
       <span class="brand-badge" id="brandBadge">Кухни</span>
     </span>
-    <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
-      <div class="ui-mode-switch" id="uiModeSwitch" role="group" aria-label="Режим интерфейса">
-        <button class="ui-mode-btn active" type="button" data-ui-mode="auto" title="Автовыбор по размеру экрана">Авто</button>
-        <button class="ui-mode-btn" type="button" data-ui-mode="mobile" title="Мобильная версия">📱</button>
-        <button class="ui-mode-btn" type="button" data-ui-mode="desktop" title="Версия для ПК">💻</button>
-      </div>
-      <button class="client-view-btn" id="clientViewBtn" type="button" title="Режим показа клиенту: скрывает служебные строки, нулевые позиции и ручную правку">👁 Клиент</button>
-      <button class="sync-header-btn" id="syncHeaderBtn" type="button" title="Статус общей памяти">☁ Облако</button>
-      <span class="pwa-offline-pill" id="pwaOfflineBadge">Офлайн</span>
-      <button class="pwa-install-btn" id="pwaInstallBtn" type="button">⬇ Установить</button>
-    </span>
+    <button class="theme-mob-btn" id="themeMobBtn" type="button" title="Сменить тему (Светлая / Тёмная)">🌙</button>
   </div>
+  <div class="sb-sec-lbl">Калькуляторы</div>
   <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="Тип мебели">
     <span class="oui-pill-indicator" id="modePillIndicator" aria-hidden="true"></span>
-    <button class="mode-btn active" id="modeKitchenBtn" type="button" role="tab" aria-selected="true">Кухни</button>
-    <button class="mode-btn" id="modeWardrobeBtn" type="button" role="tab" aria-selected="false">Шкафы</button>
-    <button class="mode-btn" id="modeCabinetBtn" type="button" role="tab" aria-selected="false">Тумбы</button>
-    <button class="mode-btn" id="modeInstBtn" type="button" role="tab" aria-selected="false"><span class="mb-full">Инсталляция</span><span class="mb-short">Инст.</span></button>
-    <button class="mode-btn" id="modeWorkzoneBtn" type="button" role="tab" aria-selected="false"><span class="mb-full">Раб. зона</span><span class="mb-short">Зона</span></button>
+    <button class="mode-btn active" id="modeKitchenBtn" type="button" role="tab" aria-selected="true"><i class="mode-dot" style="background:#d4944c;"></i>Кухни</button>
+    <button class="mode-btn" id="modeWardrobeBtn" type="button" role="tab" aria-selected="false"><i class="mode-dot" style="background:#4ead7b;"></i>Шкафы</button>
+    <button class="mode-btn" id="modeCabinetBtn" type="button" role="tab" aria-selected="false"><i class="mode-dot" style="background:#857ad1;"></i>Тумбы</button>
+    <button class="mode-btn" id="modeInstBtn" type="button" role="tab" aria-selected="false"><i class="mode-dot" style="background:#3da8a0;"></i><span class="mb-full">Инсталляция</span><span class="mb-short">Инст.</span></button>
+    <button class="mode-btn" id="modeWorkzoneBtn" type="button" role="tab" aria-selected="false"><i class="mode-dot" style="background:#d99026;"></i><span class="mb-full">Раб. зона</span><span class="mb-short">Зона</span></button>
   </div>
+  <div class="sb-sec-lbl">Разделы</div>
   <div class="nav-tabs" id="navTabs" role="tablist" aria-label="Разделы калькулятора">
     <span class="oui-pill-indicator" id="navPillIndicator" aria-hidden="true"></span>
     <button class="tab-btn active" data-tab="calc" type="button" role="tab" aria-selected="true">Расчёт</button>
     <button class="tab-btn" data-tab="leads" type="button" role="tab" aria-selected="false">Заявки<span class="tab-count empty" id="leadsTabBadge">0</span></button>
     <button class="tab-btn" data-tab="projects" type="button" role="tab" aria-selected="false">Проекты</button>
     <button class="tab-btn" data-tab="prices" type="button" role="tab" aria-selected="false">Прайс-лист</button>
+  </div>
+  <div class="hdr-tools">
+    <div class="theme-switch" id="themeSwitch" role="group" aria-label="Тема оформления">
+      <button class="theme-sw-btn active" type="button" data-theme-val="light" title="Светлая тема (1б)">☀️ Светлая</button>
+      <button class="theme-sw-btn" type="button" data-theme-val="dark" title="Тёмная тема (Тёплый графит)">🌙 Тёмная</button>
+    </div>
+    <div class="hdr-tools-row">
+      <button class="client-view-btn" id="clientViewBtn" type="button" title="Режим показа клиенту: скрывает служебные строки, нулевые позиции и ручную правку">👁 Клиент</button>
+      <button class="density-btn" id="densityBtn" type="button" title="Переключить плотность полей (Комфорт / Компакт)">Компакт</button>
+    </div>
+    <div class="hdr-tools-row">
+      <button class="sync-header-btn" id="syncHeaderBtn" type="button" title="Статус общей памяти">☁ Облако</button>
+      <div class="ui-mode-switch" id="uiModeSwitch" role="group" aria-label="Режим интерфейса">
+        <button class="ui-mode-btn active" type="button" data-ui-mode="auto" title="Автовыбор по размеру экрана">Авто</button>
+        <button class="ui-mode-btn" type="button" data-ui-mode="mobile" title="Мобильная версия">📱</button>
+        <button class="ui-mode-btn" type="button" data-ui-mode="desktop" title="Версия для ПК">💻</button>
+      </div>
+    </div>
+    <span class="pwa-offline-pill" id="pwaOfflineBadge">Офлайн</span>
+    <button class="pwa-install-btn" id="pwaInstallBtn" type="button">⬇ Установить</button>
   </div>
 </header>
 
@@ -2052,7 +2065,7 @@
             <div class="mob-sec-summary" id="zStep1Sum"></div>
             <div class="mob-sec-body">
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-                <button class="btn btn-sm" id="zExamplePresetBtn" type="button" style="border-color:#d97706;color:#b45309;background:#fffbeb;font-weight:700;">★ Как в примере (Г-обр. у окна + бок. шкаф + царга + 16 мм)</button>
+                <button class="btn btn-sm wz-preset-btn" id="zExamplePresetBtn" type="button">★ Как в примере (Г-обр. у окна + бок. шкаф + царга + 16 мм)</button>
               </div>
               <div class="row">
                 <div class="field"><label>Название</label><input type="text" id="zName" placeholder="Например: Рабочая зона у окна 2400"></div>
@@ -2072,7 +2085,7 @@
                 <div class="field xs"><label>Запас %</label><input type="number" inputmode="numeric" id="zWaste" min="0" max="50" value="15"></div>
               </div>
 
-              <div id="zWindowCfg" style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;margin:8px 0;">
+              <div id="zWindowCfg" class="wz-subbox">
                 <h3 style="margin-top:0;">Окно и подоконник</h3>
                 <div class="row">
                   <div class="field sm"><label>Ширина окна</label><input type="number" inputmode="numeric" id="zWinWidth" min="400" max="3200" step="10" value="1400"></div>
@@ -2091,7 +2104,7 @@
                 </div>
               </div>
 
-              <div id="zWallUpperCfg" style="display:none;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;margin:8px 0;">
+              <div id="zWallUpperCfg" class="wz-subbox" style="display:none;">
                 <h3 style="margin-top:0;">Верхний ярус над столом (у стены)</h3>
                 <div class="row">
                   <div class="field"><label>Тип верха</label><select id="zUpperMode"><option value="wall_cabs">Навесные шкафы</option><option value="antresol">Антресоль под потолок</option><option value="open_shelves">Открытые полки</option><option value="cabs_and_shelf">Шкафы + открытая полка</option><option value="none">Без верхнего яруса</option></select></div>
@@ -2162,7 +2175,7 @@
               <div class="check-row" style="margin-top:2px;">
                 <label class="check-label"><input type="checkbox" id="zDeskStiffener" checked> Усиливающая планка снизу столешницы (царга ЛДСП 16 мм)</label>
               </div>
-              <div class="row" id="zDeskStiffenerCfg" style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;margin:4px 0;">
+              <div class="row wz-subbox" id="zDeskStiffenerCfg">
                 <div class="field sm"><label>Высота (мм)</label><input type="number" inputmode="numeric" id="zDeskStiffenerH" min="50" max="250" step="10" value="100"></div>
                 <div class="field"><label>Положение планки</label><select id="zDeskStiffenerPos"><option value="back">Сзади (у стены)</option><option value="center">По центру стола</option><option value="front">Спереди (под свесом)</option></select></div>
               </div>
@@ -2171,7 +2184,7 @@
               <div class="check-row">
                 <label class="check-label"><input type="checkbox" id="zSideCabEnabled"> Добавить шкаф по боковой стене (Г-образная зона)</label>
               </div>
-              <div id="zSideCabCfg" style="display:none;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;margin:4px 0 8px;">
+              <div id="zSideCabCfg" class="wz-subbox" style="display:none;">
                 <div class="row">
                   <div class="field"><label>Стена шкафа</label><select id="zSideCabSide"><option value="left">По левой стене</option><option value="right">По правой стене</option></select></div>
                   <div class="field sm"><label>Длина (мм)</label><input type="number" inputmode="numeric" id="zSideCabLength" min="1000" max="4000" step="50" value="2200"></div>
@@ -2193,11 +2206,11 @@
                 <label class="check-label"><input type="checkbox" id="zRightCabEnabled" checked> Правый пенал</label>
                 <label class="check-label"><input type="checkbox" id="zAntresolCabs"> Антресоли сверху</label>
               </div>
-              <div class="row" id="zLeftCabRow" style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;margin:4px 0;">
+              <div class="row wz-subbox" id="zLeftCabRow">
                 <div class="field sm"><label>Л: ширина</label><input type="number" inputmode="numeric" id="zLeftCabWidth" min="300" max="1200" step="10" value="500"></div>
                 <div class="field"><label>Л: пресет наполнения</label><select id="zLeftCabType"><option value="shelves">Распашной (полки)</option><option value="rod">Распашной (штанга)</option><option value="open">Открытый стеллаж</option><option value="shelves_drawers">Полки + ящики</option></select></div>
               </div>
-              <div class="row" id="zRightCabRow" style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;margin:4px 0;">
+              <div class="row wz-subbox" id="zRightCabRow">
                 <div class="field sm"><label>П: ширина</label><input type="number" inputmode="numeric" id="zRightCabWidth" min="300" max="1200" step="10" value="500"></div>
                 <div class="field"><label>П: пресет наполнения</label><select id="zRightCabType"><option value="shelves">Распашной (полки)</option><option value="rod">Распашной (штанга)</option><option value="open">Открытый стеллаж</option><option value="shelves_drawers" selected>Полки + ящики</option></select></div>
               </div>
@@ -2212,7 +2225,7 @@
                 <div class="field sm" id="zAntresolHWrap" style="display:none;"><label>Выс. антр.</label><input type="number" inputmode="numeric" id="zAntresolH" min="220" max="700" step="10" value="350"></div>
               </div>
 
-              <div id="zIntEditorWrap" style="margin-top:10px;border:1px solid #fde68a;border-radius:9px;padding:8px 10px;background:#fffbeb;">
+              <div id="zIntEditorWrap" class="wz-subbox" style="margin-top:10px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
                   <strong style="font-size:12.5px;color:#92400e;">Редактор внутренностей шкафов (из «Шкафов»)</strong>
                   <div class="scheme-seg" id="zIntTabs"></div>
