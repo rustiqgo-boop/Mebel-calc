@@ -526,7 +526,8 @@
                     <label>Стиральная машина</label>
                     <select id="apWasher">
                       <option value="0" selected>Нет</option>
-                      <option value="1">Да (станд. 650 мм, 2 ств.)</option>
+                      <option value="1">С фасадами (станд. 650 мм, 2 ств.)</option>
+                      <option value="2">Без фасадов (открытая, корпус 0 ₽)</option>
                     </select>
                   </div>
                   <div class="field sm" id="apWasherWWrap" style="display:none;min-width:92px;">
@@ -1618,7 +1619,7 @@
               </div>
               <div class="row">
                 <div class="field sm"><label>Ширина (мм)</label><input type="number" inputmode="numeric" id="cWidth" min="400" max="4500" step="10"></div>
-                <div class="field sm"><label>Высота корп. (мм)</label><input type="number" inputmode="numeric" id="cHeight" min="250" max="1200" step="10"></div>
+                <div class="field sm"><label>Высота корп. (мм)</label><input type="number" inputmode="numeric" id="cHeight" min="180" max="1200" step="10"></div>
                 <div class="field sm"><label>Глубина (мм)</label><input type="number" inputmode="numeric" id="cDepth" min="250" max="650" step="10"></div>
                 <div class="field xs"><label>Запас %</label><input type="number" inputmode="numeric" id="cWaste" min="0" max="50" value="15"></div>
               </div>
@@ -1632,11 +1633,11 @@
                 </div>
                 <div class="mq-row">
                   <span class="mq-lbl">Высота:</span>
-                  <button class="mq-btn" type="button" data-preset-target="cHeight" data-preset-val="350">350</button>
+                  <button class="mq-btn" type="button" data-preset-target="cHeight" data-preset-val="220">220</button>
+                  <button class="mq-btn" type="button" data-preset-target="cHeight" data-preset-val="300">300</button>
                   <button class="mq-btn" type="button" data-preset-target="cHeight" data-preset-val="450">450</button>
                   <button class="mq-btn" type="button" data-preset-target="cHeight" data-preset-val="600">600</button>
                   <button class="mq-btn" type="button" data-preset-target="cHeight" data-preset-val="800">800</button>
-                  <button class="mq-btn" type="button" data-preset-target="cHeight" data-preset-val="1000">1000</button>
                 </div>
               </div>
               <div class="notice" id="cGeoSummary"></div>
@@ -1710,6 +1711,7 @@
               </div>
               <div class="w-mod-toolbar">
                 <button class="btn btn-sm btn-primary" id="cAddSecBtn" type="button">+ Секция</button>
+                <button class="btn btn-sm" id="cHorizDrawersBtn" type="button" title="Сделать 1 широкую секцию с ящиками горизонтально в ряд">⇄ Ящики в ряд</button>
                 <button class="btn btn-sm" id="cEqualizeSecsBtn" type="button" title="Равномерно распределить ширину между секциями">Выровнять по W</button>
                 <button class="btn btn-sm" id="cFitWidthBtn" type="button" title="Установить ширину тумбы равной сумме секций">Подогнать W</button>
               </div>
