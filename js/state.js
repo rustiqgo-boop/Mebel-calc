@@ -27,29 +27,69 @@ window.MebelApp = window.MebelApp || {};
 
   var memStore = null;
   var lastStorageWarnAt = 0;
+  var idbOverflowNotified = false;
+  var storeSavedAtFromLS = 0;
+  var storeNeedsIdbHydration = false;
   function readStore() {
     try {
       var r = window.localStorage.getItem(LS_KEY);
-      if (r) return JSON.parse(r);
+      if (r) {
+        var parsed = JSON.parse(r);
+        if (parsed && parsed._idbOnly) {
+          storeNeedsIdbHydration = true;
+          return memStore;
+        }
+        storeSavedAtFromLS = Number(parsed && parsed._savedAt) || 0;
+        return parsed;
+      }
       var prev = window.localStorage.getItem(LS_PREV_KEY);
       if (prev) return JSON.parse(prev);
       return memStore;
     } catch (e) { return memStore; }
   }
   function writeStore(o) {
+    if (!o || typeof o !== "object") return false;
+    o._savedAt = Date.now();
     memStore = o;
     var serialized;
     try { serialized = JSON.stringify(o); } catch (e) { return false; }
+    var hasIdb = (typeof MebelIDB !== "undefined" && MebelIDB && MebelIDB.isSupported());
+    if (hasIdb) {
+      MebelIDB.put("store", o).then(function(ok) {
+        if (!ok && MebelIDB.getInfo().lsOverflow) {
+          var now2 = Date.now();
+          if (now2 - lastStorageWarnAt > 8000) {
+            lastStorageWarnAt = now2;
+            toast("⚠ Не удалось сохранить базу в IndexedDB! Выгрузите JSON-бэкап в разделе «Проекты».", 6000);
+          }
+        }
+      });
+    }
     try {
       window.localStorage.setItem(LS_KEY, serialized);
+      storeSavedAtFromLS = o._savedAt;
+      if (hasIdb) MebelIDB.setLsOverflow(false);
       return true;
     } catch (e) {
       // Пробуем освободить место, удалив устаревший ключ предыдущей версии
       try {
         window.localStorage.removeItem(LS_PREV_KEY);
         window.localStorage.setItem(LS_KEY, serialized);
+        storeSavedAtFromLS = o._savedAt;
+        if (hasIdb) MebelIDB.setLsOverflow(false);
         return true;
       } catch (e2) {
+        if (hasIdb) {
+          MebelIDB.setLsOverflow(true);
+          try {
+            window.localStorage.setItem(LS_KEY, JSON.stringify({ _idbOnly: true, _savedAt: o._savedAt }));
+          } catch (e3) {}
+          if (!idbOverflowNotified) {
+            idbOverflowNotified = true;
+            toast("База >5 МБ сохраняется в IndexedDB (лимит localStorage снят)", 4000);
+          }
+          return true;
+        }
         var now = Date.now();
         if (now - lastStorageWarnAt > 8000) {
           lastStorageWarnAt = now;

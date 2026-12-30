@@ -1143,11 +1143,12 @@ window.MebelApp = window.MebelApp || {};
     document.getElementById("iSaveBtn").addEventListener("click", function() {
       var obj = clone(state.curI); obj.kind = "installation";
       if (!obj.id) obj.id = uid();
-      obj.updatedAt = Date.now();
+      var i = state.projects.findIndex(function(p) { return p.id === obj.id; });
+      stampProjectSave(obj, i >= 0 ? state.projects[i] : null);
       state.curI.id = obj.id;
       state.curI.updatedAt = obj.updatedAt;
+      state.curI._rev = obj._rev;
       if (state.deleted && state.deleted[obj.id]) delete state.deleted[obj.id];
-      var i = state.projects.findIndex(function(p) { return p.id === obj.id; });
       if (i >= 0) state.projects[i] = obj; else state.projects.unshift(obj);
       persist({ dirty: true, autoSync: true, debounceMs: 300 });
       syncEstimateToLinkedLead(obj, calcInstallation(obj).rounded);

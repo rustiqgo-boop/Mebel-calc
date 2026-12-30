@@ -7,7 +7,7 @@ window.MebelApp = window.MebelApp || {};
      СОСТОЯНИЕ И РЕНДЕР UI
      ===================================================================== */
   function readSyncCfg() {
-    var def = { url: "", token: "", autoSync: true, lastSyncAt: 0, pending: false };
+    var def = { url: "", token: "", autoSync: true, lastSyncAt: 0, pending: false, clockOffsetMs: 0 };
     try {
       var raw = window.localStorage.getItem(LS_SYNC_KEY);
       if (!raw) return def;
@@ -17,12 +17,60 @@ window.MebelApp = window.MebelApp || {};
         token: String(parsed.token || "").trim(),
         autoSync: parsed.autoSync !== false,
         lastSyncAt: Number(parsed.lastSyncAt) || 0,
-        pending: !!parsed.pending
+        pending: !!parsed.pending,
+        clockOffsetMs: isFinite(Number(parsed.clockOffsetMs)) ? Number(parsed.clockOffsetMs) : 0
       };
     } catch (e) { return def; }
   }
   function writeSyncCfg(cfg) {
     try { window.localStorage.setItem(LS_SYNC_KEY, JSON.stringify(cfg)); } catch (e) {}
+  }
+
+  var _lastMonoTs = 0;
+  function nextMonotonicTs(prevTs) {
+    var offset = (syncCfg && isFinite(Number(syncCfg.clockOffsetMs))) ? Number(syncCfg.clockOffsetMs) : 0;
+    var base = Date.now() + offset;
+    var floor = Math.max(Number(prevTs) || 0, _lastMonoTs);
+    var next = base > floor ? base : (floor + 1);
+    _lastMonoTs = next;
+    return next;
+  }
+
+  function stampProjectSave(proj, prevProj) {
+    if (!proj || typeof proj !== "object") return proj;
+    var prevTs = Math.max(Number(proj.updatedAt) || 0, Number(prevProj && prevProj.updatedAt) || 0);
+    var prevRev = Math.max(Number(proj._rev) || 0, Number(prevProj && prevProj._rev) || 0);
+    proj.updatedAt = nextMonotonicTs(prevTs);
+    proj._rev = prevRev + 1;
+    return proj;
+  }
+
+  function pickNewerProject(localP, remoteP) {
+    if (!localP) return { winner: remoteP, localWon: false };
+    if (!remoteP) return { winner: localP, localWon: true };
+    var lTs = Number(localP.updatedAt) || 0;
+    var rTs = Number(remoteP.updatedAt) || 0;
+    if (lTs > rTs) return { winner: localP, localWon: true };
+    if (rTs > lTs) return { winner: remoteP, localWon: false };
+    var lRev = Number(localP._rev) || 0;
+    var rRev = Number(remoteP._rev) || 0;
+    if (lRev > rRev) return { winner: localP, localWon: true };
+    return { winner: remoteP, localWon: false };
+  }
+
+  var GAS_CELL_WARN_LIMIT = 48000;
+  function checkSyncPayloadLimits(projects) {
+    var warns = [];
+    (projects || []).forEach(function(p) {
+      if (!p || typeof p !== "object") return;
+      try {
+        var len = JSON.stringify(p).length;
+        if (len > GAS_CELL_WARN_LIMIT) {
+          warns.push("Проект «" + (p.name || p.id) + "» (" + Math.round(len / 1000) + " КБ) близок к лимиту ячейки Google Таблицы (50 КБ)");
+        }
+      } catch (e) {}
+    });
+    return warns;
   }
 
   var stored = readStore();
@@ -55,7 +103,7 @@ window.MebelApp = window.MebelApp || {};
     curK: null, curW: null, curC: null, curI: null, curZ: null, curLead: null
   };
   var syncCfg = readSyncCfg();
-  var syncRuntime = { inFlight: false, queued: false, autoChainCount: 0, timer: null, status: "idle", error: "", pendingCloudProject: null };
+  var syncRuntime = { inFlight: false, queued: false, autoChainCount: 0, timer: null, status: "idle", error: "", warnings: [], pendingCloudProject: null };
 
   function readDraft() {
     try {
@@ -78,22 +126,100 @@ window.MebelApp = window.MebelApp || {};
   if (!state.curK.appliances) state.curK.appliances = defaultAppliances();
 
   var draftTimer = null;
+  var userInteractedSinceBoot = false;
   function saveDraftDebounced() {
+    userInteractedSinceBoot = true;
     if (draftTimer) clearTimeout(draftTimer);
     draftTimer = setTimeout(function() {
       draftTimer = null;
+      var draftObj = {
+        mode: state.mode, curK: state.curK, curW: state.curW, curC: state.curC, curI: state.curI, curZ: state.curZ, ts: Date.now()
+      };
+      if (typeof MebelIDB !== "undefined" && MebelIDB && MebelIDB.isSupported()) {
+        MebelIDB.put("draft", draftObj);
+      }
       try {
-        window.localStorage.setItem(LS_DRAFT_KEY, JSON.stringify({
-          mode: state.mode, curK: state.curK, curW: state.curW, curC: state.curC, curI: state.curI, curZ: state.curZ, ts: Date.now()
-        }));
+        window.localStorage.setItem(LS_DRAFT_KEY, JSON.stringify(draftObj));
       } catch (e) {}
     }, 250);
+  }
+
+  function hydrateFromIndexedDB() {
+    if (typeof MebelIDB === "undefined" || !MebelIDB || !MebelIDB.isSupported()) return Promise.resolve(false);
+    return Promise.all([MebelIDB.get("store"), MebelIDB.get("draft")]).then(function(res) {
+      var idbStoreRec = res[0];
+      var idbDraftRec = res[1];
+      MebelIDB.markHydrated();
+      var idbStore = idbStoreRec && idbStoreRec.data;
+      var idbSavedAt = Number((idbStore && idbStore._savedAt) || (idbStoreRec && idbStoreRec.savedAt)) || 0;
+      var shouldApplyStore = !!(idbStore && Array.isArray(idbStore.projects) && (
+        storeNeedsIdbHydration ||
+        !stored ||
+        (idbSavedAt > 0 && idbSavedAt > (storeSavedAtFromLS || 0))
+      ));
+
+      if (shouldApplyStore) {
+        if (idbStore.prices && typeof idbStore.prices === "object") {
+          state.prices = normalizePrices(idbStore.prices);
+          state.pricesUpdatedAt = Number(idbStore.pricesUpdatedAt) || 0;
+        }
+        state.projects = idbStore.projects.slice();
+        state.deleted = (idbStore.deleted && typeof idbStore.deleted === "object") ? idbStore.deleted : {};
+        if (!userInteractedSinceBoot) {
+          var idbDraft = idbDraftRec && idbDraftRec.data;
+          if (idbDraft && typeof idbDraft === "object") {
+            if (idbDraft.curK) state.curK = normalizeKitchen(clone(idbDraft.curK));
+            if (idbDraft.curW) state.curW = normalizeWardrobe(clone(idbDraft.curW));
+            if (idbDraft.curC) state.curC = normalizeCabinet(clone(idbDraft.curC));
+            if (idbDraft.curI) state.curI = normalizeInstallation(clone(idbDraft.curI));
+            if (idbDraft.curZ) state.curZ = normalizeWorkzone(clone(idbDraft.curZ));
+          } else {
+            MODE_KEYS.forEach(function(mk) {
+              var found = state.projects.find(function(x) { return x && x.kind === mk; });
+              if (found) state[MODES[mk].curKey] = MODES[mk].normalize(clone(found));
+            });
+          }
+          MODE_KEYS.forEach(function(mk) {
+            if (typeof resetHistoryStack === "function") resetHistoryStack(mk, state[MODES[mk].curKey]);
+          });
+        }
+        if (typeof updateLeadsTabBadge === "function") updateLeadsTabBadge();
+        if (typeof refreshCalcLeadSelectors === "function") refreshCalcLeadSelectors();
+        if (typeof refreshDeliveryAndWorkSelects === "function") refreshDeliveryAndWorkSelects();
+        if (typeof refreshDynamicPriceLabels === "function") refreshDynamicPriceLabels();
+        if (state.tab === "projects" && typeof renderProjects === "function") renderProjects();
+        else if (state.tab === "leads" && typeof renderLeadsTab === "function") renderLeadsTab();
+        else if (state.tab === "prices" && typeof renderPrices === "function") renderPrices();
+        else if (state.tab === "calc") renderMode(state.mode, true);
+        updateDirtyIndicators();
+        updateSyncUI();
+        return true;
+      }
+
+      // Первый запуск после обновления: мигрируем существующую базу localStorage -> IndexedDB
+      if (!idbStore && stored) {
+        MebelIDB.put("store", {
+          prices: state.prices,
+          pricesUpdatedAt: state.pricesUpdatedAt || 0,
+          projects: state.projects,
+          deleted: state.deleted || {},
+          _savedAt: storeSavedAtFromLS || Date.now()
+        }).then(function() { updateSyncUI(); });
+      } else {
+        updateSyncUI();
+      }
+      if (!idbDraftRec && savedDraft) {
+        MebelIDB.put("draft", savedDraft);
+      }
+      return false;
+    }).catch(function() { return false; });
   }
 
   function cleanSnapshot(obj) {
     if (!obj) return "";
     var c = clone(obj);
     delete c.updatedAt;
+    delete c._rev;
     delete c._prevLayout;
     delete c._lastUpTier;
     delete c._manualEdited;
@@ -183,7 +309,12 @@ window.MebelApp = window.MebelApp || {};
 
     pill.className = "sync-pill" + (cls ? " " + cls : "");
     pill.textContent = label;
-    meta.textContent = msg;
+    var storNote = "";
+    if (typeof MebelIDB !== "undefined" && MebelIDB) {
+      var si = MebelIDB.getInfo();
+      storNote = " [Хранилище: " + si.engine + (si.approxKB > 0 ? (", ~" + si.approxKB + " КБ") : "") + "]";
+    }
+    meta.textContent = msg + storNote;
     if (hBtn) {
       hBtn.className = "sync-header-btn" + (configured ? " visible" : "") + (cls ? " " + cls : "");
       hBtn.textContent = hLabel;
@@ -257,6 +388,7 @@ window.MebelApp = window.MebelApp || {};
 
     syncRuntime.inFlight = true;
     syncRuntime.error = "";
+    syncRuntime.warnings = checkSyncPayloadLimits(state.projects);
     updateSyncUI();
 
     var sumsMap = {};
@@ -265,6 +397,7 @@ window.MebelApp = window.MebelApp || {};
     var payload = {
       action: "sync",
       token: syncCfg.token,
+      clientTime: Date.now(),
       projects: state.projects,
       deleted: state.deleted || {},
       prices: state.prices,
@@ -284,8 +417,10 @@ window.MebelApp = window.MebelApp || {};
     };
     if (controller) fetchOpts.signal = controller.signal;
 
+    var respDateHeader = null;
     fetch(syncCfg.url, fetchOpts)
       .then(function(resp) {
+        try { respDateHeader = resp.headers ? resp.headers.get("Date") : null; } catch (e) {}
         return resp.text().then(function(txt) {
           if (!resp.ok) throw new Error("HTTP " + resp.status);
           var data;
@@ -303,6 +438,17 @@ window.MebelApp = window.MebelApp || {};
       .then(function(data) {
         if (!data || !data.ok) {
           throw new Error((data && data.error) ? data.error : "Сервер отклонил запрос.");
+        }
+
+        // Коррекция рассинхрона часов по серверному времени (data.serverTime или заголовок Date)
+        var srvTs = Number(data.serverTime) || (respDateHeader ? Date.parse(respDateHeader) : 0);
+        if (isFinite(srvTs) && srvTs > 1700000000000) {
+          var drift = srvTs - Date.now();
+          if (Math.abs(drift) > 2000 && Math.abs(drift) < 30 * 24 * 60 * 60 * 1000) {
+            syncCfg.clockOffsetMs = Math.round(drift);
+          } else if (Math.abs(drift) <= 2000) {
+            syncCfg.clockOffsetMs = 0;
+          }
         }
 
         // Локально могли произойти правки во время запроса — делаем повторное слияние и у себя
@@ -328,7 +474,8 @@ window.MebelApp = window.MebelApp || {};
           var lL = localLiveMap[id] || null;
           var rD = Number(remoteDel[id]) || 0;
           var lD = Number(localDel[id]) || 0;
-          var bestL = (rL && lL) ? ((Number(lL.updatedAt) || 0) > (Number(rL.updatedAt) || 0) ? lL : rL) : (rL || lL);
+          var picked = pickNewerProject(lL, rL);
+          var bestL = picked.winner;
           var bestD = Math.max(rD, lD);
           var lTs = bestL ? (Number(bestL.updatedAt) || 0) : 0;
           if (bestD > 0 && bestD >= lTs) {
@@ -336,9 +483,9 @@ window.MebelApp = window.MebelApp || {};
             if (lD > rD) localNewerLeft = true;
           } else if (bestL) {
             mergedLive[id] = bestL;
-            var rLTs = rL ? (Number(rL.updatedAt) || 0) : -1;
-            var lLTs = lL ? (Number(lL.updatedAt) || 0) : -1;
-            if (lL && lLTs > rLTs) localNewerLeft = true;
+            if (lL && picked.localWon && (!rL || (Number(lL.updatedAt) || 0) > (Number(rL.updatedAt) || 0) || (Number(lL._rev) || 0) > (Number(rL._rev) || 0))) {
+              localNewerLeft = true;
+            }
           }
         });
 
@@ -374,10 +521,11 @@ window.MebelApp = window.MebelApp || {};
           localNewerLeft = true;
         }
 
-        var hasSkipWarn = Array.isArray(data.warnings) && data.warnings.length > 0;
+        var allWarns = (syncRuntime.warnings || []).concat(Array.isArray(data.warnings) ? data.warnings : []);
+        var hasSkipWarn = allWarns.length > 0;
         syncCfg.lastSyncAt = Date.now();
         syncCfg.pending = localNewerLeft || hasSkipWarn;
-        syncRuntime.error = hasSkipWarn ? ("Предупреждение сервера: " + data.warnings.join("; ")) : "";
+        syncRuntime.error = hasSkipWarn ? ("Предупреждение: " + allWarns.join("; ")) : "";
         writeSyncCfg(syncCfg);
         writeStore({
           prices: state.prices,

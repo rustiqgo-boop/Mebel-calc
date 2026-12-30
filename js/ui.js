@@ -866,6 +866,7 @@ window.MebelApp = window.MebelApp || {};
     applyMobileView(activeMobView, false);
     updateHistoryButtons();
     requestAnimationFrame(ouiSyncAllPills);
+  if (typeof hydrateFromIndexedDB === "function") hydrateFromIndexedDB();
     if (showToast) {
       var lbl = uiModePref === "mobile" ? "Мобильная версия" : (uiModePref === "desktop" ? "Версия для ПК" : "Авто (по экрану)");
       toast("Режим: " + lbl);
@@ -1482,6 +1483,7 @@ window.MebelApp = window.MebelApp || {};
     }
     try { window.localStorage.setItem(LS_DENSITY_KEY, uiDensityMode); } catch (e) {}
     requestAnimationFrame(ouiSyncAllPills);
+  if (typeof hydrateFromIndexedDB === "function") hydrateFromIndexedDB();
     if (showToast) toast(isComp ? "Компактный режим (больше полей на экране)" : "Комфортный режим (больше воздуха)");
   }
 
@@ -1728,6 +1730,7 @@ window.MebelApp = window.MebelApp || {};
   if (initTab !== "calc") setTab(initTab);
   MODE_KEYS.forEach(function(mk) { resetHistoryStack(mk, state[MODES[mk].curKey]); });
   requestAnimationFrame(ouiSyncAllPills);
+  if (typeof hydrateFromIndexedDB === "function") hydrateFromIndexedDB();
   document.addEventListener("visibilitychange", function() {
     if (document.visibilityState === "visible" && isSyncConfigured() && syncCfg.autoSync && navigator.onLine !== false && (Date.now() - (syncCfg.lastSyncAt || 0) > 60000)) {
       scheduleCloudSync(500);
@@ -1739,7 +1742,13 @@ window.MebelApp = window.MebelApp || {};
 
 /* Экспорт публичного API в единое пространство имён window.MebelApp */
 window.MebelApp = Object.assign(window.MebelApp || {}, {
-  version: "52.0-modular",
+  version: "53.0-modular",
+  MebelIDB: MebelIDB,
+  hydrateFromIndexedDB: hydrateFromIndexedDB,
+  nextMonotonicTs: nextMonotonicTs,
+  stampProjectSave: stampProjectSave,
+  pickNewerProject: pickNewerProject,
+  checkSyncPayloadLimits: checkSyncPayloadLimits,
   MODES: MODES,
   MODE_KEYS: MODE_KEYS,
   getModeDef: getModeDef,
@@ -1791,5 +1800,7 @@ window.MebelApp = Object.assign(window.MebelApp || {}, {
   runCloudSync: runCloudSync,
   setMode: setMode,
   setTab: setTab,
+  runCoreFormulaTests: runCoreFormulaTests,
+  runUiDomTests: runUiDomTests,
   runFormulaSelfTest: runFormulaSelfTest
 });

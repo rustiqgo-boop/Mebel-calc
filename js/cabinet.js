@@ -1053,11 +1053,12 @@ window.MebelApp = window.MebelApp || {};
     document.getElementById("cSaveBtn").addEventListener("click", function() {
       var c = clone(state.curC); c.kind = "cabinet";
       if (!c.id) c.id = uid();
-      c.updatedAt = Date.now();
+      var i = state.projects.findIndex(function(p) { return p.id === c.id; });
+      stampProjectSave(c, i >= 0 ? state.projects[i] : null);
       state.curC.id = c.id;
       state.curC.updatedAt = c.updatedAt;
+      state.curC._rev = c._rev;
       if (state.deleted && state.deleted[c.id]) delete state.deleted[c.id];
-      var i = state.projects.findIndex(function(p) { return p.id === c.id; });
       if (i >= 0) state.projects[i] = c; else state.projects.unshift(c);
       persist({ dirty: true, autoSync: true, debounceMs: 300 });
       syncEstimateToLinkedLead(c, calcCabinet(c).rounded);

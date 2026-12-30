@@ -1,15 +1,18 @@
 /* =====================================================================
-   MebelApp — js/selftest.js (v52 modular: Встроенный самотест формул и интерфейса)
+   MebelApp — js/selftest.js (v53 modular: Раздельные тесты формул и UI/DOM)
+   - runCoreFormulaTests(): чистые расчётные, геометрические и sync/IDB тесты (без DOM)
+   - runUiDomTests(): тесты 3D SVG, тем, сайдбара, степперов и DOM-разметки
+   - runFormulaSelfTest(): единый прогон обоих наборов (87 проверок)
    ===================================================================== */
 window.MebelApp = window.MebelApp || {};
 
-  // 6. Встроенный самотест формул (82 эталонные проверки)
-  function runFormulaSelfTest() {
+  // 1. Чистые расчётные и логические тесты (без зависимостей от DOM)
+  function runCoreFormulaTests() {
     var savedPrices = state.prices;
     state.prices = defaultPrices();
     var results = [];
     function check(name, cond, detail) {
-      results.push({ name: name, ok: !!cond, detail: detail || "" });
+      results.push({ name: name, ok: !!cond, detail: detail || "", group: "core" });
     }
     try {
       // 1. Г-образная кухня: нижний угол на Б -> верхний на А
@@ -262,6 +265,84 @@ window.MebelApp = window.MebelApp || {};
       var kUpMw = normalizeKitchen({ layout: "straight", wallA: 1650, ceiling: 2600, facade: "egger", modsA: [{ id: "b1", type: "base", width: 600 }, { id: "b2", type: "base", width: 600 }, { id: "b3", type: "base", width: 450 }], uppersA: [{ id: "u1", type: "B", width: 600, mw: true }, { id: "u2", type: "B", width: 450, mw: true }, { id: "u3", type: "B", width: 500, mw: true }] });
       var rKUpMw = calcKitchen(kUpMw);
       check("48. Кухня: встроенная СВЧ в верхние модули 450/600 мм (+ предупрежд. для 500)", rKUpMw.upperMwInfo && rKUpMw.upperMwInfo.list.length === 3 && rKUpMw.upperMwInfo.list.filter(function(x) { return x.stdOk; }).length === 2 && rKUpMw.upperMwInfo.warnings.some(function(w) { return w.text.indexOf("500") >= 0; }), "mwCount=" + (rKUpMw.upperMwInfo ? rKUpMw.upperMwInfo.list.length : 0));
+      var kUpId = normalizeKitchen({ layout: "straight", wallA: 1200, modsA: [{ type: "base", width: 600 }], uppersA: [{ type: "B", width: 600 }] });
+      check("51. Кухня: normalizeKitchen проставляет id старым модулям без id", !!(kUpId.modsA[0].id && kUpId.uppersA[0].id), "ids generated");
+      var wCutTxt50 = formatCutPartsText("Шкаф тест", "2000×2400×600 мм", calcWardrobe(normalizeWardrobe(clone(presets()[3]))), "5 этаж, грузовой лифт");
+      check("69. Цех v50: заметки для цеха/монтажа попадают в деталировку", wCutTxt50.indexOf("5 этаж, грузовой лифт") >= 0, "notes in cut text");
+      var kWn50 = normalizeKitchen({ name: "Тест цех", workshopNotes: "газовый счётчик справа" });
+      var hay50 = getProjectSearchHaystack(kWn50);
+      check("70. Проекты v50: поиск находит проекты по заметкам для цеха", hay50.indexOf("газовый счётчик") >= 0, "haystack ok");
+      // v51 checks #73-#76
+      var cHoriz = normalizeCabinet(Object.assign(defaultCabinet(), {
+      mountType: "wall", width: 1800, height: 240, depth: 420,
+      sections: [createCabinetSection("drawers", 1800, { drawers: 1, drawerCols: 3 })]
+      }));
+      var rCHoriz = calcCabinet(cHoriz);
+      var hasDivHoriz = rCHoriz.partList.bodyParts.filter(function(pt) { return pt.name.indexOf("Перегородка между ящ.") === 0; }).length === 2;
+      var hasFacHoriz = rCHoriz.partList.facParts.filter(function(pt) { return pt.name.indexOf("Фасад ящика") === 0 && pt.l === 596; }).length === 3;
+      check("73. Подвесная тумба v51: 3 ящика горизонтально в 1 ряд (2 перегородки + 3 ящ. 596 мм)", rCHoriz.geo.totalDrawers === 3 && hasDivHoriz && hasFacHoriz, "dr=" + rCHoriz.geo.totalDrawers + ", divs=2");
+      var cGrid2x2 = normalizeCabinet(Object.assign(defaultCabinet(), {
+      mountType: "wall", width: 1200, height: 450, depth: 420,
+      sections: [createCabinetSection("drawers", 1200, { drawers: 2, drawerCols: 2 })]
+      }));
+      var rCGrid = calcCabinet(cGrid2x2);
+      check("74. Подвесная тумба v51: сетка ящиков 2×2 (4 ящика + 1 перегородка)", rCGrid.geo.totalDrawers === 4 && rCGrid.partList.facParts.length === 4, "dr=" + rCGrid.geo.totalDrawers);
+      var kWmOpen = normalizeKitchen({ layout: "straight", wallA: 1850, ceiling: 2600, facade: "egger", gola: true, modsA: [{ id: "wo1", type: "washer", width: 650, doors: 0, noFacade: true }, { id: "wb1", type: "base", width: 600 }, { id: "wb2", type: "base", width: 600 }] });
+      var rKWmOpen = calcKitchen(kWmOpen);
+      var wmOpenLine = rKWmOpen.lines.find(function(l) { return l.name.indexOf("Стиральная машина 650 (без фасадов") === 0; });
+      var ctPcsWm = collectCountertopPieces(rKWmOpen.lay);
+      check("75. Кухня v51: стиральная машина без фасадов — корпус 0 ₽, столешница 1850 мм, петли не добавлены", !!wmOpenLine && wmOpenLine.sum === 0 && ctPcsWm.length === 1 && ctPcsWm[0].len === 1850 && rKWmOpen.solidHingeAcc.totalDoors === 2, "sum=" + (wmOpenLine ? wmOpenLine.sum : -1) + ", top=" + (ctPcsWm[0] ? ctPcsWm[0].len : 0));
+      var kWmAuto2 = normalizeKitchen({ layout: "straight", wallA: 2400, ceiling: 2600, appliances: Object.assign(defaultAppliances(), { washer: 2, washerW: 620, dw: 0, cooktop: false, fridge: "none" }) });
+      autoBuildKitchen(kWmAuto2);
+      var wmAutoMod = kWmAuto2.modsA.find(function(m) { return m.type === "washer"; });
+      check("76. Кухня v51: авторасстановка стиральной машины без фасадов (ap.washer=2, 620 мм)", !!(wmAutoMod && wmAutoMod.noFacade && wmAutoMod.width === 620 && wmAutoMod.doors === 0), wmAutoMod ? ("w=" + wmAutoMod.width + ", noFac=" + wmAutoMod.noFacade) : "none");
+      // v51.1 P0 checks #77-#80
+      var cGlMix = normalizeCabinet(Object.assign(defaultCabinet(), {
+      facadeMat: "glass_plain", sameColor: false
+      }));
+      var rCGlMix = calcCabinet(cGlMix);
+      var hasDrBodyParts = rCGlMix.cutGroups[0] && rCGlMix.cutGroups[0].partsCount === (rCGlMix.partList.bodyParts.length + rCGlMix.partList.drawerFacParts.length);
+      var hasDrGlassNote = rCGlMix.lines.some(function(l) { return l.name.indexOf("Фасады ящиков: ЛДСП в цвет корпуса") >= 0; });
+      check("77. Тумба P0: стеклянный фасад + ящики — фасады ящиков учтены в раскрое ЛДСП", hasDrBodyParts && hasDrGlassNote && rCGlMix.geo.glassArea > 0, "parts=" + (rCGlMix.cutGroups[0] ? rCGlMix.cutGroups[0].partsCount : 0));
+      var cGlOnlyDr = normalizeCabinet(Object.assign(defaultCabinet(), {
+      facadeMat: "glass_plain", sameColor: false,
+      sections: [createCabinetSection("drawers", 1200, { drawers: 2, drawerCols: 2 })]
+      }));
+      var rCGlOnlyDr = calcCabinet(cGlOnlyDr);
+      check("78. Тумба P0: стекло + только ящики — фасады в ЛДСП и предупреждение", rCGlOnlyDr.warnings.some(function(w) { return w.text.indexOf("ящиками учтены фасады ЛДСП") >= 0; }) && !rCGlOnlyDr.lines.some(function(l) { return l.name.indexOf("Стекло") >= 0; }), "warns=" + rCGlOnlyDr.warnings.length);
+      check("79. Безопасность P0: esc() экранирует одинарную кавычку", esc("a'b\"<>&") === "a&#39;b&quot;&lt;&gt;&amp;", esc("a'b"));
+      // v52 P1 & v53 P2 pure checks
+      check("81. Архитектура P1: единый реестр MODES покрывает все 5 режимов", Array.isArray(MODE_KEYS) && MODE_KEYS.length === 5 && MODE_KEYS.every(function(mk) { return !!(MODES[mk] && typeof MODES[mk].calc === "function" && typeof MODES[mk].render === "function"); }), MODE_KEYS.join(","));
+      check("82. Архитектура P1: модуль cutting-2d экспортирован в MebelApp", typeof packSheets2D === "function" && typeof renderCuttingSection === "function", "cutting-2d ok");
+      var futureTs = Date.now() + 600000;
+      var monoNext = nextMonotonicTs(futureTs);
+      var pTieA = { id: "tie1", updatedAt: 50000, _rev: 3 };
+      var pTieB = { id: "tie1", updatedAt: 50000, _rev: 2 };
+      var pPick = pickNewerProject(pTieA, pTieB);
+      var pStamp = stampProjectSave({ id: "st1", updatedAt: futureTs, _rev: 4 }, { updatedAt: futureTs, _rev: 4 });
+      check("83. Синхронизация P2: монотонный nextMonotonicTs и ревизия _rev", monoNext > futureTs && pPick.localWon && pStamp.updatedAt > futureTs && pStamp._rev === 5, "rev=" + pStamp._rev);
+      var bigProj = { id: "big1", name: "Гигант", pad: new Array(50000).join("x") };
+      var limWarns = checkSyncPayloadLimits([{ id: "ok1", name: "Норм" }, bigProj]);
+      check("84. Синхронизация P2: контроль лимита ячейки Google Таблицы (>48 КБ)", limWarns.length === 1 && limWarns[0].indexOf("Гигант") >= 0, "warns=" + limWarns.length);
+      var idbInfo = (typeof MebelIDB !== "undefined" && MebelIDB) ? MebelIDB.getInfo() : null;
+      check("85. Хранилище P2: модуль MebelIDB и API диагностики", !!(idbInfo && typeof MebelIDB.put === "function" && typeof MebelIDB.get === "function" && idbInfo.engine), idbInfo ? idbInfo.engine : "none");
+    } finally {
+      state.prices = savedPrices;
+    }
+    var passed = results.filter(function(r) { return r.ok; }).length;
+    return { passed: passed, total: results.length, results: results };
+  }
+  window.runCoreFormulaTests = runCoreFormulaTests;
+
+  // 2. Тесты UI / 3D SVG / тем / DOM-элементов
+  function runUiDomTests() {
+    var savedPrices = state.prices;
+    state.prices = defaultPrices();
+    var results = [];
+    function check(name, cond, detail) {
+      results.push({ name: name, ok: !!cond, detail: detail || "", group: "ui" });
+    }
+    try {
       var kDirS = normalizeKitchen({ layout: "straight", wallA: 2400 });
       var kDirLR = normalizeKitchen({ layout: "L", wallA: 2400, wallB: 1800, wallBSide: "right", cam3dFlip: false });
       var kDirLF = normalizeKitchen({ layout: "L", wallA: 2400, wallB: 1800, wallBSide: "right", cam3dFlip: true });
@@ -277,8 +358,6 @@ window.MebelApp = window.MebelApp || {};
         var bDir = getK3DVisualDir(kMv, "A");
         var swapped = (bDir === 1 && rResW.idx === 1);
         check("50. Кухня 3D: выбор и правка ширины модуля по id на месте", wOk && idsOk && swapped, "mB.w=" + kMv.modsA[1].width);
-        var kUpId = normalizeKitchen({ layout: "straight", wallA: 1200, modsA: [{ type: "base", width: 600 }], uppersA: [{ type: "B", width: 600 }] });
-        check("51. Кухня: normalizeKitchen проставляет id старым модулям без id", !!(kUpId.modsA[0].id && kUpId.uppersA[0].id), "ids generated");
         var sameOk = same3DPick({ wall: "A", tier: "low", kind: "mod", id: "x1" }, { wall: "A", tier: "low", kind: "mod", id: "x1" }) && !same3DPick({ wall: "A", tier: "low", kind: "mod", id: "x1" }, { wall: "B", tier: "low", kind: "mod", id: "x1" });
         check("52. Кухня 3D: точное сравнение выделенного модуля same3DPick", sameOk && pickOpenTag3D({ wall: "A", tier: "low", kind: "mod", id: "x1" }, true).indexOf("is-selected") >= 0, "ok");
         var kDelT = normalizeKitchen({ id: "t3d_del", layout: "straight", wallA: 1800, modsA: [{ id: "dm1", type: "base", width: 600, drawers: 2 }, { id: "dm2", type: "base", width: 600 }], lowerDryers: [{ id: "ld1", size: 600, modId: "dm1" }] });
@@ -368,58 +447,13 @@ window.MebelApp = window.MebelApp || {};
         var sbExpOk = !document.body.classList.contains("sidebar-collapsed");
         applySidebarCollapsed(prevSb50, false);
         check("68. Полировка v50: сворачиваемый сайдбар ПК (◀/▶)", sbColOk && sbExpOk, "collapse=" + sbColOk + ", expand=" + sbExpOk);
-        var wCutTxt50 = formatCutPartsText("Шкаф тест", "2000×2400×600 мм", calcWardrobe(normalizeWardrobe(clone(presets()[3]))), "5 этаж, грузовой лифт");
-        check("69. Цех v50: заметки для цеха/монтажа попадают в деталировку", wCutTxt50.indexOf("5 этаж, грузовой лифт") >= 0, "notes in cut text");
-        var kWn50 = normalizeKitchen({ name: "Тест цех", workshopNotes: "газовый счётчик справа" });
-        var hay50 = getProjectSearchHaystack(kWn50);
-        check("70. Проекты v50: поиск находит проекты по заметкам для цеха", hay50.indexOf("газовый счётчик") >= 0, "haystack ok");
         var hasAllSteppers50 = !!(document.getElementById("kDimSteppers") && document.getElementById("wDimSteppers") && document.getElementById("cDimSteppers") && document.getElementById("iDimSteppers") && document.getElementById("zDimSteppers"));
         check("71. Мобильный v50: быстрые степперы размеров во всех 5 режимах", hasAllSteppers50, "5/5 steppers");
         var hasAllWn50 = ["k", "w", "c", "i", "z"].every(function(p) { return !!document.getElementById(p + "WorkshopNotes"); });
         check("72. Цех v50: поле заметок подключено во всех 5 калькуляторах", hasAllWn50 && !!document.getElementById("mobToolsBtn") && !!document.getElementById("pFilterTemplates"), "5/5 notes + ⚙ + ★");
-        // v51 checks #73-#76
-        var cHoriz = normalizeCabinet(Object.assign(defaultCabinet(), {
-          mountType: "wall", width: 1800, height: 240, depth: 420,
-          sections: [createCabinetSection("drawers", 1800, { drawers: 1, drawerCols: 3 })]
-        }));
-        var rCHoriz = calcCabinet(cHoriz);
-        var hasDivHoriz = rCHoriz.partList.bodyParts.filter(function(pt) { return pt.name.indexOf("Перегородка между ящ.") === 0; }).length === 2;
-        var hasFacHoriz = rCHoriz.partList.facParts.filter(function(pt) { return pt.name.indexOf("Фасад ящика") === 0 && pt.l === 596; }).length === 3;
-        check("73. Подвесная тумба v51: 3 ящика горизонтально в 1 ряд (2 перегородки + 3 ящ. 596 мм)", rCHoriz.geo.totalDrawers === 3 && hasDivHoriz && hasFacHoriz, "dr=" + rCHoriz.geo.totalDrawers + ", divs=2");
-        var cGrid2x2 = normalizeCabinet(Object.assign(defaultCabinet(), {
-          mountType: "wall", width: 1200, height: 450, depth: 420,
-          sections: [createCabinetSection("drawers", 1200, { drawers: 2, drawerCols: 2 })]
-        }));
-        var rCGrid = calcCabinet(cGrid2x2);
-        check("74. Подвесная тумба v51: сетка ящиков 2×2 (4 ящика + 1 перегородка)", rCGrid.geo.totalDrawers === 4 && rCGrid.partList.facParts.length === 4, "dr=" + rCGrid.geo.totalDrawers);
-        var kWmOpen = normalizeKitchen({ layout: "straight", wallA: 1850, ceiling: 2600, facade: "egger", gola: true, modsA: [{ id: "wo1", type: "washer", width: 650, doors: 0, noFacade: true }, { id: "wb1", type: "base", width: 600 }, { id: "wb2", type: "base", width: 600 }] });
-        var rKWmOpen = calcKitchen(kWmOpen);
-        var wmOpenLine = rKWmOpen.lines.find(function(l) { return l.name.indexOf("Стиральная машина 650 (без фасадов") === 0; });
-        var ctPcsWm = collectCountertopPieces(rKWmOpen.lay);
-        check("75. Кухня v51: стиральная машина без фасадов — корпус 0 ₽, столешница 1850 мм, петли не добавлены", !!wmOpenLine && wmOpenLine.sum === 0 && ctPcsWm.length === 1 && ctPcsWm[0].len === 1850 && rKWmOpen.solidHingeAcc.totalDoors === 2, "sum=" + (wmOpenLine ? wmOpenLine.sum : -1) + ", top=" + (ctPcsWm[0] ? ctPcsWm[0].len : 0));
-        var kWmAuto2 = normalizeKitchen({ layout: "straight", wallA: 2400, ceiling: 2600, appliances: Object.assign(defaultAppliances(), { washer: 2, washerW: 620, dw: 0, cooktop: false, fridge: "none" }) });
-        autoBuildKitchen(kWmAuto2);
-        var wmAutoMod = kWmAuto2.modsA.find(function(m) { return m.type === "washer"; });
-        check("76. Кухня v51: авторасстановка стиральной машины без фасадов (ap.washer=2, 620 мм)", !!(wmAutoMod && wmAutoMod.noFacade && wmAutoMod.width === 620 && wmAutoMod.doors === 0), wmAutoMod ? ("w=" + wmAutoMod.width + ", noFac=" + wmAutoMod.noFacade) : "none");
-        // v51.1 P0 checks #77-#80
-        var cGlMix = normalizeCabinet(Object.assign(defaultCabinet(), {
-          facadeMat: "glass_plain", sameColor: false
-        }));
-        var rCGlMix = calcCabinet(cGlMix);
-        var hasDrBodyParts = rCGlMix.cutGroups[0] && rCGlMix.cutGroups[0].partsCount === (rCGlMix.partList.bodyParts.length + rCGlMix.partList.drawerFacParts.length);
-        var hasDrGlassNote = rCGlMix.lines.some(function(l) { return l.name.indexOf("Фасады ящиков: ЛДСП в цвет корпуса") >= 0; });
-        check("77. Тумба P0: стеклянный фасад + ящики — фасады ящиков учтены в раскрое ЛДСП", hasDrBodyParts && hasDrGlassNote && rCGlMix.geo.glassArea > 0, "parts=" + (rCGlMix.cutGroups[0] ? rCGlMix.cutGroups[0].partsCount : 0));
-        var cGlOnlyDr = normalizeCabinet(Object.assign(defaultCabinet(), {
-          facadeMat: "glass_plain", sameColor: false,
-          sections: [createCabinetSection("drawers", 1200, { drawers: 2, drawerCols: 2 })]
-        }));
-        var rCGlOnlyDr = calcCabinet(cGlOnlyDr);
-        check("78. Тумба P0: стекло + только ящики — фасады в ЛДСП и предупреждение", rCGlOnlyDr.warnings.some(function(w) { return w.text.indexOf("ящиками учтены фасады ЛДСП") >= 0; }) && !rCGlOnlyDr.lines.some(function(l) { return l.name.indexOf("Стекло") >= 0; }), "warns=" + rCGlOnlyDr.warnings.length);
-        check("79. Безопасность P0: esc() экранирует одинарную кавычку", esc("a'b\"<>&") === "a&#39;b&quot;&lt;&gt;&amp;", esc("a'b"));
         check("80. API P0: window.MebelApp экспортирует workzone", typeof window.MebelApp.calcWorkzone === "function" && typeof window.MebelApp.defaultWorkzone === "function", "workzone exported");
-        // v52 P1 checks #81-#82
-        check("81. Архитектура P1: единый реестр MODES покрывает все 5 режимов", Array.isArray(MODE_KEYS) && MODE_KEYS.length === 5 && MODE_KEYS.every(function(mk) { return !!(MODES[mk] && typeof MODES[mk].calc === "function" && typeof MODES[mk].render === "function"); }), MODE_KEYS.join(","));
-        check("82. Архитектура P1: модуль cutting-2d экспортирован в MebelApp", typeof window.MebelApp.packSheets2D === "function" && typeof window.MebelApp.renderCuttingSection === "function", "cutting-2d ok");
+        check("86. Тесты P2: раздельная структура core + ui/dom", typeof window.runCoreFormulaTests === "function" && typeof window.runUiDomTests === "function", "split ok");
+        check("87. API P2: MebelApp v53.0 экспортирует IndexedDB и sync-защиту", !!(window.MebelApp && window.MebelApp.MebelIDB && typeof window.MebelApp.nextMonotonicTs === "function" && typeof window.MebelApp.checkSyncPayloadLimits === "function"), window.MebelApp ? window.MebelApp.version : "");
       } finally {
         state.curK = savedCurK3; k3DSelection = savedSel3; k3DSelectionProjId = savedSelP3;
       }
@@ -429,23 +463,48 @@ window.MebelApp = window.MebelApp || {};
     var passed = results.filter(function(r) { return r.ok; }).length;
     return { passed: passed, total: results.length, results: results };
   }
+  window.runUiDomTests = runUiDomTests;
+
+  // 3. Полный самотест (объединяет чистые формулы + UI/DOM)
+  function runFormulaSelfTest() {
+    var coreRep = runCoreFormulaTests();
+    var uiRep = (typeof document !== "undefined" && document.getElementById("kSvg3DBox")) ? runUiDomTests() : { passed: 0, total: 0, results: [] };
+    var allResults = coreRep.results.concat(uiRep.results);
+    return {
+      passed: coreRep.passed + uiRep.passed,
+      total: coreRep.total + uiRep.total,
+      corePassed: coreRep.passed,
+      coreTotal: coreRep.total,
+      uiPassed: uiRep.passed,
+      uiTotal: uiRep.total,
+      results: allResults
+    };
+  }
   window.runFormulaSelfTest = runFormulaSelfTest;
 
-  document.getElementById("prSelfTestBtn").addEventListener("click", function() {
-    var rep = runFormulaSelfTest();
-    var outEl = document.getElementById("prSelfTestOut");
-    if (!outEl) return;
-    var okAll = (rep.passed === rep.total);
-    var head = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-      '<strong style="color:' + (okAll ? '#166534' : '#991b1b') + ';">Самотест формул: пройдено ' + rep.passed + ' / ' + rep.total + '</strong>' +
-      '<button class="btn btn-sm" type="button" data-close-selftest="1">Скрыть</button></div>';
-    var listHtml = rep.results.map(function(r) {
-      return '<div style="padding:2px 0;color:' + (r.ok ? '#166534' : '#991b1b') + ';">' + (r.ok ? '✓ ' : '✗ ') + esc(r.name) + (r.detail ? (' <span style="color:#64748b;">(' + esc(r.detail) + ')</span>') : '') + '</div>';
-    }).join("");
-    outEl.innerHTML = head + listHtml;
-    outEl.classList.add("open");
-    toast("Самотест: пройдено " + rep.passed + "/" + rep.total);
-  });
-  document.getElementById("prSelfTestOut").addEventListener("click", function(e) {
-    if (e.target.getAttribute("data-close-selftest")) this.classList.remove("open");
-  });
+  var prSelfTestBtnEl = document.getElementById("prSelfTestBtn");
+  if (prSelfTestBtnEl) {
+    prSelfTestBtnEl.addEventListener("click", function() {
+      var rep = runFormulaSelfTest();
+      var outEl = document.getElementById("prSelfTestOut");
+      if (!outEl) return;
+      var okAll = (rep.passed === rep.total);
+      var subInfo = " (Формулы: " + rep.corePassed + "/" + rep.coreTotal + " · UI/DOM: " + rep.uiPassed + "/" + rep.uiTotal + ")";
+      var head = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+        '<strong style="color:' + (okAll ? '#166534' : '#991b1b') + ';">Самотест: пройдено ' + rep.passed + ' / ' + rep.total + subInfo + '</strong>' +
+        '<button class="btn btn-sm" type="button" data-close-selftest="1">Скрыть</button></div>';
+      var listHtml = rep.results.map(function(r) {
+        var tag = r.group === "core" ? "[Формула] " : "[UI] ";
+        return '<div style="padding:2px 0;color:' + (r.ok ? '#166534' : '#991b1b') + ';">' + (r.ok ? '✓ ' : '✗ ') + '<span style="opacity:.65;font-size:11px;">' + tag + '</span>' + esc(r.name) + (r.detail ? (' <span style="color:#64748b;">(' + esc(r.detail) + ')</span>') : '') + '</div>';
+      }).join("");
+      outEl.innerHTML = head + listHtml;
+      outEl.classList.add("open");
+      toast("Самотест: пройдено " + rep.passed + "/" + rep.total);
+    });
+  }
+  var prSelfTestOutEl = document.getElementById("prSelfTestOut");
+  if (prSelfTestOutEl) {
+    prSelfTestOutEl.addEventListener("click", function(e) {
+      if (e.target.getAttribute("data-close-selftest")) this.classList.remove("open");
+    });
+  }
