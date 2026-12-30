@@ -487,7 +487,11 @@ window.MebelApp = window.MebelApp || {};
         var bkpAll7 = MODE_KEYS.every(function(mk) {
           var inf = MebelBrandedKP.describeActiveProject(mk);
           var html = MebelBrandedKP.buildBrandedSheetHtml(inf, defaultCompanyProfile(), "", true);
-          return html.indexOf("Коммерческое предложение") >= 0 &&
+          var expect3d = ["kitchen", "wardrobe", "cabinet", "hallway", "dressing"].indexOf(mk) >= 0;
+          return html.indexOf("Расчёт стоимости мебели") >= 0 &&
+            html.indexOf("Коммерческое предложение") < 0 &&
+            html.indexOf("<svg") >= 0 &&
+            (!expect3d || (inf.is3d && html.indexOf("3D-аксонометрия") >= 0)) &&
             html.indexOf("Действительно:") >= 0 &&
             html.indexOf("1. Предоплата при подписании договора (50%)") >= 0 &&
             html.indexOf("2. По готовности оплачивается остаток") >= 0 &&
@@ -499,7 +503,7 @@ window.MebelApp = window.MebelApp || {};
             html.indexOf("Клиент:") < 0 &&
             html.indexOf("ознакомлен") < 0;
         });
-        check("96. Брендированное PDF-КП v55: все 7 режимов (только итог, без № КП/сметы/доставки/подписи)", bkpAll7, "7/7 modes ok");
+        check("96. Расчёт стоимости PDF v55: все 7 режимов с эскизом (5/5 в 3D-аксонометрии) и без № КП/сметы/подписи", bkpAll7, "7/7 modes + 5/5 3D ok");
         var allPrintBtns = ["k", "w", "c", "i", "z", "h", "d"].every(function(p) { return !!document.getElementById(p + "PrintBtn"); });
         check("97. Брендированное PDF-КП v55: модалка, печатный лист, 7 кнопок КП и экспорт MebelApp", allPrintBtns && !!document.getElementById("brandedKpOverlay") && !!document.getElementById("brandedKpPrintDoc") && !!(window.MebelApp && window.MebelApp.MebelBrandedKP && window.MebelApp.version === "55.0-modular"), window.MebelApp ? window.MebelApp.version : "");
       } finally {

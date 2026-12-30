@@ -374,7 +374,7 @@ window.MebelApp = window.MebelApp || {};
               '</div>' +
             '</div>' +
             '<div class="bkp-v-meta">' +
-              '<div class="bkp-v-badge">Коммерческое предложение</div>' +
+              '<div class="bkp-v-badge">Расчёт стоимости мебели</div>' +
               '<div class="bkp-v-date">от ' + today + '</div>' +
               (comp.validDays ? ('<div class="bkp-v-valid">Действительно: <strong>' + esc(comp.validDays) + '</strong></div>') : '') +
             '</div>' +

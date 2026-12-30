@@ -21,7 +21,103 @@ var MebelBrandedKP = (function() {
   var _logoCache = "";
   var _logoLoaded = false;
   var _currentMode = "kitchen";
-  var _includeScheme = true;
+  var _viewMode = "3d"; // "3d" | "2d" | "none"
+
+  var MODE_3D_BOX = {
+    kitchen: "kSvg3DBox",
+    wardrobe: "wSvg3D",
+    cabinet: "cSvg3D",
+    hallway: "hSvg3D",
+    dressing: "dSvg3D"
+  };
+
+  function ensureFresh3DSvg(mode, obj, res) {
+    var boxId = MODE_3D_BOX[mode];
+    if (!boxId) return null;
+    var box = document.getElementById(boxId);
+    if (!box) return null;
+    if (!box.querySelector("svg")) {
+      try {
+        if (mode === "kitchen" && typeof render3DSvg === "function") {
+          var frSideT = (obj.appliances && obj.appliances.fridgeSides === "32") ? 32 : 16;
+          render3DSvg(res.lay, !!obj.wallPanel, frSideT, obj, null);
+        } else if (mode === "wardrobe" && typeof renderWardrobe3DSvg === "function") {
+          renderWardrobe3DSvg(obj, res, "wSvg3D");
+        } else if (mode === "cabinet" && typeof renderCabinet3DSvg === "function") {
+          renderCabinet3DSvg(obj, res, "cSvg3D");
+        } else if (mode === "hallway" && typeof renderHallway3DSvg === "function") {
+          renderHallway3DSvg(obj, res);
+        } else if (mode === "dressing" && typeof renderDressing3DSvg === "function") {
+          renderDressing3DSvg(obj, res);
+        }
+      } catch (e) {}
+    }
+    return box.querySelector("svg");
+  }
+
+  function cloneCleanSvgMarkup(svgEl) {
+    if (!svgEl) return "";
+    var cloneSvg = svgEl.cloneNode(true);
+    cloneSvg.querySelectorAll(".k3d-sel-overlay, .k3d-svg-add-btn, .k3d-resize-handle").forEach(function(n) { n.remove(); });
+    if (!cloneSvg.getAttribute("viewBox")) {
+      var wAttr = Number(cloneSvg.getAttribute("width")) || 680;
+      var hAttr = Number(cloneSvg.getAttribute("height")) || 420;
+      cloneSvg.setAttribute("viewBox", "0 0 " + wAttr + " " + hAttr);
+    }
+    cloneSvg.removeAttribute("width");
+    cloneSvg.removeAttribute("height");
+    cloneSvg.style.width = "100%";
+    cloneSvg.style.height = "auto";
+    cloneSvg.style.maxHeight = "340px";
+    cloneSvg.style.display = "block";
+    return cloneSvg.outerHTML;
+  }
+
+  function collectKpSvgs(mode, obj, res, viewPref) {
+    var pref = viewPref || _viewMode || "3d";
+    if (pref === "none") return { svgs: [], is3d: false };
+    var out = [];
+    var used3d = false;
+
+    if (pref === "3d" && MODE_3D_BOX[mode]) {
+      var svg3d = ensureFresh3DSvg(mode, obj, res);
+      if (svg3d) {
+        out.push(cloneCleanSvgMarkup(svg3d));
+        used3d = true;
+      }
+    }
+
+    if (!out.length) {
+      var mDef = MODES[mode];
+      var active = (mDef && mDef.getSvgs) ? mDef.getSvgs() : null;
+      var list = Array.isArray(active) ? active : ((active && Array.isArray(active.svgs)) ? active.svgs : []);
+      if (!list.length) {
+        var fallbackIds = {
+          kitchen: ["kSvgElevBox", "kSvgPlanBox"],
+          wardrobe: ["wSvgFacade", "wSvgInner"],
+          cabinet: ["cSvgFacade"],
+          installation: ["iSvgFacade", "iSvgSection"],
+          workzone: ["zSvgFacade", "zSvgPlan"],
+          hallway: ["hSvgFacade"],
+          dressing: ["dSvgPlan", "dSvgElev"]
+        };
+        (fallbackIds[mode] || []).forEach(function(id) {
+          var s = document.querySelector("#" + id + " svg");
+          if (s) list.push(s);
+        });
+        if (!list.length && mDef && typeof mDef.render === "function") {
+          try { mDef.render(); } catch (e) {}
+          (fallbackIds[mode] || []).forEach(function(id) {
+            var s2 = document.querySelector("#" + id + " svg");
+            if (s2) list.push(s2);
+          });
+        }
+      }
+      out = list.slice(0, 2).map(cloneCleanSvgMarkup).filter(Boolean);
+    }
+
+    return { svgs: out, is3d: used3d };
+  }
 
   function softForAccent(hex) {
     var found = ACCENT_PRESETS.find(function(p) { return p.color.toLowerCase() === String(hex || "").toLowerCase(); });
@@ -203,21 +299,7 @@ var MebelBrandedKP = (function() {
       if (obj.ledPerim) specsParts.push("LED-подсветка по периметру");
     }
 
-    var svgs = [];
-    try {
-      var activeSvgs = mDef.getSvgs ? mDef.getSvgs() : [];
-      svgs = (activeSvgs || []).slice(0, 2).map(function(svgEl) {
-        var cloneSvg = svgEl.cloneNode(true);
-        cloneSvg.querySelectorAll(".k3d-sel-overlay, .k3d-svg-add-btn, .k3d-resize-handle").forEach(function(n) { n.remove(); });
-        cloneSvg.removeAttribute("width");
-        cloneSvg.removeAttribute("height");
-        cloneSvg.style.width = "100%";
-        cloneSvg.style.height = "auto";
-        cloneSvg.style.maxHeight = "310px";
-        cloneSvg.style.display = "block";
-        return cloneSvg.outerHTML;
-      });
-    } catch (e) {}
+    var collected = collectKpSvgs(mKey, obj, res, _viewMode);
 
     return {
       mode: mKey,
@@ -228,7 +310,9 @@ var MebelBrandedKP = (function() {
       total: Number(res.rounded) || 0,
       mountMode: obj.mountMode || "separate_10",
       mountText: formatMountLabelClean(obj.mountMode || "separate_10"),
-      svgs: svgs
+      svgs: collected.svgs,
+      is3d: collected.is3d,
+      has3d: !!MODE_3D_BOX[mKey]
     };
   }
 
@@ -254,12 +338,13 @@ var MebelBrandedKP = (function() {
     var rest50 = Math.max(0, info.total - prepay50);
 
     var schemeHtml = "";
-    if (includeScheme && info.svgs && info.svgs.length) {
+    if (includeScheme !== false && info.svgs && info.svgs.length) {
       var gridCls = info.svgs.length > 1 ? "bkp-v-svg-duo" : "bkp-v-svg-one";
+      var secTitle = info.is3d ? "3D-аксонометрия и габариты" : "Схема и габариты изделия";
       schemeHtml =
         '<div class="bkp-v-scheme">' +
           '<div class="bkp-v-sec-head">' +
-            '<span>Схема и габариты изделия</span>' +
+            '<span>' + secTitle + '</span>' +
             '<strong>' + esc(info.dimBadge) + '</strong>' +
           '</div>' +
           '<div class="' + gridCls + '">' +
@@ -282,7 +367,7 @@ var MebelBrandedKP = (function() {
               '</div>' +
             '</div>' +
             '<div class="bkp-v-meta">' +
-              '<div class="bkp-v-badge">Коммерческое предложение</div>' +
+              '<div class="bkp-v-badge">Расчёт стоимости мебели</div>' +
               '<div class="bkp-v-date">от ' + today + '</div>' +
               (validDays ? ('<div class="bkp-v-valid">Действительно: <strong>' + esc(validDays) + '</strong></div>') : '') +
             '</div>' +
@@ -325,7 +410,7 @@ var MebelBrandedKP = (function() {
   function renderPreviewAndPrint() {
     var comp = getCompanyProfile();
     var info = describeActiveProject(_currentMode);
-    var html = buildBrandedSheetHtml(info, comp, _logoCache, _includeScheme);
+    var html = buildBrandedSheetHtml(info, comp, _logoCache, _viewMode !== "none");
     var prev = document.getElementById("brandedKpPreview");
     var prDoc = document.getElementById("brandedKpPrintDoc");
     if (prev) prev.innerHTML = html;
@@ -359,12 +444,18 @@ var MebelBrandedKP = (function() {
       badge.textContent = (comp.name || _logoCache) ? (comp.name ? comp.name : "Лого загружен") : "Настроить";
       badge.className = "acc-badge" + ((comp.name || _logoCache) ? " on" : "");
     }
-    var schChk = document.getElementById("bkpSingleShowScheme");
-    if (schChk) schChk.checked = _includeScheme;
+    var viewSel = document.getElementById("bkpSingleViewMode");
+    if (viewSel) {
+      var opt3d = viewSel.querySelector('option[value="3d"]');
+      if (opt3d) opt3d.disabled = !MODE_3D_BOX[_currentMode];
+      if (!MODE_3D_BOX[_currentMode] && _viewMode === "3d") viewSel.value = "2d";
+      else viewSel.value = _viewMode;
+    }
   }
 
   function open(mode) {
     _currentMode = MODES[mode] ? mode : state.mode;
+    _viewMode = MODE_3D_BOX[_currentMode] ? "3d" : "2d";
     var ov = document.getElementById("brandedKpOverlay");
     if (!ov) return;
     loadLogo(function() {
@@ -396,10 +487,10 @@ var MebelBrandedKP = (function() {
       });
     }
 
-    var schChk = document.getElementById("bkpSingleShowScheme");
-    if (schChk) {
-      schChk.addEventListener("change", function() {
-        _includeScheme = !!this.checked;
+    var viewSel = document.getElementById("bkpSingleViewMode");
+    if (viewSel) {
+      viewSel.addEventListener("change", function() {
+        _viewMode = this.value || "3d";
         renderPreviewAndPrint();
       });
     }

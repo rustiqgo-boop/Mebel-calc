@@ -3637,12 +3637,16 @@
   </div>
 </div>
 <div id="bundleKpPrintDoc" aria-hidden="true"></div>
-<div class="kp-compare-overlay no-print" id="brandedKpOverlay" role="dialog" aria-modal="true" aria-label="Брендированное КП (PDF)">
+<div class="kp-compare-overlay no-print" id="brandedKpOverlay" role="dialog" aria-modal="true" aria-label="Расчёт стоимости мебели (PDF)">
   <div class="kp-compare-box bkp-box" style="max-width:920px;">
     <div class="kp-compare-head">
-      <strong>Коммерческое предложение (PDF)</strong>
+      <strong>Расчёт стоимости мебели (PDF)</strong>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <label class="check-label" style="margin:0;font-size:12px;"><input type="checkbox" id="bkpSingleShowScheme" checked> Схема</label>
+        <select id="bkpSingleViewMode" style="font-size:12px;padding:4px 8px;border-radius:8px;max-width:165px;" title="Какой эскиз вставить в PDF">
+          <option value="3d" selected>3D-аксонометрия</option>
+          <option value="2d">2D-схема</option>
+          <option value="none">Без эскиза</option>
+        </select>
         <button class="btn btn-sm btn-primary" id="bkpSinglePrintBtn" type="button">🖨 Сохранить PDF / Печать</button>
         <button class="btn btn-sm" id="bkpSingleCloseBtn" type="button">✕ Закрыть</button>
       </div>
