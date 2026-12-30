@@ -100,7 +100,7 @@ window.MebelApp = window.MebelApp || {};
     pricesUpdatedAt: initPricesTs,
     projects: initProjects,
     deleted: initDeleted,
-    curK: null, curW: null, curC: null, curI: null, curZ: null, curLead: null
+    curK: null, curW: null, curC: null, curI: null, curZ: null, curH: null, curD: null, curLead: null
   };
   var syncCfg = readSyncCfg();
   var syncRuntime = { inFlight: false, queued: false, autoChainCount: 0, timer: null, status: "idle", error: "", warnings: [], pendingCloudProject: null };
@@ -117,11 +117,15 @@ window.MebelApp = window.MebelApp || {};
   var baseC = state.projects.find(function(x) { return x.kind === "cabinet"; }) || defaultCabinet();
   var baseI = state.projects.find(function(x) { return x.kind === "installation"; }) || defaultInstallation();
   var baseZ = state.projects.find(function(x) { return x.kind === "workzone"; }) || defaultWorkzone();
+  var baseH = state.projects.find(function(x) { return x.kind === "hallway"; }) || defaultHallway();
+  var baseD = state.projects.find(function(x) { return x.kind === "dressing"; }) || defaultDressing();
   state.curK = normalizeKitchen(clone((savedDraft && savedDraft.curK) ? savedDraft.curK : baseK));
   state.curW = normalizeWardrobe(clone((savedDraft && savedDraft.curW) ? savedDraft.curW : baseW));
   state.curC = normalizeCabinet(clone((savedDraft && savedDraft.curC) ? savedDraft.curC : baseC));
   state.curI = normalizeInstallation(clone((savedDraft && savedDraft.curI) ? savedDraft.curI : baseI));
   state.curZ = normalizeWorkzone(clone((savedDraft && savedDraft.curZ) ? savedDraft.curZ : baseZ));
+  state.curH = normalizeHallway(clone((savedDraft && savedDraft.curH) ? savedDraft.curH : baseH));
+  state.curD = normalizeDressing(clone((savedDraft && savedDraft.curD) ? savedDraft.curD : baseD));
   if (savedDraft && isValidMode(savedDraft.mode)) state.mode = savedDraft.mode;
   if (!state.curK.appliances) state.curK.appliances = defaultAppliances();
 
@@ -133,7 +137,7 @@ window.MebelApp = window.MebelApp || {};
     draftTimer = setTimeout(function() {
       draftTimer = null;
       var draftObj = {
-        mode: state.mode, curK: state.curK, curW: state.curW, curC: state.curC, curI: state.curI, curZ: state.curZ, ts: Date.now()
+        mode: state.mode, curK: state.curK, curW: state.curW, curC: state.curC, curI: state.curI, curZ: state.curZ, curH: state.curH, curD: state.curD, ts: Date.now()
       };
       if (typeof MebelIDB !== "undefined" && MebelIDB && MebelIDB.isSupported()) {
         MebelIDB.put("draft", draftObj);
@@ -173,6 +177,8 @@ window.MebelApp = window.MebelApp || {};
             if (idbDraft.curC) state.curC = normalizeCabinet(clone(idbDraft.curC));
             if (idbDraft.curI) state.curI = normalizeInstallation(clone(idbDraft.curI));
             if (idbDraft.curZ) state.curZ = normalizeWorkzone(clone(idbDraft.curZ));
+            if (idbDraft.curH) state.curH = normalizeHallway(clone(idbDraft.curH));
+            if (idbDraft.curD) state.curD = normalizeDressing(clone(idbDraft.curD));
           } else {
             MODE_KEYS.forEach(function(mk) {
               var found = state.projects.find(function(x) { return x && x.kind === mk; });

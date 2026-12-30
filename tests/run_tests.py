@@ -70,12 +70,14 @@ def check_static_integrity():
 
 
 def find_browser():
+    import shutil
     candidates = [
         r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
         r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
         r"C:\Program Files\Google\Chrome\Application\chrome.exe",
         r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
         "/usr/bin/google-chrome",
+        "/usr/bin/google-chrome-stable",
         "/usr/bin/chromium",
         "/usr/bin/chromium-browser",
         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -83,6 +85,10 @@ def find_browser():
     for c in candidates:
         if os.path.exists(c):
             return c
+    for cmd in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "msedge"):
+        found = shutil.which(cmd)
+        if found:
+            return found
     return None
 
 
@@ -159,7 +165,7 @@ window.addEventListener("load", function() {{
                 "--disable-gpu",
                 "--no-sandbox",
                 "--allow-file-access-from-files",
-                "--virtual-time-budget=6000",
+                "--virtual-time-budget=12000",
                 "--dump-dom",
                 file_url,
             ],

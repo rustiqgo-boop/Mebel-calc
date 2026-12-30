@@ -47,6 +47,14 @@ window.MebelApp = window.MebelApp || {};
       var inst = normalizeInstallation(clone(p)); var gi = installationGeo(inst);
       return inst.width + " мм (корп. " + gi.cabW + "×" + gi.totalCabH + "×" + gi.D + ") · " + getWardrobeMatRu(inst.bodyMat) + " / " + getWardrobeMatRu(inst.facadeMat);
     }
+    if (p.kind === "hallway") {
+      var hw = normalizeHallway(clone(p)); var gh = hallwayGeo(hw);
+      return gh.W + "×" + gh.effH + "×" + gh.D + " мм · " + getWardrobeMatRu(hw.bodyMat) + " / " + getWardrobeMatRu(hw.sameColor ? hw.bodyMat : hw.facadeMat);
+    }
+    if (p.kind === "dressing") {
+      var dr = normalizeDressing(clone(p)); var gd = dressingGeo(dr);
+      return DR_LAYOUT_LABELS[dr.layout] + " (" + (gd.totalLinearMm / 1000).toFixed(1) + " м) · " + (gd.hasFacade ? DR_FACADE_MODE_LABELS[dr.facadeMode] : "открытая");
+    }
     if (p.kind === "workzone") {
       var wz = normalizeWorkzone(clone(p)); var gz = workzoneGeo(wz);
       return gz.W + "×" + gz.effH + " мм (" + WZ_TYPE_LABELS[wz.zoneType] + (wz.sideCabEnabled ? " Г-обр." : "") + ", стол " + gz.deskW + ", " + gz.topThick + " мм) · " + getWzDecor(wz.colorFacade).name + " / " + getWzDecor(wz.colorCounter).name;
@@ -162,6 +170,14 @@ window.MebelApp = window.MebelApp || {};
       proj = defaultWorkzone();
       proj.id = uid();
       proj.name = "Рабочая зона — " + cName;
+    } else if (kind === "hallway") {
+      proj = defaultHallway();
+      proj.id = uid();
+      proj.name = "Прихожая — " + cName;
+    } else if (kind === "dressing") {
+      proj = defaultDressing();
+      proj.id = uid();
+      proj.name = "Гардеробная — " + cName;
     } else if (kind === "wardrobe") {
       proj = clone(presets()[3]);
       proj.id = uid();
@@ -208,6 +224,8 @@ window.MebelApp = window.MebelApp || {};
     document.getElementById("ccAddCabinetBtn").addEventListener("click", function() { createItemForLead("cabinet"); });
     var ccInstBtn = document.getElementById("ccAddInstBtn"); if (ccInstBtn) ccInstBtn.addEventListener("click", function() { createItemForLead("installation"); });
     var ccWzBtn = document.getElementById("ccAddWorkzoneBtn"); if (ccWzBtn) ccWzBtn.addEventListener("click", function() { createItemForLead("workzone"); });
+    var ccHwBtn = document.getElementById("ccAddHallwayBtn"); if (ccHwBtn) ccHwBtn.addEventListener("click", function() { createItemForLead("hallway"); });
+    var ccDrBtn = document.getElementById("ccAddDressingBtn"); if (ccDrBtn) ccDrBtn.addEventListener("click", function() { createItemForLead("dressing"); });
     document.getElementById("ccBundleKpBtn").addEventListener("click", function() { openBundleKpModal(ccSelectedIds); });
     document.getElementById("ccCompareBtn").addEventListener("click", function() { openKpCompareModal(ccSelectedIds); });
 

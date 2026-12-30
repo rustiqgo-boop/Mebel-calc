@@ -16,7 +16,7 @@ window.MebelApp = window.MebelApp || {};
 
   function renderProjects() {
     updateSyncUI();
-    ["All", "Templates", "Kitchen", "Wardrobe", "Cabinet", "Installation", "Workzone"].forEach(function(k) {
+    ["All", "Templates", "Kitchen", "Wardrobe", "Cabinet", "Installation", "Workzone", "Hallway", "Dressing"].forEach(function(k) {
       var btn = document.getElementById("pFilter" + k);
       if (btn) btn.classList.toggle("btn-primary", state.projFilter === k.toLowerCase());
     });
@@ -90,6 +90,8 @@ window.MebelApp = window.MebelApp || {};
   document.getElementById("pFilterCabinet").addEventListener("click", function() { state.projFilter = "cabinet"; renderProjects(); });
   document.getElementById("pFilterInstallation").addEventListener("click", function() { state.projFilter = "installation"; renderProjects(); });
   document.getElementById("pFilterWorkzone").addEventListener("click", function() { state.projFilter = "workzone"; renderProjects(); });
+  var pFHw = document.getElementById("pFilterHallway"); if (pFHw) pFHw.addEventListener("click", function() { state.projFilter = "hallway"; renderProjects(); });
+  var pFDr = document.getElementById("pFilterDressing"); if (pFDr) pFDr.addEventListener("click", function() { state.projFilter = "dressing"; renderProjects(); });
   document.getElementById("pSearchInput").addEventListener("input", function() { renderProjects(); });
   document.getElementById("pSortSelect").addEventListener("change", function() { renderProjects(); });
   document.getElementById("projList").addEventListener("click", function(e) {
@@ -309,6 +311,14 @@ window.MebelApp = window.MebelApp || {};
     if (p.kind === "installation") {
       var instC = normalizeInstallation(clone(p)), rIC = calcInstallation(instC), gIC = rIC.geo;
       return { name: instC.name || "Шкаф над инсталляцией", typeDims: "Инсталляция (" + INST_BUILD_LABELS[instC.buildKind] + ") " + gIC.W + "×" + gIC.totalCabH + "×" + gIC.D + " мм", facades: getWardrobeMatRu(instC.facadeMat), counter: "—", hardware: gIC.doors + " ств. (" + INST_OPENING_LABELS[gIC.opening] + ")" + (gIC.openNicheLed ? " + LED" : ""), mount: rIC.mountNote, delivery: rIC.deliverySum > 0 ? fmt(rIC.deliverySum) : "без доставки", total: rIC.rounded };
+    }
+    if (p.kind === "hallway") {
+      var hwC = normalizeHallway(clone(p)), rHC = calcHallway(hwC), gHC = rHC.geo;
+      return { name: hwC.name || "Прихожая", typeDims: "Прихожая " + gHC.W + "×" + gHC.effH + "×" + gHC.D + " мм", facades: getWardrobeMatRu(hwC.sameColor ? hwC.bodyMat : hwC.facadeMat), counter: "—", hardware: gHC.zones.map(function(z) { return z.label; }).join(" + "), mount: rHC.mountNote, delivery: rHC.deliverySum > 0 ? fmt(rHC.deliverySum) : "без доставки", total: rHC.rounded };
+    }
+    if (p.kind === "dressing") {
+      var drC = normalizeDressing(clone(p)), rDC = calcDressing(drC), gDC = rDC.geo;
+      return { name: drC.name || "Гардеробная", typeDims: "Гардеробная (" + DR_LAYOUT_LABELS[drC.layout] + ") " + (gDC.totalLinearMm / 1000).toFixed(1) + " м", facades: gDC.hasFacade ? (DR_FACADE_MODE_LABELS[drC.facadeMode] + " · " + getWardrobeMatRu(drC.facadeMat)) : "Без фасадов", counter: "—", hardware: drC.rods + " шт., " + drC.shelves + " пол., " + gDC.totalDrawers + " ящ.", mount: rDC.mountNote, delivery: rDC.deliverySum > 0 ? fmt(rDC.deliverySum) : "без доставки", total: rDC.rounded };
     }
     if (p.kind === "workzone") {
       var wzC = normalizeWorkzone(clone(p)), rZC = calcWorkzone(wzC), gZC = rZC.geo;

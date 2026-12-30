@@ -380,9 +380,39 @@ window.MebelApp = window.MebelApp || {};
         b.classList.toggle("active", b === btn);
       });
       var duo = document.getElementById("wSvgDuo");
-      if (duo) duo.classList.toggle("single-view", mode !== "both");
-      document.getElementById("wSvgFacade").classList.toggle("svg-pane-hidden", mode === "inner");
-      document.getElementById("wSvgInner").classList.toggle("svg-pane-hidden", mode === "facade");
+      var box3d = document.getElementById("wSvg3D");
+      var openBtn = document.getElementById("w3DOpenBtn");
+      var rotBtn = document.getElementById("w3DRotateBtn");
+      var is3d = (mode === "3d");
+      if (duo) {
+        duo.classList.toggle("svg-pane-hidden", is3d);
+        duo.classList.toggle("single-view", mode !== "both");
+      }
+      if (box3d) box3d.classList.toggle("svg-pane-hidden", !is3d);
+      if (openBtn) openBtn.style.display = is3d ? "inline-flex" : "none";
+      if (rotBtn) rotBtn.style.display = is3d ? "inline-flex" : "none";
+      if (!is3d) {
+        document.getElementById("wSvgFacade").classList.toggle("svg-pane-hidden", mode === "inner");
+        document.getElementById("wSvgInner").classList.toggle("svg-pane-hidden", mode === "facade");
+      }
+    });
+  }
+  var w3DOpenBtn = document.getElementById("w3DOpenBtn");
+  if (w3DOpenBtn) {
+    w3DOpenBtn.addEventListener("click", function() {
+      if (typeof iso3DViewState === "undefined") return;
+      iso3DViewState.wardrobe.openDoors = !iso3DViewState.wardrobe.openDoors;
+      this.textContent = iso3DViewState.wardrobe.openDoors ? "🚪 Закрыть" : "🚪 Открыть";
+      this.classList.toggle("btn-primary", iso3DViewState.wardrobe.openDoors);
+      renderWardrobe3DSvg(state.curW, calcWardrobe(state.curW), "wSvg3D");
+    });
+  }
+  var w3DRotateBtn = document.getElementById("w3DRotateBtn");
+  if (w3DRotateBtn) {
+    w3DRotateBtn.addEventListener("click", function() {
+      if (typeof iso3DViewState === "undefined") return;
+      iso3DViewState.wardrobe.flip = !iso3DViewState.wardrobe.flip;
+      renderWardrobe3DSvg(state.curW, calcWardrobe(state.curW), "wSvg3D");
     });
   }
 

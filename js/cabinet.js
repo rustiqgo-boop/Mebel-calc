@@ -615,6 +615,7 @@ window.MebelApp = window.MebelApp || {};
 
     s.push('</svg>');
     box.innerHTML = s.join("");
+    if (typeof renderCabinet3DSvg === "function") renderCabinet3DSvg(c, res, "cSvg3D");
   }
 
   function buildCabinetWaText(cObj) {
@@ -1080,6 +1081,42 @@ window.MebelApp = window.MebelApp || {};
     document.getElementById("cExportPngBtn").addEventListener("click", function() { exportOrShareScheme("cabinet", false); });
     document.getElementById("cZoomSchemeBtn").addEventListener("click", function() { openSvgZoomModal("cabinet"); });
     document.getElementById("cSvgFacade").addEventListener("dblclick", function() { openSvgZoomModal("cabinet"); });
+    var cSvg3DEl = document.getElementById("cSvg3D");
+    if (cSvg3DEl) cSvg3DEl.addEventListener("dblclick", function() { openSvgZoomModal("cabinet"); });
+    var cSchemeTabs = document.getElementById("cSchemeTabs");
+    if (cSchemeTabs) {
+      cSchemeTabs.addEventListener("click", function(e) {
+        var btn = e.target.closest("[data-c-scheme]");
+        if (!btn) return;
+        var mode = btn.getAttribute("data-c-scheme");
+        cSchemeTabs.querySelectorAll("[data-c-scheme]").forEach(function(b) { b.classList.toggle("active", b === btn); });
+        var is3d = (mode === "3d");
+        document.getElementById("cSvgFacade").classList.toggle("svg-pane-hidden", is3d);
+        if (cSvg3DEl) cSvg3DEl.classList.toggle("svg-pane-hidden", !is3d);
+        var oBtn = document.getElementById("c3DOpenBtn");
+        var rBtn = document.getElementById("c3DRotateBtn");
+        if (oBtn) oBtn.style.display = is3d ? "inline-flex" : "none";
+        if (rBtn) rBtn.style.display = is3d ? "inline-flex" : "none";
+      });
+    }
+    var c3DOpenBtn = document.getElementById("c3DOpenBtn");
+    if (c3DOpenBtn) {
+      c3DOpenBtn.addEventListener("click", function() {
+        if (typeof iso3DViewState === "undefined") return;
+        iso3DViewState.cabinet.openDoors = !iso3DViewState.cabinet.openDoors;
+        this.textContent = iso3DViewState.cabinet.openDoors ? "🚪 Закрыть" : "🚪 Открыть";
+        this.classList.toggle("btn-primary", iso3DViewState.cabinet.openDoors);
+        renderCabinet3DSvg(state.curC, calcCabinet(state.curC), "cSvg3D");
+      });
+    }
+    var c3DRotateBtn = document.getElementById("c3DRotateBtn");
+    if (c3DRotateBtn) {
+      c3DRotateBtn.addEventListener("click", function() {
+        if (typeof iso3DViewState === "undefined") return;
+        iso3DViewState.cabinet.flip = !iso3DViewState.cabinet.flip;
+        renderCabinet3DSvg(state.curC, calcCabinet(state.curC), "cSvg3D");
+      });
+    }
     var cPlPre = document.getElementById("cPlinthPreset");
     if (cPlPre) cPlPre.addEventListener("change", function() {
       if (this.value === "custom") { var inp = document.getElementById("cPlinthHeight"); if (inp) { inp.focus(); inp.select(); } return; }

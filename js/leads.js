@@ -230,7 +230,10 @@ window.MebelApp = window.MebelApp || {};
     if (calcBtn) {
       calcBtn.textContent = isK
         ? "Сохранить и перенести в расчёт кухни →"
-        : (ft === "installation" ? "Сохранить и перенести в инсталляцию →" : ((ft === "workzone" || ft === "kids") ? "Сохранить и перенести в раб. зону →" : "Сохранить и перенести в расчёт шкафа →"));
+        : (ft === "hallway" ? "Сохранить и перенести в прихожую →"
+          : (ft === "dressing" ? "Сохранить и перенести в гардеробную →"
+            : (ft === "installation" ? "Сохранить и перенести в инсталляцию →"
+              : ((ft === "workzone" || ft === "kids") ? "Сохранить и перенести в раб. зону →" : "Сохранить и перенести в расчёт шкафа →"))));
     }
     var cabBtn = document.getElementById("lSaveAndCalcCabBtn");
     if (cabBtn) cabBtn.style.display = isCabOpt ? "inline-flex" : "none";
@@ -317,6 +320,7 @@ window.MebelApp = window.MebelApp || {};
     document.getElementById("lwDrawersFirmax").value = wc.drawersFirmax || 0;
 
     updateLeadFormVisibility();
+    if (typeof MebelPhotos !== "undefined" && MebelPhotos) MebelPhotos.syncLeadPhotos(l);
     if (typeof renderClientCard === "function") renderClientCard();
   }
 
@@ -465,7 +469,11 @@ window.MebelApp = window.MebelApp || {};
   function applyLeadToCalculator(lead, targetMode, forceNew) {
     if (!lead) { toast("Заявка не найдена"); return; }
     normalizeLead(lead);
-    var mode = targetMode || (lead.furnitureType === "kitchen" ? "kitchen" : (lead.furnitureType === "installation" ? "installation" : ((lead.furnitureType === "workzone" || lead.furnitureType === "kids") ? "workzone" : "wardrobe")));
+    var mode = targetMode || (lead.furnitureType === "kitchen" ? "kitchen"
+      : (lead.furnitureType === "hallway" ? "hallway"
+        : (lead.furnitureType === "dressing" ? "dressing"
+          : (lead.furnitureType === "installation" ? "installation"
+            : ((lead.furnitureType === "workzone" || lead.furnitureType === "kids") ? "workzone" : "wardrobe")))));
     if (!forceNew && lead.linkedProjectId) {
       var existingProj = state.projects.find(function(p) { return p.id === lead.linkedProjectId && p.kind !== "lead"; });
       if (existingProj) {
@@ -613,7 +621,31 @@ window.MebelApp = window.MebelApp || {};
         lead.updatedAt = Date.now();
         persist({ dirty: true, autoSync: true, debounceMs: 500 });
       }
-      if (mode === "installation") {
+      if (mode === "hallway") {
+        var hNew = normalizeHallway(Object.assign(defaultHallway(), {
+          id: uid(), kind: "hallway", leadId: lead.id, name: titleBase,
+          width: Math.max(900, Math.min(5000, Number(wc.width) || 2400)),
+          height: Math.max(1800, Math.min(3200, Number(wc.height) || 2500)),
+          depth: Math.max(320, Math.min(650, Number(wc.depth) || 450)),
+          stretch: !!wc.stretch, bodyMat: wc.bodyMat || "uvadrev_plain", facadeMat: wc.facadeMat || "uvadrev_plain",
+          sameColor: wc.sameColor !== false, hdf: wc.hdf !== false, deliveryCity: lead.deliveryCity || ""
+        }));
+        equalizeHallwayZones(hNew);
+        state.curH = hNew; resetHistoryStack("hallway", state.curH); setMode("hallway"); setTab("calc"); refreshCalcLeadSelectors(); toast("Параметры из чек-листа подтянуты в расчёт прихожей");
+      } else if (mode === "dressing") {
+        var dNew = normalizeDressing(Object.assign(defaultDressing(), {
+          id: uid(), kind: "dressing", leadId: lead.id, name: titleBase,
+          wallA: Math.max(800, Math.min(6000, Number(wc.width) || 2400)),
+          height: Math.max(1800, Math.min(3200, Number(wc.height) || 2500)),
+          depth: Math.max(350, Math.min(650, Number(wc.depth) || 500)),
+          stretch: !!wc.stretch, bodyMat: wc.bodyMat || "uvadrev_plain", facadeMat: wc.facadeMat || "mirror_sliding",
+          facadeMode: wc.doorKind === "sliding" ? "sliding_niche" : "none",
+          facadeWidth: Math.max(800, Math.min(5500, Number(wc.width) || 2400)),
+          facadeHeight: Math.max(1500, Math.min(3200, Number(wc.height) || 2500)),
+          hdf: !!wc.hdf, deliveryCity: lead.deliveryCity || ""
+        }));
+        state.curD = dNew; resetHistoryStack("dressing", state.curD); setMode("dressing"); setTab("calc"); refreshCalcLeadSelectors(); toast("Параметры из чек-листа подтянуты в расчёт гардеробной");
+      } else if (mode === "installation") {
         var iNew = normalizeInstallation({ id: uid(), kind: "installation", leadId: lead.id, name: titleBase, width: Math.max(350, Math.min(1800, Number(wc.width) || 900)), ceiling: Math.max(1800, Math.min(3500, Number(wc.height) || 2600)), depth: Math.max(150, Math.min(600, Number(wc.depth) || 220)), stretch: !!wc.stretch, bodyMat: wc.bodyMat || "uvadrev_plain", facadeMat: wc.facadeMat || "uvadrev_plain", sameColor: wc.sameColor !== false, deliveryCity: lead.deliveryCity || "" });
         state.curI = iNew; resetHistoryStack("installation", state.curI); setMode("installation"); setTab("calc"); refreshCalcLeadSelectors(); toast("Параметры из чек-листа подтянуты в шкаф над инсталляцией");
       } else if (mode === "workzone") {
@@ -672,6 +704,8 @@ window.MebelApp = window.MebelApp || {};
     var cSel = document.getElementById("cLeadSelect");
     var iSel = document.getElementById("iLeadSelect");
     var zSel = document.getElementById("zLeadSelect");
+    var hSel = document.getElementById("hLeadSelect");
+    var dSel = document.getElementById("dLeadSelect");
     if (kSel) {
       var kLeads = leads.filter(function(l) { return l.furnitureType === "kitchen"; });
       var curKLead = (state.curK && state.curK.leadId) || "";
@@ -716,18 +750,33 @@ window.MebelApp = window.MebelApp || {};
       zSel.innerHTML = '<option value="">— Выберите заявку (раб. зона/дет.: ' + zLeads.length + ') —</option>' + zLeads.map(function(l) { return '<option value="' + esc(l.id) + '">' + esc(buildLeadDisplayName(l) + " · " + (LEAD_STATUS_META[l.status] || LEAD_STATUS_META.new).label) + '</option>'; }).join("");
       if (curZLead && zLeads.some(function(l) { return l.id === curZLead; })) zSel.value = curZLead;
     }
+    if (hSel) {
+      var hLeads = leads.filter(function(l) { return l.furnitureType !== "kitchen"; });
+      var curHLead = (state.curH && state.curH.leadId) || "";
+      hSel.innerHTML = '<option value="">— Выберите заявку (прихожая/др.: ' + hLeads.length + ') —</option>' + hLeads.map(function(l) { return '<option value="' + esc(l.id) + '">' + esc(buildLeadDisplayName(l) + " · " + (LEAD_STATUS_META[l.status] || LEAD_STATUS_META.new).label) + '</option>'; }).join("");
+      if (curHLead && hLeads.some(function(l) { return l.id === curHLead; })) hSel.value = curHLead;
+    }
+    if (dSel) {
+      var dLeads = leads.filter(function(l) { return l.furnitureType !== "kitchen"; });
+      var curDLead = (state.curD && state.curD.leadId) || "";
+      dSel.innerHTML = '<option value="">— Выберите заявку (гардеробная/др.: ' + dLeads.length + ') —</option>' + dLeads.map(function(l) { return '<option value="' + esc(l.id) + '">' + esc(buildLeadDisplayName(l) + " · " + (LEAD_STATUS_META[l.status] || LEAD_STATUS_META.new).label) + '</option>'; }).join("");
+      if (curDLead && dLeads.some(function(l) { return l.id === curDLead; })) dSel.value = curDLead;
+    }
     renderCalcLeadBrief("cabinet");
     renderCalcLeadBrief("installation");
     renderCalcLeadBrief("workzone");
+    renderCalcLeadBrief("hallway");
+    renderCalcLeadBrief("dressing");
   }
 
   function renderCalcLeadBrief(kind) {
-    var isK = (kind === "kitchen"), isC = (kind === "cabinet"), isI = (kind === "installation"), isZ = (kind === "workzone");
-    var curObj = isK ? state.curK : (isC ? state.curC : (isI ? state.curI : (isZ ? state.curZ : state.curW)));
-    var box = document.getElementById(isK ? "kLeadBrief" : (isC ? "cLeadBrief" : (isI ? "iLeadBrief" : (isZ ? "zLeadBrief" : "wLeadBrief"))));
+    var mDef = getModeDef(kind, "wardrobe");
+    var isK = (mDef.key === "kitchen");
+    var curObj = state[mDef.curKey];
+    var box = document.getElementById(mDef.prefix + "LeadBrief");
     if (!box) return;
     var lead = curObj && curObj.leadId ? getLeadById(curObj.leadId) : null;
-    var leadBarEl = document.getElementById(isK ? "kLeadBar" : (isC ? "cLeadBar" : (isI ? "iLeadBar" : (isZ ? "zLeadBar" : "wLeadBar"))));
+    var leadBarEl = document.getElementById(mDef.prefix + "LeadBar");
     if (!lead) { box.style.display = "none"; box.innerHTML = ""; if (leadBarEl) leadBarEl.classList.remove("has-lead"); return; }
     var st = LEAD_STATUS_META[lead.status] || LEAD_STATUS_META.new;
     var telHref = lead.phone ? ("tel:" + String(lead.phone).replace(/[^+0-9]/g, "")) : "";
@@ -1018,7 +1067,7 @@ window.MebelApp = window.MebelApp || {};
   document.getElementById("kOpenLeadsBtn").addEventListener("click", function() { setTab("leads"); });
   document.getElementById("wOpenLeadsBtn").addEventListener("click", function() { setTab("leads"); });
 
-  ["kLeadBrief", "wLeadBrief", "cLeadBrief", "iLeadBrief", "zLeadBrief"].forEach(function(boxId) {
+  ["kLeadBrief", "wLeadBrief", "cLeadBrief", "iLeadBrief", "zLeadBrief", "hLeadBrief", "dLeadBrief"].forEach(function(boxId) {
     var bEl = document.getElementById(boxId);
     if (!bEl) return;
     bEl.addEventListener("click", function(e) {

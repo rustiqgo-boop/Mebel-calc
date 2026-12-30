@@ -5,7 +5,7 @@
    ===================================================================== */
 window.MebelApp = window.MebelApp || {};
 
-  var MODE_KEYS = ["kitchen", "wardrobe", "cabinet", "installation", "workzone"];
+  var MODE_KEYS = ["kitchen", "wardrobe", "cabinet", "installation", "workzone", "hallway", "dressing"];
 
   var MODES = {
     kitchen: {
@@ -97,6 +97,42 @@ window.MebelApp = window.MebelApp || {};
       calc: function(obj) { return calcWorkzone(obj); },
       render: function(rebuild) { renderWorkzone(!!rebuild); },
       getSvgs: function() { return getActiveWorkzoneSvgs(); }
+    },
+    hallway: {
+      key: "hallway",
+      prefix: "h",
+      curKey: "curH",
+      label: "Прихожая",
+      shortLabel: "Прихожая",
+      badgeText: "Прихожая",
+      pillCls: "rose",
+      themeColor: "#c0566b",
+      viewId: "view-hallway",
+      btnId: "modeHallwayBtn",
+      saveBtnId: "hSaveBtn",
+      stepCards: ["hStep1Card", "hStep2Card"],
+      normalize: function(obj) { return normalizeHallway(obj); },
+      calc: function(obj) { return calcHallway(obj); },
+      render: function() { renderHallway(); },
+      getSvgs: function() { return getActiveHallwaySvgs(); }
+    },
+    dressing: {
+      key: "dressing",
+      prefix: "d",
+      curKey: "curD",
+      label: "Гардеробная",
+      shortLabel: "Гард.",
+      badgeText: "Гардеробная",
+      pillCls: "slate",
+      themeColor: "#5a67a6",
+      viewId: "view-dressing",
+      btnId: "modeDressingBtn",
+      saveBtnId: "dSaveBtn",
+      stepCards: ["dStep1Card", "dStep2Card"],
+      normalize: function(obj) { return normalizeDressing(obj); },
+      calc: function(obj) { return calcDressing(obj); },
+      render: function() { renderDressing(); },
+      getSvgs: function() { return getActiveDressingSvgs(); }
     }
   };
 

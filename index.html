@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Калькулятор мебели 2026 — Кухни, Шкафы, Тумбы</title>
-<meta name="description" content="Калькулятор стоимости, 2D/3D-схемы кухонь, шкафов, тумб, инсталляций и рабочих зон, карты раскроя ЛДСП. Работает офлайн.">
+<title>Калькулятор мебели 2026 — Кухни, Шкафы, Прихожие, Гардеробные</title>
+<meta name="description" content="Калькулятор стоимости, 2D/3D-схемы кухонь, шкафов, тумб, инсталляций, рабочих зон, прихожих и гардеробных, карты раскроя ЛДСП. Работает офлайн.">
 <meta name="theme-color" content="#c48035" id="metaThemeColor">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -39,6 +39,8 @@
     <button class="mode-btn" id="modeCabinetBtn" type="button" role="tab" aria-selected="false" title="Тумбы"><i class="mode-dot" style="background:#857ad1;"></i><span class="sb-lbl">Тумбы</span><span class="sb-mini">Тб</span></button>
     <button class="mode-btn" id="modeInstBtn" type="button" role="tab" aria-selected="false" title="Инсталляция"><i class="mode-dot" style="background:#3da8a0;"></i><span class="sb-lbl"><span class="mb-full">Инсталляция</span><span class="mb-short">Инст.</span></span><span class="sb-mini">Ин</span></button>
     <button class="mode-btn" id="modeWorkzoneBtn" type="button" role="tab" aria-selected="false" title="Рабочая зона"><i class="mode-dot" style="background:#d99026;"></i><span class="sb-lbl"><span class="mb-full">Раб. зона</span><span class="mb-short">Зона</span></span><span class="sb-mini">Зн</span></button>
+    <button class="mode-btn" id="modeHallwayBtn" type="button" role="tab" aria-selected="false" title="Прихожая"><i class="mode-dot" style="background:#c0566b;"></i><span class="sb-lbl"><span class="mb-full">Прихожая</span><span class="mb-short">Прих.</span></span><span class="sb-mini">Пр</span></button>
+    <button class="mode-btn" id="modeDressingBtn" type="button" role="tab" aria-selected="false" title="Гардеробная"><i class="mode-dot" style="background:#5a67a6;"></i><span class="sb-lbl"><span class="mb-full">Гардеробная</span><span class="mb-short">Гард.</span></span><span class="sb-mini">Гр</span></button>
   </div>
   <div class="sb-sec-lbl">Разделы</div>
   <div class="nav-tabs" id="navTabs" role="tablist" aria-label="Разделы калькулятора">
@@ -1451,7 +1453,10 @@
                   <button class="scheme-seg-btn active" type="button" data-w-scheme="both">Обе</button>
                   <button class="scheme-seg-btn" type="button" data-w-scheme="inner">Наполнение</button>
                   <button class="scheme-seg-btn" type="button" data-w-scheme="facade">Фасад</button>
+                  <button class="scheme-seg-btn" type="button" data-w-scheme="3d">3D</button>
                 </div>
+                <button class="btn btn-sm" id="w3DOpenBtn" type="button" style="display:none;" title="Показать наполнение внутри в 3D">🚪 Открыть</button>
+                <button class="btn btn-sm" id="w3DRotateBtn" type="button" style="display:none;" title="Повернуть ракурс 3D">↻ 3D</button>
                 <button class="btn btn-sm" id="wZoomSchemeBtn" type="button" title="Открыть схему шкафа на весь экран с зумом">⛶</button>
                 <button class="btn btn-sm" id="wExportPngBtn" type="button" title="Сохранить схему шкафа картинкой PNG (2× качество)">⬇ PNG</button>
               </div>
@@ -1460,6 +1465,7 @@
               <div class="svg-box" id="wSvgFacade"></div>
               <div class="svg-box" id="wSvgInner"></div>
             </div>
+            <div class="svg-box svg-pane-hidden" id="wSvg3D"></div>
             <details class="mini-legend no-print">
               <summary>Условные обозначения ▾</summary>
               <div class="legend">
@@ -1796,13 +1802,20 @@
               </div>
             </div>
             <div class="scheme-head">
-              <h3>Схема фасада</h3>
+              <h3>Схема тумбы</h3>
               <div class="scheme-controls no-print">
+                <div class="scheme-seg" id="cSchemeTabs" role="tablist" aria-label="Выбор схемы тумбы">
+                  <button class="scheme-seg-btn active" type="button" data-c-scheme="facade">Фасад</button>
+                  <button class="scheme-seg-btn" type="button" data-c-scheme="3d">3D</button>
+                </div>
+                <button class="btn btn-sm" id="c3DOpenBtn" type="button" style="display:none;" title="Показать внутри / выдвинуть ящики">🚪 Открыть</button>
+                <button class="btn btn-sm" id="c3DRotateBtn" type="button" style="display:none;" title="Повернуть ракурс 3D">↻ 3D</button>
                 <button class="btn btn-sm" id="cZoomSchemeBtn" type="button" title="Открыть схему на весь экран с зумом">⛶</button>
                 <button class="btn btn-sm" id="cExportPngBtn" type="button" title="Сохранить схему картинкой PNG (2× качество)">⬇ PNG</button>
               </div>
             </div>
             <div class="svg-box" id="cSvgFacade"></div>
+            <div class="svg-box svg-pane-hidden" id="cSvg3D"></div>
           </div>
           <div class="card" id="cEstimateCard">
             <h2>Подробная смета тумбы</h2>
@@ -2433,6 +2446,496 @@
         </details>
       </div>
     </div>
+
+    <!-- ==================== ПРИХОЖАЯ (v54) ==================== -->
+    <div id="view-hallway" style="display:none;">
+      <div class="grid-2">
+        <div class="no-print" id="hLeftCol">
+          <div class="calc-lead-bar no-print" id="hLeadBar">
+            <div class="row" style="margin-bottom:0;align-items:center;">
+              <div class="field" style="min-width:160px;"><label>Подтянуть из заявки (чек-листа)</label><select id="hLeadSelect"><option value="">— Выберите заявку (прихожая) —</option></select></div>
+              <div style="display:flex;gap:5px;flex:0 0 auto;align-self:flex-end;"><button class="btn btn-sm btn-primary" id="hLoadLeadBtn" type="button">Подтянуть</button><button class="btn btn-sm" id="hOpenLeadsBtn" type="button">Заявки</button></div>
+            </div>
+            <div class="calc-lead-brief" id="hLeadBrief" style="display:none;"></div>
+          </div>
+
+          <div class="card mob-sec-card" id="hStep1Card">
+            <h2 data-mob-toggle="hStep1Card">
+              <span style="display:inline-flex;align-items:center;"><i class="step-num">1</i>Габариты и состав прихожей<i class="mob-sec-chev">▾</i></span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                <button class="btn btn-sm btn-icon-sm" id="hUndoBtn" type="button" title="Отменить (Ctrl+Z)" disabled>↶</button>
+                <button class="btn btn-sm btn-icon-sm" id="hRedoBtn" type="button" title="Повторить (Ctrl+Y)" disabled>↷</button>
+                <button class="btn btn-sm" id="hVariantBtn" type="button">+ Вариант</button>
+                <button class="btn btn-sm" id="hSaveBtn" type="button">Сохранить</button>
+                <button class="btn btn-sm" id="hNewBtn" type="button">Новый</button>
+              </div>
+            </h2>
+            <div class="mob-sec-body">
+              <div class="row">
+                <div class="field"><label>Название проекта</label><input type="text" id="hName" placeholder="Например: Прихожая 2400 мм"></div>
+                <div class="field sm">
+                  <label>Шкаф со стороны</label>
+                  <select id="hCabSide">
+                    <option value="left">Слева</option>
+                    <option value="right">Справа</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row">
+                <div class="field sm"><label>Ширина (мм)</label><input type="number" inputmode="numeric" id="hWidth" min="900" max="5000" step="10" value="2400"></div>
+                <div class="field sm"><label>Высота (мм)</label><input type="number" inputmode="numeric" id="hHeight" min="1800" max="3200" step="10" value="2500"></div>
+                <div class="field sm"><label>Глубина (мм)</label><input type="number" inputmode="numeric" id="hDepth" min="320" max="650" step="10" value="450"></div>
+                <div class="field xs" style="flex:0 0 auto;align-self:flex-end;"><button class="btn btn-sm" id="hFitZonesBtn" type="button" title="Подогнать ширины зон под общую ширину">Подогнать W</button></div>
+              </div>
+              <div class="check-row">
+                <label class="check-label"><input type="checkbox" id="hStretch"> Натяжной потолок не сделан (−100 мм)</label>
+              </div>
+
+              <h3>Зона 1: Шкаф для верхней одежды</h3>
+              <div class="check-row">
+                <label class="check-label"><input type="checkbox" id="hHasWardrobe" checked> Включить шкаф</label>
+              </div>
+              <div id="hWardrobeFields" class="wz-subbox">
+                <div class="row">
+                  <div class="field sm"><label>Ширина (мм)</label><input type="number" inputmode="numeric" id="hCabWidth" min="400" max="2400" step="10" value="1000"></div>
+                  <div class="field xs"><label>Створок</label><input type="number" inputmode="numeric" id="hCabDoors" min="1" max="6" step="1" value="2"></div>
+                  <div class="field">
+                    <label>Тип дверей</label>
+                    <select id="hCabDoorKind">
+                      <option value="hinged">Распашной</option>
+                      <option value="sliding">Купе</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="field xs"><label>Штанг</label><input type="number" inputmode="numeric" id="hCabRods" min="0" max="4" step="1" value="1"></div>
+                  <div class="field xs"><label>Полок</label><input type="number" inputmode="numeric" id="hCabShelves" min="0" max="12" step="1" value="4"></div>
+                  <div class="field xs"><label>Ящиков</label><input type="number" inputmode="numeric" id="hCabDrawers" min="0" max="8" step="1" value="2"></div>
+                  <div class="field sm"><label>Антр. H (мм)</label><input type="number" inputmode="numeric" id="hCabAntresolH" min="250" max="800" step="10" value="450"></div>
+                </div>
+                <div class="check-row" style="margin-bottom:0;">
+                  <label class="check-label"><input type="checkbox" id="hCabAntresol" checked> Антресоль сверху</label>
+                </div>
+              </div>
+
+              <h3>Зона 2: Обувница, сидушка и вешалка</h3>
+              <div class="check-row">
+                <label class="check-label"><input type="checkbox" id="hHasBench" checked> Включить обувницу / вешалку</label>
+              </div>
+              <div id="hBenchFields" class="wz-subbox">
+                <div class="row">
+                  <div class="field sm"><label>Ширина (мм)</label><input type="number" inputmode="numeric" id="hBenchWidth" min="400" max="2000" step="10" value="900"></div>
+                  <div class="field sm"><label>Выс. тумбы</label><input type="number" inputmode="numeric" id="hBenchHeight" min="320" max="700" step="10" value="460"></div>
+                  <div class="field">
+                    <label>Тип обувницы</label>
+                    <select id="hBenchType">
+                      <option value="drawers">Тумба с ящиками</option>
+                      <option value="flap">Откидные обувницы</option>
+                      <option value="open">Открытые полки</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="field">
+                    <label>Верх над вешалкой</label>
+                    <select id="hBenchUpper">
+                      <option value="antresol">Антресоль с фасадом</option>
+                      <option value="shelf">Полка для головных уборов</option>
+                      <option value="none">Без верха</option>
+                    </select>
+                  </div>
+                  <div class="field xs"><label>Крючков</label><input type="number" inputmode="numeric" id="hHooksQty" min="0" max="15" step="1" value="5"></div>
+                  <div class="field sm"><label>Цена крючка</label><input type="number" inputmode="numeric" id="hHookPrice" min="0" step="50" value="450"></div>
+                </div>
+                <div class="check-row">
+                  <label class="check-label"><input type="checkbox" id="hHasCushion" checked> Мягкая сидушка</label>
+                  <label class="check-label"><input type="checkbox" id="hHasSlats" checked> Декоративные рейки</label>
+                  <label class="check-label"><input type="checkbox" id="hBenchLed" checked> LED-подсветка</label>
+                </div>
+                <div class="row" style="margin-top:4px;margin-bottom:0;">
+                  <div class="field sm"><label>Сидушка (₽)</label><input type="number" inputmode="numeric" id="hCushionPrice" min="0" step="500" value="7500"></div>
+                  <div class="field sm"><label>Рейки (₽)</label><input type="number" inputmode="numeric" id="hSlatsPrice" min="0" step="500" value="6500"></div>
+                </div>
+              </div>
+
+              <h3>Зона 3: Зеркало / консоль</h3>
+              <div class="check-row">
+                <label class="check-label"><input type="checkbox" id="hHasMirror" checked> Включить зону зеркала</label>
+              </div>
+              <div id="hMirrorFields" class="wz-subbox">
+                <div class="row" style="margin-bottom:0;">
+                  <div class="field sm"><label>Ширина (мм)</label><input type="number" inputmode="numeric" id="hMirrorWidth" min="300" max="1400" step="10" value="500"></div>
+                  <div class="field">
+                    <label>Исполнение</label>
+                    <select id="hMirrorType">
+                      <option value="full">В полный рост</option>
+                      <option value="console">С консольным ящиком</option>
+                    </select>
+                  </div>
+                  <div class="field sm"><label>Зеркало (₽)</label><input type="number" inputmode="numeric" id="hMirrorPrice" min="0" step="500" value="6500"></div>
+                </div>
+                <div class="check-row" style="margin-top:4px;margin-bottom:0;">
+                  <label class="check-label"><input type="checkbox" id="hMirrorLed" checked> LED-подсветка зеркала</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mob-sec-card" id="hStep2Card">
+            <h2 data-mob-toggle="hStep2Card"><span style="display:inline-flex;align-items:center;"><i class="step-num">2</i>Материалы, фурнитура, доставка и допы<i class="mob-sec-chev">▾</i></span></h2>
+            <div class="mob-sec-body">
+              <div class="row">
+                <div class="field">
+                  <label>Корпус (ЛДСП)</label>
+                  <select id="hBodyMat">
+                    <option value="uvadrev_plain">Увадрев однотонный</option>
+                    <option value="uvadrev_wood">Увадрев под дерево</option>
+                    <option value="egger_plain">Эггер однотонный</option>
+                    <option value="egger_wood">Эггер под дерево</option>
+                  </select>
+                </div>
+                <div class="field" id="hFacadeMatWrap" style="display:none;">
+                  <label>Фасады</label>
+                  <select id="hFacadeMat">
+                    <option value="uvadrev_plain">ЛДСП Увадрев однот.</option>
+                    <option value="uvadrev_wood">ЛДСП Увадрев дерево</option>
+                    <option value="egger_plain">ЛДСП Эггер однот.</option>
+                    <option value="egger_wood">ЛДСП Эггер дерево</option>
+                    <option value="film_plain">Плёнка без фрезеровки</option>
+                    <option value="film_milled">Плёнка с фрезеровкой</option>
+                    <option value="enamel_plain">Эмаль без фрезеровки</option>
+                    <option value="enamel_milled">Эмаль с фрезеровкой</option>
+                    <option value="glass_plain">Стекло в мет. профиле</option>
+                    <option value="glass_rib">Рифлёное стекло в профиле</option>
+                    <option value="mirror_sliding">Купе: зеркало</option>
+                  </select>
+                </div>
+                <div class="field sm">
+                  <label>Направляющие</label>
+                  <select id="hDrawerBrand">
+                    <option value="firmax" selected>Firmax скрыт.</option>
+                    <option value="ball">Шариковые</option>
+                  </select>
+                </div>
+                <div class="field xs"><label>Запас %</label><input type="number" inputmode="numeric" id="hWaste" min="0" max="50" value="15"></div>
+              </div>
+              <div class="check-row">
+                <label class="check-label"><input type="checkbox" id="hSameColor" checked> Корпус и фасад одного цвета</label>
+                <label class="check-label"><input type="checkbox" id="hHdf" checked> Задняя стенка ХДФ</label>
+              </div>
+              <div class="row" style="margin-top:8px;">
+                <div class="field"><label>Доставка до подъезда</label><select id="hDeliveryCity"></select></div>
+                <div class="field sm" id="hDeliveryCustomWrap" style="display:none;"><label>Сумма (₽)</label><input type="number" inputmode="numeric" id="hDeliveryCustom" min="0" step="100" value="0"></div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label>Монтаж</label>
+                  <select id="hMountMode">
+                    <option value="separate_10">+10% (оплачивается отдельно)</option>
+                    <option value="include_10">Включить +10% в итог</option>
+                    <option value="include_fix">Включить фикс (₽) в итог</option>
+                    <option value="none">Без монтажа</option>
+                  </select>
+                </div>
+                <div class="field xs" id="hMountFixWrap" style="display:none;"><label>Монтаж ₽</label><input type="number" inputmode="numeric" id="hMountFix" min="0" step="1000" value="10000"></div>
+              </div>
+              <div class="row" style="margin-top:6px;">
+                <div class="field"><label>Доп. работа / позиция</label><input type="text" id="hExtraName" placeholder="Например: Каретная стяжка / вырез под щиток"></div>
+                <div class="field xs" style="flex:0 0 60px;"><label>Кол-во</label><input type="number" inputmode="numeric" id="hExtraQty" min="1" step="1" value="1"></div>
+                <div class="field sm"><label>Цена (₽)</label><input type="number" inputmode="numeric" id="hExtraSum" min="0" step="500" value="2000"></div>
+                <div class="field xs" style="flex:0 0 auto;align-self:flex-end;"><button class="btn btn-sm btn-primary" id="hAddExtraBtn" type="button">+ Добавить</button></div>
+              </div>
+              <div class="extra-list" id="hCustomExtrasList"></div>
+              <details class="sub-acc workshop-notes-acc no-print" id="hWorkshopNotesAcc" style="margin-top:8px;"><summary><span>Заметки для цеха и монтажа</span><span class="acc-right"><span class="acc-badge" id="hWorkshopNotesBadge">Нет</span><span class="acc-chev">▾</span></span></summary><div class="sub-acc-body"><textarea class="cl-notes wn-textarea" id="hWorkshopNotes" rows="2" placeholder="Электрощиток, роутер, домофон, кривизна стен, тёплый пол..."></textarea><div class="extra-chips" style="margin-top:6px;"><button class="extra-chip" type="button" data-wn-target="h" data-wn-chip="Вырез под электрощиток / роутер">+ Щиток/роутер</button><button class="extra-chip" type="button" data-wn-target="h" data-wn-chip="Этаж: , лифт: ">+ Этаж/лифт</button><button class="extra-chip" type="button" data-wn-target="h" data-wn-chip="Учесть добор у наличника двери">+ Добор двери</button></div><div class="mod-meta" style="margin-top:5px;">Скрыто в режиме «👁 Клиент» и в клиентском КП; печатается в цеховом бланке и копируется в деталировку.</div></div></details>
+              <div class="alerts" id="hAlertsBox"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="hRightCol">
+          <div class="card print-only" id="hPrintHeader"></div>
+          <div class="card" id="hSchemesCard">
+            <div class="hero-total-bar no-print">
+              <div class="ht-main">
+                <span class="ht-lbl">Итого · Прихожая (округление до 1 000 ₽)</span>
+                <span class="ht-val" id="hHeroTotalVal">0 ₽</span>
+                <span class="ht-sub" id="hHeroTotalSub"></span>
+              </div>
+              <div class="ht-actions">
+                <button class="btn btn-sm" id="hCopyBtn" type="button">Оффер клиенту</button>
+                <button class="btn btn-sm" id="hShareBtn" type="button">Поделиться</button>
+                <button class="btn btn-sm btn-primary" id="hPrintBtn" type="button">КП (PDF)</button>
+              </div>
+            </div>
+            <div class="scheme-head">
+              <h3>Схема прихожей</h3>
+              <div class="scheme-controls no-print">
+                <div class="scheme-seg" id="hSchemeTabs" role="tablist" aria-label="Выбор схемы прихожей">
+                  <button class="scheme-seg-btn active" type="button" data-h-scheme="facade">Фасад</button>
+                  <button class="scheme-seg-btn" type="button" data-h-scheme="3d">3D</button>
+                </div>
+                <button class="btn btn-sm" id="h3DOpenBtn" type="button" style="display:none;" title="Открыть / закрыть двери шкафа">🚪 Открыть</button>
+                <button class="btn btn-sm" id="h3DRotateBtn" type="button" style="display:none;" title="Повернуть ракурс 3D">↻ 3D</button>
+                <button class="btn btn-sm" id="hZoomSchemeBtn" type="button" title="На весь экран с зумом">⛶</button>
+                <button class="btn btn-sm" id="hExportPngBtn" type="button" title="Скачать схему PNG">⬇ PNG</button>
+              </div>
+            </div>
+            <div class="svg-box" id="hSvgFacade"></div>
+            <div class="svg-box svg-pane-hidden" id="hSvg3D"></div>
+          </div>
+          <div class="card" id="hEstimateCard">
+            <h2>Подробная смета прихожей</h2>
+            <div style="overflow-x:auto;"><table><thead><tr><th>Позиция</th><th class="num">Кол-во</th><th class="num">Сумма</th></tr></thead><tbody id="hEstimateBody"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="hCutCard">
+        <h2>
+          <span>Раскрой листов ЛДСП — прихожая (карты и деталировка)</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" class="no-print">
+            <button class="btn btn-sm" id="hCopyPartsBtn" type="button">Копировать деталировку</button>
+            <button class="btn btn-sm btn-primary" id="hPrintCutBtn" type="button">Печать раскроя</button>
+          </div>
+        </h2>
+        <div class="cut-controls no-print">
+          <div class="field xs"><label>Пропил</label><input type="number" id="hCutKerf" min="2" max="10" step="0.5" value="4"></div>
+          <div class="field xs"><label>Опиловка</label><input type="number" id="hCutTrim" min="0" max="30" step="1" value="10"></div>
+          <div class="field" style="max-width:260px;"><label>Направление текстуры</label><select id="hCutGrainMode"><option value="auto">Авто (однотон — вращать, дерево — вдоль листа)</option><option value="allow">Разрешить поворот всех деталей</option><option value="lock">Строго без поворота (по текстуре)</option></select></div>
+          <label class="check-label" style="margin-bottom:5px;"><input type="checkbox" id="hUseCutInPrice"> Брать кол-во листов в смету из раскроя</label>
+        </div>
+        <div class="workshop-notes-print" id="hWorkshopNotesPrint"></div>
+        <div class="cut-kpis" id="hCutKpis"></div>
+        <div class="alerts" id="hCutAlerts"></div>
+        <details class="sub-acc" id="hCutMapsAcc">
+          <summary><span>Показать схемы раскроя листов</span><span class="acc-right"><span class="acc-badge" id="hCutMapsBadge">Листы</span><span class="acc-chev">▾</span></span></summary>
+          <div class="sub-acc-body"><div id="hCutMapsBox"></div></div>
+        </details>
+        <details class="editor-wrap" style="margin-top:10px;margin-bottom:0;box-shadow:none;" id="hPartsDetails">
+          <summary>Спецификация деталей (деталировка с размерами)</summary>
+          <div class="editor-inner" style="overflow-x:auto;padding-top:10px;">
+            <table><thead><tr><th>№</th><th>Деталь</th><th>Группа</th><th class="num">Длина × Ширина (мм)</th><th class="num">Кол-во</th><th class="num">Площадь</th><th>Текстура / раскрой</th></tr></thead><tbody id="hPartsTableBody"></tbody></table>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- ==================== ГАРДЕРОБНАЯ (v54, с блоком «Фасады / Двери ниши») ==================== -->
+    <div id="view-dressing" style="display:none;">
+      <div class="grid-2">
+        <div class="no-print" id="dLeftCol">
+          <div class="calc-lead-bar no-print" id="dLeadBar">
+            <div class="row" style="margin-bottom:0;align-items:center;">
+              <div class="field" style="min-width:160px;"><label>Подтянуть из заявки (чек-листа)</label><select id="dLeadSelect"><option value="">— Выберите заявку (гардеробная) —</option></select></div>
+              <div style="display:flex;gap:5px;flex:0 0 auto;align-self:flex-end;"><button class="btn btn-sm btn-primary" id="dLoadLeadBtn" type="button">Подтянуть</button><button class="btn btn-sm" id="dOpenLeadsBtn" type="button">Заявки</button></div>
+            </div>
+            <div class="calc-lead-brief" id="dLeadBrief" style="display:none;"></div>
+          </div>
+
+          <div class="card mob-sec-card" id="dStep1Card">
+            <h2 data-mob-toggle="dStep1Card">
+              <span style="display:inline-flex;align-items:center;"><i class="step-num">1</i>Конфигурация, стены и наполнение<i class="mob-sec-chev">▾</i></span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                <button class="btn btn-sm btn-icon-sm" id="dUndoBtn" type="button" title="Отменить (Ctrl+Z)" disabled>↶</button>
+                <button class="btn btn-sm btn-icon-sm" id="dRedoBtn" type="button" title="Повторить (Ctrl+Y)" disabled>↷</button>
+                <button class="btn btn-sm" id="dVariantBtn" type="button">+ Вариант</button>
+                <button class="btn btn-sm" id="dSaveBtn" type="button">Сохранить</button>
+                <button class="btn btn-sm" id="dNewBtn" type="button">Новый</button>
+              </div>
+            </h2>
+            <div class="mob-sec-body">
+              <div class="row">
+                <div class="field"><label>Название проекта</label><input type="text" id="dName" placeholder="Например: Гардеробная П-обр. 2400×1600"></div>
+                <div class="field sm">
+                  <label>Форма</label>
+                  <select id="dLayout">
+                    <option value="straight">Прямая (1 стена)</option>
+                    <option value="L" selected>Г-образная (2 стены)</option>
+                    <option value="U">П-образная (3 стены)</option>
+                    <option value="parallel">Параллельная (2 стены)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row">
+                <div class="field sm"><label>Стена А (мм)</label><input type="number" inputmode="numeric" id="dWallA" min="800" max="6000" step="10" value="2400"></div>
+                <div class="field sm" id="dWallBWrap"><label>Стена Б (мм)</label><input type="number" inputmode="numeric" id="dWallB" min="600" max="5000" step="10" value="1600"></div>
+                <div class="field sm" id="dWallCWrap" style="display:none;"><label>Стена В (мм)</label><input type="number" inputmode="numeric" id="dWallC" min="600" max="5000" step="10" value="1600"></div>
+              </div>
+              <div class="row">
+                <div class="field sm"><label>Высота (мм)</label><input type="number" inputmode="numeric" id="dHeight" min="1800" max="3200" step="10" value="2500"></div>
+                <div class="field sm"><label>Глубина (мм)</label><input type="number" inputmode="numeric" id="dDepth" min="350" max="650" step="10" value="500"></div>
+                <div class="field xs"><label>Запас %</label><input type="number" inputmode="numeric" id="dWaste" min="0" max="50" value="15"></div>
+              </div>
+              <div class="check-row">
+                <label class="check-label"><input type="checkbox" id="dStretch"> Натяжной потолок не сделан (−100 мм)</label>
+              </div>
+
+              <h3>Наполнение гардеробной</h3>
+              <div class="row">
+                <div class="field xs"><label>Штанг</label><input type="number" inputmode="numeric" id="dRods" min="0" max="12" step="1" value="3"></div>
+                <div class="field xs"><label>Полок</label><input type="number" inputmode="numeric" id="dShelves" min="0" max="50" step="1" value="12"></div>
+                <div class="field xs"><label>Обувн.</label><input type="number" inputmode="numeric" id="dShoeShelves" min="0" max="16" step="1" value="3"></div>
+                <div class="field xs"><label>Ящ. Firmax</label><input type="number" inputmode="numeric" id="dDrawersFirmax" min="0" max="20" step="1" value="4"></div>
+                <div class="field xs"><label>Ящ. шар.</label><input type="number" inputmode="numeric" id="dDrawersBall" min="0" max="20" step="1" value="0"></div>
+              </div>
+              <div class="check-row">
+                <label class="check-label"><input type="checkbox" id="dTopMezzanine" checked> Верхние антресольные полки</label>
+                <label class="check-label"><input type="checkbox" id="dHasUtility"> Хоз. отсек (гладилка / пылесос)</label>
+                <label class="check-label"><input type="checkbox" id="dLedPerim" checked> LED-подсветка по периметру</label>
+                <label class="check-label"><input type="checkbox" id="dHdf"> Задняя стенка ХДФ</label>
+              </div>
+
+              <h3>Фасады / Двери ниши</h3>
+              <div class="row">
+                <div class="field">
+                  <label>Закрытие проёма / ниши</label>
+                  <select id="dFacadeMode">
+                    <option value="none">Без фасадов (открытая гардеробная)</option>
+                    <option value="sliding_niche">Раздвижные двери-купе (в нишу)</option>
+                    <option value="hinged_niche">Распашные фасады (закрыть нишу)</option>
+                  </select>
+                </div>
+              </div>
+              <div id="dFacadeFields" class="wz-subbox" style="display:none;">
+                <div class="row">
+                  <div class="field sm"><label>Шир. проёма (мм)</label><input type="number" inputmode="numeric" id="dFacadeWidth" min="600" max="5500" step="10" value="2400"></div>
+                  <div class="field sm"><label>Выс. проёма (мм)</label><input type="number" inputmode="numeric" id="dFacadeHeight" min="1500" max="3200" step="10" value="2500"></div>
+                  <div class="field xs"><label>Створок</label><input type="number" inputmode="numeric" id="dFacadeDoors" min="1" max="8" step="1" value="3"></div>
+                  <div class="field xs" style="flex:0 0 auto;align-self:flex-end;"><button class="btn btn-sm" id="dSyncFacadeDimsBtn" type="button" title="Взять ширину стены А и расчётную высоту">Как стена А</button></div>
+                </div>
+                <div class="row" style="margin-bottom:0;">
+                  <div class="field">
+                    <label>Материал фасадов / дверей ниши</label>
+                    <select id="dFacadeMat">
+                      <option value="mirror_sliding">Купе: зеркало</option>
+                      <option value="uvadrev_plain">ЛДСП Увадрев однот.</option>
+                      <option value="uvadrev_wood">ЛДСП Увадрев дерево</option>
+                      <option value="egger_plain">ЛДСП Эггер однот.</option>
+                      <option value="egger_wood">ЛДСП Эггер дерево</option>
+                      <option value="film_plain">Плёнка без фрезеровки</option>
+                      <option value="film_milled">Плёнка с фрезеровкой</option>
+                      <option value="enamel_plain">Эмаль без фрезеровки</option>
+                      <option value="enamel_milled">Эмаль с фрезеровкой</option>
+                      <option value="glass_plain">Стекло в мет. профиле</option>
+                      <option value="glass_rib">Рифлёное стекло в профиле</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mob-sec-card" id="dStep2Card">
+            <h2 data-mob-toggle="dStep2Card"><span style="display:inline-flex;align-items:center;"><i class="step-num">2</i>Корпус, доставка, монтаж и допы<i class="mob-sec-chev">▾</i></span></h2>
+            <div class="mob-sec-body">
+              <div class="row">
+                <div class="field">
+                  <label>Корпус и полки (ЛДСП)</label>
+                  <select id="dBodyMat">
+                    <option value="uvadrev_plain">Увадрев однотонный</option>
+                    <option value="uvadrev_wood">Увадрев под дерево</option>
+                    <option value="egger_plain">Эггер однотонный</option>
+                    <option value="egger_wood">Эггер под дерево</option>
+                  </select>
+                </div>
+                <div class="field"><label>Доставка до подъезда</label><select id="dDeliveryCity"></select></div>
+                <div class="field sm" id="dDeliveryCustomWrap" style="display:none;"><label>Сумма (₽)</label><input type="number" inputmode="numeric" id="dDeliveryCustom" min="0" step="100" value="0"></div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label>Монтаж</label>
+                  <select id="dMountMode">
+                    <option value="separate_10">+10% (оплачивается отдельно)</option>
+                    <option value="include_10">Включить +10% в итог</option>
+                    <option value="include_fix">Включить фикс (₽) в итог</option>
+                    <option value="none">Без монтажа</option>
+                  </select>
+                </div>
+                <div class="field xs" id="dMountFixWrap" style="display:none;"><label>Монтаж ₽</label><input type="number" inputmode="numeric" id="dMountFix" min="0" step="1000" value="12000"></div>
+              </div>
+              <div class="row" style="margin-top:6px;">
+                <div class="field"><label>Доп. работа / аксессуар</label><input type="text" id="dExtraName" placeholder="Например: Брючница / пантограф / корзина"></div>
+                <div class="field xs" style="flex:0 0 60px;"><label>Кол-во</label><input type="number" inputmode="numeric" id="dExtraQty" min="1" step="1" value="1"></div>
+                <div class="field sm"><label>Цена (₽)</label><input type="number" inputmode="numeric" id="dExtraSum" min="0" step="500" value="3500"></div>
+                <div class="field xs" style="flex:0 0 auto;align-self:flex-end;"><button class="btn btn-sm btn-primary" id="dAddExtraBtn" type="button">+ Добавить</button></div>
+              </div>
+              <div class="extra-list" id="dCustomExtrasList"></div>
+              <details class="sub-acc workshop-notes-acc no-print" id="dWorkshopNotesAcc" style="margin-top:8px;"><summary><span>Заметки для цеха и монтажа</span><span class="acc-right"><span class="acc-badge" id="dWorkshopNotesBadge">Нет</span><span class="acc-chev">▾</span></span></summary><div class="sub-acc-body"><textarea class="cl-notes wn-textarea" id="dWorkshopNotes" rows="2" placeholder="Закладная под верхний трек, натяжной потолок, неровность ниши, плинтус..."></textarea><div class="extra-chips" style="margin-top:6px;"><button class="extra-chip" type="button" data-wn-target="d" data-wn-chip="Нужна закладная под верхний трек купе">+ Закладная трека</button><button class="extra-chip" type="button" data-wn-target="d" data-wn-chip="Этаж: , лифт: ">+ Этаж/лифт</button><button class="extra-chip" type="button" data-wn-target="d" data-wn-chip="Проверить диагонали и завал стен ниши">+ Завал стен</button></div><div class="mod-meta" style="margin-top:5px;">Скрыто в режиме «👁 Клиент» и в клиентском КП; печатается в цеховом бланке и копируется в деталировку.</div></div></details>
+              <div class="alerts" id="dAlertsBox"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="dRightCol">
+          <div class="card print-only" id="dPrintHeader"></div>
+          <div class="card" id="dSchemesCard">
+            <div class="hero-total-bar no-print">
+              <div class="ht-main">
+                <span class="ht-lbl">Итого · Гардеробная (округление до 1 000 ₽)</span>
+                <span class="ht-val" id="dHeroTotalVal">0 ₽</span>
+                <span class="ht-sub" id="dHeroTotalSub"></span>
+              </div>
+              <div class="ht-actions">
+                <button class="btn btn-sm" id="dCopyBtn" type="button">Оффер клиенту</button>
+                <button class="btn btn-sm" id="dShareBtn" type="button">Поделиться</button>
+                <button class="btn btn-sm btn-primary" id="dPrintBtn" type="button">КП (PDF)</button>
+              </div>
+            </div>
+            <div class="scheme-head">
+              <h3>Схемы гардеробной</h3>
+              <div class="scheme-controls no-print">
+                <div class="scheme-seg" id="dSchemeTabs" role="tablist" aria-label="Выбор схемы гардеробной">
+                  <button class="scheme-seg-btn active" type="button" data-d-scheme="both">План + Вид</button>
+                  <button class="scheme-seg-btn" type="button" data-d-scheme="plan">План</button>
+                  <button class="scheme-seg-btn" type="button" data-d-scheme="elev">Вид</button>
+                  <button class="scheme-seg-btn" type="button" data-d-scheme="3d">3D</button>
+                </div>
+                <button class="btn btn-sm" id="d3DOpenBtn" type="button" style="display:none;" title="Скрыть / показать фасады ниши">🚪 Скрыть фасады</button>
+                <button class="btn btn-sm" id="d3DRotateBtn" type="button" style="display:none;" title="Повернуть ракурс 3D">↻ 3D</button>
+                <button class="btn btn-sm" id="dZoomSchemeBtn" type="button" title="На весь экран с зумом">⛶</button>
+                <button class="btn btn-sm" id="dExportPngBtn" type="button" title="Скачать схему PNG">⬇ PNG</button>
+              </div>
+            </div>
+            <div class="svg-box" id="dSvgPlan"></div>
+            <div class="svg-box" id="dSvgElev" style="margin-top:8px;"></div>
+            <div class="svg-box svg-pane-hidden" id="dSvg3D"></div>
+          </div>
+          <div class="card" id="dEstimateCard">
+            <h2>Подробная смета гардеробной</h2>
+            <div style="overflow-x:auto;"><table><thead><tr><th>Позиция</th><th class="num">Кол-во</th><th class="num">Сумма</th></tr></thead><tbody id="dEstimateBody"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="dCutCard">
+        <h2>
+          <span>Раскрой листов ЛДСП — гардеробная (карты и деталировка)</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" class="no-print">
+            <button class="btn btn-sm" id="dCopyPartsBtn" type="button">Копировать деталировку</button>
+            <button class="btn btn-sm btn-primary" id="dPrintCutBtn" type="button">Печать раскроя</button>
+          </div>
+        </h2>
+        <div class="cut-controls no-print">
+          <div class="field xs"><label>Пропил</label><input type="number" id="dCutKerf" min="2" max="10" step="0.5" value="4"></div>
+          <div class="field xs"><label>Опиловка</label><input type="number" id="dCutTrim" min="0" max="30" step="1" value="10"></div>
+          <div class="field" style="max-width:260px;"><label>Направление текстуры</label><select id="dCutGrainMode"><option value="auto">Авто (однотон — вращать, дерево — вдоль листа)</option><option value="allow">Разрешить поворот всех деталей</option><option value="lock">Строго без поворота (по текстуре)</option></select></div>
+          <label class="check-label" style="margin-bottom:5px;"><input type="checkbox" id="dUseCutInPrice"> Брать кол-во листов в смету из раскроя</label>
+        </div>
+        <div class="workshop-notes-print" id="dWorkshopNotesPrint"></div>
+        <div class="cut-kpis" id="dCutKpis"></div>
+        <div class="alerts" id="dCutAlerts"></div>
+        <details class="sub-acc" id="dCutMapsAcc">
+          <summary><span>Показать схемы раскроя листов</span><span class="acc-right"><span class="acc-badge" id="dCutMapsBadge">Листы</span><span class="acc-chev">▾</span></span></summary>
+          <div class="sub-acc-body"><div id="dCutMapsBox"></div></div>
+        </details>
+        <details class="editor-wrap" style="margin-top:10px;margin-bottom:0;box-shadow:none;" id="dPartsDetails">
+          <summary>Спецификация деталей (деталировка с размерами)</summary>
+          <div class="editor-inner" style="overflow-x:auto;padding-top:10px;">
+            <table><thead><tr><th>№</th><th>Деталь</th><th>Группа</th><th class="num">Длина × Ширина (мм)</th><th class="num">Кол-во</th><th class="num">Площадь</th><th>Текстура / раскрой</th></tr></thead><tbody id="dPartsTableBody"></tbody></table>
+          </div>
+        </details>
+      </div>
+    </div>
   </section>
 
   <!-- ==================== ЗАЯВКИ И ЧЕК-ЛИСТ ОПРОСА ==================== -->
@@ -2820,6 +3323,15 @@
           <textarea class="cl-notes" id="lNotes" placeholder="Особенности помещения, пожелания по цвету, наличие эскиза/проекта, когда удобно перезвонить или приехать на замер..."></textarea>
         </div>
 
+        <!-- 4б. Фото замера / эскизы к заявке (до 5 фото в IndexedDB) -->
+        <div class="cl-section no-print" id="lPhotosSection" style="margin-bottom:10px;">
+          <div class="cl-section-title">
+            <span>📷 Фото замера и эскизы</span>
+            <span class="acc-badge" id="lPhotosBadge">0</span>
+          </div>
+          <div id="lPhotosBox"></div>
+        </div>
+
         <!-- 5. Карточка клиента: несколько изделий и вариантов + единое КП -->
         <div class="cl-section" id="clientCardBox" style="margin-bottom:10px;">
           <div class="cl-section-title">
@@ -2832,6 +3344,8 @@
             <button class="btn btn-sm" id="ccAddCabinetBtn" type="button">+ Тумба</button>
             <button class="btn btn-sm" id="ccAddInstBtn" type="button">+ Инст.</button>
             <button class="btn btn-sm" id="ccAddWorkzoneBtn" type="button">+ Зона</button>
+            <button class="btn btn-sm" id="ccAddHallwayBtn" type="button">+ Прихожая</button>
+            <button class="btn btn-sm" id="ccAddDressingBtn" type="button">+ Гард.</button>
             <button class="btn btn-sm" id="ccToggleAllBtn" type="button" style="display:none;">Выбрать все</button>
           </div>
           <div class="row" style="margin-bottom:8px;">
@@ -2935,6 +3449,8 @@
           <button class="btn btn-sm" id="pFilterCabinet" type="button">Тумбы</button>
           <button class="btn btn-sm" id="pFilterInstallation" type="button">Инсталляция</button>
           <button class="btn btn-sm" id="pFilterWorkzone" type="button">Раб. зона</button>
+          <button class="btn btn-sm" id="pFilterHallway" type="button">Прихожие</button>
+          <button class="btn btn-sm" id="pFilterDressing" type="button">Гардеробные</button>
           <button class="btn btn-sm btn-primary" id="pExportBtn" type="button">Экспорт JSON</button>
           <label class="btn btn-sm" style="cursor:pointer;">Импорт JSON<input type="file" id="pImportInput" accept=".json,application/json" style="display:none;"></label>
         </div>
@@ -3125,14 +3641,18 @@
 
 <script src="./js/state.js"></script>
 <script src="./js/storage-idb.js"></script>
+<script src="./js/photos.js"></script>
 <script src="./js/modes.js"></script>
 <script src="./js/cutting-2d.js"></script>
+<script src="./js/isometric-3d.js"></script>
 <script src="./js/kitchen-engine.js"></script>
 <script src="./js/kitchen-render.js"></script>
 <script src="./js/wardrobe.js"></script>
 <script src="./js/cabinet.js"></script>
 <script src="./js/installation.js"></script>
 <script src="./js/workzone.js"></script>
+<script src="./js/hallway.js"></script>
+<script src="./js/dressing.js"></script>
 <script src="./js/leads.js"></script>
 <script src="./js/sync.js"></script>
 <script src="./js/bundle-kp.js"></script>

@@ -1371,4 +1371,5 @@ window.MebelApp = window.MebelApp || {};
     n.push(drawVDim(vx2, y0, y0 + bh, String(g.effH), "#0f172a", true));
     n.push('</svg>');
     document.getElementById("wSvgInner").innerHTML = n.join("");
+    if (typeof renderWardrobe3DSvg === "function") renderWardrobe3DSvg(w, res, "wSvg3D");
   }

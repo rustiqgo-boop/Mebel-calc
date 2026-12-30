@@ -312,7 +312,7 @@ window.MebelApp = window.MebelApp || {};
       check("78. Тумба P0: стекло + только ящики — фасады в ЛДСП и предупреждение", rCGlOnlyDr.warnings.some(function(w) { return w.text.indexOf("ящиками учтены фасады ЛДСП") >= 0; }) && !rCGlOnlyDr.lines.some(function(l) { return l.name.indexOf("Стекло") >= 0; }), "warns=" + rCGlOnlyDr.warnings.length);
       check("79. Безопасность P0: esc() экранирует одинарную кавычку", esc("a'b\"<>&") === "a&#39;b&quot;&lt;&gt;&amp;", esc("a'b"));
       // v52 P1 & v53 P2 pure checks
-      check("81. Архитектура P1: единый реестр MODES покрывает все 5 режимов", Array.isArray(MODE_KEYS) && MODE_KEYS.length === 5 && MODE_KEYS.every(function(mk) { return !!(MODES[mk] && typeof MODES[mk].calc === "function" && typeof MODES[mk].render === "function"); }), MODE_KEYS.join(","));
+      check("81. Архитектура P1/v54: единый реестр MODES покрывает все 7 режимов", Array.isArray(MODE_KEYS) && MODE_KEYS.length === 7 && MODE_KEYS.every(function(mk) { return !!(MODES[mk] && typeof MODES[mk].calc === "function" && typeof MODES[mk].render === "function"); }), MODE_KEYS.join(","));
       check("82. Архитектура P1: модуль cutting-2d экспортирован в MebelApp", typeof packSheets2D === "function" && typeof renderCuttingSection === "function", "cutting-2d ok");
       var futureTs = Date.now() + 600000;
       var monoNext = nextMonotonicTs(futureTs);
@@ -326,6 +326,19 @@ window.MebelApp = window.MebelApp || {};
       check("84. Синхронизация P2: контроль лимита ячейки Google Таблицы (>48 КБ)", limWarns.length === 1 && limWarns[0].indexOf("Гигант") >= 0, "warns=" + limWarns.length);
       var idbInfo = (typeof MebelIDB !== "undefined" && MebelIDB) ? MebelIDB.getInfo() : null;
       check("85. Хранилище P2: модуль MebelIDB и API диагностики", !!(idbInfo && typeof MebelIDB.put === "function" && typeof MebelIDB.get === "function" && idbInfo.engine), idbInfo ? idbInfo.engine : "none");
+      // v54 pure checks #88-#91
+      var hDef = normalizeHallway(defaultHallway());
+      var rHDef = calcHallway(hDef);
+      check("88. Прихожая v54: расчёт комплекта (шкаф + обувница/сидушка + рейки + зеркало + раскрой)", rHDef.rounded > 30000 && rHDef.geo.zones.length === 3 && rHDef.cutGroups.length >= 1 && rHDef.lines.some(function(l) { return l.name.indexOf("сидушка") >= 0 || l.name.indexOf("рейки") >= 0; }), "sum=" + rHDef.rounded + ", zones=" + rHDef.geo.zones.length);
+      var dOpen = normalizeDressing(Object.assign(defaultDressing(), { layout: "L", wallA: 2400, wallB: 1600, facadeMode: "none" }));
+      var rDOpen = calcDressing(dOpen);
+      check("89. Гардеробная v54: открытая Г-образная система без фасадов ниши", rDOpen.rounded > 20000 && !rDOpen.geo.hasFacade && !rDOpen.lines.some(function(l) { return l.name.indexOf("ниши") >= 0 && l.sum > 0; }), "sum=" + rDOpen.rounded);
+      var dSlid = normalizeDressing(Object.assign(defaultDressing(), { layout: "L", wallA: 2400, wallB: 1600, facadeMode: "sliding_niche", facadeWidth: 2400, facadeHeight: 2500, facadeDoors: 3, facadeMat: "mirror_sliding" }));
+      var rDSlid = calcDressing(dSlid);
+      check("90. Гардеробная v54: блок «Фасады ниши» — раздвижные двери-купе добавляют стоимость", rDSlid.geo.hasFacade && rDSlid.rounded > rDOpen.rounded && rDSlid.lines.some(function(l) { return l.name.indexOf("Двери-купе ниши") >= 0 && l.sum > 0; }), "open=" + rDOpen.rounded + " → sliding=" + rDSlid.rounded);
+      var dHing = normalizeDressing(Object.assign(defaultDressing(), { layout: "straight", wallA: 2000, facadeMode: "hinged_niche", facadeWidth: 2000, facadeHeight: 2500, facadeDoors: 4, facadeMat: "film_plain" }));
+      var rDHing = calcDressing(dHing);
+      check("91. Гардеробная v54: блок «Фасады ниши» — распашные фасады (МДФ + петли)", rDHing.geo.hasFacade && rDHing.lines.some(function(l) { return l.name.indexOf("Фасады ниши (") >= 0 && l.sum > 0; }) && rDHing.lines.some(function(l) { return l.name.indexOf("Петли распашных фасадов ниши") >= 0 && l.sum > 0; }), "sum=" + rDHing.rounded);
     } finally {
       state.prices = savedPrices;
     }
@@ -453,7 +466,21 @@ window.MebelApp = window.MebelApp || {};
         check("72. Цех v50: поле заметок подключено во всех 5 калькуляторах", hasAllWn50 && !!document.getElementById("mobToolsBtn") && !!document.getElementById("pFilterTemplates"), "5/5 notes + ⚙ + ★");
         check("80. API P0: window.MebelApp экспортирует workzone", typeof window.MebelApp.calcWorkzone === "function" && typeof window.MebelApp.defaultWorkzone === "function", "workzone exported");
         check("86. Тесты P2: раздельная структура core + ui/dom", typeof window.runCoreFormulaTests === "function" && typeof window.runUiDomTests === "function", "split ok");
-        check("87. API P2: MebelApp v53.0 экспортирует IndexedDB и sync-защиту", !!(window.MebelApp && window.MebelApp.MebelIDB && typeof window.MebelApp.nextMonotonicTs === "function" && typeof window.MebelApp.checkSyncPayloadLimits === "function"), window.MebelApp ? window.MebelApp.version : "");
+        check("87. API v54: MebelApp v54.0 экспортирует IndexedDB, фото, 3D, Прихожую и Гардеробную", !!(window.MebelApp && window.MebelApp.MebelIDB && window.MebelApp.MebelPhotos && typeof window.MebelApp.calcHallway === "function" && typeof window.MebelApp.calcDressing === "function" && typeof window.MebelApp.renderWardrobe3DSvg === "function"), window.MebelApp ? window.MebelApp.version : "");
+        // v54 UI/DOM checks #92-#94
+        var w3dEl = document.getElementById("wSvg3D");
+        var c3dEl = document.getElementById("cSvg3D");
+        var w3dTest = normalizeWardrobe(clone(presets()[3]));
+        renderWardrobe3DSvg(w3dTest, calcWardrobe(w3dTest));
+        var c3dTest = normalizeCabinet(defaultCabinet());
+        renderCabinet3DSvg(c3dTest, calcCabinet(c3dTest));
+        check("92. 3D-аксонометрия v54: шкафы и тумбы рендерят валидный SVG", !!(w3dEl && w3dEl.innerHTML.indexOf("<svg") >= 0 && c3dEl && c3dEl.innerHTML.indexOf("<svg") >= 0), "w3d=" + (w3dEl ? w3dEl.innerHTML.length : 0) + ", c3d=" + (c3dEl ? c3dEl.innerHTML.length : 0));
+        check("93. Фото-вложения v54: MebelPhotos API (лимит 5 фото) и секция фото заявки", !!(typeof MebelPhotos !== "undefined" && MebelPhotos.MAX === 5 && typeof MebelPhotos.getList === "function" && document.getElementById("lPhotosSection")), "max=" + (typeof MebelPhotos !== "undefined" ? MebelPhotos.MAX : 0));
+        var has7Modes = ["kitchen", "wardrobe", "cabinet", "installation", "workzone", "hallway", "dressing"].every(function(mk) {
+          var m = MODES[mk];
+          return !!(m && document.getElementById(m.viewId) && document.getElementById(m.btnId) && document.getElementById(m.prefix + "WorkshopNotes"));
+        });
+        check("94. Навигация v54: все 7 режимов имеют view, кнопку в шапке и заметки для цеха", has7Modes && !!document.getElementById("dFacadeMode") && !!document.getElementById("hFitZonesBtn"), "7/7 modes wired");
       } finally {
         state.curK = savedCurK3; k3DSelection = savedSel3; k3DSelectionProjId = savedSelP3;
       }

@@ -111,6 +111,24 @@ window.MebelApp = window.MebelApp || {};
         furnitureSum: ri.furnitureRounded, extrasSum: ri.extrasSum || 0, indivDeliverySum: ri.deliverySum || 0, indivDeliveryNote: ri.deliveryNote || "", leadId: inst.leadId || "" };
     }
 
+    if (p.kind === "hallway") {
+      var hw = normalizeHallway(p), rh = calcHallway(hw), gh = rh.geo;
+      return { id: hw.id, kind: "hallway", kindRu: "Прихожая", pillCls: "rose", name: hw.name || "Прихожая",
+        dims: gh.W + "×" + gh.effH + "×" + gh.D + " мм (" + gh.zones.map(function(z) { return z.label + " " + z.w; }).join(" + ") + ")",
+        materials: "Корпус: " + getWardrobeMatRu(hw.bodyMat) + " | Фасад: " + getWardrobeMatRu(hw.sameColor ? hw.bodyMat : hw.facadeMat),
+        hardware: (hw.hasBench ? (HW_BENCH_LABELS[hw.benchType] + (hw.hasCushion ? ", сидушка" : "") + (hw.hasSlats ? ", рейки" : "")) : "") + (hw.hasMirror ? ((hw.hasBench ? ", " : "") + HW_MIRROR_LABELS[hw.mirrorType]) : ""),
+        furnitureSum: rh.furnitureRounded, extrasSum: rh.extrasSum || 0, indivDeliverySum: rh.deliverySum || 0, indivDeliveryNote: rh.deliveryNote || "", leadId: hw.leadId || "" };
+    }
+
+    if (p.kind === "dressing") {
+      var dr = normalizeDressing(p), rd = calcDressing(dr), gd = rd.geo;
+      return { id: dr.id, kind: "dressing", kindRu: "Гардеробная", pillCls: "slate", name: dr.name || "Гардеробная",
+        dims: DR_LAYOUT_LABELS[dr.layout] + " (" + gd.walls.map(function(w) { return w.key + ":" + w.len; }).join(" × ") + ", h=" + gd.effH + " мм)",
+        materials: "Корпус: " + getWardrobeMatRu(dr.bodyMat) + (gd.hasFacade ? (" | Фасады ниши: " + getWardrobeMatRu(dr.facadeMat)) : " | Без фасадов"),
+        hardware: dr.rods + " шт., " + dr.shelves + " пол., " + gd.totalDrawers + " ящ." + (gd.hasFacade ? (", " + DR_FACADE_MODE_LABELS[dr.facadeMode] + " " + gd.facDoors + " ств.") : ""),
+        furnitureSum: rd.furnitureRounded, extrasSum: rd.extrasSum || 0, indivDeliverySum: rd.deliverySum || 0, indivDeliveryNote: rd.deliveryNote || "", leadId: dr.leadId || "" };
+    }
+
     if (p.kind === "workzone") {
       var wz = normalizeWorkzone(p), rz = calcWorkzone(wz), gz = rz.geo;
       return { id: wz.id, kind: "workzone", kindRu: "Раб. зона", pillCls: "amber", name: wz.name || "Рабочая зона",

@@ -71,6 +71,20 @@
     --accent-border: #ebd0a6;
     --accent-ring: rgba(190, 116, 24, 0.20);
   }
+  body.mode-hallway {
+    --accent: #b84b62;
+    --accent-hover: #9c3b50;
+    --accent-soft: #fdf2f4;
+    --accent-border: #f0c2cc;
+    --accent-ring: rgba(184, 75, 98, 0.20);
+  }
+  body.mode-dressing {
+    --accent: #5260a3;
+    --accent-hover: #424f8c;
+    --accent-soft: #eef2ff;
+    --accent-border: #c7d2fe;
+    --accent-ring: rgba(82, 96, 163, 0.20);
+  }
 
   /* Тёмная тема: «Тёплый графит» */
   body.theme-dark {
@@ -104,6 +118,8 @@
   body.theme-dark.mode-cabinet { --accent: #9b8fe3; --accent-hover: #ada3ec; --accent-soft: #242136; --accent-border: #443d6b; }
   body.theme-dark.mode-installation { --accent: #4bb8b0; --accent-hover: #5fc7bf; --accent-soft: #182c2b; --accent-border: #2c5754; }
   body.theme-dark.mode-workzone { --accent: #e3a84f; --accent-hover: #edb866; --accent-soft: #302618; --accent-border: #5e4724; }
+  body.theme-dark.mode-hallway { --accent: #e07b8f; --accent-hover: #eb8fa1; --accent-soft: #321d23; --accent-border: #663442; }
+  body.theme-dark.mode-dressing { --accent: #8c99d9; --accent-hover: #9faae3; --accent-soft: #1f2338; --accent-border: #3d4675; }
   * { box-sizing: border-box; }
   html, body { max-width: 100%; overflow-x: clip; }
   body {
@@ -1027,7 +1043,9 @@
   body.ui-desktop #wRightCol,
   body.ui-desktop #cRightCol,
   body.ui-desktop #iRightCol,
-  body.ui-desktop #zRightCol { position: sticky; top: 16px; }
+  body.ui-desktop #zRightCol,
+  body.ui-desktop #hRightCol,
+  body.ui-desktop #dRightCol { position: sticky; top: 16px; }
   
   body.ui-desktop .mobile-sticky-bar,
   body.ui-desktop .mob-view-bar,
@@ -1714,6 +1732,8 @@
 
   /* Режим «Рабочая зона» + фикс 3D шапки */
   .pill.amber { background: #fef3c7; color: #92400e; }
+  .pill.rose { background: #ffe4e6; color: #9f1239; }
+  .pill.slate { background: #e0e7ff; color: #3730a3; }
   .k3d-bar-head, .k3d-zone-tabs, .k3d-swatches { min-width: 0; max-width: 100%; }
   #kSvg3DBox { width: 100%; }
   #kSvg3DBox svg { display: block; width: 100%; height: auto; margin: 0 auto; }
@@ -1721,18 +1741,38 @@
     body.ui-mobile .mode-switch { width: 100%; display: flex; }
     body.ui-mobile .mode-btn { flex: 1 1 0; min-width: 0; padding: 6px 3px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   }
-  @media (min-width: 981px) { #zRightCol { position: sticky; top: 62px; } }
+  @media (min-width: 981px) { #zRightCol, #hRightCol, #dRightCol { position: sticky; top: 62px; } }
   
-  body.ui-mobile #zRightCol { position: static !important; }
+  body.ui-mobile #zRightCol,
+  body.ui-mobile #hRightCol,
+  body.ui-mobile #dRightCol { position: static !important; }
   body.ui-mobile.mview-input #zRightCol,
-  body.ui-mobile.mview-input #zCutCard { display: none !important; }
+  body.ui-mobile.mview-input #zCutCard,
+  body.ui-mobile.mview-input #hRightCol,
+  body.ui-mobile.mview-input #hCutCard,
+  body.ui-mobile.mview-input #dRightCol,
+  body.ui-mobile.mview-input #dCutCard { display: none !important; }
   body.ui-mobile.mview-scheme #zLeftCol,
   body.ui-mobile.mview-scheme #zEstimateCard,
-  body.ui-mobile.mview-scheme #zCutCard { display: none !important; }
+  body.ui-mobile.mview-scheme #zCutCard,
+  body.ui-mobile.mview-scheme #hLeftCol,
+  body.ui-mobile.mview-scheme #hEstimateCard,
+  body.ui-mobile.mview-scheme #hCutCard,
+  body.ui-mobile.mview-scheme #dLeftCol,
+  body.ui-mobile.mview-scheme #dEstimateCard,
+  body.ui-mobile.mview-scheme #dCutCard { display: none !important; }
   body.ui-mobile.mview-estimate #zLeftCol,
-  body.ui-mobile.mview-estimate #zSchemesCard { display: none !important; }
+  body.ui-mobile.mview-estimate #zSchemesCard,
+  body.ui-mobile.mview-estimate #hLeftCol,
+  body.ui-mobile.mview-estimate #hSchemesCard,
+  body.ui-mobile.mview-estimate #dLeftCol,
+  body.ui-mobile.mview-estimate #dSchemesCard { display: none !important; }
   body.client-view #zLeadBar,
-  body.client-view #zAlertsBox { display: none !important; }
+  body.client-view #zAlertsBox,
+  body.client-view #hLeadBar,
+  body.client-view #hAlertsBox,
+  body.client-view #dLeadBar,
+  body.client-view #dAlertsBox { display: none !important; }
 
   /* v46-1: Интерактивный выбор, перестановка и изменение размеров модулей на 3D-аксонометрии */
   .k3d-pick-box { cursor: pointer; }
@@ -2066,6 +2106,8 @@
   body.theme-dark .pill { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
   body.theme-dark .pill.ok { background: var(--ok-soft); color: var(--ok); border-color: #166534; }
   body.theme-dark .pill.amber { background: var(--warn-soft); color: var(--warn); border-color: #6b4e1e; }
+  body.theme-dark .pill.rose { background: #321d23; color: #f4a3b5; border-color: #663442; }
+  body.theme-dark .pill.slate { background: #1f2338; color: #a5b4fc; border-color: #3d4675; }
   body.theme-dark .lead-design-link { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent) !important; }
   body.theme-dark .cloud-update-banner { background: var(--accent-soft); border-color: var(--accent-border); color: var(--text); }
   body.theme-dark .toast { background: #2e2923; color: #f5f0e8; border: 1px solid var(--accent-border); }
@@ -2328,6 +2370,8 @@
   body.client-view #cCutCard,
   body.client-view #iCutCard,
   body.client-view #zCutCard,
+  body.client-view #hCutCard,
+  body.client-view #dCutCard,
   body.client-view .workshop-notes-acc { display: none !important; }
 
   /* 4. Заметки для цеха и монтажа + фикс тёмной темы для итоговых строк тумбы/инсталляции */
@@ -2354,6 +2398,49 @@
     background: var(--accent-soft) !important;
     color: var(--text) !important;
   }
+
+  /* ================= ФОТО ЗАМЕРА И РЕФЕРЕНСЫ (v54) ================= */
+  .photo-bar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 7px; }
+  .photo-thumb-card {
+    position: relative; aspect-ratio: 1 / 1; border-radius: 9px; overflow: hidden;
+    border: 1px solid var(--border); background: var(--surface-alt); cursor: pointer;
+  }
+  .photo-thumb-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-thumb-del {
+    position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 99px;
+    border: none; background: rgba(15, 23, 42, 0.78); color: #fff; font-size: 13px; font-weight: 800;
+    line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .photo-thumb-del:hover { background: var(--danger); }
+  .photo-thumb-sz {
+    position: absolute; left: 3px; bottom: 3px; font-size: 9px; font-weight: 700;
+    background: rgba(15, 23, 42, 0.7); color: #fff; padding: 1px 4px; border-radius: 4px; pointer-events: none;
+  }
+  .photo-lb-overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.84); z-index: 1400;
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .photo-lb-overlay.open { display: flex; }
+  .photo-lb-box {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 14px; max-width: 940px; width: 100%; max-height: 92vh;
+    display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .photo-lb-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 700;
+  }
+  .photo-lb-body {
+    flex: 1; min-height: 220px; display: flex; align-items: center; justify-content: center;
+    background: #0f172a; padding: 10px; overflow: auto;
+  }
+  .photo-lb-body img { max-width: 100%; max-height: 76vh; object-fit: contain; border-radius: 6px; }
+  .photo-print-block { display: none; margin: 10px 0; }
+  .photo-print-title { font-size: 12px; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
+  .photo-print-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .photo-print-item { border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; height: 120px; }
+  .photo-print-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
   /* =====================================================================
      ЕДИНЫЙ БЛОК ПЕЧАТИ PDF (ВСЕГДА ЧИСТАЯ БЕЛАЯ БУМАГА)
@@ -2429,16 +2516,23 @@
     #cPartsDetails:not([open]), #iPartsDetails:not([open]) { display: none !important; }
   
 
-    #zRightCol { position: static !important; }
-    #zLeftCol { display: none !important; }
-    body.ui-mobile #zRightCol, body.ui-mobile #zSchemesCard, body.ui-mobile #zEstimateCard,
-    body.ui-mobile #zCutCard { display: block !important; }
-    body.print-client #zCutCard { display: none !important; }
-    body.print-workshop #zRightCol { display: none !important; }
-    body.print-workshop #zPartsDetails { display: block !important; }
-    #zCutCard { break-inside: auto; }
-    details.editor-wrap:not(#wPartsDetails):not(#cPartsDetails):not(#iPartsDetails):not(#zPartsDetails),
-    #zPartsDetails:not([open]) { display: none !important; }
+    #zRightCol, #hRightCol, #dRightCol { position: static !important; }
+    #zLeftCol, #hLeftCol, #dLeftCol { display: none !important; }
+    body.ui-mobile #zRightCol, body.ui-mobile #zSchemesCard, body.ui-mobile #zEstimateCard, body.ui-mobile #zCutCard,
+    body.ui-mobile #hRightCol, body.ui-mobile #hSchemesCard, body.ui-mobile #hEstimateCard, body.ui-mobile #hCutCard,
+    body.ui-mobile #dRightCol, body.ui-mobile #dSchemesCard, body.ui-mobile #dEstimateCard, body.ui-mobile #dCutCard { display: block !important; }
+    body.print-client #zCutCard,
+    body.print-client #hCutCard,
+    body.print-client #dCutCard { display: none !important; }
+    body.print-workshop #zRightCol,
+    body.print-workshop #hRightCol,
+    body.print-workshop #dRightCol { display: none !important; }
+    body.print-workshop #zPartsDetails,
+    body.print-workshop #hPartsDetails,
+    body.print-workshop #dPartsDetails { display: block !important; }
+    #zCutCard, #hCutCard, #dCutCard { break-inside: auto; }
+    details.editor-wrap:not(#wPartsDetails):not(#cPartsDetails):not(#iPartsDetails):not(#zPartsDetails):not(#hPartsDetails):not(#dPartsDetails),
+    #zPartsDetails:not([open]), #hPartsDetails:not([open]), #dPartsDetails:not([open]) { display: none !important; }
   
 
     .k3d-sel-overlay, .k3d-edit-bar { display: none !important; }
@@ -2467,9 +2561,12 @@
     .svg-box { background: #ffffff !important; border-color: #cbd5e1 !important; }
   
 
-    body.print-workshop .workshop-notes-print.has-notes { display: block !important; }
+    body.print-workshop .workshop-notes-print.has-notes,
+    body.print-workshop .photo-print-block.has-photos { display: block !important; }
     body.print-client .workshop-notes-print,
+    body.print-client .photo-print-block,
     .workshop-notes-acc,
+    .photo-acc,
     .sb-collapse-btn,
     .mob-hdr-actions { display: none !important; }
   
