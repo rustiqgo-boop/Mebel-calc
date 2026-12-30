@@ -1276,8 +1276,14 @@ window.MebelApp = window.MebelApp || {};
         );
       }
     } else if (z.counterType === "skif38") {
-      var topOpt = optimizeLinearCut([{ len: g.deskW }], kex.top1500, kex.top3000, kex.top4200, false);
-      add("Столешница «Скиф» 38 мм (" + (g.deskW / 1000).toFixed(2) + " м)", topOpt.desc, topOpt.cost);
+      var wzDepth = g.deskTotalD || g.deskD || 600;
+      var topOpt = (wzDepth > 650 && typeof calcCountertop38ForDepth === "function")
+        ? calcCountertop38ForDepth([{ len: g.deskW }], COUNTERTOP_META.skif38, kex, wzDepth)
+        : null;
+      if (!topOpt || !topOpt.matchedWide) {
+        topOpt = optimizeLinearCut([{ len: g.deskW }], kex.top1500, kex.top3000, kex.top4200, false);
+      }
+      add("Столешница «Скиф» 38 мм (" + (g.deskW / 1000).toFixed(2) + " м" + (topOpt.matchedWide ? (", гл. " + topOpt.depthUsed) : "") + ")", topOpt.desc, topOpt.cost);
     } else if (String(z.counterType).indexOf("compact12_") === 0) {
       var ser = z.counterType.replace("compact12_", "");
       var c12Opt = optimizeCompact12Cut([{ len: g.deskW }], ser, kex, false);

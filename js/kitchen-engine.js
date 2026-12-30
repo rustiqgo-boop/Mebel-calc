@@ -467,6 +467,83 @@ window.MebelApp = window.MebelApp || {};
     return { cost: cost, c15: c15, c30: c30, c42: c42, totalMm: totalMm, desc: desc };
   }
 
+  // Подбор столешницы 38 мм с учётом доступных глубин (600 / 800 / 900 / 1200 мм) и длин (3000 / 4100 / 4200 мм)
+  function calcCountertop38ForDepth(pieces, cInfo, ex, reqDepthMm) {
+    var pfx = (cInfo && cInfo.pfx) || "top";
+    var longLen = (cInfo && cInfo.longLen) || 4200;
+    var depthNeed = Number(reqDepthMm) || 600;
+    var fmts = (cInfo && cInfo.formats38) || { 600: [1500, 3000, longLen] };
+
+    function priceFor(lenMm, depthMm) {
+      if (depthMm === 600) {
+        if (lenMm === 4100) return Number(ex[pfx + "4100"]) || Number(ex[pfx + "4200"]) || 0;
+        return Number(ex[pfx + lenMm]) || 0;
+      }
+      return Number(ex[pfx + lenMm + "x" + depthMm]) || 0;
+    }
+
+    // Если требуется широкая столешница (> 650 мм), ищем минимальную подходящую глубину с заполненной ценой
+    if (depthNeed > 650) {
+      var wideDepths = Object.keys(fmts).map(Number).filter(function(d) { return d >= depthNeed && d > 600; }).sort(function(a, b) { return a - b; });
+      for (var wi = 0; wi < wideDepths.length; wi++) {
+        var wd = wideDepths[wi];
+        var lens = fmts[wd] || [];
+        var has30 = lens.indexOf(3000) >= 0 && priceFor(3000, wd) > 0;
+        var longL = lens.indexOf(4200) >= 0 ? 4200 : (lens.indexOf(4100) >= 0 ? 4100 : 0);
+        var hasLong = longL > 0 && priceFor(longL, wd) > 0;
+        if (!has30 && !hasLong) continue;
+
+        var p30w = priceFor(3000, wd);
+        var pLw = longL ? priceFor(longL, wd) : 0;
+        var c30w = 0, cLw = 0, costW = 0;
+        (pieces || []).forEach(function(pc) {
+          var rem = Math.round(pc.len || 0);
+          while (rem > 0) {
+            if (rem <= 3000 && has30) {
+              c30w++; costW += p30w; rem = 0;
+            } else if (hasLong && rem <= longL) {
+              cLw++; costW += pLw; rem = 0;
+            } else if (has30) {
+              c30w++; costW += p30w; rem -= 3000;
+            } else {
+              cLw++; costW += pLw; rem -= longL;
+            }
+          }
+        });
+        var dParts = [];
+        if (cLw > 0) dParts.push(cLw + " " + pluralRu(cLw, "лист", "листа", "листов") + " (" + longL + "×" + wd + ")");
+        if (c30w > 0) dParts.push(c30w + " " + pluralRu(c30w, "лист", "листа", "листов") + " (3000×" + wd + ")");
+        return { cost: costW, desc: dParts.join(" + "), depthUsed: wd, matchedWide: true };
+      }
+      // Fallback: если широкие цены в прайсе ещё не заполнены (0) — прежний расчёт ×2 от 600 мм
+      var baseFallback = calcCountertop38ForDepth(pieces, cInfo, ex, 600);
+      return { cost: baseFallback.cost * 2, desc: baseFallback.desc + " ×2 (шир.)", depthUsed: 600, matchedWide: false };
+    }
+
+    // Стандартная глубина 600 мм (с поддержкой длины 4100 мм для Form & Style)
+    var p15 = priceFor(1500, 600);
+    var p30 = priceFor(3000, 600);
+    var pLong = priceFor(longLen, 600);
+    if (longLen === 4100) {
+      // Для Form & Style 4100 мм: кусок > 4100 мм разбивается (а кусок 3001..4100 мм идёт в 1 лист 4.1 м)
+      var normPcs = [];
+      (pieces || []).forEach(function(pc) {
+        var rem = Math.round(pc.len || 0);
+        while (rem > 4100) { normPcs.push({ len: 3000 }); rem -= 3000; }
+        if (rem > 0) normPcs.push({ len: rem });
+      });
+      var optFs = optimizeLinearCut(normPcs, p15, p30, pLong, false);
+      optFs.desc = optFs.desc.replace(/\(4\.2 м\)/g, "(4.1 м)");
+      optFs.depthUsed = 600;
+      optFs.matchedWide = false;
+      return optFs;
+    }
+    var optStd = optimizeLinearCut(pieces, p15, p30, pLong, false);
+    optStd.depthUsed = 600;
+    optStd.matchedWide = false;
+    return optStd;
+  }
+
   // Положение мойки [s0, s1] в локальных координатах t:
   // в угловом модуле ставится примерно над видимой дверью (с небольшим заходом к глухой зоне только для узкого Угл-900)
   function getSinkSpan(it) {
@@ -2592,8 +2669,7 @@ window.MebelApp = window.MebelApp || {};
       var cInfo = COUNTERTOP_META[cType] || COUNTERTOP_META.skif38;
 
       if (cInfo.kind === "38") {
-        var pfx38 = cInfo.pfx || "top";
-        var topOpt = optimizeLinearCut(counterPieces, Number(ex[pfx38 + "1500"]) || 0, Number(ex[pfx38 + "3000"]) || 0, Number(ex[pfx38 + "4200"]) || 0, false);
+        var topOpt = calcCountertop38ForDepth(counterPieces, cInfo, ex, 600);
         var topName = counterPieces.length > 1
           ? (cInfo.label + " (" + pcsLabel + " = " + totM + " м)")
           : (cInfo.label + " (" + totM + " м)");
@@ -2762,10 +2838,8 @@ window.MebelApp = window.MebelApp || {};
       var islLenM = (isl.length / 1000).toFixed(2);
       var islDimStr = isl.length + "×" + isl.topDepth + " мм" + (isl.legroom > 0 ? (", свес " + isl.legroom + " мм") : "");
       if (cInfoI.kind === "38") {
-        var pfx38I = cInfoI.pfx || "top";
-        var multI = isl.topDepth > 650 ? 2 : 1;
-        var topOptI = optimizeLinearCut([{ len: isl.length }], Number(ex[pfx38I + "1500"]) || 0, Number(ex[pfx38I + "3000"]) || 0, Number(ex[pfx38I + "4200"]) || 0, false);
-        add("Остров: " + cInfoI.label + " (" + islDimStr + (multI > 1 ? ", шир." : "") + ")", topOptI.desc + (multI > 1 ? " ×2 (шир.)" : ""), topOptI.cost * multI);
+        var topOptI = calcCountertop38ForDepth([{ len: isl.length }], cInfoI, ex, isl.topDepth);
+        add("Остров: " + cInfoI.label + " (" + islDimStr + (topOptI.matchedWide ? (", гл. " + topOptI.depthUsed) : (isl.topDepth > 650 ? ", шир." : "")) + ")", topOptI.desc, topOptI.cost);
       } else if (cInfoI.kind === "c12") {
         var wideI = isl.topDepth > 650;
         var compOptI = optimizeCompact12Cut([{ len: isl.length }], cInfoI.c12Series || "e1", ex, wideI);

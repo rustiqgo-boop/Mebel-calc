@@ -342,6 +342,21 @@ window.MebelApp = window.MebelApp || {};
       var defCp55 = defaultCompanyProfile();
       var mLbl55 = (typeof MebelBrandedKP !== "undefined" && MebelBrandedKP) ? MebelBrandedKP.formatMountLabelClean("separate_10") : "";
       check("95. Брендированное КП v55: дефолты (1,5–2 месяца, 12 месяцев) и монтаж +10% без суммы", defCp55.leadTime === "1,5–2 месяца" && defCp55.warranty === "12 месяцев" && mLbl55.indexOf("+10%") >= 0 && mLbl55.indexOf("₽") < 0 && mLbl55.indexOf("(") < 0, mLbl55);
+      var ex55 = defaultPrices().kitchen.extras;
+      var reqTopKeys = [
+        "top3000x800", "top4200x800", "top3000x900", "top4200x900", "top3000x1200", "top4200x1200",
+        "slotex38_e0_3000x1200",
+        "slotex38_e1_3000x800", "slotex38_e1_4200x800", "slotex38_e1_3000x1200", "slotex38_e1_4200x1200",
+        "slotex38_e2_3000x800", "slotex38_e2_4200x800", "slotex38_e2_3000x1200", "slotex38_e2_4200x1200",
+        "slotex38_e3_3000x800", "slotex38_e3_4200x800", "slotex38_e3_3000x1200", "slotex38_e3_4200x1200",
+        "formstyle38_3000", "formstyle38_3000x1200", "formstyle38_4100"
+      ];
+      check("98. Прайс столешниц: все 22 запрошенных формата СКИФ / Slotex E0–E3 / Form&Style", reqTopKeys.every(function(k) { return ex55[k] !== undefined; }), reqTopKeys.length + " keys ok");
+      var testEx55 = Object.assign(clone(ex55), { top3000x900: 19500, slotex38_e1_4200x1200: 44000, formstyle38_4100: 27000 });
+      var tSkif900 = calcCountertop38ForDepth([{ len: 2400 }], COUNTERTOP_META.skif38, testEx55, 850);
+      var tSlotex1200 = calcCountertop38ForDepth([{ len: 3600 }], COUNTERTOP_META.slotex38_e1, testEx55, 1000);
+      var tFs4100 = calcCountertop38ForDepth([{ len: 3800 }], COUNTERTOP_META.formstyle38, testEx55, 600);
+      check("99. Расчёт столешниц 38 мм: Скиф 3000×900, Slotex E1 4200×1200, Form&Style 4100×600", tSkif900.cost === 19500 && tSkif900.depthUsed === 900 && tSlotex1200.cost === 44000 && tSlotex1200.depthUsed === 1200 && tFs4100.cost === 27000 && tFs4100.desc.indexOf("4.1 м") >= 0, tSkif900.desc + " | " + tFs4100.desc);
     } finally {
       state.prices = savedPrices;
     }
