@@ -384,9 +384,10 @@ window.MebelApp = window.MebelApp || {};
           localNewerLeft = true;
         }
 
+        var hasSkipWarn = Array.isArray(data.warnings) && data.warnings.length > 0;
         syncCfg.lastSyncAt = Date.now();
-        syncCfg.pending = localNewerLeft && !(Array.isArray(data.warnings) && data.warnings.length > 0);
-        syncRuntime.error = "";
+        syncCfg.pending = localNewerLeft || hasSkipWarn;
+        syncRuntime.error = hasSkipWarn ? ("Предупреждение сервера: " + data.warnings.join("; ")) : "";
         writeSyncCfg(syncCfg);
         writeStore({
           prices: state.prices,
@@ -413,15 +414,14 @@ window.MebelApp = window.MebelApp || {};
           }
         }
 
-        if (data.warnings && data.warnings.length) {
-          toast("Синхронизировано (с предупреждением)");
+        if (hasSkipWarn) {
+          toast("Синхронизировано с предупреждением — проверьте статус облака", 4000);
         } else if (manual) {
           toast("Общая память обновлена: " + state.projects.length + " шт.");
         }
-        var hasSkipWarn = Array.isArray(data.warnings) && data.warnings.length > 0;
         if (localNewerLeft && !hasSkipWarn && syncRuntime.autoChainCount < 2) {
           syncRuntime.queued = true;
-        } else if (!localNewerLeft) {
+        } else if (!localNewerLeft && !hasSkipWarn) {
           syncRuntime.autoChainCount = 0;
         }
       })

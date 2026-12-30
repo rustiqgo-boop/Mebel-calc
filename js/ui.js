@@ -5427,7 +5427,9 @@ window.MebelApp = window.MebelApp || {};
       deleted: state.deleted || {}
     };
     var b = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
-    var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "mebel_backup_2026.json"; a.click();
+    var url = URL.createObjectURL(b);
+    var a = document.createElement("a"); a.href = url; a.download = "mebel_backup_2026.json"; a.click();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
     toast("Бэкап выгружен");
   });
   document.getElementById("pImportInput").addEventListener("change", function(e) {
@@ -5657,6 +5659,13 @@ window.MebelApp = window.MebelApp || {};
   });
 
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    var hadSwController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", function() {
+      if (hadSwController) {
+        toast("Доступно обновление приложения — перезагрузите страницу", 5000);
+      }
+      hadSwController = true;
+    });
     window.addEventListener("load", function() {
       navigator.serviceWorker.register("./sw.js").catch(function() {});
     });
@@ -6763,7 +6772,7 @@ window.MebelApp = window.MebelApp || {};
     toast("Индексация выполнена (" + sign + pct + "%, обновлено позиций: " + changed + ")");
   });
 
-  // 6. Встроенный самотест формул (76 эталонных проверок)
+  // 6. Встроенный самотест формул (80 эталонных проверок)
   function runFormulaSelfTest() {
     var savedPrices = state.prices;
     state.prices = defaultPrices();
@@ -7161,6 +7170,22 @@ window.MebelApp = window.MebelApp || {};
         autoBuildKitchen(kWmAuto2);
         var wmAutoMod = kWmAuto2.modsA.find(function(m) { return m.type === "washer"; });
         check("76. Кухня v51: авторасстановка стиральной машины без фасадов (ap.washer=2, 620 мм)", !!(wmAutoMod && wmAutoMod.noFacade && wmAutoMod.width === 620 && wmAutoMod.doors === 0), wmAutoMod ? ("w=" + wmAutoMod.width + ", noFac=" + wmAutoMod.noFacade) : "none");
+        // v51.1 P0 checks #77-#80
+        var cGlMix = normalizeCabinet(Object.assign(defaultCabinet(), {
+          facadeMat: "glass_plain", sameColor: false
+        }));
+        var rCGlMix = calcCabinet(cGlMix);
+        var hasDrBodyParts = rCGlMix.cutGroups[0] && rCGlMix.cutGroups[0].partsCount === (rCGlMix.partList.bodyParts.length + rCGlMix.partList.drawerFacParts.length);
+        var hasDrGlassNote = rCGlMix.lines.some(function(l) { return l.name.indexOf("Фасады ящиков: ЛДСП в цвет корпуса") >= 0; });
+        check("77. Тумба P0: стеклянный фасад + ящики — фасады ящиков учтены в раскрое ЛДСП", hasDrBodyParts && hasDrGlassNote && rCGlMix.geo.glassArea > 0, "parts=" + (rCGlMix.cutGroups[0] ? rCGlMix.cutGroups[0].partsCount : 0));
+        var cGlOnlyDr = normalizeCabinet(Object.assign(defaultCabinet(), {
+          facadeMat: "glass_plain", sameColor: false,
+          sections: [createCabinetSection("drawers", 1200, { drawers: 2, drawerCols: 2 })]
+        }));
+        var rCGlOnlyDr = calcCabinet(cGlOnlyDr);
+        check("78. Тумба P0: стекло + только ящики — фасады в ЛДСП и предупреждение", rCGlOnlyDr.warnings.some(function(w) { return w.text.indexOf("ящиками учтены фасады ЛДСП") >= 0; }) && !rCGlOnlyDr.lines.some(function(l) { return l.name.indexOf("Стекло") >= 0; }), "warns=" + rCGlOnlyDr.warnings.length);
+        check("79. Безопасность P0: esc() экранирует одинарную кавычку", esc("a'b\"<>&") === "a&#39;b&quot;&lt;&gt;&amp;", esc("a'b"));
+        check("80. API P0: window.MebelApp экспортирует workzone", typeof window.MebelApp.calcWorkzone === "function" && typeof window.MebelApp.defaultWorkzone === "function", "workzone exported");
       } finally {
         state.curK = savedCurK3; k3DSelection = savedSel3; k3DSelectionProjId = savedSelP3;
       }
@@ -7233,7 +7258,7 @@ window.MebelApp = window.MebelApp || {};
 
 /* Экспорт публичного API в единое пространство имён window.MebelApp */
 window.MebelApp = Object.assign(window.MebelApp || {}, {
-  version: "51.0-modular",
+  version: "51.1-modular",
   openBundleKpModal: openBundleKpModal,
   openKpCompareModal: openKpCompareModal,
   renderClientCard: renderClientCard,
@@ -7249,6 +7274,10 @@ window.MebelApp = Object.assign(window.MebelApp || {}, {
   normalizeInstallation: normalizeInstallation,
   calcInstallation: calcInstallation,
   renderInstallation: renderInstallation,
+  defaultWorkzone: defaultWorkzone,
+  normalizeWorkzone: normalizeWorkzone,
+  calcWorkzone: calcWorkzone,
+  renderWorkzone: renderWorkzone,
   state: state,
   syncCfg: syncCfg,
   syncRuntime: syncRuntime,

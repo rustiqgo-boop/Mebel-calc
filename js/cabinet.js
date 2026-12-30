@@ -235,7 +235,7 @@ window.MebelApp = window.MebelApp || {};
   }
 
   function buildCabinetParts(c, g) {
-    var bodyParts = [], facParts = [];
+    var bodyParts = [], facParts = [], drawerFacParts = [];
     function pushPart(arr, name, shortName, l, width, qty, cat, grainNote) {
       var ll = Math.max(10, Math.round(l)), ww = Math.max(10, Math.round(width)), q = Math.max(0, Math.floor(qty));
       if (q <= 0) return;
@@ -275,12 +275,13 @@ window.MebelApp = window.MebelApp || {};
         var facW = Math.max(100, Math.round(sp.wMm / drCols) - 4);
         var facH = Math.max(60, Math.round(g.H / drRows) - 4);
         pushPart(facParts, "Фасад ящика " + tag, "Ф.ящ." + tag, facW, facH, drTot, "facade", "вдоль ширины");
+        pushPart(drawerFacParts, "Фасад ящика " + tag, "Ф.ящ." + tag, facW, facH, drTot, "facade", "вдоль ширины");
       } else if (sp.type === "open" && sp.shelves > 0) {
         pushPart(bodyParts, "Полка ниши " + tag, "Пол." + tag, sp.clearW, g.shelfD, sp.shelves, "shelf", "вдоль ширины");
       }
     });
     function sumArea(arr) { return arr.reduce(function(s, p) { return s + (p.l * p.w) / 1e6; }, 0); }
-    return { bodyParts: bodyParts, facParts: facParts, bodyArea: sumArea(bodyParts), facArea: sumArea(facParts) };
+    return { bodyParts: bodyParts, facParts: facParts, drawerFacParts: drawerFacParts, bodyArea: sumArea(bodyParts), facArea: sumArea(facParts), drawerFacArea: sumArea(drawerFacParts) };
   }
 
   function calcCabinet(c) {
@@ -299,6 +300,10 @@ window.MebelApp = window.MebelApp || {};
     function add(n, q, s) { lines.push({ name: n, qty: q, sum: s }); total += s; }
 
     var facIsLdsp = ["uvadrev_plain", "uvadrev_wood", "egger_plain", "egger_wood"].indexOf(c.facadeMat) >= 0;
+    var facIsGlass = (c.facadeMat === "glass_plain" || c.facadeMat === "glass_rib");
+    var glassDrToBody = facIsGlass && pList.drawerFacParts && pList.drawerFacParts.length > 0;
+    var effBodyParts = glassDrToBody ? pList.bodyParts.concat(pList.drawerFacParts) : pList.bodyParts;
+    var effBodyArea = pList.bodyArea + (glassDrToBody ? pList.drawerFacArea : 0);
     var bodyFmt = getSheetFormat(c.bodyMat, wp);
     var facFmt = facIsLdsp ? getSheetFormat(c.facadeMat, wp) : null;
 
@@ -309,8 +314,8 @@ window.MebelApp = window.MebelApp || {};
       combPack.groupKey = "combined";
       cutGroups.push(combPack);
     } else {
-      var bodyPack = packSheets2D(pList.bodyParts, c.bodyMat, bodyFmt, kerf, trim, grainMode);
-      bodyPack.groupTitle = "Корпус ЛДСП";
+      var bodyPack = packSheets2D(effBodyParts, c.bodyMat, bodyFmt, kerf, trim, grainMode);
+      bodyPack.groupTitle = glassDrToBody ? "Корпус ЛДСП (+ фасады ящиков)" : "Корпус ЛДСП";
       bodyPack.groupKey = "body";
       cutGroups.push(bodyPack);
       if (facIsLdsp && pList.facParts.length > 0) {
@@ -333,9 +338,12 @@ window.MebelApp = window.MebelApp || {};
       var sc = sheetsWhole(cutGroups[0], pList.bodyArea + pList.facArea, bodyFmt);
       add("ЛДСП корпус + фасад (" + bodyFmt.label + (c.counterType === "ldsp" ? ", вкл. накладку" : "") + ")", sc.used + " л. (" + combArea.toFixed(2) + " м²" + (useCutInPrice ? ", по раскрою" : ", раскрой: " + sc.mapSheets + " л.") + ")", sc.used * wp[c.bodyMat]);
     } else {
-      var bAreaW = pList.bodyArea * wasteMult;
-      var sb = sheetsWhole(cutGroups[0], pList.bodyArea, bodyFmt);
-      add("ЛДСП корпус (" + bodyFmt.label + (c.counterType === "ldsp" ? ", вкл. накладку" : "") + ")", sb.used + " л. (" + bAreaW.toFixed(2) + " м²" + (useCutInPrice ? ", по раскрою" : ", раскрой: " + sb.mapSheets + " л.") + ")", sb.used * wp[c.bodyMat]);
+      var bAreaW = effBodyArea * wasteMult;
+      var sb = sheetsWhole(cutGroups[0], effBodyArea, bodyFmt);
+      var bExtraNotes = [];
+      if (c.counterType === "ldsp") bExtraNotes.push("вкл. накладку");
+      if (glassDrToBody) bExtraNotes.push("вкл. фасады ящ.");
+      add("ЛДСП корпус (" + bodyFmt.label + (bExtraNotes.length ? (", " + bExtraNotes.join(", ")) : "") + ")", sb.used + " л. (" + bAreaW.toFixed(2) + " м²" + (useCutInPrice ? ", по раскрою" : ", раскрой: " + sb.mapSheets + " л.") + ")", sb.used * wp[c.bodyMat]);
       if (g.facArea > 0) {
         if (facIsLdsp) {
           var fAreaW = pList.facArea * wasteMult;
@@ -343,10 +351,17 @@ window.MebelApp = window.MebelApp || {};
           add("ЛДСП фасад (" + facFmt.label + ")", sf.used + " л. (" + fAreaW.toFixed(2) + " м²" + (useCutInPrice ? ", по раскрою" : ", раскрой: " + sf.mapSheets + " л.") + ")", sf.used * wp[c.facadeMat]);
         } else if (["film_plain", "film_milled", "enamel_plain", "enamel_milled"].indexOf(c.facadeMat) >= 0) {
           add("Фасад (" + getWardrobeMatRu(c.facadeMat) + ")", g.facArea.toFixed(2) + " м²", Math.round(g.facArea * wp[c.facadeMat]));
-        } else if (c.facadeMat === "glass_plain" || c.facadeMat === "glass_rib") {
-          var glUseArea = g.glassArea > 0 ? g.glassArea : g.facArea;
-          add("Фасад (" + getWardrobeMatRu(c.facadeMat) + ")", glUseArea.toFixed(2) + " м²", Math.round(glUseArea * wp[c.facadeMat]));
-          if (g.glassPerimM > 0) add("Металл. профиль фасада", g.glassPerimM.toFixed(2) + " м", Math.round(g.glassPerimM * wp.profilePerM));
+        } else if (facIsGlass) {
+          if (g.glassArea > 0) {
+            add("Фасад (" + getWardrobeMatRu(c.facadeMat) + ")", g.glassArea.toFixed(2) + " м²", Math.round(g.glassArea * wp[c.facadeMat]));
+            if (g.glassPerimM > 0) add("Металл. профиль фасада", g.glassPerimM.toFixed(2) + " м", Math.round(g.glassPerimM * wp.profilePerM));
+          }
+          if (glassDrToBody) {
+            add("↳ Фасады ящиков: ЛДСП в цвет корпуса (" + bodyFmt.label + ")", "в ЛДСП (" + pList.drawerFacArea.toFixed(2) + " м²)", 0);
+            if (g.glassArea <= 0) {
+              g.warnings.push({ level: "warn", text: "Стеклянный фасад применяется к распашным и откидным дверям — для секций с ящиками учтены фасады ЛДСП в цвет корпуса." });
+            }
+          }
         }
       }
     }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "mebel-calc-pwa-v51-1";
+const CACHE_NAME = "mebel-calc-pwa-v51-2";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -63,24 +63,26 @@ self.addEventListener("fetch", (event) => {
       } catch (e) {
         if (timer) clearTimeout(timer);
         const cached = await caches.match("./index.html");
-        return cached || (await caches.match("./")) || Response.error();
+        return cached || (await caches.match(event.request, { ignoreSearch: true })) || (await caches.match("./")) || Response.error();
       }
     })());
     return;
   }
 
+  // Stale-While-Revalidate для статических ресурсов (JS/CSS/иконки)
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
-        .then((resp) => {
-          if (resp && resp.status === 200) {
-            const copy = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return resp;
-        })
-        .catch(() => caches.match(event.request).then((r) => r || Response.error()));
-    })
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(event.request).then((cached) => {
+        const netFetch = fetch(event.request)
+          .then((resp) => {
+            if (resp && resp.status === 200) {
+              cache.put(event.request, resp.clone());
+            }
+            return resp;
+          })
+          .catch(() => cached || Response.error());
+        return cached || netFetch;
+      })
+    )
   );
 });

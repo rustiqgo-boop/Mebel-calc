@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "Калькулятор мебели 2026 — Кухни и Шкафы",
+  "name": "Калькулятор мебели 2026 — Кухни, Шкафы, Тумбы",
   "short_name": "МебельПро",
-  "description": "Расчёт стоимости, 2D/3D-схемы кухонь и шкафов, карты раскроя ЛДСП. Работает офлайн.",
+  "description": "Расчёт стоимости, 2D/3D-схемы кухонь, шкафов, тумб, инсталляций и рабочих зон, карты раскроя ЛДСП. Работает офлайн.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f1f5f9",
-  "theme_color": "#2563eb",
+  "background_color": "#f3f4f7",
+  "theme_color": "#c48035",
   "lang": "ru",
   "categories": [
     "business",

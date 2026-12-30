@@ -26,6 +26,7 @@ window.MebelApp = window.MebelApp || {};
   var H_COUNTER_COMPACT = 12; // Компакт-плита 12 мм (Slotex / Form & Style)
 
   var memStore = null;
+  var lastStorageWarnAt = 0;
   function readStore() {
     try {
       var r = window.localStorage.getItem(LS_KEY);
@@ -35,19 +36,42 @@ window.MebelApp = window.MebelApp || {};
       return memStore;
     } catch (e) { return memStore; }
   }
-  function writeStore(o) { memStore = o; try { window.localStorage.setItem(LS_KEY, JSON.stringify(o)); } catch (e) {} }
+  function writeStore(o) {
+    memStore = o;
+    var serialized;
+    try { serialized = JSON.stringify(o); } catch (e) { return false; }
+    try {
+      window.localStorage.setItem(LS_KEY, serialized);
+      return true;
+    } catch (e) {
+      // Пробуем освободить место, удалив устаревший ключ предыдущей версии
+      try {
+        window.localStorage.removeItem(LS_PREV_KEY);
+        window.localStorage.setItem(LS_KEY, serialized);
+        return true;
+      } catch (e2) {
+        var now = Date.now();
+        if (now - lastStorageWarnAt > 8000) {
+          lastStorageWarnAt = now;
+          toast("⚠ Память браузера заполнена! Сохраните JSON-бэкап в разделе «Проекты».", 6000);
+        }
+        return false;
+      }
+    }
+  }
   function fmt(n) { return Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽"; }
   function round1000(n) { return Math.round((n || 0) / 1000) * 1000; }
   function uid() { return "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
-  function toast(msg) {
+  function toast(msg, durationMs) {
     var el = document.getElementById("toast");
+    if (!el) return;
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(toast._t);
-    toast._t = setTimeout(function() { el.classList.remove("show"); }, 2200);
+    toast._t = setTimeout(function() { el.classList.remove("show"); }, Math.max(1200, Number(durationMs) || 2200));
   }
-  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
 
   /* =====================================================================
      ПРАЙСЫ 2026
