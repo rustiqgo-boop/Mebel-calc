@@ -469,29 +469,7 @@ window.MebelApp = window.MebelApp || {};
     if (!forceNew && lead.linkedProjectId) {
       var existingProj = state.projects.find(function(p) { return p.id === lead.linkedProjectId && p.kind !== "lead"; });
       if (existingProj) {
-        if (existingProj.kind === "kitchen") {
-          state.curK = normalizeKitchen(clone(existingProj));
-          resetHistoryStack("kitchen", state.curK);
-          setMode("kitchen");
-        } else if (existingProj.kind === "cabinet") {
-          state.curC = normalizeCabinet(clone(existingProj));
-          resetHistoryStack("cabinet", state.curC);
-          setMode("cabinet");
-        } else if (existingProj.kind === "installation") {
-          state.curI = normalizeInstallation(clone(existingProj));
-          resetHistoryStack("installation", state.curI);
-          setMode("installation");
-        } else if (existingProj.kind === "workzone") {
-          state.curZ = normalizeWorkzone(clone(existingProj));
-          resetHistoryStack("workzone", state.curZ);
-          setMode("workzone");
-        } else {
-          state.curW = normalizeWardrobe(clone(existingProj));
-          resetHistoryStack("wardrobe", state.curW);
-          setMode("wardrobe");
-        }
-        hideCloudUpdateBanner();
-        setTab("calc");
+        openProjectInCalc(existingProj);
         refreshCalcLeadSelectors();
         toast("Открыт привязанный расчёт: " + existingProj.name);
         return;
@@ -1046,8 +1024,9 @@ window.MebelApp = window.MebelApp || {};
     bEl.addEventListener("click", function(e) {
       var ws = e.target.getAttribute("data-lead-write-sum");
       if (ws) {
-        var obj = ws === "kitchen" ? state.curK : (ws === "cabinet" ? state.curC : (ws === "installation" ? state.curI : (ws === "workzone" ? state.curZ : state.curW)));
-        var sumV = ws === "kitchen" ? calcKitchen(obj).rounded : (ws === "cabinet" ? calcCabinet(obj).rounded : (ws === "installation" ? calcInstallation(obj).rounded : (ws === "workzone" ? calcWorkzone(obj).rounded : calcWardrobe(obj).rounded)));
+        var wsDef = getModeDef(ws, "wardrobe");
+        var obj = state[wsDef.curKey];
+        var sumV = wsDef.calc(obj).rounded;
         syncEstimateToLinkedLead(obj, sumV, true);
         toast("Сумма " + fmt(sumV) + " записана в заявку (статус: КП отправлено)");
         return;
@@ -1060,11 +1039,8 @@ window.MebelApp = window.MebelApp || {};
       }
       var unl = e.target.getAttribute("data-lead-unlink");
       if (unl) {
-        if (unl === "kitchen" && state.curK) delete state.curK.leadId;
-        if (unl === "wardrobe" && state.curW) delete state.curW.leadId;
-        if (unl === "cabinet" && state.curC) delete state.curC.leadId;
-        if (unl === "installation" && state.curI) delete state.curI.leadId;
-        if (unl === "workzone" && state.curZ) delete state.curZ.leadId;
+        var unlObj = getCurProject(unl);
+        if (unlObj) delete unlObj.leadId;
         refreshCalcLeadSelectors();
         saveDraftDebounced();
         toast("Заявка отвязана от расчёта");

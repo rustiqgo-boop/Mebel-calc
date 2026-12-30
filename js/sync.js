@@ -74,7 +74,7 @@ window.MebelApp = window.MebelApp || {};
   state.curC = normalizeCabinet(clone((savedDraft && savedDraft.curC) ? savedDraft.curC : baseC));
   state.curI = normalizeInstallation(clone((savedDraft && savedDraft.curI) ? savedDraft.curI : baseI));
   state.curZ = normalizeWorkzone(clone((savedDraft && savedDraft.curZ) ? savedDraft.curZ : baseZ));
-  if (savedDraft && ["kitchen", "wardrobe", "cabinet", "installation", "workzone"].indexOf(savedDraft.mode) >= 0) state.mode = savedDraft.mode;
+  if (savedDraft && isValidMode(savedDraft.mode)) state.mode = savedDraft.mode;
   if (!state.curK.appliances) state.curK.appliances = defaultAppliances();
 
   var draftTimer = null;
@@ -108,24 +108,17 @@ window.MebelApp = window.MebelApp || {};
   }
 
   function updateDirtyIndicators() {
-    var kDirty = isProjectDirty(state.curK);
-    var wDirty = isProjectDirty(state.curW);
-    var cDirty = isProjectDirty(state.curC);
-    var iDirty = isProjectDirty(state.curI);
-    var zDirty = isProjectDirty(state.curZ);
-    var kb = document.getElementById("kSaveBtn");
-    var wb = document.getElementById("wSaveBtn");
-    var cb = document.getElementById("cSaveBtn");
-    var ib = document.getElementById("iSaveBtn");
-    var zb = document.getElementById("zSaveBtn");
-    if (kb) { kb.textContent = kDirty ? "Сохранить •" : "Сохранить"; kb.classList.toggle("btn-dirty", kDirty); }
-    if (wb) { wb.textContent = wDirty ? "Сохранить •" : "Сохранить"; wb.classList.toggle("btn-dirty", wDirty); }
-    if (cb) { cb.textContent = cDirty ? "Сохранить •" : "Сохранить"; cb.classList.toggle("btn-dirty", cDirty); }
-    if (ib) { ib.textContent = iDirty ? "Сохранить •" : "Сохранить"; ib.classList.toggle("btn-dirty", iDirty); }
-    if (zb) { zb.textContent = zDirty ? "Сохранить •" : "Сохранить"; zb.classList.toggle("btn-dirty", zDirty); }
+    var dirtyByMode = {};
+    MODE_KEYS.forEach(function(mk) {
+      var def = MODES[mk];
+      var isD = isProjectDirty(state[def.curKey]);
+      dirtyByMode[mk] = isD;
+      var btn = document.getElementById(def.saveBtnId);
+      if (btn) { btn.textContent = isD ? "Сохранить •" : "Сохранить"; btn.classList.toggle("btn-dirty", isD); }
+    });
     var msbSave = document.getElementById("msbSaveBtn");
     if (msbSave) {
-      var curD = state.mode === "kitchen" ? kDirty : (state.mode === "cabinet" ? cDirty : (state.mode === "installation" ? iDirty : (state.mode === "workzone" ? zDirty : wDirty)));
+      var curD = !!dirtyByMode[state.mode];
       msbSave.textContent = curD ? "Сохр. •" : "Сохр.";
       msbSave.classList.toggle("btn-dirty", curD);
     }
@@ -148,10 +141,7 @@ window.MebelApp = window.MebelApp || {};
   function calcProjectSum(p) {
     try {
       if (p.kind === "lead") return Number(p.estimatedSum) || 0;
-      if (p.kind === "cabinet") return calcCabinet(p).rounded;
-      if (p.kind === "installation") return calcInstallation(p).rounded;
-      if (p.kind === "workzone") return calcWorkzone(p).rounded;
-      return p.kind === "kitchen" ? calcKitchen(p).rounded : calcWardrobe(p).rounded;
+      return getModeDef(p.kind, "wardrobe").calc(p).rounded;
     } catch (e) { return 0; }
   }
   function updateSyncUI() {
@@ -365,7 +355,7 @@ window.MebelApp = window.MebelApp || {};
         state.deleted = prunedDel;
 
         // Проверяем, не обновился ли в облаке проект, который сейчас открыт в расчёте
-        var curActiveObj = (state.mode === "wardrobe") ? state.curW : (state.mode === "cabinet" ? state.curC : (state.mode === "installation" ? state.curI : (state.mode === "workzone" ? state.curZ : state.curK)));
+        var curActiveObj = getCurProject(state.mode);
         if (curActiveObj && curActiveObj.id && mergedLive[curActiveObj.id]) {
           var freshCloud = mergedLive[curActiveObj.id];
           if ((Number(freshCloud.updatedAt) || 0) > (Number(curActiveObj.updatedAt) || 0)) {
@@ -406,11 +396,7 @@ window.MebelApp = window.MebelApp || {};
           refreshDeliveryAndWorkSelects();
           if (state.tab === "prices" && !inPriceInput) renderPrices();
           if (state.tab === "calc" && actTag !== "INPUT") {
-            if (state.mode === "kitchen") renderKitchen();
-            else if (state.mode === "cabinet") renderCabinet(false);
-            else if (state.mode === "installation") renderInstallation();
-            else if (state.mode === "workzone") renderWorkzone();
-            else renderWardrobe(false);
+            renderMode(state.mode, false);
           }
         }
 

@@ -1,10 +1,12 @@
-const CACHE_NAME = "mebel-calc-pwa-v51-2";
+const CACHE_NAME = "mebel-calc-pwa-v52-1";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./css/app.css",
   "./js/state.js",
+  "./js/modes.js",
+  "./js/cutting-2d.js",
   "./js/kitchen-engine.js",
   "./js/kitchen-render.js",
   "./js/wardrobe.js",
@@ -15,6 +17,12 @@ const PRECACHE_URLS = [
   "./js/sync.js",
   "./js/bundle-kp.js",
   "./js/client-card.js",
+  "./js/ui-kitchen.js",
+  "./js/ui-k3d-editor.js",
+  "./js/ui-wardrobe.js",
+  "./js/ui-projects.js",
+  "./js/ui-prices.js",
+  "./js/selftest.js",
   "./js/ui.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

@@ -64,29 +64,7 @@ window.MebelApp = window.MebelApp || {};
   function openProjectFromCard(projId) {
     var p = state.projects.find(function(x) { return x && x.id === projId && x.kind !== "lead"; });
     if (!p) return;
-    if (p.kind === "kitchen") {
-      state.curK = normalizeKitchen(clone(p));
-      resetHistoryStack("kitchen", state.curK);
-      setMode("kitchen");
-    } else if (p.kind === "cabinet") {
-      state.curC = normalizeCabinet(clone(p));
-      resetHistoryStack("cabinet", state.curC);
-      setMode("cabinet");
-    } else if (p.kind === "installation") {
-      state.curI = normalizeInstallation(clone(p));
-      resetHistoryStack("installation", state.curI);
-      setMode("installation");
-    } else if (p.kind === "workzone") {
-      state.curZ = normalizeWorkzone(clone(p));
-      resetHistoryStack("workzone", state.curZ);
-      setMode("workzone");
-    } else {
-      state.curW = normalizeWardrobe(clone(p));
-      resetHistoryStack("wardrobe", state.curW);
-      setMode("wardrobe");
-    }
-    hideCloudUpdateBanner();
-    setTab("calc");
+    openProjectInCalc(p);
   }
 
   function renderClientCard() {
@@ -121,7 +99,7 @@ window.MebelApp = window.MebelApp || {};
     });
     selEl.innerHTML = '<option value="">— Привязать готовый проект (' + freeProjs.length + ') —</option>' +
       freeProjs.map(function(p) {
-        var kLbl = p.kind === "kitchen" ? "Кухня" : (p.kind === "cabinet" ? "Тумба" : (p.kind === "installation" ? "Инст." : (p.kind === "workzone" ? "Раб. зона" : "Шкаф")));
+        var kLbl = getModeDef(p.kind, "wardrobe").shortLabel;
         var mark = p.leadId ? " [перепривязать]" : "";
         return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' [' + kLbl + ' · ' + fmt(calcProjectSum(p)) + ']' + mark + '</option>';
       }).join("");
@@ -149,8 +127,9 @@ window.MebelApp = window.MebelApp || {};
 
     listEl.innerHTML = items.map(function(p) {
       var chk = ccSelectedIds.indexOf(p.id) >= 0;
-      var kLbl = p.kind === "kitchen" ? "Кухня" : (p.kind === "cabinet" ? "Тумба" : (p.kind === "installation" ? "Инст." : (p.kind === "workzone" ? "Раб. зона" : "Шкаф")));
-      var pillCls = p.kind === "kitchen" ? "blue" : (p.kind === "cabinet" ? "indigo" : (p.kind === "installation" ? "teal" : (p.kind === "workzone" ? "amber" : "ok")));
+      var mDef = getModeDef(p.kind, "wardrobe");
+      var kLbl = mDef.shortLabel;
+      var pillCls = mDef.pillCls;
       return '<div class="lead-card' + (chk ? ' active-edit' : '') + '">' +
         '<div class="lead-card-head">' +
           '<label class="proj-cmp-chk"><input type="checkbox" data-cc-chk="' + esc(p.id) + '"' + (chk ? ' checked' : '') + '><span><strong>' + esc(p.name) + '</strong></span></label>' +
