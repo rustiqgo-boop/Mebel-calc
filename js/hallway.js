@@ -564,9 +564,9 @@ window.MebelApp = window.MebelApp || {};
     if (!el || typeof createIsoEngine !== "function") return;
     var g = res.geo;
     var st = iso3DViewState.hallway;
-    var iso = createIsoEngine(g.W, g.effH, g.D, !!st.flip);
+    var iso = createIsoEngine(g.W, g.effH, g.D, st);
     var bodyPal = isoPaletteForMat(h.bodyMat);
-    var facPal = isoPaletteForMat(h.sameColor ? h.bodyMat : h.facadeMat);
+    var facPal = isoPaletteForMat(h.sameColor ? h.bodyMat : h.facadeMat, st.facadeTint);
     var s = ['<svg viewBox="0 0 ' + iso.svgW + ' ' + iso.svgH + '" width="' + iso.svgW + '" height="' + iso.svgH + '" xmlns="http://www.w3.org/2000/svg">'];
 
     var sh0 = iso.pt(-20, -10, 0), sh1 = iso.pt(g.W + 30, -10, 0), sh2 = iso.pt(g.W + 30, g.D + 50, 0), sh3 = iso.pt(-20, g.D + 50, 0);
@@ -617,10 +617,19 @@ window.MebelApp = window.MebelApp || {};
       }
     });
 
+    if (st.showDims) {
+      g.zones.forEach(function(z) {
+        var zp = iso.pt(z.x + z.w / 2, g.D + 12, 80);
+        s.push('<rect x="' + (zp[0] - 20).toFixed(1) + '" y="' + (zp[1] - 8).toFixed(1) + '" width="40" height="13" rx="3" fill="rgba(255,255,255,0.92)" stroke="#b84b62" stroke-width="0.7"/>');
+        s.push('<text x="' + zp[0].toFixed(1) + '" y="' + (zp[1] + 2).toFixed(1) + '" font-size="8.5" font-weight="800" text-anchor="middle" fill="#9c3b50">' + Math.round(z.w) + '</text>');
+      });
+    }
+
     s.push('<text x="16" y="18" font-size="11" font-weight="800" fill="#0f172a">3D-аксонометрия прихожей: ' + g.W + '×' + g.effH + '×' + g.D + ' мм</text>');
     s.push('<text x="16" y="31" font-size="9.5" fill="#64748b">' + esc(getWardrobeMatRu(h.bodyMat)) + (h.sameColor ? '' : (' / ' + esc(getWardrobeMatRu(h.facadeMat)))) + '</text>');
     s.push('</svg>');
     el.innerHTML = s.join("");
+    if (typeof syncIso3DToolbar === "function") syncIso3DToolbar("hallway", el);
   }
 
   function buildHallwayWaText(hObj) {

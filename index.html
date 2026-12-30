@@ -1093,6 +1093,101 @@
             <div class="svg-box svg-pane-hidden" id="kSvgPlanBox"></div>
             <div class="svg-box" id="kSvgElevBox"></div>
             <div class="k3d-color-bar svg-pane-hidden no-print" id="k3DColorBar">
+              <div class="k3d-pro-bar" id="k3DCamBar">
+                <div class="k3d-cam-presets" role="group" aria-label="Ракурсы 3D">
+                  <button class="btn btn-sm k3d-cam-btn" type="button" data-k3d-cam="left" title="Ракурс слева">Слева</button>
+                  <button class="btn btn-sm k3d-cam-btn active" type="button" data-k3d-cam="iso" title="Классическая изометрия">Стандарт</button>
+                  <button class="btn btn-sm k3d-cam-btn" type="button" data-k3d-cam="front" title="Почти фронтальный обзор">Прямо</button>
+                  <button class="btn btn-sm k3d-cam-btn" type="button" data-k3d-cam="right" title="Ракурс справа">Справа</button>
+                  <button class="btn btn-sm k3d-cam-btn" type="button" data-k3d-cam="top" title="Вид сверху (планировка и остров)">Сверху</button>
+                </div>
+                <div class="k3d-cam-sliders">
+                  <label title="Плавный поворот камеры (или тяните пустой фон на 3D)"><span>↻</span><input type="range" id="k3DYawRange" min="-38" max="38" step="2" value="0"></label>
+                  <label title="Наклон камеры (вид спереди ↔ сверху)"><span>↕</span><input type="range" id="k3DPitchRange" min="10" max="56" step="2" value="30"></label>
+                  <label title="Масштаб 3D-сцены"><span>🔍</span><input type="range" id="k3DZoomRange" min="75" max="165" step="5" value="100"></label>
+                  <button class="btn btn-sm k3d-cam-reset" id="k3DCamResetBtn" type="button" title="Сбросить камеру">↺</button>
+                </div>
+                <div class="k3d-view-toggles">
+                  <button class="btn btn-sm k3d-tool-btn" id="k3DDimsBtn" type="button" title="Показать размеры модулей и стен прямо на 3D">📏 Размеры</button>
+                  <button class="btn btn-sm k3d-tool-btn" id="k3DXrayBtn" type="button" title="Полупрозрачные фасады — показать полки внутри">🚪 Внутри</button>
+                  <button class="btn btn-sm k3d-tool-btn" id="k3DLedBtn" type="button" title="Включить тёплое свечение LED-подсветки">💡 LED</button>
+                  <button class="btn btn-sm k3d-tool-btn" id="k3DNightBtn" type="button" title="Вечерний режим показа с подсветкой">🌙 Вечер</button>
+                  <button class="btn btn-sm k3d-tool-btn" id="k3DInsertToggleBtn" type="button" title="Быстрая вставка техники и шкафов прямо на 3D">＋ Модуль</button>
+                  <button class="btn btn-sm k3d-tool-btn" id="k3DWallToggleBtn" type="button" title="Быстрая правка длин стен, потолка и острова прямо из 3D">📐 Стены/Остров</button>
+                </div>
+              </div>
+
+              <div class="k3d-drawer-panel" id="k3DInsertPanel" style="display:none;">
+                <div class="k3d-drawer-row">
+                  <span class="k3d-drawer-lbl">Куда вставить:</span>
+                  <select id="k3DInsWall" style="width:auto;padding:3px 7px;font-size:12px;">
+                    <option value="A">Стена А</option>
+                    <option value="B">Стена Б</option>
+                    <option value="C">Стена В</option>
+                  </select>
+                  <button class="btn btn-sm" id="k3DInsertCloseBtn" type="button" style="margin-left:auto;">✕</button>
+                </div>
+                <div class="k3d-ins-grid" id="k3DInsertGrid">
+                  <button class="k3d-ins-btn" type="button" data-k3d-ins-tier="low" data-k3d-ins-type="base" data-k3d-ins-w="600">Шкаф 600</button>
+                  <button class="k3d-ins-btn" type="button" data-k3d-ins-tier="low" data-k3d-ins-type="base" data-k3d-ins-w="600" data-k3d-ins-dr="3">Ящики 600</button>
+                  <button class="k3d-ins-btn" type="button" data-k3d-ins-tier="low" data-k3d-ins-type="base" data-k3d-ins-w="600" data-k3d-ins-note="мойка">Мойка 600</button>
+                  <button class="k3d-ins-btn" type="button" data-k3d-ins-tier="low" data-k3d-ins-type="dw" data-k3d-ins-w="600">ПММ 600</button>
+                  <button class="k3d-ins-btn" type="button" data-k3d-ins-tier="low" data-k3d-ins-type="dw" data-k3d-ins-w="450">ПММ 450</button>
+                  <button class="k3d-ins-btn" type="button" data-k3d-ins-tier="low" data-k3d-ins-type="oven" data-k3d-ins-w="600">Духовка</button>
+                  <button class="k3d-ins-btn" type="button" data-k3d-ins-tier="low" data-k3d-ins-type="cooktop" data-k3d-ins-w="600">Варочная</button>
+                  <button class="k3d-ins-btn" type="button" data-k3d-ins-tier="low" data-k3d-ins-type="penal" data-k3d-ins-w="600">Пенал ДХ</button>
+                  <button class="k3d-ins-btn" type="button" data-k3d-ins-tier="low" data-k3d-ins-type="penalG" data-k3d-ins-w="600">Пенал 600</button>
+                  <button class="k3d-ins-btn" type="button" data-k3d-ins-tier="low" data-k3d-ins-type="xl" data-k3d-ins-w="600">Встр. ХЛ</button>
+                  <button class="k3d-ins-btn" type="button" data-k3d-ins-tier="low" data-k3d-ins-type="fridge" data-k3d-ins-w="600">ХЛ отд.</button>
+                  <button class="k3d-ins-btn" type="button" data-k3d-ins-tier="low" data-k3d-ins-type="bottle" data-k3d-ins-w="200">Бутыл. 200</button>
+                  <button class="k3d-ins-btn" type="button" data-k3d-ins-tier="low" data-k3d-ins-type="washer" data-k3d-ins-w="650">Стир. маш.</button>
+                  <button class="k3d-ins-btn up" type="button" data-k3d-ins-tier="up" data-k3d-ins-type="B" data-k3d-ins-w="600">+ Верх 600</button>
+                  <button class="k3d-ins-btn up" type="button" data-k3d-ins-tier="up" data-k3d-ins-type="B" data-k3d-ins-w="600" data-k3d-ins-glass="glass">Витрина верх</button>
+                  <button class="k3d-ins-btn up" type="button" data-k3d-ins-tier="up" data-k3d-ins-type="B" data-k3d-ins-w="600" data-k3d-ins-mw="1">Верх + СВЧ</button>
+                  <button class="k3d-ins-btn up" type="button" data-k3d-ins-tier="up" data-k3d-ins-type="GAP" data-k3d-ins-w="800">Окно / пробел</button>
+                </div>
+              </div>
+
+              <div class="k3d-drawer-panel" id="k3DWallPanel" style="display:none;">
+                <div class="k3d-drawer-row">
+                  <span class="k3d-drawer-lbl">Стены и остров:</span>
+                  <select id="k3DQuickLayout" style="width:auto;padding:3px 7px;font-size:12px;">
+                    <option value="straight">Прямая</option>
+                    <option value="L">Г-образная</option>
+                    <option value="U">П-образная</option>
+                  </select>
+                  <label class="k3d-mini-fld">А:<input type="number" id="k3DQuickWallA" min="600" max="10000" step="50"></label>
+                  <label class="k3d-mini-fld" id="k3DQuickWallBWrap">Б:<input type="number" id="k3DQuickWallB" min="600" max="10000" step="50"></label>
+                  <label class="k3d-mini-fld" id="k3DQuickWallCWrap">В:<input type="number" id="k3DQuickWallC" min="600" max="10000" step="50"></label>
+                  <label class="k3d-mini-fld">H:<input type="number" id="k3DQuickCeil" min="2100" max="3500" step="50"></label>
+                  <button class="btn btn-sm" id="k3DWallCloseBtn" type="button" style="margin-left:auto;">✕</button>
+                </div>
+                <div class="k3d-drawer-row" style="margin-top:5px;">
+                  <label class="check-label" style="font-size:12px;margin:0;"><input type="checkbox" id="k3DQuickIslOn"> Остров</label>
+                  <label class="k3d-mini-fld" id="k3DQuickIslLenWrap">Длина:<input type="number" id="k3DQuickIslLen" min="800" max="4200" step="50"></label>
+                  <label class="k3d-mini-fld" id="k3DQuickIslDepWrap">Гл.:<input type="number" id="k3DQuickIslDep" min="600" max="1200" step="50"></label>
+                  <label class="k3d-mini-fld" id="k3DQuickIslLegWrap">Свес:<input type="number" id="k3DQuickIslLeg" min="0" max="450" step="50"></label>
+                </div>
+              </div>
+
+              <div class="k3d-style-row" id="k3DStyleBar">
+                <div class="k3d-presets-wrap" id="k3DDesignPresets">
+                  <span class="k3d-style-lbl">Стиль:</span>
+                  <button class="k3d-preset-chip" type="button" data-k3d-style="scandi">Сканди</button>
+                  <button class="k3d-preset-chip" type="button" data-k3d-style="cashmere">Кашемир</button>
+                  <button class="k3d-preset-chip" type="button" data-k3d-style="loft">Графит Лофт</button>
+                  <button class="k3d-preset-chip" type="button" data-k3d-style="euc">Эвкалипт</button>
+                  <button class="k3d-preset-chip" type="button" data-k3d-style="warm">Тёплый беж</button>
+                </div>
+                <div class="k3d-handles-wrap" id="k3DHandleSwatches">
+                  <span class="k3d-style-lbl">Gola/ручки:</span>
+                  <button class="k3d-hf-dot active" type="button" data-k3d-handle="black" style="background:#1e293b;" title="Чёрный мат"></button>
+                  <button class="k3d-hf-dot" type="button" data-k3d-handle="gold" style="background:#c89d46;" title="Латунь / золото"></button>
+                  <button class="k3d-hf-dot" type="button" data-k3d-handle="chrome" style="background:#cbd5e1;" title="Алюминий / хром"></button>
+                  <button class="k3d-hf-dot" type="button" data-k3d-handle="white" style="background:#ffffff;" title="Белый мат"></button>
+                </div>
+              </div>
+
               <div class="k3d-bar-head">
                 <div class="k3d-zone-tabs" id="k3DZoneTabs"></div>
                 <div class="k3d-tool-btns">

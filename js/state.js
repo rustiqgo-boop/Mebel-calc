@@ -339,21 +339,83 @@ window.MebelApp = window.MebelApp || {};
   };
   var KITCHEN_3D_APRON_KEYS = ["auto", "match_counter", "white_marble", "black_marble", "white_tile", "beige_stone", "concrete_gray", "light_wood", "dark_wood", "cashmere", "eucalyptus", "black"];
 
+  var KITCHEN_3D_HANDLE_FINISHES = {
+    black:  { name: "Чёрный мат",     swatch: "#1e293b", golaFill: "#1e293b", golaStroke: "#0f172a", handle: "#1e293b" },
+    gold:   { name: "Латунь / золото",swatch: "#c89d46", golaFill: "#b8892d", golaStroke: "#7a5815", handle: "#c89d46" },
+    chrome: { name: "Алюминий / хром",swatch: "#cbd5e1", golaFill: "#94a3b8", golaStroke: "#475569", handle: "#94a3b8" },
+    white:  { name: "Белый мат",      swatch: "#ffffff", golaFill: "#f1f5f9", golaStroke: "#94a3b8", handle: "#f8fafc" }
+  };
+  var KITCHEN_3D_HANDLE_KEYS = ["black", "gold", "chrome", "white"];
+
+  var KITCHEN_3D_DESIGN_PRESETS = {
+    scandi:   { name: "Сканди",      lower: "light_wood", upper: "white",      antresol: "white",      penal: "white",      plinth: "auto", counter: "white",         apron: "white_tile",    handleFinish: "black" },
+    cashmere: { name: "Кашемир",     lower: "cashmere",   upper: "cashmere",   antresol: "auto",       penal: "cashmere",   plinth: "auto", counter: "white_marble",  apron: "match_counter", handleFinish: "gold" },
+    loft:     { name: "Графит Лофт", lower: "black",      upper: "dark_wood",  antresol: "black",      penal: "black",      plinth: "auto", counter: "concrete_gray", apron: "black_marble",  handleFinish: "black" },
+    euc:      { name: "Эвкалипт",    lower: "eucalyptus", upper: "white",      antresol: "auto",       penal: "eucalyptus", plinth: "auto", counter: "light_wood",    apron: "white_tile",    handleFinish: "gold" },
+    warm:     { name: "Тёплый беж",  lower: "taupe",      upper: "beige",      antresol: "beige",      penal: "taupe",      plinth: "auto", counter: "beige_stone",   apron: "match_counter", handleFinish: "chrome" }
+  };
+
+  function isValidHexColor(val) {
+    return typeof val === "string" && /^#[0-9a-fA-F]{6}$/.test(val.trim());
+  }
+
+  function shiftHexColor(hex, delta) {
+    var h = String(hex || "#ffffff").replace("#", "");
+    var r = Math.max(0, Math.min(255, parseInt(h.slice(0, 2), 16) + delta));
+    var g = Math.max(0, Math.min(255, parseInt(h.slice(2, 4), 16) + delta));
+    var b = Math.max(0, Math.min(255, parseInt(h.slice(4, 6), 16) + delta));
+    return "#" + [r, g, b].map(function(v) { return (v < 16 ? "0" : "") + v.toString(16); }).join("");
+  }
+
+  function hexLuminance(hex) {
+    var h = String(hex || "#ffffff").replace("#", "");
+    var r = parseInt(h.slice(0, 2), 16) || 0;
+    var g = parseInt(h.slice(2, 4), 16) || 0;
+    var b = parseInt(h.slice(4, 6), 16) || 0;
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  }
+
+  function hexTo3DPal(hex) {
+    var clean = String(hex || "#ffffff").trim().toLowerCase();
+    var lum = hexLuminance(clean);
+    var isDark = lum < 0.44;
+    return {
+      key: clean,
+      name: clean.toUpperCase(),
+      swatch: clean,
+      top: shiftHexColor(clean, isDark ? 20 : 14),
+      front: clean,
+      side: shiftHexColor(clean, -24),
+      topFlat: shiftHexColor(clean, isDark ? 20 : 14),
+      stroke: isDark ? "#64748b" : "#1e293b",
+      seam: isDark ? "#94a3b8" : "#475569",
+      isDark: isDark,
+      wood: null
+    };
+  }
+
+  function getColor3DMeta(key) {
+    if (KITCHEN_3D_COLORS[key]) return KITCHEN_3D_COLORS[key];
+    if (isValidHexColor(key)) return hexTo3DPal(key);
+    return KITCHEN_3D_COLORS.white;
+  }
+
   function defaultColors3D() {
-    return { lower: "white", upper: "white", fridgeUp: "auto", antresol: "auto", penal: "auto", falsh: "auto", falshFridge: "auto", falshPenal: "auto", plinth: "auto", plinthPenal: "auto", counter: "auto", apron: "auto" };
+    return { lower: "white", upper: "white", fridgeUp: "auto", antresol: "auto", penal: "auto", falsh: "auto", falshFridge: "auto", falshPenal: "auto", plinth: "auto", plinthPenal: "auto", counter: "auto", apron: "auto", handleFinish: "black" };
   }
 
   function normalizeColors3D(c) {
     var def = defaultColors3D();
     if (!c || typeof c !== "object") return def;
     var out = {};
-    out.lower = KITCHEN_3D_COLORS[c.lower] ? c.lower : "white";
-    out.upper = KITCHEN_3D_COLORS[c.upper] ? c.upper : "white";
+    out.lower = (KITCHEN_3D_COLORS[c.lower] || isValidHexColor(c.lower)) ? c.lower : "white";
+    out.upper = (KITCHEN_3D_COLORS[c.upper] || isValidHexColor(c.upper)) ? c.upper : "white";
     ["fridgeUp", "antresol", "penal", "falsh", "falshFridge", "falshPenal", "plinth", "plinthPenal"].forEach(function(zk) {
-      out[zk] = (c[zk] === "auto" || KITCHEN_3D_COLORS[c[zk]]) ? c[zk] : "auto";
+      out[zk] = (c[zk] === "auto" || KITCHEN_3D_COLORS[c[zk]] || isValidHexColor(c[zk])) ? c[zk] : "auto";
     });
     out.counter = KITCHEN_3D_COUNTER_COLORS[c.counter] ? c.counter : "auto";
     out.apron = KITCHEN_3D_APRON_COLORS[c.apron] ? c.apron : "auto";
+    out.handleFinish = KITCHEN_3D_HANDLE_FINISHES[c.handleFinish] ? c.handleFinish : "black";
     return out;
   }
 

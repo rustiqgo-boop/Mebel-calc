@@ -2533,6 +2533,86 @@
   }
 
   /* =====================================================================
+     v56: PRO 3D-РЕДАКТОР (КАМЕРА, РЕЖИМЫ, ПРЕСЕТЫ, ВСТАВКА, ISO-ТУЛБАР)
+     ===================================================================== */
+  .k3d-pro-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--border);
+  }
+  .k3d-cam-presets, .k3d-view-toggles, .k3d-cam-sliders {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  }
+  .k3d-cam-btn.active { background: var(--accent) !important; color: var(--accent-ink, #fff) !important; border-color: var(--accent) !important; }
+  .k3d-cam-sliders label {
+    display: inline-flex; align-items: center; gap: 3px; font-size: 11px; color: var(--muted);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 2px 6px;
+  }
+  .k3d-cam-sliders input[type="range"] { width: 58px; height: 14px; accent-color: var(--accent); cursor: pointer; }
+  .k3d-cam-reset { padding: 3px 7px !important; }
+  .k3d-style-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+    padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--border);
+  }
+  .k3d-presets-wrap, .k3d-handles-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .k3d-style-lbl { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .k3d-preset-chip {
+    padding: 3px 8px; font-size: 11px; font-weight: 600; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+    transition: background .12s ease, border-color .12s ease;
+  }
+  .k3d-preset-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .k3d-hf-dot {
+    width: 19px; height: 19px; border-radius: 999px; border: 1.5px solid var(--border);
+    cursor: pointer; padding: 0;
+  }
+  .k3d-hf-dot.active { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--accent); border-color: var(--accent); }
+  .k3d-hex-pick { cursor: pointer; }
+  .k3d-hex-pick input[type="color"] { width: 16px; height: 16px; border: none; padding: 0; background: none; cursor: pointer; }
+  .k3d-drawer-panel {
+    background: var(--surface); border: 1px solid var(--accent-border); border-radius: 10px;
+    padding: 8px 10px; margin-bottom: 7px;
+  }
+  .k3d-drawer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .k3d-drawer-lbl { font-size: 11.5px; font-weight: 800; color: var(--accent); }
+  .k3d-ins-grid { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .k3d-ins-btn {
+    padding: 4px 8px; font-size: 11px; font-weight: 600; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); cursor: pointer;
+  }
+  .k3d-ins-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .k3d-ins-btn.up { border-style: dashed; }
+  .k3d-mini-fld {
+    display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 600; color: var(--muted);
+  }
+  .k3d-mini-fld input[type="number"] { width: 64px !important; padding: 3px 5px !important; font-size: 12px !important; }
+
+  .iso3d-pro-bar {
+    margin-top: 6px; padding: 7px 9px; border-radius: 10px;
+    background: var(--surface-alt); border: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .iso3d-ctrl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .iso3d-ctrl-row label {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 2px 6px;
+  }
+  .iso3d-ctrl-row input[type="range"] { width: 62px; height: 14px; accent-color: var(--accent); cursor: pointer; }
+  .iso3d-tints { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-left: auto; }
+  .iso3d-tint-dot {
+    width: 19px; height: 19px; border-radius: 999px; border: 1.5px solid var(--border); cursor: pointer; padding: 0;
+  }
+  .iso3d-tint-dot.active { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--accent); border-color: var(--accent); }
+  .iso3d-hex-btn {
+    display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 700;
+    padding: 2px 6px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+  }
+  .iso3d-hex-btn input[type="color"] { width: 14px; height: 14px; border: none; padding: 0; background: none; cursor: pointer; }
+  .iso3d-sec-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+    padding-top: 6px; border-top: 1px dashed var(--border); font-size: 12px;
+  }
+
+  /* =====================================================================
      ЕДИНЫЙ БЛОК ПЕЧАТИ PDF (ВСЕГДА ЧИСТАЯ БЕЛАЯ БУМАГА)
      ===================================================================== */
   @media print {

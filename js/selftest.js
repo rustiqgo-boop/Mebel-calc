@@ -357,6 +357,9 @@ window.MebelApp = window.MebelApp || {};
       var tSlotex1200 = calcCountertop38ForDepth([{ len: 3600 }], COUNTERTOP_META.slotex38_e1, testEx55, 1000);
       var tFs4100 = calcCountertop38ForDepth([{ len: 3800 }], COUNTERTOP_META.formstyle38, testEx55, 600);
       check("99. Расчёт столешниц 38 мм: Скиф 3000×900, Slotex E1 4200×1200, Form&Style 4100×600", tSkif900.cost === 19500 && tSkif900.depthUsed === 900 && tSlotex1200.cost === 44000 && tSlotex1200.depthUsed === 1200 && tFs4100.cost === 27000 && tFs4100.desc.indexOf("4.1 м") >= 0, tSkif900.desc + " | " + tFs4100.desc);
+      var hexNorm56 = normalizeColors3D({ lower: "#3b82f6", upper: "#f5e6d3", handleFinish: "gold" });
+      var hexPal56 = hexTo3DPal("#1e293b");
+      check("100. Pro 3D v56: произвольный HEX, цвет Gola/ручек и 5 дизайн-пресетов", hexNorm56.lower === "#3b82f6" && hexNorm56.handleFinish === "gold" && hexPal56.isDark && Object.keys(KITCHEN_3D_DESIGN_PRESETS).length === 5, "presets=5, hex ok");
     } finally {
       state.prices = savedPrices;
     }
@@ -520,7 +523,36 @@ window.MebelApp = window.MebelApp || {};
         });
         check("96. Расчёт стоимости PDF v55: все 7 режимов с эскизом (5/5 в 3D-аксонометрии) и без № КП/сметы/подписи", bkpAll7, "7/7 modes + 5/5 3D ok");
         var allPrintBtns = ["k", "w", "c", "i", "z", "h", "d"].every(function(p) { return !!document.getElementById(p + "PrintBtn"); });
-        check("97. Брендированное PDF-КП v55: модалка, печатный лист, 7 кнопок КП и экспорт MebelApp", allPrintBtns && !!document.getElementById("brandedKpOverlay") && !!document.getElementById("brandedKpPrintDoc") && !!(window.MebelApp && window.MebelApp.MebelBrandedKP && window.MebelApp.version === "55.0-modular"), window.MebelApp ? window.MebelApp.version : "");
+        check("97. Брендированное PDF-КП v55: модалка, печатный лист, 7 кнопок КП и экспорт MebelApp", allPrintBtns && !!document.getElementById("brandedKpOverlay") && !!document.getElementById("brandedKpPrintDoc") && !!(window.MebelApp && window.MebelApp.MebelBrandedKP && window.MebelApp.version === "56.0-modular"), window.MebelApp ? window.MebelApp.version : "");
+        // v56 Pro 3D UI/DOM checks #101-#104
+        var savedCam56 = clone(k3DCamState);
+        var oldSvg56 = document.getElementById("kSvg3DBox").innerHTML;
+        try {
+          k3DCamState.yaw = 18; k3DCamState.pitch = 42; k3DCamState.zoom = 1.15;
+          k3DCamState.showDims = true; k3DCamState.xray = true; k3DCamState.ledGlow = true; k3DCamState.nightMode = true;
+          var kPro56 = normalizeKitchen({ id: "t56_pro", layout: "L", wallA: 2400, wallB: 1800, colors3d: { lower: "#2c5e4f", upper: "white", handleFinish: "gold" } });
+          render3DSvg(computeLayout(kPro56), true, 16, kPro56, null);
+          var svgPro56 = document.getElementById("kSvg3DBox").innerHTML;
+          check("101. Pro 3D v56: камера 360°, размеры, рентген, LED и вечерний режим", svgPro56.indexOf("Стена А: 2400") >= 0 && svgPro56.indexOf("k3dLedWarm") >= 0 && svgPro56.indexOf("#181c24") >= 0 && svgPro56.indexOf('fill-opacity="0.34"') >= 0 && svgPro56.indexOf("#2c5e4f") >= 0, "dims+led+xray+night+hex ok");
+        } finally {
+          Object.assign(k3DCamState, savedCam56);
+          document.getElementById("kSvg3DBox").innerHTML = oldSvg56;
+        }
+        var kIns56 = normalizeKitchen({ id: "t56_ins", layout: "straight", wallA: 2400, modsA: [{ id: "m56_1", type: "base", width: 600 }] });
+        state.curK = kIns56;
+        var pOk56 = applyK3DDesignPreset("loft", true);
+        var iOk56 = insert3DModuleCustom("A", "low", "dw", 600, {}, true);
+        check("102. Pro 3D v56: дизайн-пресет «Графит Лофт» и быстрая вставка ПММ 600 с 3D", pOk56 && iOk56 && kIns56.colors3d.lower === "black" && kIns56.colors3d.counter === "concrete_gray" && kIns56.modsA.length === 2 && kIns56.modsA[1].type === "dw", "mods=" + kIns56.modsA.length);
+        check("103. Pro 3D v56: панели камеры, стилей, вставки модулей и правки стен/острова в DOM", !!(document.getElementById("k3DCamBar") && document.getElementById("k3DStyleBar") && document.getElementById("k3DInsertPanel") && document.getElementById("k3DWallPanel")), "4/4 pro panels");
+        var savedIsoW = clone(iso3DViewState.wardrobe);
+        try {
+          iso3DViewState.wardrobe.yaw = 20; iso3DViewState.wardrobe.showDims = true; iso3DViewState.wardrobe.facadeTint = "#8ca393";
+          renderWardrobe3DSvg(normalizeWardrobe(clone(presets()[3])), calcWardrobe(normalizeWardrobe(clone(presets()[3]))), "wSvg3D");
+          var w3d56 = document.getElementById("wSvg3D").innerHTML;
+          check("104. Pro 3D v56: интерактивное 3D шкафов/тумб (угол, HEX-цвет, секции, тулбар)", w3d56.indexOf("data-iso-sec=") >= 0 && w3d56.indexOf("#8ca393") >= 0 && !!document.getElementById("wSvg3DProBar") && !!document.getElementById("cSvg3DProBar"), "iso3d pro ok");
+        } finally {
+          Object.assign(iso3DViewState.wardrobe, savedIsoW);
+        }
       } finally {
         state.curK = savedCurK3; k3DSelection = savedSel3; k3DSelectionProjId = savedSelP3;
       }

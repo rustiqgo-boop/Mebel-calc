@@ -457,9 +457,9 @@ window.MebelApp = window.MebelApp || {};
     var st = iso3DViewState.dressing;
     var roomW = d.wallA;
     var roomD = (d.layout === "straight") ? g.D : Math.max(g.D + 300, d.wallB, d.layout === "U" ? d.wallC : d.wallB);
-    var iso = createIsoEngine(roomW, g.effH, roomD, !!st.flip);
-    var bodyPal = isoPaletteForMat(d.bodyMat);
-    var facPal = isoPaletteForMat(d.facadeMat);
+    var iso = createIsoEngine(roomW, g.effH, roomD, st);
+    var bodyPal = isoPaletteForMat(d.bodyMat, !g.hasFacade ? st.facadeTint : "");
+    var facPal = isoPaletteForMat(d.facadeMat, st.facadeTint);
     var s = ['<svg viewBox="0 0 ' + iso.svgW + ' ' + iso.svgH + '" width="' + iso.svgW + '" height="' + iso.svgH + '" xmlns="http://www.w3.org/2000/svg">'];
 
     // Пол гардеробной
@@ -522,10 +522,17 @@ window.MebelApp = window.MebelApp || {};
       }
     }
 
+    if (st.showDims) {
+      var dA0 = iso.pt(0, roomD + 16, 0), dA1 = iso.pt(roomW, roomD + 16, 0);
+      s.push(iso.line(dA0, dA1, "#5260a3", 1.0));
+      s.push('<text x="' + ((dA0[0] + dA1[0]) / 2).toFixed(1) + '" y="' + ((dA0[1] + dA1[1]) / 2 + 12).toFixed(1) + '" font-size="9.5" font-weight="800" text-anchor="middle" fill="#424f8c">Стена А: ' + roomW + ' мм · H ' + g.effH + '</text>');
+    }
+
     s.push('<text x="16" y="18" font-size="11" font-weight="800" fill="#0f172a">3D-аксонометрия гардеробной (' + esc(DR_LAYOUT_LABELS[d.layout]) + ')</text>');
     s.push('<text x="16" y="31" font-size="9.5" fill="#64748b">' + (g.hasFacade ? (esc(DR_FACADE_MODE_LABELS[d.facadeMode]) + (st.openDoors ? ' · фасады скрыты' : ' · фасады показаны')) : 'Открытая система без фасадов') + '</text>');
     s.push('</svg>');
     el.innerHTML = s.join("");
+    if (typeof syncIso3DToolbar === "function") syncIso3DToolbar("dressing", el);
   }
 
   function buildDressingWaText(dObj) {

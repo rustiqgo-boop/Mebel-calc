@@ -2081,22 +2081,29 @@ window.MebelApp = window.MebelApp || {};
   }
   var k3DSwatches = document.getElementById("k3DSwatches");
   if (k3DSwatches) {
-    k3DSwatches.addEventListener("click", function(e) {
-      var btn = e.target.closest("[data-c3d-val]");
-      if (!btn) return;
-      var val = btn.getAttribute("data-c3d-val");
+    function applyK3DZoneColor(val) {
       var k = normalizeKitchen(state.curK);
       if (active3DColorZone === "counter") k3DBrushCounterColor = val;
       else if (active3DColorZone === "apron") k3DBrushApronColor = val;
       else if (val !== "auto") k3DBrushColor = val;
       if (active3DColorZone === "all") {
-        if (KITCHEN_3D_COLORS[val]) {
-          k.colors3d = { lower: val, upper: val, fridgeUp: "auto", antresol: "auto", penal: "auto", falsh: "auto", falshFridge: "auto", falshPenal: "auto", plinth: "auto", plinthPenal: "auto", counter: k.colors3d.counter || "auto", apron: k.colors3d.apron || "auto" };
+        if (KITCHEN_3D_COLORS[val] || isValidHexColor(val)) {
+          k.colors3d = { lower: val, upper: val, fridgeUp: "auto", antresol: "auto", penal: "auto", falsh: "auto", falshFridge: "auto", falshPenal: "auto", plinth: "auto", plinthPenal: "auto", counter: k.colors3d.counter || "auto", apron: k.colors3d.apron || "auto", handleFinish: k.colors3d.handleFinish || "black" };
         }
       } else {
         k.colors3d[active3DColorZone] = val;
       }
       renderKitchen();
+    }
+    k3DSwatches.addEventListener("click", function(e) {
+      var btn = e.target.closest("[data-c3d-val]");
+      if (!btn) return;
+      applyK3DZoneColor(btn.getAttribute("data-c3d-val"));
+    });
+    k3DSwatches.addEventListener("input", function(e) {
+      if (e.target && e.target.id === "k3DCustomHex" && isValidHexColor(e.target.value)) {
+        applyK3DZoneColor(e.target.value);
+      }
     });
   }
   var k3DRotateBtn = document.getElementById("k3DRotateBtn");

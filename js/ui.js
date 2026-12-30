@@ -1780,10 +1780,14 @@ window.MebelApp = window.MebelApp || {};
 
 /* Экспорт публичного API в единое пространство имён window.MebelApp */
 window.MebelApp = Object.assign(window.MebelApp || {}, {
-  version: "55.0-modular",
+  version: "56.0-modular",
   MebelIDB: MebelIDB,
   MebelPhotos: MebelPhotos,
   MebelBrandedKP: MebelBrandedKP,
+  k3DCamState: k3DCamState,
+  applyK3DDesignPreset: applyK3DDesignPreset,
+  insert3DModuleCustom: insert3DModuleCustom,
+  iso3DViewState: iso3DViewState,
   renderWardrobe3DSvg: renderWardrobe3DSvg,
   renderCabinet3DSvg: renderCabinet3DSvg,
   defaultHallway: defaultHallway,

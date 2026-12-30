@@ -1162,6 +1162,16 @@ window.MebelApp = window.MebelApp || {};
     return "";
   }
 
+  var k3DCamState = {
+    yaw: 0,
+    pitch: 30,
+    zoom: 1.0,
+    showDims: false,
+    xray: false,
+    ledGlow: false,
+    nightMode: false
+  };
+
   function render3DSvg(lay, hasWallPanel, fridgeSideThick, kObj, selPick, opts3D) {
     var brushMode3D = !!(opts3D && opts3D.brushMode);
     var gType3D = (kObj && kObj.glassType) || "plain";
@@ -1172,19 +1182,42 @@ window.MebelApp = window.MebelApp || {};
     var bRight = lay.bRight;
     var camFlip = !!(kObj && kObj.cam3dFlip);
     var camLeft = camFlip ? !bRight : bRight;
+    var camYaw = Math.max(-38, Math.min(38, Number(k3DCamState.yaw) || 0));
+    var camPitch = Math.max(10, Math.min(56, Number(k3DCamState.pitch) || 30));
+    var camZoom = Math.max(0.75, Math.min(1.65, Number(k3DCamState.zoom) || 1.0));
+    var xray3D = !!k3DCamState.xray;
+    var ledGlow3D = !!(k3DCamState.ledGlow || k3DCamState.nightMode);
+    var night3D = !!k3DCamState.nightMode;
+    var showDims3D = !!k3DCamState.showDims;
+
     var cosA = 0.866, sinA = 0.5;
+    var yawRad = (45 + camYaw) * Math.PI / 180;
+    var cYaw = Math.cos(yawRad), sYaw = Math.sin(yawRad);
+    var pitchRad = camPitch * Math.PI / 180;
+    var kIsoX = 1.22474487;
+    var kPitchY = Math.sin(pitchRad) / 0.70710678;
+    var kPitchZ = Math.cos(pitchRad) / 0.8660254;
     var maxSpan = Math.max(wA, wB, wC, (isl && isl.enabled) ? (isl.length + 600) : 0, 1400);
-    // Адаптивный масштаб: одинаковый на всех трёх осях (честная изометрия 1:1:1)
+    // Адаптивный масштаб: одинаковый на всех трёх осях (честная изометрия 1:1:1 при yaw=0, pitch=30)
     var sc = Math.min(0.115, Math.max(0.055, 340 / maxSpan));
 
-    // camLeft = true: угол (wA, 0) сзади; камера в (-X, +Y, +Z), видимые грани: +Z, +Y, -X.
-    // camLeft = false: угол (0, 0) сзади; камера в (+X, +Y, +Z), видимые грани: +Z, +Y, +X.
     function proj(x, y, z) {
+      if (camYaw === 0 && camPitch === 30) {
+        if (camLeft) {
+          var rx0 = x - wA;
+          return [(rx0 + y) * cosA * sc, (-rx0 + y) * sinA * sc - z * sc];
+        }
+        return [(x - y) * cosA * sc, (x + y) * sinA * sc - z * sc];
+      }
       if (camLeft) {
         var rx = x - wA;
-        return [(rx + y) * cosA * sc, (-rx + y) * sinA * sc - z * sc];
+        var uL = rx * cYaw + y * sYaw;
+        var vL = -rx * sYaw + y * cYaw;
+        return [uL * kIsoX * sc, vL * kPitchY * sc - z * kPitchZ * sc];
       }
-      return [(x - y) * cosA * sc, (x + y) * sinA * sc - z * sc];
+      var uR = x * cYaw - y * sYaw;
+      var vR = x * sYaw + y * cYaw;
+      return [uR * kIsoX * sc, vR * kPitchY * sc - z * kPitchZ * sc];
     }
 
     function viewDot(x, y, z) {
@@ -1209,8 +1242,9 @@ window.MebelApp = window.MebelApp || {};
     var hLowBody3 = Math.max(H_PLINTH + 100, hi.hLow - hCounter3);
     var antD3 = (hi.hasAnt && Number(kObj && kObj.antresolDepth) === 600) ? 600 : D_UP;
 
-    // Палитры цветов фасадов и фальш-панелей для 3D-аксонометрии (11 цветов + текстура дерева)
+    // Палитры цветов фасадов и фальш-панелей для 3D-аксонометрии (11 цветов + текстура дерева + произвольный HEX)
     function pal3D(colorKey) {
+      if (isValidHexColor(colorKey)) return hexTo3DPal(colorKey);
       var key = KITCHEN_3D_COLORS[colorKey] ? colorKey : "white";
       var c = KITCHEN_3D_COLORS[key];
       if (c.wood === "light") {
@@ -1222,6 +1256,7 @@ window.MebelApp = window.MebelApp || {};
       return { key: key, top: c.top, front: c.front, side: c.side, topFlat: c.top, stroke: c.stroke, seam: c.seam, isDark: !!c.isDark };
     }
     var c3dRaw = normalizeColors3D(kObj && kObj.colors3d);
+    var hf3D = KITCHEN_3D_HANDLE_FINISHES[c3dRaw.handleFinish] || KITCHEN_3D_HANDLE_FINISHES.black;
     var pLow3 = pal3D(resolveColor3DKey(kObj, "lower"));
     var pUp3 = pal3D(resolveColor3DKey(kObj, "upper"));
     var pFridgeUp3 = pal3D(resolveColor3DKey(kObj, "fridgeUp"));
@@ -2010,9 +2045,9 @@ window.MebelApp = window.MebelApp || {};
       var stCol = pal.stroke || "#0f172a";
       var seamCol = pal.seam || "#475569";
       var isDarkBox = !!pal.isDark;
-      var handleCol = isDarkBox ? "#cbd5e1" : "#334155";
-      var golaFill = (pal.key === "black") ? "#090b0f" : "#1e293b";
-      var golaStroke = (pal.key === "black") ? "#475569" : "#0f172a";
+      var handleCol = (c3dRaw.handleFinish && c3dRaw.handleFinish !== "black") ? hf3D.handle : (isDarkBox ? "#cbd5e1" : hf3D.handle);
+      var golaFill = (c3dRaw.handleFinish && c3dRaw.handleFinish !== "black") ? hf3D.golaFill : ((pal.key === "black") ? "#090b0f" : hf3D.golaFill);
+      var golaStroke = (c3dRaw.handleFinish && c3dRaw.handleFinish !== "black") ? hf3D.golaStroke : ((pal.key === "black") ? "#475569" : hf3D.golaStroke);
       var lblCol = isDarkBox ? "#f8fafc" : "#0f172a";
       var lblHalo = isDarkBox ? "#0f172a" : "#ffffff";
 
@@ -2110,9 +2145,22 @@ window.MebelApp = window.MebelApp || {};
       if (bx.pick) out.push(pickOpenTag3D(bx.pick, isSelBox, bxZoneKey));
       else if (brushMode3D && bxZoneKey) out.push('<g class="k3d-brush-target" data-k3d-zone="' + bxZoneKey + '" pointer-events="all">');
       else out.push('<g pointer-events="none">');
+      var canXrayBox = xray3D && !bx.isOpenWasher && bx.kind !== "dobor" && bx.kind !== "fridge" && bx.kind !== "fridge_side";
+      if (canXrayBox) {
+        // Внутренний фон корпуса и полки в режиме «Рентген / Внутри»
+        var backPolyX = [p[0], p[1], p[5], p[4]];
+        out.push('<polygon points="' + polyStr(backPolyX) + '" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.5"/>');
+        var xShelves = (bx.kind === "penal" || bx.kind === "penalG") ? 4 : (bx.kind === "upper" || bx.kind === "upper_corner" ? 2 : 1);
+        for (var xsi = 1; xsi <= xShelves; xsi++) {
+          var xz = bx.z + (bx.dz * xsi) / (xShelves + 1);
+          var xsp = [proj(bx.x + 12, bx.y + 12, xz), proj(bx.x + bx.dx - 12, bx.y + 12, xz), proj(bx.x + bx.dx - 12, bx.y + bx.dy - 12, xz), proj(bx.x + 12, bx.y + bx.dy - 12, xz)];
+          out.push('<polygon points="' + polyStr(xsp) + '" fill="#e2e8f0" fill-opacity="0.72" stroke="#64748b" stroke-width="0.6"/>');
+        }
+      }
+      var fOpAttr = canXrayBox ? ' fill-opacity="0.34"' : '';
       out.push('<polygon points="' + polyStr(topPoly) + '" fill="' + bx.topC + '" stroke="' + stCol + '" stroke-width="0.85" stroke-linejoin="round"/>');
-      out.push('<polygon points="' + polyStr(frontPoly) + '" fill="' + bx.frontC + '" stroke="' + stCol + '" stroke-width="0.85" stroke-linejoin="round"/>');
-      out.push('<polygon points="' + polyStr(sidePoly) + '" fill="' + bx.sideC + '" stroke="' + stCol + '" stroke-width="0.85" stroke-linejoin="round"/>');
+      out.push('<polygon points="' + polyStr(frontPoly) + '" fill="' + bx.frontC + '"' + fOpAttr + ' stroke="' + stCol + '" stroke-width="0.85" stroke-linejoin="round"/>');
+      out.push('<polygon points="' + polyStr(sidePoly) + '" fill="' + bx.sideC + '"' + (canXrayBox && (bx.wall === "B" || bx.wall === "C") ? ' fill-opacity="0.38"' : '') + ' stroke="' + stCol + '" stroke-width="0.85" stroke-linejoin="round"/>');
 
       var bxTopZ = bx.z + bx.dz;
 
@@ -2897,6 +2945,74 @@ window.MebelApp = window.MebelApp || {};
       }
     }
 
+    // Режим «💡 LED-свечение» — тёплая подсветка под верхними шкафами и в цоколе
+    if (ledGlow3D) {
+      var zLedTop = hi.zUpBot;
+      var zLedBot = hi.hLow;
+      var ledOp = night3D ? "0.52" : "0.34";
+      function drawLedStripWall(wKey, items) {
+        (items || []).forEach(function(it) {
+          if (it.kind !== "upper" && it.kind !== "upper_corner") return;
+          if (it.mod && UPPER_TYPES[it.mod.type] && UPPER_TYPES[it.mod.type].isGap) return;
+          var t0 = it.t, t1 = it.t + it.w;
+          var glowP, stripA, stripB;
+          if (wKey === "A") {
+            var x0L = mapAX(t1, 0), x1L = mapAX(t0, 0);
+            glowP = [proj(x0L, 12, zLedTop), proj(x1L, 12, zLedTop), proj(x1L, 12, zLedBot), proj(x0L, 12, zLedBot)];
+            stripA = proj(x0L, D_UP * 0.45, zLedTop - 2);
+            stripB = proj(x1L, D_UP * 0.45, zLedTop - 2);
+          } else {
+            var xW = (wKey === "C") ? mapCX(12) : mapBX(12);
+            var xS = (wKey === "C") ? mapCX(D_UP * 0.45) : mapBX(D_UP * 0.45);
+            glowP = [proj(xW, t0, zLedTop), proj(xW, t1, zLedTop), proj(xW, t1, zLedBot), proj(xW, t0, zLedBot)];
+            stripA = proj(xS, t0, zLedTop - 2);
+            stripB = proj(xS, t1, zLedTop - 2);
+          }
+          out.push('<polygon points="' + polyStr(glowP) + '" fill="url(#k3dLedWarm)" fill-opacity="' + ledOp + '" pointer-events="none"/>');
+          out.push('<line x1="' + stripA[0].toFixed(1) + '" y1="' + stripA[1].toFixed(1) + '" x2="' + stripB[0].toFixed(1) + '" y2="' + stripB[1].toFixed(1) + '" stroke="#fbbf24" stroke-width="2.1" stroke-linecap="round" pointer-events="none"/>');
+        });
+      }
+      drawLedStripWall("A", lay.wallA.upItems);
+      if (lay.isL && lay.wallB && !camFlip) drawLedStripWall("B", lay.wallB.upItems);
+      if (lay.isU && lay.wallC && camFlip) drawLedStripWall("C", lay.wallC.upItems);
+    }
+
+    // Режим «📏 Размеры» — размерные линии модулей, стен и высоты прямо на 3D
+    if (showDims3D) {
+      var dimClr = night3D ? "#fbbf24" : "#b45309";
+      var dimBg = night3D ? "rgba(24,28,36,0.88)" : "rgba(255,255,255,0.92)";
+      function drawDimTag(p1, p2, labelText) {
+        regPt(p1); regPt(p2);
+        out.push('<line x1="' + p1[0].toFixed(1) + '" y1="' + p1[1].toFixed(1) + '" x2="' + p2[0].toFixed(1) + '" y2="' + p2[1].toFixed(1) + '" stroke="' + dimClr + '" stroke-width="0.95" pointer-events="none"/>');
+        out.push('<circle cx="' + p1[0].toFixed(1) + '" cy="' + p1[1].toFixed(1) + '" r="1.5" fill="' + dimClr + '" pointer-events="none"/>');
+        out.push('<circle cx="' + p2[0].toFixed(1) + '" cy="' + p2[1].toFixed(1) + '" r="1.5" fill="' + dimClr + '" pointer-events="none"/>');
+        var mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
+        var tw = labelText.length * 4.0 + 7;
+        out.push('<rect x="' + (mx - tw / 2).toFixed(1) + '" y="' + (my - 5.5).toFixed(1) + '" width="' + tw.toFixed(1) + '" height="10.5" rx="3" fill="' + dimBg + '" stroke="' + dimClr + '" stroke-width="0.55" pointer-events="none"/>');
+        out.push('<text x="' + mx.toFixed(1) + '" y="' + (my + 2.2).toFixed(1) + '" font-size="6.4" font-weight="800" text-anchor="middle" fill="' + dimClr + '" pointer-events="none">' + labelText + '</text>');
+      }
+      // Стена А — ширины каждого нижнего модуля + общая длина
+      lay.wallA.lowItems.forEach(function(it) {
+        if (it.kind === "corner" && !it.isOwner) return;
+        var x0D = mapAX(it.t, it.w), x1D = x0D + it.w;
+        drawDimTag(proj(x0D + 12, D_LOW + 110, 0), proj(x1D - 12, D_LOW + 110, 0), String(Math.round(it.w)));
+      });
+      drawDimTag(proj(0, D_LOW + 270, 0), proj(wA, D_LOW + 270, 0), "Стена А: " + wA + " мм");
+      // Стена Б (если видна)
+      if (lay.isL && lay.wallB && !camFlip) {
+        var bxDim = mapBOutX(D_LOW + 140);
+        drawDimTag(proj(bxDim, 0, 0), proj(bxDim, wB, 0), "Б: " + wB);
+      }
+      // Стена В (если видна)
+      if (lay.isU && lay.wallC && camFlip) {
+        var cxDim = mapCOutX(D_LOW + 140);
+        drawDimTag(proj(cxDim, 0, 0), proj(cxDim, wC, 0), "В: " + wC);
+      }
+      // Высота потолка сбоку
+      var hzX = camLeft ? (wA + 120) : -120;
+      drawDimTag(proj(hzX, 0, 0), proj(hzX, 0, hi.effH), "H " + hi.effH);
+    }
+
     var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     pts.forEach(function(q) {
       if (q[0] < minX) minX = q[0]; if (q[0] > maxX) maxX = q[0];
@@ -2919,6 +3035,13 @@ window.MebelApp = window.MebelApp || {};
     var padTop = useTwoLines3D ? 30 : 20;
     var vbX = minX - padX, vbY = minY - padTop;
     var vbW = baseVbW, vbH = (maxY - minY) + padTop + padBot;
+    if (camZoom !== 1.0) {
+      var cxZ = vbX + vbW / 2, cyZ = vbY + vbH / 2;
+      vbW = vbW / camZoom;
+      vbH = vbH / camZoom;
+      vbX = cxZ - vbW / 2;
+      vbY = cyZ - vbH / 2;
+    }
     var titleFs1 = useTwoLines3D
       ? Math.min(9.5, Math.max(7.2, (vbW - 8) / (title3DMain.length * 0.56)))
       : Math.min(9.5, Math.max(7.2, (vbW - 8) / (title3DFull.length * 0.54)));
@@ -2939,6 +3062,7 @@ window.MebelApp = window.MebelApp || {};
       '<pattern id="k3dMarbleBApron" width="26" height="20" patternUnits="userSpaceOnUse"><rect width="26" height="20" fill="#21252e"/><path d="M0 5 Q9 2 18 7 T26 4 M2 15 Q11 11 19 17" stroke="#e2e8f0" stroke-width="0.5" stroke-opacity="0.3" fill="none"/></pattern>' +
       '<pattern id="k3dConcreteTop" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#959da8"/><circle cx="3" cy="4" r="0.8" fill="#64748b" fill-opacity="0.35"/><circle cx="11" cy="7" r="1.1" fill="#e2e8f0" fill-opacity="0.22"/><circle cx="7" cy="13" r="0.9" fill="#475569" fill-opacity="0.28"/><circle cx="14" cy="12" r="0.7" fill="#cbd5e1" fill-opacity="0.25"/></pattern>' +
       '<pattern id="k3dTileW" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#ffffff"/><path d="M0 5 H14 M0 10 H14 M7 0 V5 M0 5 V10" stroke="#cbd5e1" stroke-width="0.6" fill="none"/></pattern>' +
+      '<linearGradient id="k3dLedWarm" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde68a" stop-opacity="0.95"/><stop offset="45%" stop-color="#fbbf24" stop-opacity="0.38"/><stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/></linearGradient>' +
       '</defs>';
     if (!brushMode3D && selAnchor && selPick && selPick.kind !== "corner") {
       var dxBtn = Math.max(vbX + 10, Math.min(vbX + vbW - 10, selAnchor.x + 2));
@@ -3009,13 +3133,16 @@ window.MebelApp = window.MebelApp || {};
         }
       }
     }
+    var tFill1 = night3D ? "#f8fafc" : "#0f172a";
+    var tFill2 = night3D ? "#94a3b8" : "#475569";
+    var nightBgRect = night3D ? ('<rect x="' + vbX.toFixed(1) + '" y="' + vbY.toFixed(1) + '" width="' + vbW.toFixed(1) + '" height="' + vbH.toFixed(1) + '" fill="#181c24" rx="6"/>') : '';
     var title3DSvg = useTwoLines3D
-      ? ('<text x="' + (vbX + 4).toFixed(1) + '" y="' + (vbY + 11).toFixed(1) + '" font-size="' + titleFs1.toFixed(1) + '" font-weight="700" fill="#0f172a">' + title3DMain + '</text>' +
-         '<text x="' + (vbX + 4).toFixed(1) + '" y="' + (vbY + 21).toFixed(1) + '" font-size="' + titleFs2.toFixed(1) + '" font-weight="600" fill="#475569">' + title3DSub + '</text>')
-      : ('<text x="' + (vbX + 4).toFixed(1) + '" y="' + (vbY + 12).toFixed(1) + '" font-size="' + titleFs1.toFixed(1) + '" font-weight="700" fill="#0f172a">' + title3DFull + '</text>');
+      ? ('<text x="' + (vbX + 4).toFixed(1) + '" y="' + (vbY + 11).toFixed(1) + '" font-size="' + titleFs1.toFixed(1) + '" font-weight="700" fill="' + tFill1 + '">' + title3DMain + '</text>' +
+         '<text x="' + (vbX + 4).toFixed(1) + '" y="' + (vbY + 21).toFixed(1) + '" font-size="' + titleFs2.toFixed(1) + '" font-weight="600" fill="' + tFill2 + '">' + title3DSub + '</text>')
+      : ('<text x="' + (vbX + 4).toFixed(1) + '" y="' + (vbY + 12).toFixed(1) + '" font-size="' + titleFs1.toFixed(1) + '" font-weight="700" fill="' + tFill1 + '">' + title3DFull + '</text>');
     document.getElementById("kSvg3DBox").innerHTML =
       '<svg viewBox="' + vbX.toFixed(1) + ' ' + vbY.toFixed(1) + ' ' + vbW.toFixed(1) + ' ' + vbH.toFixed(1) + '" width="' + dispW + '" height="' + dispH + '" style="width:100%;max-width:' + Math.max(680, dispW) + 'px;height:auto;" xmlns="http://www.w3.org/2000/svg">' + woodDefs3D +
-      title3DSvg +
+      nightBgRect + title3DSvg +
       out.join("") + '</svg>';
   }
 
@@ -3081,17 +3208,17 @@ window.MebelApp = window.MebelApp || {};
       var uKey = resolveColor3DKey(k, "upper");
       var fuKey = c.fridgeUp !== "auto" ? c.fridgeUp : null;
       var fKey = c.falsh !== "auto" ? c.falsh : null;
-      var dotSwatches = [KITCHEN_3D_COLORS[lKey].swatch];
-      if (uKey !== lKey) dotSwatches.push(KITCHEN_3D_COLORS[uKey].swatch);
-      if (fuKey && fuKey !== uKey && fuKey !== lKey) dotSwatches.push(KITCHEN_3D_COLORS[fuKey].swatch);
+      var dotSwatches = [getColor3DMeta(lKey).swatch];
+      if (uKey !== lKey) dotSwatches.push(getColor3DMeta(uKey).swatch);
+      if (fuKey && fuKey !== uKey && fuKey !== lKey) dotSwatches.push(getColor3DMeta(fuKey).swatch);
       if (c.counter !== "auto") dotSwatches.push(KITCHEN_3D_COUNTER_COLORS[c.counter].swatch);
       var dotsHtml = '<span class="k3d-badge-dots">' + dotSwatches.map(function(sw) {
         return '<i class="k3d-dot" style="background:' + sw + ';"></i>';
       }).join("") + '</span> ';
-      var txtParts = [KITCHEN_3D_COLORS[lKey].name];
-      if (uKey !== lKey) txtParts.push(KITCHEN_3D_COLORS[uKey].name);
-      if (fuKey && fuKey !== uKey) txtParts.push("над ХЛ: " + KITCHEN_3D_COLORS[fuKey].name);
-      if (fKey && fKey !== uKey && fKey !== lKey) txtParts.push("фальш: " + KITCHEN_3D_COLORS[fKey].name);
+      var txtParts = [getColor3DMeta(lKey).name];
+      if (uKey !== lKey) txtParts.push(getColor3DMeta(uKey).name);
+      if (fuKey && fuKey !== uKey) txtParts.push("над ХЛ: " + getColor3DMeta(fuKey).name);
+      if (fKey && fKey !== uKey && fKey !== lKey) txtParts.push("фальш: " + getColor3DMeta(fKey).name);
       if (c.counter !== "auto") txtParts.push("стол.: " + KITCHEN_3D_COUNTER_COLORS[c.counter].name);
       if (c.apron !== "auto") txtParts.push("фарт.: " + KITCHEN_3D_APRON_COLORS[c.apron].name);
       var isCustom = (lKey !== "white" || uKey !== "white" || c.fridgeUp !== "auto" || c.antresol !== "auto" || c.penal !== "auto" || c.falsh !== "auto" || c.falshFridge !== "auto" || c.falshPenal !== "auto" || c.plinth !== "auto" || c.plinthPenal !== "auto" || c.counter !== "auto" || c.apron !== "auto");
@@ -3107,17 +3234,17 @@ window.MebelApp = window.MebelApp || {};
     var ctSwatch = (KITCHEN_3D_COUNTER_COLORS[c.counter] || KITCHEN_3D_COUNTER_COLORS.auto).swatch;
     var apSwatch = c.apron === "match_counter" ? ctSwatch : (KITCHEN_3D_APRON_COLORS[c.apron] || KITCHEN_3D_APRON_COLORS.auto).swatch;
     var zones = [
-      { key: "all",      label: "Вся кухня",     sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "lower")].swatch },
-      { key: "lower",    label: "Низ",           sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "lower")].swatch },
-      { key: "upper",    label: "Верх",          sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "upper")].swatch },
-      { key: "fridgeUp", label: "Над ХЛ",        sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "fridgeUp")].swatch },
-      { key: "antresol", label: "Антресоль",     sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "antresol")].swatch },
-      { key: "penal",    label: "Пеналы",        sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "penal")].swatch },
-      { key: "falsh",       label: "Фальш-панели",  sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "falsh", "upper")].swatch },
-      { key: "falshFridge", label: "Планка над ХЛ", sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "falshFridge")].swatch },
-      { key: "falshPenal",  label: "Планка пенал",  sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "falshPenal")].swatch },
-      { key: "plinth",      label: "Цоколь",        sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "plinth", "lower")].swatch },
-      { key: "plinthPenal", label: "Цоколь пенала", sw: KITCHEN_3D_COLORS[resolveColor3DKey(k, "plinthPenal")].swatch },
+      { key: "all",      label: "Вся кухня",     sw: getColor3DMeta(resolveColor3DKey(k, "lower")).swatch },
+      { key: "lower",    label: "Низ",           sw: getColor3DMeta(resolveColor3DKey(k, "lower")).swatch },
+      { key: "upper",    label: "Верх",          sw: getColor3DMeta(resolveColor3DKey(k, "upper")).swatch },
+      { key: "fridgeUp", label: "Над ХЛ",        sw: getColor3DMeta(resolveColor3DKey(k, "fridgeUp")).swatch },
+      { key: "antresol", label: "Антресоль",     sw: getColor3DMeta(resolveColor3DKey(k, "antresol")).swatch },
+      { key: "penal",    label: "Пеналы",        sw: getColor3DMeta(resolveColor3DKey(k, "penal")).swatch },
+      { key: "falsh",       label: "Фальш-панели",  sw: getColor3DMeta(resolveColor3DKey(k, "falsh", "upper")).swatch },
+      { key: "falshFridge", label: "Планка над ХЛ", sw: getColor3DMeta(resolveColor3DKey(k, "falshFridge")).swatch },
+      { key: "falshPenal",  label: "Планка пенал",  sw: getColor3DMeta(resolveColor3DKey(k, "falshPenal")).swatch },
+      { key: "plinth",      label: "Цоколь",        sw: getColor3DMeta(resolveColor3DKey(k, "plinth", "lower")).swatch },
+      { key: "plinthPenal", label: "Цоколь пенала", sw: getColor3DMeta(resolveColor3DKey(k, "plinthPenal")).swatch },
       { key: "counter",  label: "Столешница",    sw: ctSwatch },
       { key: "apron",    label: "Фартук",        sw: apSwatch }
     ];
@@ -3154,6 +3281,16 @@ window.MebelApp = window.MebelApp || {};
         var isAct = (curZoneVal === ck);
         return '<button class="k3d-swatch-btn' + (isAct ? " active" : "") + '" type="button" data-c3d-val="' + ck + '"><i class="k3d-sw" style="background:' + ci.swatch + ';"></i>' + esc(ci.name) + '</button>';
       }).join("");
+      var hexVal = isValidHexColor(curZoneVal) ? curZoneVal : "#c48035";
+      swHtml += '<label class="k3d-swatch-btn k3d-hex-pick' + (isValidHexColor(curZoneVal) ? " active" : "") + '" title="Выбрать любой свой цвет (HEX)"><input type="color" id="k3DCustomHex" value="' + hexVal + '"><span>Свой цвет</span></label>';
     }
     sBox.innerHTML = swHtml;
+
+    // Синхронизация кнопок цвета фурнитуры (Gola / ручки) и дизайн-пресетов
+    var hfBox = document.getElementById("k3DHandleSwatches");
+    if (hfBox) {
+      hfBox.querySelectorAll("[data-k3d-handle]").forEach(function(b) {
+        b.classList.toggle("active", b.getAttribute("data-k3d-handle") === (c.handleFinish || "black"));
+      });
+    }
   }

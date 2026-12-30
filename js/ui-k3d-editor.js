@@ -37,6 +37,85 @@ window.MebelApp = window.MebelApp || {};
     }
     var eqBtn = document.getElementById("k3DEqualizeBtn");
     if (eqBtn) eqBtn.disabled = !k3DSelection || (k3DSelection && k3DSelection.kind === "corner");
+    if (typeof k3DCamState !== "undefined") {
+      var dimsB = document.getElementById("k3DDimsBtn"); if (dimsB) dimsB.classList.toggle("active", !!k3DCamState.showDims);
+      var xrB = document.getElementById("k3DXrayBtn"); if (xrB) xrB.classList.toggle("active", !!k3DCamState.xray);
+      var ledB = document.getElementById("k3DLedBtn"); if (ledB) ledB.classList.toggle("active", !!k3DCamState.ledGlow);
+      var nB = document.getElementById("k3DNightBtn"); if (nB) nB.classList.toggle("active", !!k3DCamState.nightMode);
+      var yR = document.getElementById("k3DYawRange"); if (yR && document.activeElement !== yR) yR.value = String(Math.round(k3DCamState.yaw || 0));
+      var pR = document.getElementById("k3DPitchRange"); if (pR && document.activeElement !== pR) pR.value = String(Math.round(k3DCamState.pitch || 30));
+      var zR = document.getElementById("k3DZoomRange"); if (zR && document.activeElement !== zR) zR.value = String(Math.round((k3DCamState.zoom || 1) * 100));
+    }
+    syncK3DQuickWallPanel();
+  }
+
+  function syncK3DQuickWallPanel() {
+    var wp = document.getElementById("k3DWallPanel");
+    if (!wp || wp.style.display === "none") return;
+    var k = normalizeKitchen(state.curK);
+    var laySel = document.getElementById("k3DQuickLayout"); if (laySel && document.activeElement !== laySel) laySel.value = k.layout || "L";
+    var wA = document.getElementById("k3DQuickWallA"); if (wA && document.activeElement !== wA) wA.value = k.wallA;
+    var wB = document.getElementById("k3DQuickWallB"); if (wB && document.activeElement !== wB) wB.value = k.wallB;
+    var wC = document.getElementById("k3DQuickWallC"); if (wC && document.activeElement !== wC) wC.value = k.wallC;
+    var cl = document.getElementById("k3DQuickCeil"); if (cl && document.activeElement !== cl) cl.value = k.ceiling;
+    var wbW = document.getElementById("k3DQuickWallBWrap"); if (wbW) wbW.style.display = (k.layout === "L" || k.layout === "U") ? "inline-flex" : "none";
+    var wcW = document.getElementById("k3DQuickWallCWrap"); if (wcW) wcW.style.display = (k.layout === "U") ? "inline-flex" : "none";
+    var isl = k.island || defaultIsland();
+    var iOn = document.getElementById("k3DQuickIslOn"); if (iOn) iOn.checked = !!isl.enabled;
+    var iL = document.getElementById("k3DQuickIslLen"); if (iL && document.activeElement !== iL) iL.value = isl.length || 1800;
+    var iD = document.getElementById("k3DQuickIslDep"); if (iD && document.activeElement !== iD) iD.value = isl.topDepth || 900;
+    var iG = document.getElementById("k3DQuickIslLeg"); if (iG && document.activeElement !== iG) iG.value = isl.legroom || 300;
+    ["k3DQuickIslLenWrap", "k3DQuickIslDepWrap", "k3DQuickIslLegWrap"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.style.display = isl.enabled ? "inline-flex" : "none";
+    });
+    var insW = document.getElementById("k3DInsWall");
+    if (insW) {
+      var optB = insW.querySelector('option[value="B"]'); if (optB) optB.disabled = (k.layout === "straight");
+      var optC = insW.querySelector('option[value="C"]'); if (optC) optC.disabled = (k.layout !== "U");
+    }
+  }
+
+  function applyK3DDesignPreset(presetKey, silent) {
+    var pr = KITCHEN_3D_DESIGN_PRESETS[presetKey];
+    if (!pr) return false;
+    var k = normalizeKitchen(state.curK);
+    k.colors3d = normalizeColors3D(Object.assign(defaultColors3D(), {
+      lower: pr.lower, upper: pr.upper, antresol: pr.antresol, penal: pr.penal,
+      plinth: pr.plinth, counter: pr.counter, apron: pr.apron, handleFinish: pr.handleFinish
+    }));
+    if (!silent) { renderKitchen(); toast("Стиль 3D: " + pr.name); }
+    return true;
+  }
+
+  function insert3DModuleCustom(wallKey, tier, modType, width, extraOpts, silent) {
+    var k = normalizeKitchen(state.curK);
+    var wk = (wallKey === "C" && k.layout === "U") ? "C" : ((wallKey === "B" && k.layout !== "straight") ? "B" : "A");
+    var wVal = Math.max(150, Math.min(2400, Math.round(Number(width) || 600)));
+    var ex = extraOpts || {};
+    if (tier === "up") {
+      var upArr = getUppersByWall(k, wk);
+      var hiU = heightInfo(k);
+      var uType = (modType === "GAP") ? "GAP" : (hiU.upTier || "B");
+      var nu = { id: uid(), type: uType, width: wVal };
+      if (ex.glass) nu.glass = ex.glass;
+      if (ex.mw) nu.mw = true;
+      upArr.push(nu);
+      upArr.forEach(function(u) { if (u) delete u.t; });
+      k3DSelection = { wall: wk, tier: "up", kind: "upper", id: nu.id, cornerNum: 0 };
+    } else {
+      var lowArr = getModsByWall(k, wk);
+      var nm = createManualMod(modType || "base", wVal);
+      if (ex.drawers) nm.drawers = Number(ex.drawers) || 0;
+      if (ex.note) nm.note = ex.note;
+      lowArr.push(nm);
+      k.drawers = sumModuleDrawers(k);
+      k3DSelection = { wall: wk, tier: "low", kind: "mod", id: nm.id, cornerNum: 0 };
+    }
+    k._manualEdited = true;
+    k3DSelectionProjId = (k.id ? String(k.id) : "");
+    if (!silent) { renderKitchen(); toast("Вставлен модуль " + wVal + " мм (стена " + wallLabelRu(wk) + ")"); }
+    return true;
   }
 
   function getK3DWidthPresets(res) {
@@ -245,10 +324,10 @@ window.MebelApp = window.MebelApp || {};
       if (!silent) { renderKitchen(); toast("Фартук: " + KITCHEN_3D_APRON_COLORS[useAp].name); }
       return true;
     }
-    if (KITCHEN_3D_COLORS[k3DBrushColor]) {
+    if (KITCHEN_3D_COLORS[k3DBrushColor] || isValidHexColor(k3DBrushColor)) {
       k.colors3d[zoneKey] = k3DBrushColor;
       var zRu = { lower: "Низ", upper: "Верх", antresol: "Антресоль", penal: "Пеналы", fridgeUp: "Над ХЛ", falsh: "Фальш-панель", falshFridge: "Планка над ХЛ", falshPenal: "Планка пенала", plinth: "Цоколь", plinthPenal: "Цоколь пенала" }[zoneKey] || zoneKey;
-      if (!silent) { renderKitchen(); toast("Кисть: " + zRu + " → " + KITCHEN_3D_COLORS[k3DBrushColor].name); }
+      if (!silent) { renderKitchen(); toast("Кисть: " + zRu + " → " + getColor3DMeta(k3DBrushColor).name); }
       return true;
     }
     return false;
@@ -1055,3 +1134,187 @@ window.MebelApp = window.MebelApp || {};
       }
     }
   });
+
+  /* =====================================================================
+     v56: PRO 3D-РЕДАКТОР — КАМЕРА 360°, РЕЖИМЫ, ПРЕСЕТЫ, ВСТАВКА, СТЕНЫ/ОСТРОВ
+     ===================================================================== */
+  (function initK3DProControls() {
+    var camBar = document.getElementById("k3DCamBar");
+    if (camBar) {
+      camBar.addEventListener("click", function(e) {
+        var cBtn = e.target.closest("[data-k3d-cam]");
+        if (!cBtn) return;
+        var mode = cBtn.getAttribute("data-k3d-cam");
+        var k = normalizeKitchen(state.curK);
+        if (mode === "iso") { k.cam3dFlip = false; k3DCamState.yaw = 0; k3DCamState.pitch = 30; }
+        else if (mode === "front") { k3DCamState.yaw = -34; k3DCamState.pitch = 12; }
+        else if (mode === "left") { k.cam3dFlip = false; k3DCamState.yaw = -16; k3DCamState.pitch = 26; }
+        else if (mode === "right") { k.cam3dFlip = true; k3DCamState.yaw = 16; k3DCamState.pitch = 26; }
+        else if (mode === "top") { k3DCamState.yaw = 0; k3DCamState.pitch = 54; }
+        camBar.querySelectorAll("[data-k3d-cam]").forEach(function(b) { b.classList.toggle("active", b === cBtn); });
+        renderKitchen();
+      });
+    }
+
+    var yawR = document.getElementById("k3DYawRange");
+    if (yawR) yawR.addEventListener("input", function() { k3DCamState.yaw = Number(this.value) || 0; renderKitchen(); });
+    var pitchR = document.getElementById("k3DPitchRange");
+    if (pitchR) pitchR.addEventListener("input", function() { k3DCamState.pitch = Number(this.value) || 30; renderKitchen(); });
+    var zoomR = document.getElementById("k3DZoomRange");
+    if (zoomR) zoomR.addEventListener("input", function() { k3DCamState.zoom = (Number(this.value) || 100) / 100; renderKitchen(); });
+    var camReset = document.getElementById("k3DCamResetBtn");
+    if (camReset) camReset.addEventListener("click", function() {
+      var k = normalizeKitchen(state.curK);
+      k.cam3dFlip = false; k3DCamState.yaw = 0; k3DCamState.pitch = 30; k3DCamState.zoom = 1.0;
+      renderKitchen(); toast("Камера 3D сброшена");
+    });
+
+    var dimsBtn = document.getElementById("k3DDimsBtn");
+    if (dimsBtn) dimsBtn.addEventListener("click", function() { k3DCamState.showDims = !k3DCamState.showDims; renderKitchen(); });
+    var xrayBtn = document.getElementById("k3DXrayBtn");
+    if (xrayBtn) xrayBtn.addEventListener("click", function() { k3DCamState.xray = !k3DCamState.xray; renderKitchen(); });
+    var ledBtn = document.getElementById("k3DLedBtn");
+    if (ledBtn) ledBtn.addEventListener("click", function() { k3DCamState.ledGlow = !k3DCamState.ledGlow; renderKitchen(); });
+    var nightBtn = document.getElementById("k3DNightBtn");
+    if (nightBtn) nightBtn.addEventListener("click", function() {
+      k3DCamState.nightMode = !k3DCamState.nightMode;
+      if (k3DCamState.nightMode) k3DCamState.ledGlow = true;
+      renderKitchen();
+    });
+
+    // Вращение камеры перетаскиванием пустого фона на 3D
+    var orbitDrag = null;
+    var box3dEl = document.getElementById("kSvg3DBox");
+    if (box3dEl) {
+      box3dEl.addEventListener("pointerdown", function(e) {
+        if (e.button !== 0 || k3DBrushMode) return;
+        if (e.target && e.target.closest && e.target.closest("[data-k3d-pick],[data-k3d-resize],[data-k3d-svg-del],[data-k3d-add-wall]")) return;
+        orbitDrag = { x0: e.clientX, y0: e.clientY, yaw0: k3DCamState.yaw, pitch0: k3DCamState.pitch, moved: false };
+      });
+      window.addEventListener("pointermove", function(e) {
+        if (!orbitDrag) return;
+        var dx = e.clientX - orbitDrag.x0;
+        var dy = e.clientY - orbitDrag.y0;
+        if (!orbitDrag.moved && Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        orbitDrag.moved = true;
+        k3DCamState.yaw = Math.max(-38, Math.min(38, Math.round(orbitDrag.yaw0 + dx * 0.28)));
+        k3DCamState.pitch = Math.max(10, Math.min(56, Math.round(orbitDrag.pitch0 + dy * 0.22)));
+        renderKitchen();
+      });
+      window.addEventListener("pointerup", function() {
+        if (orbitDrag && orbitDrag.moved) k3DSuppressNextClick = true;
+        orbitDrag = null;
+      });
+    }
+
+    // Дизайн-пресеты в 1 клик + цвет Gola / ручек
+    var presetsBox = document.getElementById("k3DDesignPresets");
+    if (presetsBox) {
+      presetsBox.addEventListener("click", function(e) {
+        var b = e.target.closest("[data-k3d-style]");
+        if (!b) return;
+        applyK3DDesignPreset(b.getAttribute("data-k3d-style"));
+      });
+    }
+    var hfBox = document.getElementById("k3DHandleSwatches");
+    if (hfBox) {
+      hfBox.addEventListener("click", function(e) {
+        var b = e.target.closest("[data-k3d-handle]");
+        if (!b) return;
+        var k = normalizeKitchen(state.curK);
+        k.colors3d.handleFinish = b.getAttribute("data-k3d-handle") || "black";
+        renderKitchen();
+        toast("Фурнитура 3D: " + (KITCHEN_3D_HANDLE_FINISHES[k.colors3d.handleFinish] || KITCHEN_3D_HANDLE_FINISHES.black).name);
+      });
+    }
+
+    // Панель «+ Модуль»
+    var insPanel = document.getElementById("k3DInsertPanel");
+    var insTgl = document.getElementById("k3DInsertToggleBtn");
+    var insCls = document.getElementById("k3DInsertCloseBtn");
+    if (insTgl && insPanel) {
+      insTgl.addEventListener("click", function() {
+        var show = insPanel.style.display === "none";
+        insPanel.style.display = show ? "block" : "none";
+        insTgl.classList.toggle("active", show);
+        if (show) {
+          var wp = document.getElementById("k3DWallPanel"); if (wp) wp.style.display = "none";
+          var wt = document.getElementById("k3DWallToggleBtn"); if (wt) wt.classList.remove("active");
+          syncK3DQuickWallPanel();
+        }
+      });
+    }
+    if (insCls && insPanel) insCls.addEventListener("click", function() {
+      insPanel.style.display = "none";
+      if (insTgl) insTgl.classList.remove("active");
+    });
+    var insGrid = document.getElementById("k3DInsertGrid");
+    if (insGrid) {
+      insGrid.addEventListener("click", function(e) {
+        var b = e.target.closest("[data-k3d-ins-type]");
+        if (!b) return;
+        var wk = (document.getElementById("k3DInsWall") || {}).value || "A";
+        insert3DModuleCustom(wk, b.getAttribute("data-k3d-ins-tier") || "low", b.getAttribute("data-k3d-ins-type"), Number(b.getAttribute("data-k3d-ins-w")) || 600, {
+          drawers: Number(b.getAttribute("data-k3d-ins-dr")) || 0,
+          note: b.getAttribute("data-k3d-ins-note") || "",
+          glass: b.getAttribute("data-k3d-ins-glass") || "",
+          mw: b.getAttribute("data-k3d-ins-mw") === "1"
+        });
+      });
+    }
+
+    // Панель «📐 Стены / Остров»
+    var wallPanel = document.getElementById("k3DWallPanel");
+    var wallTgl = document.getElementById("k3DWallToggleBtn");
+    var wallCls = document.getElementById("k3DWallCloseBtn");
+    if (wallTgl && wallPanel) {
+      wallTgl.addEventListener("click", function() {
+        var show = wallPanel.style.display === "none";
+        wallPanel.style.display = show ? "block" : "none";
+        wallTgl.classList.toggle("active", show);
+        if (show) {
+          if (insPanel) insPanel.style.display = "none";
+          if (insTgl) insTgl.classList.remove("active");
+          syncK3DQuickWallPanel();
+        }
+      });
+    }
+    if (wallCls && wallPanel) wallCls.addEventListener("click", function() {
+      wallPanel.style.display = "none";
+      if (wallTgl) wallTgl.classList.remove("active");
+    });
+
+    function applyQuickWallChange(rebuildLayout) {
+      var k = normalizeKitchen(state.curK);
+      var layVal = (document.getElementById("k3DQuickLayout") || {}).value;
+      if (layVal && layVal !== k.layout) { k.layout = layVal; rebuildLayout = true; }
+      var wA = Number((document.getElementById("k3DQuickWallA") || {}).value);
+      var wB = Number((document.getElementById("k3DQuickWallB") || {}).value);
+      var wC = Number((document.getElementById("k3DQuickWallC") || {}).value);
+      var cl = Number((document.getElementById("k3DQuickCeil") || {}).value);
+      if (wA >= 600) k.wallA = Math.min(10000, Math.round(wA));
+      if (wB >= 600) k.wallB = Math.min(10000, Math.round(wB));
+      if (wC >= 600) k.wallC = Math.min(10000, Math.round(wC));
+      if (cl >= 2100) k.ceiling = Math.min(3500, Math.round(cl));
+      if (!k.island) k.island = defaultIsland();
+      var iOn = document.getElementById("k3DQuickIslOn");
+      if (iOn) k.island.enabled = !!iOn.checked;
+      var iL = Number((document.getElementById("k3DQuickIslLen") || {}).value);
+      var iD = Number((document.getElementById("k3DQuickIslDep") || {}).value);
+      var iG = Number((document.getElementById("k3DQuickIslLeg") || {}).value);
+      if (iL >= 800) k.island.length = Math.min(4200, Math.round(iL));
+      if (iD >= 600) k.island.topDepth = Math.min(1200, Math.round(iD));
+      if (iG >= 0) k.island.legroom = Math.min(450, Math.round(iG));
+      if (rebuildLayout) autoBuildKitchen(k);
+      renderKitchen();
+    }
+
+    ["k3DQuickLayout", "k3DQuickIslOn"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener("change", function() { applyQuickWallChange(id === "k3DQuickLayout"); });
+    });
+    ["k3DQuickWallA", "k3DQuickWallB", "k3DQuickWallC", "k3DQuickCeil", "k3DQuickIslLen", "k3DQuickIslDep", "k3DQuickIslLeg"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener("change", function() { applyQuickWallChange(false); });
+    });
+  })();
