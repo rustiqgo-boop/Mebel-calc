@@ -360,10 +360,10 @@ window.MebelApp = window.MebelApp || {};
 
 
   function printWithClass(cls) {
-    document.body.classList.remove("print-client", "print-workshop", "print-bundle");
+    document.body.classList.remove("print-client", "print-workshop", "print-bundle", "print-branded");
     if (cls) document.body.classList.add(cls);
     var cleanup = function() {
-      document.body.classList.remove("print-client", "print-workshop", "print-bundle");
+      document.body.classList.remove("print-client", "print-workshop", "print-bundle", "print-branded");
       window.removeEventListener("afterprint", cleanup);
     };
     window.addEventListener("afterprint", cleanup);
@@ -849,7 +849,7 @@ window.MebelApp = window.MebelApp || {};
     applyHistoryStep(state.mode, "undo");
   });
   window.addEventListener("beforeunload", function(e) {
-    if (MODE_KEYS.some(function(mk) { return isProjectDirty(getCurrentProjectForMode(mk)); })) {
+    if (MODE_KEYS.some(function(mk) { return isProjectDirty(state[MODES[mk].curKey]); })) {
       e.preventDefault();
       e.returnValue = "";
     }
@@ -1737,6 +1737,14 @@ window.MebelApp = window.MebelApp || {};
   initHallwayEvents();
   initDressingEvents();
   initBundleKpEvents();
+  if (typeof MebelBrandedKP !== "undefined" && MebelBrandedKP) MebelBrandedKP.init();
+  var kPrintBtnEl = document.getElementById("kPrintBtn");
+  if (kPrintBtnEl) {
+    kPrintBtnEl.addEventListener("click", function() {
+      if (typeof MebelBrandedKP !== "undefined" && MebelBrandedKP) MebelBrandedKP.open("kitchen");
+      else printWithClass("print-client");
+    });
+  }
   initClientCardEvents();
   fillSelects();
   refreshDeliveryAndWorkSelects();
@@ -1772,9 +1780,10 @@ window.MebelApp = window.MebelApp || {};
 
 /* Экспорт публичного API в единое пространство имён window.MebelApp */
 window.MebelApp = Object.assign(window.MebelApp || {}, {
-  version: "54.0-modular",
+  version: "55.0-modular",
   MebelIDB: MebelIDB,
   MebelPhotos: MebelPhotos,
+  MebelBrandedKP: MebelBrandedKP,
   renderWardrobe3DSvg: renderWardrobe3DSvg,
   renderCabinet3DSvg: renderCabinet3DSvg,
   defaultHallway: defaultHallway,

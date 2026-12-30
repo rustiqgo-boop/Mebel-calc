@@ -939,7 +939,10 @@ window.MebelApp = window.MebelApp || {};
   document.getElementById("wNewBtn").addEventListener("click", function() {
     state.curW = clone(presets()[3]); state.curW.id = uid(); state.curW.name = "Новый шкаф"; resetHistoryStack("wardrobe", state.curW); renderWardrobe(true);
   });
-  document.getElementById("wPrintBtn").addEventListener("click", function() { printWithClass("print-client"); });
+  document.getElementById("wPrintBtn").addEventListener("click", function() {
+    if (typeof MebelBrandedKP !== "undefined" && MebelBrandedKP) MebelBrandedKP.open("wardrobe");
+    else printWithClass("print-client");
+  });
   document.getElementById("wPrintCutBtn").addEventListener("click", function() {
     var det = document.getElementById("wPartsDetails");
     if (det) det.open = true;

@@ -836,7 +836,10 @@ window.MebelApp = window.MebelApp || {};
     document.getElementById("hShareBtn").addEventListener("click", function() { exportOrShareScheme("hallway", true); });
     document.getElementById("hExportPngBtn").addEventListener("click", function() { exportOrShareScheme("hallway", false); });
     document.getElementById("hZoomSchemeBtn").addEventListener("click", function() { openSvgZoomModal("hallway"); });
-    document.getElementById("hPrintBtn").addEventListener("click", function() { printWithClass("print-client"); });
+    document.getElementById("hPrintBtn").addEventListener("click", function() {
+      if (typeof MebelBrandedKP !== "undefined" && MebelBrandedKP) MebelBrandedKP.open("hallway");
+      else printWithClass("print-client");
+    });
     document.getElementById("hCopyPartsBtn").addEventListener("click", function() {
       var r = calcHallway(state.curH);
       copyText(formatCutPartsText(state.curH.name || "Прихожая", r.geo.W + "×" + r.geo.effH + "×" + r.geo.D + " мм", r, state.curH.workshopNotes), "Деталировка прихожей скопирована");

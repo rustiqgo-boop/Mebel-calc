@@ -263,11 +263,13 @@ window.MebelApp = window.MebelApp || {};
     if (pr.companyProfile && typeof pr.companyProfile === "object") {
       pr.companyProfile = {
         name: String(pr.companyProfile.name || "").trim(),
+        subtitle: String(pr.companyProfile.subtitle != null ? pr.companyProfile.subtitle : "Изготовление корпусной мебели по индивидуальным размерам").trim(),
         phone: String(pr.companyProfile.phone || "").trim(),
         telegram: String(pr.companyProfile.telegram || "").trim(),
-        leadTime: String(pr.companyProfile.leadTime != null ? pr.companyProfile.leadTime : "30–45 рабочих дней").trim(),
+        leadTime: String(pr.companyProfile.leadTime != null ? pr.companyProfile.leadTime : "1,5–2 месяца").trim(),
         warranty: String(pr.companyProfile.warranty != null ? pr.companyProfile.warranty : "12 месяцев").trim(),
-        validDays: String(pr.companyProfile.validDays != null ? pr.companyProfile.validDays : "14 дней").trim()
+        validDays: String(pr.companyProfile.validDays != null ? pr.companyProfile.validDays : "14 дней").trim(),
+        accentColor: String(pr.companyProfile.accentColor || "#c48035").trim()
       };
     }
     return pr;

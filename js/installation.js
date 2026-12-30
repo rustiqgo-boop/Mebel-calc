@@ -1171,7 +1171,10 @@ window.MebelApp = window.MebelApp || {};
     document.getElementById("iZoomSchemeBtn").addEventListener("click", function() { openSvgZoomModal("installation"); });
     document.getElementById("iSvgFacade").addEventListener("dblclick", function() { openSvgZoomModal("installation"); });
     document.getElementById("iSvgSection").addEventListener("dblclick", function() { openSvgZoomModal("installation"); });
-    document.getElementById("iPrintBtn").addEventListener("click", function() { printWithClass("print-client"); });
+    document.getElementById("iPrintBtn").addEventListener("click", function() {
+      if (typeof MebelBrandedKP !== "undefined" && MebelBrandedKP) MebelBrandedKP.open("installation");
+      else printWithClass("print-client");
+    });
     document.getElementById("iCopyPartsBtn").addEventListener("click", function() {
       var r = calcInstallation(state.curI);
       copyText(formatCutPartsText(state.curI.name || "Шкаф над инсталляцией", r.geo.cabW + "×" + r.geo.totalCabH + "×" + r.geo.D + " мм", r, state.curI.workshopNotes), "Деталировка и раскрой скопированы");

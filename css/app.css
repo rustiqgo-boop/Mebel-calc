@@ -2443,6 +2443,96 @@
   .photo-print-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
   /* =====================================================================
+     v55: ЕДИНОЕ БРЕНДИРОВАННОЕ PDF-КП С ЛОГОТИПОМ
+     ===================================================================== */
+  #brandedKpPrintDoc { display: none; }
+  .kp-accent-swatches { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; padding-top: 2px; }
+  .kp-accent-dot {
+    width: 26px; height: 26px; border-radius: 999px; border: 2px solid transparent;
+    cursor: pointer; padding: 0; transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .kp-accent-dot:hover { transform: scale(1.08); }
+  .kp-accent-dot.active { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
+  .bkp-v-preview-wrap { max-width: 800px; margin: 0 auto; }
+  .bkp-v-sheet {
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    overflow: hidden;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .bkp-v-topbar { height: 7px; background: var(--kp-accent, #c48035); }
+  .bkp-v-inner { padding: 26px 30px; display: flex; flex-direction: column; gap: 18px; }
+  .bkp-v-head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;
+    padding-bottom: 16px; border-bottom: 1px solid #e2e8f0;
+  }
+  .bkp-v-brand { display: flex; align-items: center; gap: 13px; min-width: 0; flex: 1 1 280px; }
+  .bkp-v-logo {
+    width: 54px; height: 54px; border-radius: 12px; flex: 0 0 54px;
+    display: flex; align-items: center; justify-content: center;
+    color: #ffffff; font-weight: 900; font-size: 20px; letter-spacing: -0.02em;
+    overflow: hidden;
+  }
+  .bkp-v-logo.has-img { background: #ffffff; border: 1px solid #e2e8f0; padding: 3px; }
+  .bkp-v-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .bkp-v-cname { font-size: 17px; font-weight: 800; color: #0f172a; line-height: 1.25; }
+  .bkp-v-csub { font-size: 12px; color: #64748b; margin-top: 2px; }
+  .bkp-v-contacts { font-size: 12px; font-weight: 600; color: #334155; margin-top: 5px; }
+  .bkp-v-dot { color: #cbd5e1; margin: 0 4px; }
+  .bkp-v-meta { text-align: right; flex: 0 0 auto; }
+  .bkp-v-badge {
+    display: inline-block; padding: 5px 10px; border-radius: 7px;
+    background: var(--kp-accent-soft, #fdf4e7); color: var(--kp-accent, #c48035);
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .bkp-v-date { font-size: 12px; color: #64748b; margin-top: 6px; }
+  .bkp-v-valid { font-size: 12px; color: #334155; margin-top: 2px; }
+  .bkp-v-hero { display: grid; grid-template-columns: 1.7fr 1fr; gap: 12px; }
+  .bkp-v-proj {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 11px; padding: 13px 15px;
+  }
+  .bkp-v-price {
+    background: var(--kp-accent-soft, #fdf4e7); border: 1.5px solid var(--kp-accent, #c48035);
+    border-radius: 11px; padding: 13px 15px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .bkp-v-lbl { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; }
+  .bkp-v-lbl.accent { color: var(--kp-accent, #c48035); }
+  .bkp-v-title { font-size: 16px; font-weight: 800; color: #0f172a; margin-top: 3px; }
+  .bkp-v-specs { font-size: 12px; color: #475569; margin-top: 6px; line-height: 1.48; }
+  .bkp-v-total { font-size: 25px; font-weight: 900; color: #0f172a; margin: 6px 0 4px; letter-spacing: -0.02em; }
+  .bkp-v-mount { font-size: 11.5px; color: #475569; line-height: 1.35; }
+  .bkp-v-scheme { border: 1px solid #e2e8f0; border-radius: 11px; padding: 12px 14px; background: #ffffff; }
+  .bkp-v-sec-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 8px; font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 700;
+  }
+  .bkp-v-sec-head strong { color: #334155; text-transform: none; font-size: 12px; }
+  .bkp-v-svg-one { width: 100%; }
+  .bkp-v-svg-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; }
+  .bkp-v-svg-cell svg { width: 100%; height: auto; display: block; margin: 0 auto; }
+  .bkp-v-terms { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; }
+  .bkp-v-tbox { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 11px; padding: 13px 15px; font-size: 12px; color: #334155; }
+  .bkp-v-tbox-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #334155; margin-bottom: 8px; }
+  .bkp-v-pay-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; line-height: 1.4; }
+  .bkp-v-pay-row strong { white-space: nowrap; color: #0f172a; }
+  .bkp-v-ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 5px; line-height: 1.45; }
+  .bkp-v-bundle-list { margin-top: 8px; display: flex; flex-direction: column; gap: 7px; }
+  .bkp-v-bundle-item { padding-top: 6px; border-top: 1px dashed #cbd5e1; }
+  .bkp-v-bundle-item:first-child { border-top: none; padding-top: 0; }
+  .bkp-v-bundle-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #0f172a; }
+  .bkp-v-bundle-head span { font-size: 11px; color: #64748b; font-weight: 600; }
+  .bkp-v-bundle-desc { font-size: 11.5px; color: #475569; margin-top: 2px; line-height: 1.4; }
+  @media (max-width: 640px) {
+    .bkp-v-inner { padding: 16px; }
+    .bkp-v-hero, .bkp-v-terms, .bkp-v-svg-duo { grid-template-columns: 1fr; }
+    .bkp-v-meta { text-align: left; }
+  }
+
+  /* =====================================================================
      ЕДИНЫЙ БЛОК ПЕЧАТИ PDF (ВСЕГДА ЧИСТАЯ БЕЛАЯ БУМАГА)
      ===================================================================== */
   @media print {
@@ -2484,6 +2574,22 @@
     body.print-bundle .svg-zoom-modal,
     body.print-bundle .toast { display: none !important; }
     body.print-bundle #bundleKpPrintDoc { display: block !important; }
+    body.print-branded header,
+    body.print-branded main,
+    body.print-branded .kp-compare-overlay,
+    body.print-branded .mobile-sticky-bar,
+    body.print-branded .mat-sheet-overlay,
+    body.print-branded .svg-zoom-modal,
+    body.print-branded .toast { display: none !important; }
+    body.print-branded #brandedKpPrintDoc { display: block !important; }
+    body.print-branded .bkp-v-sheet,
+    body.print-bundle .bkp-v-sheet {
+      box-shadow: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+    }
+    body.print-branded .bkp-v-inner,
+    body.print-bundle .bkp-v-inner { padding: 14px 18px !important; }
     .bkp-print-sheet { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; padding: 4mm 2mm; }
     .bkp-print-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 12px; }
     .bkp-print-brand { font-size: 20px; font-weight: 800; color: #0f172a; }

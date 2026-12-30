@@ -339,6 +339,9 @@ window.MebelApp = window.MebelApp || {};
       var dHing = normalizeDressing(Object.assign(defaultDressing(), { layout: "straight", wallA: 2000, facadeMode: "hinged_niche", facadeWidth: 2000, facadeHeight: 2500, facadeDoors: 4, facadeMat: "film_plain" }));
       var rDHing = calcDressing(dHing);
       check("91. Гардеробная v54: блок «Фасады ниши» — распашные фасады (МДФ + петли)", rDHing.geo.hasFacade && rDHing.lines.some(function(l) { return l.name.indexOf("Фасады ниши (") >= 0 && l.sum > 0; }) && rDHing.lines.some(function(l) { return l.name.indexOf("Петли распашных фасадов ниши") >= 0 && l.sum > 0; }), "sum=" + rDHing.rounded);
+      var defCp55 = defaultCompanyProfile();
+      var mLbl55 = (typeof MebelBrandedKP !== "undefined" && MebelBrandedKP) ? MebelBrandedKP.formatMountLabelClean("separate_10") : "";
+      check("95. Брендированное КП v55: дефолты (1,5–2 месяца, 12 месяцев) и монтаж +10% без суммы", defCp55.leadTime === "1,5–2 месяца" && defCp55.warranty === "12 месяцев" && mLbl55.indexOf("+10%") >= 0 && mLbl55.indexOf("₽") < 0 && mLbl55.indexOf("(") < 0, mLbl55);
     } finally {
       state.prices = savedPrices;
     }
@@ -481,6 +484,24 @@ window.MebelApp = window.MebelApp || {};
           return !!(m && document.getElementById(m.viewId) && document.getElementById(m.btnId) && document.getElementById(m.prefix + "WorkshopNotes"));
         });
         check("94. Навигация v54: все 7 режимов имеют view, кнопку в шапке и заметки для цеха", has7Modes && !!document.getElementById("dFacadeMode") && !!document.getElementById("hFitZonesBtn"), "7/7 modes wired");
+        var bkpAll7 = MODE_KEYS.every(function(mk) {
+          var inf = MebelBrandedKP.describeActiveProject(mk);
+          var html = MebelBrandedKP.buildBrandedSheetHtml(inf, defaultCompanyProfile(), "", true);
+          return html.indexOf("Коммерческое предложение") >= 0 &&
+            html.indexOf("Действительно:") >= 0 &&
+            html.indexOf("1. Предоплата при подписании договора (50%)") >= 0 &&
+            html.indexOf("2. По готовности оплачивается остаток") >= 0 &&
+            html.indexOf("3. Сборка по факту сборки") >= 0 &&
+            html.indexOf("1,5–2 месяца") >= 0 &&
+            html.indexOf("12 месяцев") >= 0 &&
+            html.indexOf("№ КП") < 0 &&
+            html.indexOf("Состав и расчёт стоимости") < 0 &&
+            html.indexOf("Клиент:") < 0 &&
+            html.indexOf("ознакомлен") < 0;
+        });
+        check("96. Брендированное PDF-КП v55: все 7 режимов (только итог, без № КП/сметы/доставки/подписи)", bkpAll7, "7/7 modes ok");
+        var allPrintBtns = ["k", "w", "c", "i", "z", "h", "d"].every(function(p) { return !!document.getElementById(p + "PrintBtn"); });
+        check("97. Брендированное PDF-КП v55: модалка, печатный лист, 7 кнопок КП и экспорт MebelApp", allPrintBtns && !!document.getElementById("brandedKpOverlay") && !!document.getElementById("brandedKpPrintDoc") && !!(window.MebelApp && window.MebelApp.MebelBrandedKP && window.MebelApp.version === "55.0-modular"), window.MebelApp ? window.MebelApp.version : "");
       } finally {
         state.curK = savedCurK3; k3DSelection = savedSel3; k3DSelectionProjId = savedSelP3;
       }

@@ -21,11 +21,13 @@ window.MebelApp = window.MebelApp || {};
   function defaultCompanyProfile() {
     return {
       name: "",
+      subtitle: "Изготовление корпусной мебели по индивидуальным размерам",
       phone: "",
       telegram: "",
-      leadTime: "30–45 рабочих дней",
+      leadTime: "1,5–2 месяца",
       warranty: "12 месяцев",
-      validDays: "14 дней"
+      validDays: "14 дней",
+      accentColor: "#c48035"
     };
   }
 
@@ -34,11 +36,13 @@ window.MebelApp = window.MebelApp || {};
     if (!cp || typeof cp !== "object") return def;
     return {
       name: String(cp.name || "").trim(),
+      subtitle: String(cp.subtitle != null ? cp.subtitle : def.subtitle).trim(),
       phone: String(cp.phone || "").trim(),
       telegram: String(cp.telegram || "").trim(),
       leadTime: String(cp.leadTime != null ? cp.leadTime : def.leadTime).trim(),
       warranty: String(cp.warranty != null ? cp.warranty : def.warranty).trim(),
-      validDays: String(cp.validDays != null ? cp.validDays : def.validDays).trim()
+      validDays: String(cp.validDays != null ? cp.validDays : def.validDays).trim(),
+      accentColor: String(cp.accentColor || def.accentColor).trim()
     };
   }
 
@@ -329,75 +333,79 @@ window.MebelApp = window.MebelApp || {};
     var calc = calcBundleKp();
     var comp = getCompanyProfile();
     var today = new Date().toLocaleDateString("ru-RU");
+    var accent = comp.accentColor || "#c48035";
+    var soft = (typeof MebelBrandedKP !== "undefined" && MebelBrandedKP) ? MebelBrandedKP.softForAccent(accent) : "#fdf4e7";
+    var logoUrl = (typeof MebelBrandedKP !== "undefined" && MebelBrandedKP) ? MebelBrandedKP.getLogo() : "";
+    var compTitle = comp.name || "Мебельная мастерская";
+    var compSub = comp.subtitle || "Изготовление корпусной мебели по индивидуальным размерам";
+    var monogram = (typeof MebelBrandedKP !== "undefined" && MebelBrandedKP) ? MebelBrandedKP.getMonogram(compTitle) : "МП";
+    var mountText = (typeof MebelBrandedKP !== "undefined" && MebelBrandedKP) ? MebelBrandedKP.formatMountLabelClean(calc.mountMode) : "Монтаж +10% оплачивается отдельно";
 
-    var compTitle = comp.name || "Коммерческое предложение (комплект)";
     var compContacts = [];
-    if (comp.phone) compContacts.push("Тел.: " + esc(comp.phone));
-    if (comp.telegram) compContacts.push("Telegram: " + esc(comp.telegram));
+    if (comp.phone) compContacts.push(esc(comp.phone));
+    if (comp.telegram) compContacts.push(esc(comp.telegram));
 
-    var rowsHtml = calc.items.map(function(it, idx) {
-      var details = [esc(it.dims), esc(it.materials), esc(it.hardware)];
-      if (it.extrasSum > 0) details.push("Доп. работы/затраты: " + fmt(it.extrasSum));
-      if (!bundleKpState.singleDelivery && it.indivDeliverySum > 0) details.push(esc(it.indivDeliveryNote));
-      return '<tr>' +
-        '<td style="text-align:center;font-weight:700;width:30px;">' + (idx + 1) + '</td>' +
-        '<td><div style="font-weight:800;font-size:13px;margin-bottom:2px;">' + esc(it.name) + ' <span style="font-weight:600;color:#475569;font-size:11px;">(' + esc(it.kindRu) + ')</span></div>' +
-        '<div style="font-size:11.5px;color:#334155;line-height:1.4;">' + details.join("<br>") + '</div></td>' +
-        '<td class="num" style="font-weight:800;font-size:13px;white-space:nowrap;">' + fmt(it.itemDisplaySum) + '</td>' +
-      '</tr>';
+    var logoHtml = logoUrl
+      ? '<div class="bkp-v-logo has-img"><img src="' + logoUrl + '" alt="Логотип"></div>'
+      : '<div class="bkp-v-logo" style="background:' + esc(accent) + ';">' + esc(monogram) + '</div>';
+
+    var itemsListHtml = calc.items.map(function(it, idx) {
+      var details = [esc(it.dims), esc(it.materials), esc(it.hardware)].filter(Boolean);
+      return '<div class="bkp-v-bundle-item">' +
+        '<div class="bkp-v-bundle-head"><strong>' + (idx + 1) + '. ' + esc(it.name) + '</strong><span>' + esc(it.kindRu) + '</span></div>' +
+        '<div class="bkp-v-bundle-desc">' + details.join(" · ") + '</div>' +
+      '</div>';
     }).join("");
 
-    var summaryRows = [
-      '<tr><td>Сумма за мебель (' + calc.items.length + ' изд.)</td><td class="num"><strong>' + fmt(calc.furnitureTotal) + '</strong></td></tr>'
-    ];
-    if (calc.extrasTotal > 0) {
-      summaryRows.push('<tr><td>Дополнительные работы и затраты</td><td class="num"><strong>' + fmt(calc.extrasTotal) + '</strong></td></tr>');
-    }
-    if (calc.deliverySum > 0) {
-      summaryRows.push('<tr><td>' + esc(calc.deliveryLabel.split(":")[0]) + ' (без грузчиков)</td><td class="num"><strong>' + fmt(calc.deliverySum) + '</strong></td></tr>');
-    }
-    summaryRows.push('<tr><td>' + esc(calc.mountNote) + '</td><td class="num"><strong>' + (calc.mountIncluded ? fmt(calc.mountSum) : (calc.mountSum > 0 ? (fmt(calc.mountSum) + " (отд.)") : "—")) + '</strong></td></tr>');
-
-    var payHtml = "";
-    if (calc.prepayPct > 0 && calc.prepayPct < 100) {
-      payHtml = '<div><strong>Предоплата (' + calc.prepayPct + '%):</strong> ' + fmt(calc.prepaySum) + '</div>' +
-        '<div><strong>Остаток перед отгрузкой (' + (100 - calc.prepayPct) + '%):</strong> ' + fmt(calc.balanceSum) + '</div>';
-    } else if (calc.prepayPct === 100) {
-      payHtml = '<div><strong>Условия оплаты:</strong> 100% предоплата (' + fmt(calc.grandTotal) + ')</div>';
-    }
-
-    var termsHtml = [];
-    if (comp.leadTime) termsHtml.push('<div><strong>Срок изготовления:</strong> ' + esc(comp.leadTime) + '</div>');
-    if (comp.warranty) termsHtml.push('<div><strong>Гарантия:</strong> ' + esc(comp.warranty) + '</div>');
-    if (comp.validDays) termsHtml.push('<div><strong>Срок действия КП:</strong> ' + esc(comp.validDays) + '</div>');
+    var prepay50 = Math.round(calc.grandTotal * 0.5);
+    var rest50 = Math.max(0, calc.grandTotal - prepay50);
 
     docEl.innerHTML =
-      '<div class="bkp-print-sheet">' +
-        '<div class="bkp-print-head">' +
-          '<div>' +
-            '<div class="bkp-print-brand">' + esc(compTitle) + '</div>' +
-            (compContacts.length ? ('<div class="bkp-print-contacts">' + compContacts.join(" &nbsp;·&nbsp; ") + '</div>') : '') +
+      '<div class="bkp-v-sheet" style="--kp-accent:' + esc(accent) + ';--kp-accent-soft:' + esc(soft) + ';">' +
+        '<div class="bkp-v-topbar"></div>' +
+        '<div class="bkp-v-inner">' +
+          '<div class="bkp-v-head">' +
+            '<div class="bkp-v-brand">' +
+              logoHtml +
+              '<div>' +
+                '<div class="bkp-v-cname">' + esc(compTitle) + '</div>' +
+                '<div class="bkp-v-csub">' + esc(compSub) + '</div>' +
+                (compContacts.length ? ('<div class="bkp-v-contacts">' + compContacts.join(' <span class="bkp-v-dot">•</span> ') + '</div>') : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="bkp-v-meta">' +
+              '<div class="bkp-v-badge">Коммерческое предложение</div>' +
+              '<div class="bkp-v-date">от ' + today + '</div>' +
+              (comp.validDays ? ('<div class="bkp-v-valid">Действительно: <strong>' + esc(comp.validDays) + '</strong></div>') : '') +
+            '</div>' +
           '</div>' +
-          '<div class="bkp-print-date">Дата: ' + today + (comp.validDays ? ('<br>Действительно: ' + esc(comp.validDays)) : '') + '</div>' +
-        '</div>' +
-        '<div class="bkp-print-sub">' +
-          '<div><strong>Коммерческое предложение (комплект):</strong> ' + esc(bundleKpState.title || ("Комплект из " + calc.items.length + " изд.")) + '</div>' +
-          (bundleKpState.clientName ? ('<div><strong>Клиент:</strong> ' + esc(bundleKpState.clientName) + (bundleKpState.clientPhone ? (' · ' + esc(bundleKpState.clientPhone)) : '') + '</div>') : '') +
-        '</div>' +
-        '<table class="bkp-print-table">' +
-          '<thead><tr><th style="width:30px;text-align:center;">№</th><th>Изделие и спецификация</th><th class="num" style="width:120px;">Стоимость</th></tr></thead>' +
-          '<tbody>' + rowsHtml + '</tbody>' +
-        '</table>' +
-        '<div class="bkp-print-totals">' +
-          '<table class="bkp-print-sum-tbl"><tbody>' + summaryRows.join("") + '</tbody></table>' +
-          '<div class="bkp-print-grand">' +
-            '<span>ИТОГО ПО КОМПЛЕКТНОМУ КП</span>' +
-            '<strong>' + fmt(calc.grandTotal) + '</strong>' +
+          '<div class="bkp-v-hero">' +
+            '<div class="bkp-v-proj">' +
+              '<div class="bkp-v-lbl">Комплект мебели (' + calc.items.length + ' изд.)</div>' +
+              '<div class="bkp-v-title">' + esc(bundleKpState.title || ("Комплект из " + calc.items.length + " изд.")) + '</div>' +
+              '<div class="bkp-v-bundle-list">' + itemsListHtml + '</div>' +
+            '</div>' +
+            '<div class="bkp-v-price">' +
+              '<div class="bkp-v-lbl accent">Итоговая стоимость</div>' +
+              '<div class="bkp-v-total">' + fmt(calc.grandTotal) + '</div>' +
+              '<div class="bkp-v-mount">' + esc(mountText) + '</div>' +
+            '</div>' +
           '</div>' +
-        '</div>' +
-        '<div class="bkp-print-footer-grid">' +
-          '<div class="bkp-print-box"><div class="bkp-print-box-t">Условия оплаты</div>' + (payHtml || '<div>По согласованию сторон</div>') + '</div>' +
-          '<div class="bkp-print-box"><div class="bkp-print-box-t">Сроки и гарантия</div>' + (termsHtml.join("") || '<div>По договору</div>') + '</div>' +
+          '<div class="bkp-v-terms">' +
+            '<div class="bkp-v-tbox">' +
+              '<div class="bkp-v-tbox-title">Порядок оплаты</div>' +
+              '<div class="bkp-v-pay-row"><span>1. Предоплата при подписании договора (50%)</span><strong>' + fmt(prepay50) + '</strong></div>' +
+              '<div class="bkp-v-pay-row"><span>2. По готовности оплачивается остаток</span><strong>' + fmt(rest50) + '</strong></div>' +
+              '<div class="bkp-v-pay-row"><span>3. Сборка по факту сборки</span><strong>' + (calc.mountMode === "separate_10" ? "+10%" : "по условиям") + '</strong></div>' +
+            '</div>' +
+            '<div class="bkp-v-tbox">' +
+              '<div class="bkp-v-tbox-title">Сроки и гарантия</div>' +
+              '<ul class="bkp-v-ul">' +
+                '<li>Срок изготовления: <strong>' + esc(comp.leadTime || "1,5–2 месяца") + '</strong></li>' +
+                '<li>Гарантия: <strong>' + esc(comp.warranty || "12 месяцев") + '</strong></li>' +
+              '</ul>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
       '</div>';
   }
@@ -564,13 +572,16 @@ window.MebelApp = window.MebelApp || {};
     });
 
     function syncCompanyFields() {
+      var curCp = getCompanyProfile();
       saveCompanyProfile({
         name: document.getElementById("bkpCompName").value,
+        subtitle: curCp.subtitle,
         phone: document.getElementById("bkpCompPhone").value,
         telegram: document.getElementById("bkpCompTg").value,
         leadTime: document.getElementById("bkpCompLeadTime").value,
         warranty: document.getElementById("bkpCompWarranty").value,
-        validDays: document.getElementById("bkpCompValid").value
+        validDays: document.getElementById("bkpCompValid").value,
+        accentColor: curCp.accentColor
       }, true);
       renderBundleKpModal();
     }

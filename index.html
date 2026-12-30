@@ -3626,7 +3626,7 @@
             <div class="field"><label>Telegram / мессенджер</label><input type="text" id="bkpCompTg" placeholder="t.me/..."></div>
           </div>
           <div class="row" style="margin-bottom:0;">
-            <div class="field"><label>Срок изготовления</label><input type="text" id="bkpCompLeadTime" placeholder="30–45 рабочих дней"></div>
+            <div class="field"><label>Срок изготовления</label><input type="text" id="bkpCompLeadTime" placeholder="1,5–2 месяца"></div>
             <div class="field"><label>Гарантия</label><input type="text" id="bkpCompWarranty" placeholder="12 месяцев"></div>
             <div class="field sm"><label>Срок действия КП</label><input type="text" id="bkpCompValid" placeholder="14 дней"></div>
           </div>
@@ -3637,6 +3637,60 @@
   </div>
 </div>
 <div id="bundleKpPrintDoc" aria-hidden="true"></div>
+<div class="kp-compare-overlay no-print" id="brandedKpOverlay" role="dialog" aria-modal="true" aria-label="Брендированное КП (PDF)">
+  <div class="kp-compare-box bkp-box" style="max-width:920px;">
+    <div class="kp-compare-head">
+      <strong>Коммерческое предложение (PDF)</strong>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <label class="check-label" style="margin:0;font-size:12px;"><input type="checkbox" id="bkpSingleShowScheme" checked> Схема</label>
+        <button class="btn btn-sm btn-primary" id="bkpSinglePrintBtn" type="button">🖨 Сохранить PDF / Печать</button>
+        <button class="btn btn-sm" id="bkpSingleCloseBtn" type="button">✕ Закрыть</button>
+      </div>
+    </div>
+    <div class="kp-compare-body" style="padding:12px 14px;background:var(--bg);">
+      <details class="sub-acc" id="bkpSingleBrandAcc" style="margin-bottom:12px;background:var(--surface);">
+        <summary>
+          <span>🎨 Брендинг КП: логотип, контакты, цвет и сроки</span>
+          <span class="acc-right"><span class="acc-badge" id="bkpSingleBrandBadge">Настроить</span><span class="acc-chev">▾</span></span>
+        </summary>
+        <div class="sub-acc-body">
+          <div class="row">
+            <div class="field"><label>Название компании / мастерской</label><input type="text" id="bkpSingleName" placeholder="Например: Мастерская мебели"></div>
+            <div class="field"><label>Подзаголовок</label><input type="text" id="bkpSingleSub" placeholder="Изготовление корпусной мебели по индивидуальным размерам"></div>
+          </div>
+          <div class="row">
+            <div class="field sm"><label>Телефон</label><input type="tel" id="bkpSinglePhone" placeholder="+7 999 000-00-00"></div>
+            <div class="field sm"><label>Telegram / сайт</label><input type="text" id="bkpSingleTg" placeholder="t.me/..."></div>
+            <div class="field sm"><label>Срок изготовления</label><input type="text" id="bkpSingleLead" placeholder="1,5–2 месяца"></div>
+            <div class="field xs"><label>Гарантия</label><input type="text" id="bkpSingleWarranty" placeholder="12 месяцев"></div>
+            <div class="field xs"><label>Действительно</label><input type="text" id="bkpSingleValid" placeholder="14 дней"></div>
+          </div>
+          <div class="row" style="align-items:center;margin-bottom:0;">
+            <div class="field" style="flex:0 0 auto;">
+              <label>Фирменный цвет КП</label>
+              <div class="kp-accent-swatches" id="bkpSingleSwatches">
+                <button class="kp-accent-dot active" type="button" data-kp-accent="#c48035" style="background:#c48035;" title="Карамель / дерево"></button>
+                <button class="kp-accent-dot" type="button" data-kp-accent="#1f2937" style="background:#1f2937;" title="Строгий графит"></button>
+                <button class="kp-accent-dot" type="button" data-kp-accent="#2f6f4e" style="background:#2f6f4e;" title="Изумруд / шалфей"></button>
+                <button class="kp-accent-dot" type="button" data-kp-accent="#4f5d95" style="background:#4f5d95;" title="Глубокий индиго"></button>
+                <button class="kp-accent-dot" type="button" data-kp-accent="#a63d52" style="background:#a63d52;" title="Бордо / терракота"></button>
+              </div>
+            </div>
+            <div class="field" style="flex:1 1 auto;">
+              <label>Логотип (PNG / SVG / JPG — хранится в IndexedDB)</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <label class="btn btn-sm" style="cursor:pointer;">📷 Загрузить логотип<input type="file" id="bkpSingleLogoInput" accept="image/*" style="display:none;"></label>
+                <button class="btn btn-sm" id="bkpSingleLogoResetBtn" type="button">Сбросить (монограмма)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+      <div class="bkp-v-preview-wrap" id="brandedKpPreview"></div>
+    </div>
+  </div>
+</div>
+<div id="brandedKpPrintDoc" aria-hidden="true"></div>
 <div class="toast" id="toast"></div>
 
 <script src="./js/state.js"></script>
@@ -3656,6 +3710,7 @@
 <script src="./js/leads.js"></script>
 <script src="./js/sync.js"></script>
 <script src="./js/bundle-kp.js"></script>
+<script src="./js/branded-kp.js"></script>
 <script src="./js/client-card.js"></script>
 <script src="./js/ui-kitchen.js"></script>
 <script src="./js/ui-k3d-editor.js"></script>

@@ -718,7 +718,10 @@ window.MebelApp = window.MebelApp || {};
     document.getElementById("dShareBtn").addEventListener("click", function() { exportOrShareScheme("dressing", true); });
     document.getElementById("dExportPngBtn").addEventListener("click", function() { exportOrShareScheme("dressing", false); });
     document.getElementById("dZoomSchemeBtn").addEventListener("click", function() { openSvgZoomModal("dressing"); });
-    document.getElementById("dPrintBtn").addEventListener("click", function() { printWithClass("print-client"); });
+    document.getElementById("dPrintBtn").addEventListener("click", function() {
+      if (typeof MebelBrandedKP !== "undefined" && MebelBrandedKP) MebelBrandedKP.open("dressing");
+      else printWithClass("print-client");
+    });
     document.getElementById("dCopyPartsBtn").addEventListener("click", function() {
       var r = calcDressing(state.curD);
       copyText(formatCutPartsText(state.curD.name || "Гардеробная", r.geo.walls.map(function(w) { return w.key + ":" + w.len; }).join("×") + "×" + r.geo.effH + " мм", r, state.curD.workshopNotes), "Деталировка гардеробной скопирована");

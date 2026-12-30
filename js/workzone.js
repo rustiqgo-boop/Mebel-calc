@@ -2896,7 +2896,10 @@ window.MebelApp = window.MebelApp || {};
       var el = document.getElementById(id);
       if (el) el.addEventListener("dblclick", function() { openSvgZoomModal("workzone"); });
     });
-    document.getElementById("zPrintBtn").addEventListener("click", function() { printWithClass("print-client"); });
+    document.getElementById("zPrintBtn").addEventListener("click", function() {
+      if (typeof MebelBrandedKP !== "undefined" && MebelBrandedKP) MebelBrandedKP.open("workzone");
+      else printWithClass("print-client");
+    });
     document.getElementById("zCopyPartsBtn").addEventListener("click", function() {
       var r = calcWorkzone(state.curZ);
       copyText(formatCutPartsText(state.curZ.name || "Рабочая зона", r.geo.W + "×" + r.geo.effH + " мм", r, state.curZ.workshopNotes), "Деталировка и раскрой скопированы");

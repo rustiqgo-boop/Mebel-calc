@@ -1124,7 +1124,10 @@ window.MebelApp = window.MebelApp || {};
       document.getElementById("cPlinthHeight").value = state.curC.plinthHeight;
       renderCabinet(false);
     });
-    document.getElementById("cPrintBtn").addEventListener("click", function() { printWithClass("print-client"); });
+    document.getElementById("cPrintBtn").addEventListener("click", function() {
+      if (typeof MebelBrandedKP !== "undefined" && MebelBrandedKP) MebelBrandedKP.open("cabinet");
+      else printWithClass("print-client");
+    });
     document.getElementById("cCopyPartsBtn").addEventListener("click", function() {
       var r = calcCabinet(state.curC);
       copyText(formatCutPartsText(state.curC.name || "Тумба", r.geo.W + "×" + r.geo.H + "×" + r.geo.D + " мм", r, state.curC.workshopNotes), "Деталировка и раскрой тумбы скопированы");
