@@ -51,7 +51,7 @@ var MebelFieldMaster = (function() {
   };
 
   // Текущая открытая вкладка 3D-дока кухни ("none" | "cam" | "style" | "insert" | "walls")
-  var activeK3DDock = "style";
+  var activeK3DDock = "none";
 
   function applyStepView(mode) {
     var steps = STEP_META[mode];
@@ -220,13 +220,37 @@ var MebelFieldMaster = (function() {
     dock.id = "fmK3DDockBar";
     dock.className = "fm-k3d-dock";
     dock.innerHTML =
-      '<button class="fm-k3d-tab" type="button" data-k3d-dock="cam">🎥 Ракурс и виды</button>' +
-      '<button class="fm-k3d-tab active" type="button" data-k3d-dock="style">🎨 Стиль и цвета</button>' +
+      '<button class="fm-k3d-tab" type="button" data-k3d-dock="cam">🎥 Ракурс</button>' +
+      '<button class="fm-k3d-tab" type="button" data-k3d-dock="style">🎨 Стиль</button>' +
       '<button class="fm-k3d-tab" type="button" data-k3d-dock="insert">＋ Модуль</button>' +
-      '<button class="fm-k3d-tab" type="button" data-k3d-dock="walls">📐 Стены/Остров</button>' +
-      '<button class="fm-k3d-tab fm-k3d-collapse" type="button" data-k3d-dock="none" title="Свернуть панель инструментов 3D">▴ Скрыть</button>';
+      '<button class="fm-k3d-tab" type="button" data-k3d-dock="walls">📐 Стены</button>' +
+      '<button class="fm-k3d-tab fm-k3d-fs-btn" id="fmK3DFsBtn" type="button" title="Открыть 3D-редактор на весь экран без прокрутки">⛶ Во весь экран</button>' +
+      '<button class="fm-k3d-tab fm-k3d-collapse" type="button" data-k3d-dock="none" title="Свернуть панель инструментов 3D">▴</button>';
 
     colorBar.insertBefore(dock, colorBar.firstChild);
+
+    function toggleK3DFullscreen(forceVal) {
+      var on = (typeof forceVal === "boolean") ? forceVal : !document.body.classList.contains("k3d-studio-fs");
+      document.body.classList.toggle("k3d-studio-fs", on);
+      var fsBtn = document.getElementById("fmK3DFsBtn");
+      if (fsBtn) {
+        fsBtn.classList.toggle("active", on);
+        fsBtn.textContent = on ? "✕ Выйти из 3D" : "⛶ Во весь экран";
+      }
+    }
+
+    var fsBtnInit = document.getElementById("fmK3DFsBtn");
+    if (fsBtnInit) {
+      fsBtnInit.addEventListener("click", function(e) {
+        e.stopPropagation();
+        toggleK3DFullscreen();
+      });
+    }
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Escape" && document.body.classList.contains("k3d-studio-fs")) {
+        toggleK3DFullscreen(false);
+      }
+    });
 
     function applyK3DDockState() {
       var camBar = document.getElementById("k3DCamBar");

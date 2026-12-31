@@ -564,6 +564,17 @@ window.MebelApp = window.MebelApp || {};
         MebelFieldMaster.setRightTab("wardrobe", "scheme");
         check("106. Полевой мастер v57: переключение Схема/Смета/Раскрой и компактный 3D-док", rTabOk && !!document.getElementById("fmK3DDockBar"), "tabs + dock ok");
         check("107. Полевой мастер v57: нижний App-таббар, кнопка PDF в sticky bar и витрина клиента", !!(document.getElementById("bottomAppNav") && document.getElementById("msbPdfBtn") && document.getElementById("clientShowcaseBanner")), "app chrome ok");
+        var fsBtn57 = document.getElementById("fmK3DFsBtn");
+        var btn3d57 = document.querySelector('#kSchemeTabs [data-k-scheme="3d"]');
+        var btnElev57 = document.querySelector('#kSchemeTabs [data-k-scheme="elev"]');
+        if (btn3d57) btn3d57.click();
+        var focusOn57 = document.getElementById("kSchemesCard").classList.contains("k3d-focus-mode");
+        if (fsBtn57) fsBtn57.click();
+        var fsOn57 = document.body.classList.contains("k3d-studio-fs");
+        if (fsBtn57) fsBtn57.click();
+        var fsOff57 = !document.body.classList.contains("k3d-studio-fs");
+        if (btnElev57) btnElev57.click();
+        check("108. 3D без скролла v57.1: компактный режим k3d-focus-mode и полноэкранная 3D-студия", focusOn57 && fsOn57 && fsOff57, "focus+fs ok");
       } finally {
         state.curK = savedCurK3; k3DSelection = savedSel3; k3DSelectionProjId = savedSelP3;
       }

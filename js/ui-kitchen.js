@@ -2026,6 +2026,11 @@ window.MebelApp = window.MebelApp || {};
       var edit3d = document.getElementById("k3DEditBar");
       if (edit3d) edit3d.classList.toggle("svg-pane-hidden", hide3d);
       document.getElementById("kSvgPlanBox").classList.toggle("svg-pane-hidden", mode !== "plan" && mode !== "all");
+      var schCard = document.getElementById("kSchemesCard");
+      if (schCard) schCard.classList.toggle("k3d-focus-mode", mode === "3d");
+      if (mode !== "3d" && document.body.classList.contains("k3d-studio-fs")) {
+        document.body.classList.remove("k3d-studio-fs");
+      }
     });
   }
   // Цвета фасадов и фальш-панелей в 3D-аксонометрии (шаг 3 + быстрая панель над 3D)
