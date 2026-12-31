@@ -1,4 +1,4 @@
-const CACHE_NAME = "mebel-calc-pwa-v56-1";
+const CACHE_NAME = "mebel-calc-pwa-v57-1";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -29,6 +29,7 @@ const PRECACHE_URLS = [
   "./js/ui-projects.js",
   "./js/ui-prices.js",
   "./js/selftest.js",
+  "./js/ui-wizard.js",
   "./js/ui.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

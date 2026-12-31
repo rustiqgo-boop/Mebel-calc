@@ -187,6 +187,7 @@ window.MebelApp = window.MebelApp || {};
     var activeCnt = getLeads().filter(function(l) { return l.status === "new" || l.status === "in_work"; }).length;
     b.textContent = String(activeCnt);
     b.classList.toggle("empty", activeCnt === 0);
+    if (typeof MebelFieldMaster !== "undefined" && MebelFieldMaster) MebelFieldMaster.syncBottomNav();
   }
 
   function updateLeadFormVisibility() {

@@ -2613,9 +2613,295 @@
   }
 
   /* =====================================================================
+     v57: РЕДИЗАЙН «ПОЛЕВОЙ МАСТЕР» — СОВРЕМЕННЫЙ СЕРВИС (MOBILE-FIRST + ПК)
+     ===================================================================== */
+  :root {
+    --bg: #f4f5f8;
+    --surface: #ffffff;
+    --surface-alt: #f7f8fb;
+    --input-bg: #f5f7fb;
+    --sidebar-bg: #ffffff;
+    --text: #111827;
+    --muted: #64748b;
+    --border: #e4e8f0;
+    --border-subtle: #edf0f6;
+    --radius: 18px;
+    --radius-sm: 12px;
+    --shadow: 0 6px 24px rgba(15, 23, 42, 0.055);
+    --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.045);
+  }
+  body.theme-dark {
+    --bg: #111318;
+    --surface: #181c24;
+    --surface-alt: #202531;
+    --input-bg: #222735;
+    --sidebar-bg: #14171f;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #2a3140;
+    --border-subtle: #232937;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.40);
+    --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.28);
+  }
+
+  /* Чистые современные поля, карточки и типографика */
+  .card {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 8px 11px;
+    font-size: 13.5px;
+  }
+  .btn {
+    border-radius: 11px;
+    padding: 7px 13px;
+    font-weight: 700;
+  }
+  .btn-sm { padding: 5px 10px; border-radius: 10px; }
+  .hero-total-bar {
+    background: linear-gradient(135deg, var(--accent-soft) 0%, var(--surface) 100%);
+    border: 1px solid var(--accent-border);
+    border-radius: 15px;
+    padding: 13px 16px;
+    margin-bottom: 14px;
+  }
+  .hero-total-bar .ht-val {
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+  }
+  body.ui-desktop .grid-2 {
+    grid-template-columns: minmax(380px, 0.82fr) minmax(480px, 1.18fr) !important;
+    gap: 18px;
+  }
+  body.ui-desktop main { max-width: 1460px; }
+
+  /* Пошаговый мастер формы (убирает длинную простыню!) */
+  .mob-steps-bar { display: none !important; }
+  .fm-wizard-bar {
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 15px;
+    padding: 8px 10px 7px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  body.theme-dark .fm-wizard-bar { border-color: var(--border); }
+  .fm-wiz-tabs {
+    display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; scrollbar-width: none;
+  }
+  .fm-wiz-tabs::-webkit-scrollbar { display: none; }
+  .fm-wiz-tab {
+    flex: 1 0 auto;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    padding: 7px 10px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+  .fm-wiz-tab:hover { color: var(--text); background: var(--surface-alt); }
+  .fm-wiz-tab.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: 0 2px 8px var(--accent-ring);
+  }
+  .fm-wiz-tab.fm-wiz-all { flex: 0 0 auto; opacity: 0.78; font-size: 12px; }
+  .fm-wiz-tab.fm-wiz-all.active { opacity: 1; }
+  .fm-wiz-prog {
+    height: 3px; border-radius: 99px; background: var(--surface-alt);
+    margin-top: 7px; overflow: hidden;
+  }
+  .fm-wiz-prog-fill {
+    height: 100%; border-radius: 99px; background: var(--accent);
+    transition: width 0.22s var(--oui-ease-out);
+  }
+  .fm-step-hidden { display: none !important; }
+  .fm-step-footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle);
+  }
+  .fm-step-prev, .fm-step-next { min-height: 38px; padding: 8px 14px; font-size: 13px; }
+
+  /* Чистые вкладки правой колонки (Схема и 3D / Смета / Раскрой / Всё) */
+  .fm-right-tabs {
+    display: inline-flex; flex-wrap: wrap; gap: 4px; width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 5px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  body.theme-dark .fm-right-tabs { border-color: var(--border); }
+  .fm-rtab-btn {
+    flex: 1 1 auto;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 7px 11px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .fm-rtab-btn:hover { color: var(--text); background: var(--surface-alt); }
+  .fm-rtab-btn.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: 0 2px 8px var(--accent-ring);
+  }
+  .fm-rtab-btn.fm-rtab-all { flex: 0 0 auto; font-size: 12px; }
+  body.ui-desktop .fm-rtab-hidden { display: none !important; }
+  body.ui-mobile .fm-right-tabs { display: none !important; }
+
+  /* Компактный 1-строчный док-переключатель для 3D-редактора кухни */
+  .fm-k3d-dock {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+    padding-bottom: 7px; margin-bottom: 7px; border-bottom: 1px solid var(--border);
+  }
+  .fm-k3d-tab {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.13s ease;
+  }
+  .fm-k3d-tab:hover { color: var(--text); border-color: var(--accent-border); }
+  .fm-k3d-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .fm-k3d-tab.fm-k3d-collapse { margin-left: auto; border-style: dashed; }
+
+  /* Нижний нативный App-таббар (мобильный «Полевой мастер») */
+  .bottom-app-nav {
+    display: none;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 160;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    padding: 5px 8px calc(6px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  body.theme-dark .bottom-app-nav { background: rgba(20, 23, 31, 0.94); border-top-color: var(--border); }
+  body.ui-mobile .bottom-app-nav { display: grid; }
+  body.ui-mobile header .nav-tabs { display: none !important; }
+  .bnav-btn {
+    border: none; background: transparent; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 4px 2px; border-radius: 11px; cursor: pointer; font-family: inherit;
+    transition: color 0.14s ease, background-color 0.14s ease;
+  }
+  .bnav-btn.active { color: var(--accent); background: var(--accent-soft); }
+  .bnav-ico { position: relative; font-size: 17px; line-height: 1.1; }
+  .bnav-lbl { font-size: 10.5px; font-weight: 700; }
+  .bnav-badge {
+    position: absolute; top: -4px; right: -11px;
+    background: var(--danger); color: #fff; font-size: 9.5px; font-weight: 800;
+    min-width: 15px; height: 15px; padding: 0 4px; border-radius: 99px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .bnav-badge.empty { display: none; }
+
+  /* Мобильная шапка: свайпаемая лента 7 типов мебели + парящая плашка итога над таббаром */
+  body.ui-mobile header .mode-switch {
+    width: 100%;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 12px;
+  }
+  body.ui-mobile header .mode-switch::-webkit-scrollbar { display: none; }
+  body.ui-mobile header .mode-btn {
+    flex: 0 0 auto !important;
+    padding: 7px 12px !important;
+    font-size: 12.5px !important;
+    border-radius: 9px;
+    white-space: nowrap;
+  }
+  body.ui-mobile .mobile-sticky-bar {
+    bottom: calc(58px + env(safe-area-inset-bottom)) !important;
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -6px 22px rgba(15, 23, 42, 0.08);
+    padding: 8px 12px !important;
+  }
+  body.ui-mobile .mobile-sticky-bar .msb-val { font-size: 19px; font-variant-numeric: tabular-nums; }
+  body.ui-mobile main { padding-bottom: calc(134px + env(safe-area-inset-bottom)) !important; }
+  body.ui-mobile .mq-btn { min-height: 36px; padding: 6px 11px; border-radius: 10px; font-size: 12.5px; font-weight: 700; }
+
+  /* Усиленный режим «👁 Витрина для клиента» (чистая презентация без формы) */
+  .client-showcase-banner {
+    display: none;
+    align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: var(--surface); border: 1.5px solid var(--accent);
+    border-radius: 14px; padding: 9px 14px; margin-bottom: 14px;
+    font-size: 13px; font-weight: 700; color: var(--text);
+    box-shadow: 0 4px 16px var(--accent-ring);
+  }
+  body.client-view .client-showcase-banner { display: flex; }
+  body.client-view #kLeftCol,
+  body.client-view #wLeftCol,
+  body.client-view #cLeftCol,
+  body.client-view #iLeftCol,
+  body.client-view #zLeftCol,
+  body.client-view #hLeftCol,
+  body.client-view #dLeftCol,
+  body.client-view .fm-right-tabs,
+  body.client-view .fm-k3d-dock,
+  body.client-view #k3DColorBar { display: none !important; }
+  body.client-view .grid-2 { grid-template-columns: 1fr !important; max-width: 980px; margin: 0 auto; }
+  body.client-view #kRightCol,
+  body.client-view #wRightCol,
+  body.client-view #cRightCol,
+  body.client-view #iRightCol,
+  body.client-view #zRightCol,
+  body.client-view #hRightCol,
+  body.client-view #dRightCol { position: static !important; }
+  body.client-view #kSchemesCard,
+  body.client-view #wSchemesCard,
+  body.client-view #cSchemesCard,
+  body.client-view #iSchemesCard,
+  body.client-view #zSchemesCard,
+  body.client-view #hSchemesCard,
+  body.client-view #dSchemesCard,
+  body.client-view.ui-mobile #kRightCol,
+  body.client-view.ui-mobile #wRightCol,
+  body.client-view.ui-mobile #cRightCol,
+  body.client-view.ui-mobile #iRightCol,
+  body.client-view.ui-mobile #zRightCol,
+  body.client-view.ui-mobile #hRightCol,
+  body.client-view.ui-mobile #dRightCol { display: block !important; }
+  body.client-view.ui-mobile #mobileViewBar { display: none !important; }
+
+  /* =====================================================================
      ЕДИНЫЙ БЛОК ПЕЧАТИ PDF (ВСЕГДА ЧИСТАЯ БЕЛАЯ БУМАГА)
      ===================================================================== */
   @media print {
+    .fm-step-hidden, .fm-rtab-hidden { display: block !important; }
+    .fm-wizard-bar, .fm-step-footer, .fm-right-tabs, .fm-k3d-dock, .bottom-app-nav, .client-showcase-banner, .iso3d-pro-bar { display: none !important; }
     .svg-pane-hidden { display: block !important; }
     .w-svg-duo { grid-template-columns: 1fr 1fr !important; }
     #kRightCol, #wRightCol { position: static !important; }

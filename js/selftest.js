@@ -523,7 +523,7 @@ window.MebelApp = window.MebelApp || {};
         });
         check("96. Расчёт стоимости PDF v55: все 7 режимов с эскизом (5/5 в 3D-аксонометрии) и без № КП/сметы/подписи", bkpAll7, "7/7 modes + 5/5 3D ok");
         var allPrintBtns = ["k", "w", "c", "i", "z", "h", "d"].every(function(p) { return !!document.getElementById(p + "PrintBtn"); });
-        check("97. Брендированное PDF-КП v55: модалка, печатный лист, 7 кнопок КП и экспорт MebelApp", allPrintBtns && !!document.getElementById("brandedKpOverlay") && !!document.getElementById("brandedKpPrintDoc") && !!(window.MebelApp && window.MebelApp.MebelBrandedKP && window.MebelApp.version === "56.0-modular"), window.MebelApp ? window.MebelApp.version : "");
+        check("97. Брендированное PDF-КП v55: модалка, печатный лист, 7 кнопок КП и экспорт MebelApp", allPrintBtns && !!document.getElementById("brandedKpOverlay") && !!document.getElementById("brandedKpPrintDoc") && !!(window.MebelApp && window.MebelApp.MebelBrandedKP && window.MebelApp.version === "57.0-modular"), window.MebelApp ? window.MebelApp.version : "");
         // v56 Pro 3D UI/DOM checks #101-#104
         var savedCam56 = clone(k3DCamState);
         var oldSvg56 = document.getElementById("kSvg3DBox").innerHTML;
@@ -553,6 +553,17 @@ window.MebelApp = window.MebelApp || {};
         } finally {
           Object.assign(iso3DViewState.wardrobe, savedIsoW);
         }
+        // v57 Field Master UI checks #105-#107
+        var hasAllWiz57 = MODE_KEYS.every(function(mk) { return !!document.getElementById("fmWizBar_" + mk) && !!document.getElementById("fmRightTabs_" + mk); });
+        MebelFieldMaster.setStep("kitchen", 1);
+        var stepSwOk = document.getElementById("kStep1Card").classList.contains("fm-step-hidden") && !document.getElementById("kStep2Card").classList.contains("fm-step-hidden");
+        MebelFieldMaster.setStep("kitchen", 0);
+        check("105. Полевой мастер v57: пошаговый мастер и вкладки правой колонки во всех 7 режимах", hasAllWiz57 && stepSwOk, "7/7 wizards + right tabs");
+        MebelFieldMaster.setRightTab("wardrobe", "cut");
+        var rTabOk = document.getElementById("wSchemesCard").classList.contains("fm-rtab-hidden") && !document.getElementById("wCutCard").classList.contains("fm-rtab-hidden");
+        MebelFieldMaster.setRightTab("wardrobe", "scheme");
+        check("106. Полевой мастер v57: переключение Схема/Смета/Раскрой и компактный 3D-док", rTabOk && !!document.getElementById("fmK3DDockBar"), "tabs + dock ok");
+        check("107. Полевой мастер v57: нижний App-таббар, кнопка PDF в sticky bar и витрина клиента", !!(document.getElementById("bottomAppNav") && document.getElementById("msbPdfBtn") && document.getElementById("clientShowcaseBanner")), "app chrome ok");
       } finally {
         state.curK = savedCurK3; k3DSelection = savedSel3; k3DSelectionProjId = savedSelP3;
       }

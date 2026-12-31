@@ -73,6 +73,10 @@
 </header>
 
 <main>
+  <div class="client-showcase-banner no-print" id="clientShowcaseBanner">
+    <span>👁 Режим витрины для клиента — черновые поля и раскрой скрыты</span>
+    <button class="btn btn-sm btn-primary" id="clientBannerExitBtn" type="button">Вернуться к расчёту</button>
+  </div>
   <!-- ==================== РАСЧЁТ ==================== -->
   <section id="panel-calc" class="panel active">
     <div class="cloud-update-banner no-print" id="cloudUpdateBanner">
@@ -3619,9 +3623,17 @@
     <button class="btn btn-sm msb-icon-btn" id="msbUndoBtn" type="button" title="Отменить последнее действие" disabled>↶</button>
     <button class="btn btn-sm" id="msbSchemeToggleBtn" type="button" title="Перейти к схеме">Схема</button>
     <button class="btn btn-sm" id="msbSaveBtn" type="button">Сохр.</button>
-    <button class="btn btn-sm btn-primary msb-icon-btn" id="msbShareBtn" type="button" title="Поделиться PNG и текстом в WA/TG">↗</button>
+    <button class="btn btn-sm btn-primary" id="msbPdfBtn" type="button" title="Открыть PDF расчёт стоимости">PDF →</button>
+    <button class="btn btn-sm msb-icon-btn" id="msbShareBtn" type="button" title="Поделиться PNG и текстом в WA/TG">↗</button>
   </div>
 </div>
+
+<nav class="bottom-app-nav no-print" id="bottomAppNav" aria-label="Нижняя навигация">
+  <button class="bnav-btn active" type="button" data-btab="calc"><span class="bnav-ico">⊞</span><span class="bnav-lbl">Расчёт</span></button>
+  <button class="bnav-btn" type="button" data-btab="leads"><span class="bnav-ico">✎<span class="bnav-badge empty" id="bottomLeadsBadge">0</span></span><span class="bnav-lbl">Заявки</span></button>
+  <button class="bnav-btn" type="button" data-btab="projects"><span class="bnav-ico">▤</span><span class="bnav-lbl">Проекты</span></button>
+  <button class="bnav-btn" type="button" data-btab="prices"><span class="bnav-ico">₽</span><span class="bnav-lbl">Прайс</span></button>
+</nav>
 
 <div class="mat-sheet-overlay no-print" id="matSheetOverlay" role="dialog" aria-modal="true" aria-label="Сравнение материалов">
   <div class="mat-sheet" id="matSheet">
@@ -3817,6 +3829,7 @@
 <script src="./js/ui-projects.js"></script>
 <script src="./js/ui-prices.js"></script>
 <script src="./js/selftest.js"></script>
+<script src="./js/ui-wizard.js"></script>
 <script src="./js/ui.js"></script>
 </body>
 </html>

@@ -331,6 +331,7 @@ window.MebelApp = window.MebelApp || {};
     if (t === "calc") { refreshCalcLeadSelectors(); renderMode(state.mode, false); }
     updateMobileStickyBar(null, null);
     ouiSyncAllPills();
+    if (typeof MebelFieldMaster !== "undefined" && MebelFieldMaster) MebelFieldMaster.syncBottomNav();
   }
 
   MODE_KEYS.forEach(function(mk) {
@@ -1746,6 +1747,7 @@ window.MebelApp = window.MebelApp || {};
     });
   }
   initClientCardEvents();
+  if (typeof MebelFieldMaster !== "undefined" && MebelFieldMaster) MebelFieldMaster.init();
   fillSelects();
   refreshDeliveryAndWorkSelects();
   fillLeadForm(defaultLead());
@@ -1780,10 +1782,11 @@ window.MebelApp = window.MebelApp || {};
 
 /* Экспорт публичного API в единое пространство имён window.MebelApp */
 window.MebelApp = Object.assign(window.MebelApp || {}, {
-  version: "56.0-modular",
+  version: "57.0-modular",
   MebelIDB: MebelIDB,
   MebelPhotos: MebelPhotos,
   MebelBrandedKP: MebelBrandedKP,
+  MebelFieldMaster: MebelFieldMaster,
   k3DCamState: k3DCamState,
   applyK3DDesignPreset: applyK3DDesignPreset,
   insert3DModuleCustom: insert3DModuleCustom,
